@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import axios from '../api';
 import { Icons } from './Icons';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useVisualViewportBounds, getViewportOverlayStyle } from '../utils/visualViewport';
 
 /* ─── Shared Cartel Post Modal (used for both Create and Edit) ─────────────── */
 const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }) => {
@@ -12,6 +13,7 @@ const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }
     const [imagePreview, setImagePreview] = useState(editPost?.image || null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const fileRef = useRef(null);
+    const { viewportBounds } = useVisualViewportBounds(true);
 
     const handleFile = (e) => {
         const file = e.target.files?.[0];
@@ -47,17 +49,20 @@ const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }
 
     return ReactDOM.createPortal(
       (
-        <div className="fixed inset-0 z-[99999] flex items-stretch sm:items-center justify-center p-0 sm:p-4">
+        <div
+            className="fixed inset-0 z-[99999] flex items-stretch sm:items-center justify-center p-0 sm:p-4 overflow-hidden"
+            style={getViewportOverlayStyle(viewportBounds)}
+        >
             <div className="absolute inset-0 bg-black/80 backdrop-blur-xl" onClick={onClose} />
             <motion.div
                 initial={{ scale: 0.95, y: 100 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.95, y: 100 }}
-                className="relative w-full max-w-full sm:max-w-md bg-[#0a0a0a] sm:bg-[#111] border-0 sm:border border-white/10 shadow-2xl px-5 sm:px-6 rounded-none sm:rounded-3xl flex flex-col h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden"
+                className="relative w-full max-w-full sm:max-w-md bg-[#0a0a0a] sm:bg-[#111] border-0 sm:border border-white/10 shadow-2xl px-5 sm:px-6 rounded-none sm:rounded-3xl flex flex-col h-full sm:h-auto sm:max-h-[90vh] overflow-hidden"
                 data-dark-surface="true"
                 style={{
                     paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 8px))',
-                    paddingBottom: '1.25rem',
+                    paddingBottom: viewportBounds?.isKeyboardOpen ? '0.75rem' : 'max(1.25rem, env(safe-area-inset-bottom, 0px))',
                     '--app-bg': '#000000',
                     '--app-text': '#e7e9ea',
                     '--app-secondary': '#71767b',
@@ -90,7 +95,7 @@ const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }
                 </div>
 
                 {/* Scrollable Content */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 pb-28 sm:pb-4 flex flex-col gap-4">
+                <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 pb-6 sm:pb-4 flex flex-col gap-4">
                     {/* User row */}
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 relative shrink-0 rounded-full overflow-hidden bg-white/5">
@@ -112,7 +117,7 @@ const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }
                                 onChange={(e) => setDesc(e.target.value)}
                                 maxLength={300}
                                 placeholder={t('DECRYPT_PH', 'Decrypt your thoughts...')}
-                                className="w-full bg-black/40 border border-white/10 rounded-[1.5rem] px-5 py-4 text-[15px] text-white outline-none min-h-[140px] resize-none placeholder:text-gray-500 transition-all duration-300 custom-scrollbar font-bold break-words whitespace-pre-wrap focus:border-[var(--gold-primary)]"
+                                className="w-full bg-black/40 border border-white/10 rounded-[1.5rem] px-5 py-4 text-[16px] sm:text-[15px] text-white outline-none min-h-[140px] resize-none placeholder:text-gray-500 transition-all duration-300 custom-scrollbar font-bold break-words whitespace-pre-wrap focus:border-[var(--gold-primary)]"
                             />
                             <div className="absolute bottom-3 right-4 text-[10px] font-black text-gray-500 uppercase tracking-widest pointer-events-none">
                                 {desc.length} / 300
@@ -178,6 +183,7 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
     const [pin, setPin] = useState('');
     const [loading, setLoading] = useState(false);
     const fileInputRef = React.useRef(null);
+    const { viewportBounds } = useVisualViewportBounds(true);
 
     const handleSubmit = async (e) => {
         e?.preventDefault();
@@ -209,17 +215,20 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
 
     return ReactDOM.createPortal(
       (
-        <div className="fixed inset-0 z-[99999] flex items-stretch sm:items-center justify-center p-0 sm:p-4">
+        <div
+            className="fixed inset-0 z-[99999] flex items-stretch sm:items-center justify-center p-0 sm:p-4 overflow-hidden"
+            style={getViewportOverlayStyle(viewportBounds)}
+        >
             <div className="absolute inset-0 bg-black/80 backdrop-blur-xl" onClick={onClose} />
             <motion.div
                 initial={{ scale: 0.95, y: 100 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.95, y: 100 }}
-                className="relative w-full max-w-full sm:max-w-md bg-[#0a0a0a] sm:bg-[#111] border-0 sm:border border-white/10 shadow-2xl px-5 sm:px-6 rounded-none sm:rounded-3xl flex flex-col h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden"
+                className="relative w-full max-w-full sm:max-w-md bg-[#0a0a0a] sm:bg-[#111] border-0 sm:border border-white/10 shadow-2xl px-5 sm:px-6 rounded-none sm:rounded-3xl flex flex-col h-full sm:h-auto sm:max-h-[90vh] overflow-hidden"
                 data-dark-surface="true"
                 style={{
                     paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 8px))',
-                    paddingBottom: '1.25rem',
+                    paddingBottom: viewportBounds?.isKeyboardOpen ? '0.75rem' : 'max(1.25rem, env(safe-area-inset-bottom, 0px))',
                     '--app-bg': '#000000',
                     '--app-text': '#e7e9ea',
                     '--app-secondary': '#71767b',
@@ -243,15 +252,15 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 pb-28 sm:pb-4 flex flex-col gap-4">
+                <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 pb-6 sm:pb-4 flex flex-col gap-4">
                     <form onSubmit={handleSubmit} id="editCartelForm" className="flex flex-col gap-4">
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_NAME', 'Cartel Name')}</label>
-                            <input type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_NAME_PH', 'e.g. The Syndicate')} />
+                            <input type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[16px] sm:text-[15px] text-white focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_NAME_PH', 'e.g. The Syndicate')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_DESC', 'Description')}</label>
-                            <textarea value={desc} onChange={e => setDesc(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-[1.5rem] p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none min-h-[100px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this cartel about?')} />
+                            <textarea value={desc} onChange={e => setDesc(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-[1.5rem] p-4 text-[16px] sm:text-[15px] text-white focus:border-[var(--gold-primary)] outline-none min-h-[100px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this cartel about?')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_IMAGE', 'Cover Image')}</label>
@@ -272,7 +281,7 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                                 </button>
                             </div>
                             {!imageFile && (
-                                <input type="text" value={imageUrl} onChange={e => setImageUrl(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_IMAGE_URL_PH', 'Or paste image URL...')} />
+                                <input type="text" value={imageUrl} onChange={e => setImageUrl(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[16px] sm:text-[15px] text-white focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_IMAGE_URL_PH', 'Or paste image URL...')} />
                             )}
                         </div>
                         <div className="flex flex-col gap-2">
@@ -295,7 +304,7 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                                     type={cartel.isPrivate && pin === '' ? "password" : "text"}
                                     value={pin}
                                     onChange={e => setPin(e.target.value)}
-                                    className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none mt-1"
+                                    className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[16px] sm:text-[15px] text-white focus:border-[var(--gold-primary)] outline-none mt-1"
                                     placeholder={cartel.isPrivate ? `•••••••• (${t('CARTELS_PIN_CHANGE_PH', 'Type to change PIN')})` : t('CARTELS_PIN_PH', 'Enter Secret Code...')}
                                 />
                                 {cartel.isPrivate && pin === '' && (
@@ -463,6 +472,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
     const [isEditCartelOpen, setIsEditCartelOpen] = useState(false);
     const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
     const [editingPost, setEditingPost] = useState(null);
+    const { viewportBounds: pinViewportBounds } = useVisualViewportBounds(showJoinPinModal);
     const isCreator = Boolean(
         user && liveCartel?.creator && (
             String(user._id || user) === String(liveCartel.creator._id || liveCartel.creator) ||
@@ -710,7 +720,10 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
                 {/* Join PIN Modal */}
                 <AnimatePresence>
                     {showJoinPinModal && (
-                        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+                        <div
+                            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 overflow-hidden"
+                            style={getViewportOverlayStyle(pinViewportBounds)}
+                        >
                             <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => !isJoining && setShowJoinPinModal(false)} />
                             <motion.div
                                 initial={{ scale: 0.95, opacity: 0 }}

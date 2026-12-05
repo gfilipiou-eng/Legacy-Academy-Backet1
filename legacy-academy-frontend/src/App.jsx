@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, memo, useMemo, useCallback, startTr
 import { createPortal } from 'react-dom';
 import EnhancedButton from './components/EnhancedButton';
 import { urlBase64ToUint8Array } from './utils/urlBase64ToUint8Array';
+import { useVisualViewportBounds, getViewportOverlayStyle } from './utils/visualViewport';
 
 export const getActiveStreak = (u) => {
     if (!u) return 0;
@@ -3224,54 +3225,6 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
 });
 
 
-// Shared visualViewport hook so full-screen modals & sheets stay strictly above mobile keyboards
-const useVisualViewportBounds = (isActive = true) => {
-    const [viewportBounds, setViewportBounds] = useState(null);
-    const frameRef = useRef(null);
-
-    const syncViewport = useCallback(() => {
-        const vp = window.visualViewport;
-        if (!vp) return;
-        if (frameRef.current) cancelAnimationFrame(frameRef.current);
-        frameRef.current = requestAnimationFrame(() => {
-            setViewportBounds({
-                top: vp.offsetTop,
-                height: vp.height,
-                isKeyboardOpen: (window.innerHeight - vp.height) > 120
-            });
-        });
-    }, []);
-
-    const resyncViewportSoon = useCallback(() => {
-        syncViewport();
-        [60, 160, 320, 520].forEach((delay) => setTimeout(syncViewport, delay));
-    }, [syncViewport]);
-
-    useEffect(() => {
-        if (!isActive) {
-            setViewportBounds(null);
-            return undefined;
-        }
-        const vp = window.visualViewport;
-        if (vp) {
-            syncViewport();
-            vp.addEventListener('resize', syncViewport);
-            vp.addEventListener('scroll', syncViewport);
-        }
-        window.addEventListener('resize', syncViewport);
-        return () => {
-            if (frameRef.current) cancelAnimationFrame(frameRef.current);
-            if (vp) {
-                vp.removeEventListener('resize', syncViewport);
-                vp.removeEventListener('scroll', syncViewport);
-            }
-            window.removeEventListener('resize', syncViewport);
-        };
-    }, [isActive, syncViewport]);
-
-    return { viewportBounds, resyncViewportSoon };
-};
-
 // Format ALL-CAPS locale labels (e.g. 'ΑΚΥΡΩΣΗ') to clean sentence case ('Ακύρωση')
 const formatCancelLabel = (label) => (label && label === label.toUpperCase() ? label.charAt(0) + label.slice(1).toLowerCase() : label);
 
@@ -4103,6 +4056,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
     const [neuralNarrator, setNeuralNarrator] = useState(user?.settings?.neuralNarrator === true || localStorage.getItem('neuralNarrator') === 'true');
     const [showDanger, setShowDanger] = useState(false);
     const [enableProfileZoom, setEnableProfileZoom] = useState(user?.settings?.enableProfileZoom === true);
+    const { viewportBounds: settingsViewportBounds } = useVisualViewportBounds(isOpen);
     const [hideOfficialWebsites, setHideOfficialWebsites] = useState(user?.settings?.hideOfficialWebsites === true);
     const pendingShareToggleRef = useRef(null);
     const latestUserRef = useRef(user);
@@ -4331,10 +4285,10 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
 
     return (
         <div className="fixed inset-0 z-[3000] flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto"
-             style={{
-                 paddingTop: 'max(24px, calc(env(safe-area-inset-top, 0px) + 20px))',
-                 paddingBottom: 'max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px))'
-             }}
+             style={getViewportOverlayStyle(settingsViewportBounds, {
+                 paddingTop: settingsViewportBounds?.isKeyboardOpen ? '8px' : 'max(24px, calc(env(safe-area-inset-top, 0px) + 20px))',
+                 paddingBottom: settingsViewportBounds?.isKeyboardOpen ? '8px' : 'max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px))'
+             })}
         >
             <div
                 className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
@@ -4344,6 +4298,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
             <div
                 className="settings-modal-shell relative w-[min(96vw,560px)] my-auto max-h-[calc(100dvh-max(48px,calc(env(safe-area-inset-top,0px)+36px))-max(28px,calc(env(safe-area-inset-bottom,0px)+16px)))] rounded-[24px] overflow-hidden flex flex-col shadow-2xl border transition-colors"
                 style={{
+                    maxHeight: settingsViewportBounds ? `${Math.max(240, settingsViewportBounds.height - 20)}px` : undefined,
                     backgroundColor: 'var(--app-bg, #000000)',
                     borderColor: 'var(--app-border)',
                     color: 'var(--app-text, #ffffff)'
@@ -6866,6 +6821,7 @@ const ProfileModal = ({
     const [activeList, setActiveList] = useState(null);
     const optimisticProfileEditRef = useRef(null);
     const profileSaveInFlightRef = useRef(false);
+    const { viewportBounds: profileViewportBounds } = useVisualViewportBounds(isOpen);
 
     // INSTANT STATUS REFRESH: Fetch latest data for profile user on mount (by id or username)
     useEffect(() => {
@@ -7274,7 +7230,10 @@ const ProfileModal = ({
 
     return (
 
-        <div className="fixed inset-0 z-[2500] flex items-end sm:items-center justify-center overflow-x-hidden">
+        <div
+            className="fixed inset-0 z-[2500] flex items-end sm:items-center justify-center overflow-hidden"
+            style={getViewportOverlayStyle(profileViewportBounds)}
+        >
             <div className="absolute inset-0 bg-black/75 backdrop-blur-2xl" onClick={onClose} />
             <div 
                 initial={{ opacity: 0, y: "100%" }} 

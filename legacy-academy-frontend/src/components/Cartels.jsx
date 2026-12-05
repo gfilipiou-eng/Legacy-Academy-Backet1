@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import axios from '../api';
 import { Icons } from './Icons';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useVisualViewportBounds, getViewportOverlayStyle } from '../utils/visualViewport';
 
 export const CartelsExplore = ({ user, onViewCartel, t }) => {
     const [cartels, setCartels] = useState([]);
@@ -49,7 +50,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                     <input
                         type="text"
                         placeholder={t('CARTELS_SEARCH', 'Search cartels...')}
-                        className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-xl py-3 pl-10 pr-4 text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:outline-none focus:border-[var(--gold-primary)] transition-colors"
+                        className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-xl py-3 pl-10 pr-4 text-base sm:text-sm text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:outline-none focus:border-[var(--gold-primary)] transition-colors"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -117,6 +118,7 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
     const [pin, setPin] = useState('');
     const [loading, setLoading] = useState(false);
     const fileInputRef = React.useRef(null);
+    const { viewportBounds } = useVisualViewportBounds(true);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -144,7 +146,10 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
 
     return ReactDOM.createPortal(
       (
-        <div className="fixed inset-0 z-[99999] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div
+            className="fixed inset-0 z-[99999] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden"
+            style={getViewportOverlayStyle(viewportBounds)}
+        >
             <div className="absolute inset-0 bg-black/70 backdrop-blur-xl" onClick={onClose} />
             <motion.div 
                 initial={{ y: '100%' }} 
@@ -153,9 +158,11 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
                 transition={{ type: 'spring', damping: 30, stiffness: 300 }}
                 className="relative w-full sm:max-w-md bg-[var(--app-bg)] border-t border-[var(--app-border)] sm:border sm:rounded-3xl rounded-t-3xl flex flex-col overflow-hidden shadow-2xl"
                 style={{
-                    maxHeight: 'min(85dvh, 700px)',
+                    maxHeight: viewportBounds
+                        ? (viewportBounds.isKeyboardOpen ? '98%' : `min(${Math.round(viewportBounds.height * 0.9)}px, 700px)`)
+                        : 'min(88dvh, 700px)',
                     paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 4px))',
-                    paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom, 0px))'
+                    paddingBottom: viewportBounds?.isKeyboardOpen ? '0.5rem' : 'max(1.25rem, env(safe-area-inset-bottom, 0px))'
                 }}
             >
                 {/* Drag handle indicator */}
@@ -180,11 +187,11 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
                     <form onSubmit={handleSubmit} id="cartelForm" className="flex flex-col gap-4 pt-2">
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_NAME', 'Cartel Name')}</label>
-                            <input type="text" required value={name} onChange={e=>setName(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_NAME_PH', 'e.g. The Syndicate')} />
+                            <input type="text" required value={name} onChange={e=>setName(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_NAME_PH', 'e.g. The Syndicate')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_DESC', 'Description')}</label>
-                            <textarea value={desc} onChange={e=>setDesc(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[1.5rem] p-4 text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none min-h-[80px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this cartel about?')} />
+                            <textarea value={desc} onChange={e=>setDesc(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[1.5rem] p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none min-h-[80px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this cartel about?')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_IMAGE', 'Cover Image')}</label>
@@ -205,7 +212,7 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
                                 </button>
                             </div>
                             {!imageFile && !imageUrl && (
-                                <input type="text" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_IMAGE_URL_PH', 'Or paste image URL...')} />
+                                <input type="text" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_IMAGE_URL_PH', 'Or paste image URL...')} />
                             )}
                         </div>
                         <div className="flex flex-col gap-2">
@@ -216,7 +223,7 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
                                 </button>
                             </div>
                             {enablePin && (
-                                <input type="text" value={pin} onChange={e=>setPin(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none mt-1" placeholder={t('CARTELS_PIN_PH', 'Enter Secret Code...')} />
+                                <input type="text" value={pin} onChange={e=>setPin(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none mt-1" placeholder={t('CARTELS_PIN_PH', 'Enter Secret Code...')} />
                             )}
                         </div>
                         <button disabled={loading} type="submit" form="cartelForm" className="w-full bg-[var(--gold-primary)] text-black font-black uppercase tracking-widest py-4 rounded-xl active:scale-95 transition-transform disabled:opacity-50 mt-2">

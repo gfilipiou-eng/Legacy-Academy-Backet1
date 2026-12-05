@@ -114,7 +114,7 @@ export const ClassicTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                         <div className="absolute inset-0 rounded-[2rem] opacity-60 border"
                             style={{ borderColor: `${activeTheme.primary}40`, transform: 'translate(14px, 14px)' }}
                         />
-                        <img src={config.coverImage} className="relative w-full h-full object-cover rounded-[2rem] border shadow-2xl transition-all duration-700 group-hover:scale-[1.015]" style={{ borderColor: 'rgba(255,255,255,0.1)' }} alt="Cover" loading="lazy" decoding="async" />
+                        <img src={config.coverImage} className="relative w-full h-full object-cover rounded-[2rem] border shadow-2xl transition-all duration-700 group-hover:scale-[1.015]" style={{ borderColor: 'rgba(255,255,255,0.1)' }} alt="Cover" decoding="async" />
                     </div>
                 </div>
             )}
@@ -185,7 +185,7 @@ export const EcommerceTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                     onClick={() => setZoomImage && setZoomImage(config.coverImage)}
                     style={{ borderColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.12)' }}
                 >
-                    <img src={config.coverImage} className="relative z-10 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Store Spotlight" loading="lazy" decoding="async" />
+                    <img src={config.coverImage} className="relative z-10 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Store Spotlight" decoding="async" />
                 </div>
             )}
         </div>
@@ -279,7 +279,7 @@ export const AgencyTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                 <div className="absolute inset-0 z-10 pointer-events-none"
                     style={{ backgroundImage: `linear-gradient(to top, ${activeTheme.bg}cc 0%, transparent 55%), radial-gradient(circle at 20% 20%, ${activeTheme.primary}1a 0%, transparent 60%)` }}
                 />
-                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Agency Hero" loading="lazy" decoding="async" />
+                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Agency Hero" decoding="async" />
             </div>
         )}
 
@@ -352,7 +352,7 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                         `
                     }}
                 />
-                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Luxury Showcase" loading="lazy" decoding="async" />
+                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Luxury Showcase" decoding="async" />
             </div>
         )}
 
@@ -447,7 +447,7 @@ export const SaasTemplate = ({ config, activeTheme, setZoomImage, resolvedPalett
                 <div className="absolute inset-0 z-10 pointer-events-none"
                     style={{ backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.18) 45%, transparent 65%), radial-gradient(circle at 20% 10%, ${activeTheme.primary}1a 0%, transparent 55%)` }}
                 />
-                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="SaaS Dashboard" loading="lazy" decoding="async" />
+                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="SaaS Dashboard" decoding="async" />
             </div>
         )}
 
@@ -502,7 +502,7 @@ export const NewspaperTemplate = ({ config, activeTheme, setZoomImage, resolvedP
             <div className="flex-[2] md:border-r md:pr-10 md:pb-2" style={{ borderColor: lineSoft }}>
                 {config.coverImage && (
                     <div className="relative mb-7 group cursor-pointer overflow-hidden rounded-sm" onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
-                        <img src={config.coverImage} className={`w-full h-auto transition-all duration-500 ${isLight ? '' : ''}`} style={{ filter: isLight ? 'contrast(1.04) saturate(0.05)' : 'contrast(1.04) saturate(0.08) brightness(1.02)' }} alt="Headline" loading="lazy" decoding="async" />
+                        <img src={config.coverImage} className={`w-full h-auto transition-all duration-500 ${isLight ? '' : ''}`} style={{ filter: isLight ? 'contrast(1.04) saturate(0.05)' : 'contrast(1.04) saturate(0.08) brightness(1.02)' }} alt="Headline" decoding="async" />
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ mixBlendMode: 'multiply', backgroundColor: `${activeTheme.primary}16` }} />
                         <div className="absolute bottom-3 left-3 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] z-10" style={{ backgroundColor: lineColor, color: isLight ? '#fff' : '#0a0a0a' }}>Front Page</div>
                     </div>
@@ -552,9 +552,9 @@ export const RestaurantTemplate = ({ config, activeTheme, setZoomImage, resolved
     const warmGold = isLight ? '#b0864f' : '#d9b17a';
     return (
     <div className="w-full relative overflow-hidden">
-        <div className="relative min-h-[65vh] sm:min-h-[75vh] flex items-center justify-center text-center px-4 sm:px-6 py-24 md:py-32 overflow-hidden">
-            <div className="absolute inset-0 bg-black/65 z-10" style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.72) 100%)` }} />
-            {config.coverImage && <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover z-0" alt="Restaurant Cover" loading="lazy" decoding="async" />}
+        <div className="relative min-h-[56vh] sm:min-h-[68vh] flex items-center justify-center text-center px-4 sm:px-6 pt-28 pb-16 overflow-hidden">
+            <div className="absolute inset-0 bg-black/50 z-10" style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.62) 100%)` }} />
+            {config.coverImage && <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover z-0" alt="Restaurant Cover" decoding="async" />}
             <div className="absolute inset-0 z-0 opacity-50 pointer-events-none"
                 style={{ backgroundImage: `radial-gradient(circle at 30% 20%, ${activeTheme.primary}1f 0%, transparent 55%), radial-gradient(circle at 70% 80%, ${warmGold}2a 0%, transparent 55%)` }}
             />
@@ -583,6 +583,14 @@ export const RestaurantTemplate = ({ config, activeTheme, setZoomImage, resolved
                 )}
             </div>
         </div>
+        {config.coverImage && (
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 sm:-mt-12 relative z-20 mb-4">
+                <div className="rounded-[24px] overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9]" style={{ borderColor: `${warmGold}55` }}
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <img src={config.coverImage} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" alt="Culinary Showcase" decoding="async" />
+                </div>
+            </div>
+        )}
         {config.features?.length > 0 && (
             <div className="py-20 md:py-28 max-w-6xl mx-auto px-4 sm:px-6 text-center relative">
                 <div className="absolute top-20 left-1/4 w-[20rem] h-[20rem] rounded-full opacity-[0.07] blur-[130px] pointer-events-none" style={{ backgroundColor: warmGold }} />
@@ -707,7 +715,7 @@ export const TechnologyTemplate = ({ config, activeTheme, setZoomImage, resolved
                         mixBlendMode: 'overlay'
                     }}
                 />
-                <img src={config.coverImage} className="w-full h-full object-cover pt-11 transition-transform duration-[1200ms] group-hover:scale-105" alt="Tech Base" loading="lazy" decoding="async" />
+                <img src={config.coverImage} className="w-full h-full object-cover pt-11 transition-transform duration-[1200ms] group-hover:scale-105" alt="Tech Base" decoding="async" />
             </div>
         )}
         {config.features?.length > 0 && (
@@ -758,7 +766,7 @@ export const FootballTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
                     repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 3px)
                 `
             }} />
-            {config.coverImage && <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover z-0 scale-100" alt="Stadium" loading="lazy" decoding="async" />}
+            {config.coverImage && <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover z-0 scale-100" alt="Stadium" decoding="async" />}
             <div className="absolute top-0 left-0 right-0 z-10 p-6 sm:p-10 md:px-16 md:pt-14 flex items-center justify-between">
                 {false && (
                     <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.18em] border backdrop-blur-xl"
@@ -904,7 +912,7 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                         style={{ borderColor, boxShadow: '0 16px 50px -20px rgba(0,0,0,0.6)' }}
                         onClick={() => setZoomImage && setZoomImage(config.coverImage)}
                     >
-                        <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Promo" loading="lazy" decoding="async" />
+                        <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Promo" decoding="async" />
                     </div>
                 )}
             </div>
@@ -1021,7 +1029,7 @@ export const CorporateTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                 <div className="relative rounded-[28px] overflow-hidden border shadow-2xl group cursor-pointer" style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}
                     onClick={() => setZoomImage && setZoomImage(config.coverImage)}
                 >
-                    <img src={config.coverImage} className="w-full h-64 sm:h-80 md:h-[420px] object-cover transition-transform duration-[1200ms] group-hover:scale-105" alt="Corporate Hero" loading="lazy" decoding="async" />
+                    <img src={config.coverImage} className="w-full h-64 sm:h-80 md:h-[420px] object-cover transition-transform duration-[1200ms] group-hover:scale-105" alt="Corporate Hero" decoding="async" />
                 </div>
             </div>
         )}
@@ -1106,7 +1114,7 @@ export const CreativeTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
             {config.coverImage && (
                 <div className="flex-1 relative overflow-hidden min-h-[340px] md:min-h-[600px] cursor-pointer group" onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
                     <div className="absolute -top-0 right-0 w-64 h-64 opacity-[0.25] blur-3xl rounded-full pointer-events-none z-10" style={{ backgroundColor: activeTheme.primary, top: '-40px', right: '-20px' }} />
-                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover transition-all duration-[1200ms]" alt="Creative" loading="lazy" decoding="async"
+                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover transition-all duration-[1200ms]" alt="Creative" decoding="async"
                         style={{ filter: isLight ? 'saturate(0.85) contrast(1.03)' : 'saturate(0.88) contrast(1.02) brightness(1.01)' }}
                     />
                 </div>
@@ -1166,8 +1174,8 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
     return (
     <div className="w-full uppercase relative overflow-hidden" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#000' : '#fff' }}>
         <div className="relative min-h-[72vh] md:min-h-[100dvh] flex flex-col justify-center items-center text-center px-4 sm:px-6 py-28 overflow-hidden">
-            {config.coverImage && <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-40" alt="Fitness Hero" loading="lazy" decoding="async" />}
-            <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.5) 100%), linear-gradient(0deg, ${activeTheme.bg} 0%, rgba(0,0,0,0.05) 60%)` }}></div>
+            {config.coverImage && <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-55" alt="Fitness Hero" decoding="async" />}
+            <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.45) 100%), linear-gradient(0deg, ${activeTheme.bg} 0%, rgba(0,0,0,0.05) 60%)` }}></div>
             <div className="absolute top-10 left-1/4 w-[22rem] h-[22rem] rounded-full opacity-[0.2] blur-[130px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
             <div className="relative z-10 max-w-5xl flex flex-col items-center">
                 {false && (
@@ -1206,6 +1214,14 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                 )}
             </div>
         </div>
+        {config.coverImage && (
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20 mb-4">
+                <div className="rounded-[20px] overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9]" style={{ borderColor: `${activeTheme.primary}45` }}
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <img src={config.coverImage} className="w-full h-full object-cover" alt="Gym Showcase" decoding="async" />
+                </div>
+            </div>
+        )}
         {config.features?.length > 0 && (
             <div className="py-20 md:py-32 px-4 sm:px-6 max-w-7xl mx-auto relative z-10">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
@@ -1273,17 +1289,17 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                     <div className="relative">
                         <div className="absolute inset-0 rounded-full blur-xl opacity-60 pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
                         <img src={config.coverImage}
-                            className="relative w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full object-cover shadow-2xl border-2.5 cursor-pointer transition-transform duration-500 hover:scale-105"
+                            className="relative w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-full object-cover shadow-2xl border-2 cursor-pointer transition-transform duration-500 hover:scale-105"
                             onClick={() => setZoomImage && setZoomImage(config.coverImage)}
                             alt="Profile"
                             style={{ borderColor: isLight ? '#fff' : 'rgba(255,255,255,0.28)' }}
-                            loading="lazy" decoding="async"
+                            decoding="async"
                         />
                     </div>
                 )}
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'}
-                        className="group px-8 py-4 sm:px-10 sm:py-4.5 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border backdrop-blur-xl shadow-xl"
+                        className="group px-8 py-4 sm:px-10 sm:py-4 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border backdrop-blur-xl shadow-xl"
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: getContrastInk(activeTheme.primary),
@@ -1296,6 +1312,13 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                     </a>
                 )}
             </div>
+            {config.coverImage && (
+                <div className="mt-10 rounded-[28px] overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9]"
+                    style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.12)' }}
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <img src={config.coverImage} className="w-full h-full object-cover" alt="Featured Cover" decoding="async" />
+                </div>
+            )}
         </div>
         {config.features?.length > 0 && (
             <div className="relative z-10">
@@ -1367,9 +1390,9 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
             <div className="absolute -top-20 -left-20 w-[30rem] h-[30rem] rounded-full opacity-[0.22] blur-[140px] pointer-events-none z-20" style={{ backgroundColor: activeTheme.primary }} />
             {config.coverImage && (
                 <img src={config.coverImage}
-                    className={`absolute inset-0 w-full h-full object-cover ${isLight ? 'brightness-50' : 'brightness-50'}`}
+                    className="absolute inset-0 w-full h-full object-cover brightness-75"
                     alt="Property Hero"
-                    loading="lazy" decoding="async"
+                    decoding="async"
                 />
             )}
             <div className="absolute inset-0 z-10 pointer-events-none" style={{
@@ -1482,8 +1505,8 @@ export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
         <div className="relative min-h-[72vh] md:min-h-[100dvh] flex items-center justify-center py-20 overflow-hidden">
             {config.coverImage && (
                 <>
-                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-30" alt="Game Hero" loading="lazy" decoding="async" />
-                    <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, ${activeTheme.bg}ee 0%, ${activeTheme.bg}aa 40%, transparent 65%, ${activeTheme.bg} 100%)` }}></div>
+                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-50" alt="Game Hero" decoding="async" />
+                    <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, ${activeTheme.bg}cc 0%, ${activeTheme.bg}88 45%, transparent 70%, ${activeTheme.bg} 100%)` }}></div>
                 </>
             )}
             <div className="absolute inset-0 z-0 pointer-events-none opacity-80" style={{
@@ -1536,6 +1559,14 @@ export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                 )}
             </div>
         </div>
+        {config.coverImage && (
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20 mb-4">
+                <div className="rounded-[24px] overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9]" style={{ borderColor: `${activeTheme.primary}55` }}
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <img src={config.coverImage} className="w-full h-full object-cover" alt="Arena Showcase" decoding="async" />
+                </div>
+            </div>
+        )}
         {config.features?.length > 0 && (
             <div className="py-20 md:py-32 px-4 sm:px-6 max-w-7xl mx-auto relative">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-2xl max-h-2xl opacity-20 blur-[120px] rounded-full pointer-events-none" style={{ backgroundColor: activeTheme.primary }}></div>
@@ -1585,8 +1616,8 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
         <div className="relative min-h-[78vh] md:min-h-[100dvh] flex items-center justify-center py-24 px-4 sm:px-6 overflow-hidden">
             {config.coverImage && (
                 <>
-                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-30" alt="" loading="lazy" decoding="async" />
-                    <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, ${activeTheme.bg} 0%, ${activeTheme.bg}c8 50%, ${activeTheme.bg} 100%)` }}></div>
+                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-45" alt="" decoding="async" />
+                    <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, ${activeTheme.bg}d8 0%, ${activeTheme.bg}90 50%, ${activeTheme.bg} 100%)` }}></div>
                 </>
             )}
             <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at top, ${activeTheme.primary}2a 0%, transparent 60%)` }} />
@@ -1650,6 +1681,19 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
                 )}
             </div>
         </div>
+
+        {config.coverImage && (
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20 mb-4">
+                <div className="overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9]"
+                    style={{
+                        borderColor: `${activeTheme.primary}60`,
+                        clipPath: 'polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px)'
+                    }}
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <img src={config.coverImage} className="w-full h-full object-cover" alt="Syndicate Cover" decoding="async" />
+                </div>
+            </div>
+        )}
 
         {config.features?.length > 0 && (
             <div className="py-20 md:py-32 px-4 sm:px-6 max-w-7xl mx-auto relative">
@@ -1730,8 +1774,8 @@ export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
         <div className="relative min-h-[78vh] md:min-h-[92vh] flex items-center justify-center pt-28 pb-20 px-4 sm:px-8 overflow-hidden">
             {config.coverImage && (
                 <>
-                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-25 grayscale contrast-125" alt="" loading="lazy" decoding="async" />
-                    <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${activeTheme.bg}dd 0%, ${activeTheme.bg}88 45%, ${activeTheme.bg} 100%)` }} />
+                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-45" alt="" decoding="async" />
+                    <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${activeTheme.bg}cc 0%, ${activeTheme.bg}77 45%, ${activeTheme.bg} 100%)` }} />
                 </>
             )}
             <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[560px] rounded-full opacity-20 blur-[140px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
@@ -1777,6 +1821,16 @@ export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                 )}
             </div>
         </div>
+
+        {config.coverImage && (
+            <div className="max-w-5xl mx-auto px-4 sm:px-8 -mt-6 mb-10 relative z-20">
+                <div className="overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9]"
+                    style={{ borderColor: `${activeTheme.primary}50` }}
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <img src={config.coverImage} className="w-full h-full object-cover" alt="Gotham Cover" decoding="async" />
+                </div>
+            </div>
+        )}
 
         {config.features?.length > 0 && (
             <div id="services" className="max-w-7xl mx-auto px-4 sm:px-8 py-16 md:py-24 border-t" style={{ borderColor: `${activeTheme.primary}22` }}>
@@ -1864,7 +1918,7 @@ export const StreetwearTemplate = ({ config, activeTheme, setZoomImage, resolved
             {config.coverImage && (
                 <div className="lg:col-span-5 relative cursor-pointer group" onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
                     <div className="aspect-[4/5] w-full overflow-hidden border-2 relative shadow-2xl" style={{ borderColor: activeTheme.primary }}>
-                        <img src={config.coverImage} alt="Lookbook" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
+                        <img src={config.coverImage} alt="Lookbook" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                         <div className="absolute bottom-3 left-3 px-3 py-1 text-[10px] font-black uppercase tracking-widest"
                             style={{ backgroundColor: activeTheme.bg, color: activeTheme.primary }}>
                             LOOK 01
@@ -1913,7 +1967,7 @@ export const BarberTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
             {config.coverImage && (
                 <div className="mt-10 aspect-[16/9] w-full overflow-hidden border cursor-pointer" style={{ borderColor: `${activeTheme.primary}40` }}
                     onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
-                    <img src={config.coverImage} alt="Barber Atelier" className="w-full h-full object-cover" loading="lazy" />
+                    <img src={config.coverImage} alt="Barber Atelier" className="w-full h-full object-cover" />
                 </div>
             )}
         </div>
@@ -1964,7 +2018,7 @@ export const MusicTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
                     <div className="absolute -right-6 top-1/2 -translate-y-1/2 w-52 h-52 sm:w-64 sm:h-64 rounded-full bg-black border-4 border-white/10 hidden sm:flex items-center justify-center shadow-2xl group-hover:rotate-45 transition-transform duration-700">
                         <div className="w-16 h-16 rounded-full border-4" style={{ backgroundColor: activeTheme.primary, borderColor: '#000' }} />
                     </div>
-                    <img src={config.coverImage} alt="Album Artwork" className="relative z-10 w-full h-full object-cover rounded-2xl shadow-2xl border border-white/15" loading="lazy" />
+                    <img src={config.coverImage} alt="Album Artwork" className="relative z-10 w-full h-full object-cover rounded-2xl shadow-2xl border border-white/15" />
                 </div>
             )}
             <div className="flex-1 text-center md:text-left">
@@ -2051,7 +2105,7 @@ export const CryptoTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
             <div className="max-w-5xl mx-auto rounded-3xl overflow-hidden border mb-14 cursor-pointer shadow-2xl"
                 style={{ borderColor: `${activeTheme.primary}35` }}
                 onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
-                <img src={config.coverImage} alt="Protocol" className="w-full max-h-[480px] object-cover" loading="lazy" />
+                <img src={config.coverImage} alt="Protocol" className="w-full max-h-[480px] object-cover" />
             </div>
         )}
 
@@ -2076,8 +2130,8 @@ export const NightlifeTemplate = ({ config, activeTheme, setZoomImage, resolvedP
         <div className="relative min-h-[75vh] flex flex-col items-center justify-center text-center px-4 sm:px-8 pt-28 pb-16">
             {config.coverImage && (
                 <>
-                    <img src={config.coverImage} alt="Event" className="absolute inset-0 w-full h-full object-cover opacity-35" loading="lazy" />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/45 to-[var(--bg)]" style={{ '--bg': activeTheme.bg }} />
+                    <img src={config.coverImage} alt="Event" className="absolute inset-0 w-full h-full object-cover opacity-50" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/35 to-[var(--bg)]" style={{ '--bg': activeTheme.bg }} />
                 </>
             )}
             <div className="relative z-10 max-w-4xl" style={{ color: config.coverImage ? '#ffffff' : undefined }}>
@@ -2099,6 +2153,15 @@ export const NightlifeTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                 )}
             </div>
         </div>
+        {config.coverImage && (
+            <div className="max-w-5xl mx-auto px-4 sm:px-8 -mt-6 mb-10 relative z-20">
+                <div className="rounded-3xl overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9]"
+                    style={{ borderColor: `${activeTheme.primary}50` }}
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <img src={config.coverImage} className="w-full h-full object-cover" alt="Nightlife Showcase" decoding="async" />
+                </div>
+            </div>
+        )}
         {config.features?.length > 0 && (
             <div id="services" className="max-w-7xl mx-auto px-4 sm:px-8 py-14">
                 <h3 className="text-3xl sm:text-5xl font-black uppercase tracking-wider text-center mb-10" style={{ fontFamily: displayFont }}>{config.featuresTitle || 'Upcoming Nights & Tables'}</h3>
@@ -2140,7 +2203,7 @@ export const MedicalTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                 <div className="w-full md:w-[44%] aspect-[4/3] rounded-2xl overflow-hidden cursor-pointer border"
                     style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}
                     onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
-                    <img src={config.coverImage} alt="Clinic" className="w-full h-full object-cover" loading="lazy" />
+                    <img src={config.coverImage} alt="Clinic" className="w-full h-full object-cover" />
                 </div>
             )}
         </div>

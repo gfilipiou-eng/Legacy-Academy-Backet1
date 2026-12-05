@@ -5,6 +5,9 @@ import { Analytics } from "@vercel/analytics/react"
 import { GoogleOAuthProvider } from '@react-oauth/google'
 import './index.css'
 import './i18n'
+import { installGlobalMobileKeyboardFix } from './utils/visualViewport'
+
+installGlobalMobileKeyboardFix();
 
 if (import.meta.env.PROD || process.env.NODE_ENV === 'production' || window.location.hostname !== 'localhost') {
     console.log = () => { };

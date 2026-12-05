@@ -6,6 +6,7 @@ import axios from '../../api';
 import { simulateAIGeneration } from './aiSimulator';
 import { WebsiteTemplateRenderer } from './WebsiteTemplates';
 import { THEME_COLORS, TYPOGRAPHY_OPTIONS, TEMPLATE_CATALOG, TEMPLATE_CATEGORIES, getContrastInk } from './themePresets';
+import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
 
 const XIcon = ({ className }) => (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -36,6 +37,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     const [aiPrompt, setAiPrompt] = useState('');
     const [isGeneratingAI, setIsGeneratingAI] = useState(false);
     const [templateCategory, setTemplateCategory] = useState('all');
+    const { viewportBounds } = useVisualViewportBounds(true);
     
     // Publish success state
     const [showPublishSuccess, setShowPublishSuccess] = useState(false);
@@ -158,6 +160,8 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
         reader.readAsDataURL(file);
     });
 
+    const pendingImagesRef = useRef({});
+
     const handleImageUpload = (e, key, maxWidth) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -166,14 +170,18 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
         const objectUrl = URL.createObjectURL(file);
         updateConfig(key, objectUrl);
 
-        compressImageFile(file, maxWidth, 0.85).then(dataUrl => {
+        const compressionPromise = compressImageFile(file, Math.min(maxWidth || 1000, 1000), 0.78).then(dataUrl => {
             updateConfig(key, dataUrl);
             if (e && e.target) e.target.value = '';
-            // Delay revoke so any in-flight renders using the blob URL finish first
+            delete pendingImagesRef.current[key];
             setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
+            return dataUrl;
         }).catch(() => {
-            // On error keep the objectUrl preview — not ideal but won't crash
+            delete pendingImagesRef.current[key];
+            return objectUrl;
         });
+
+        pendingImagesRef.current[key] = compressionPromise;
     };
 
     const handlePublish = async (isDraftParam, quiet = false) => {
@@ -183,6 +191,18 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
             pendingExplicitActionRef.current = true;
         }
         try {
+            // Ensure any in-flight image compression finishes before persisting (never save ephemeral blob: URLs)
+            const resolvedOverrides = {};
+            const pendingKeys = Object.keys(pendingImagesRef.current);
+            if (pendingKeys.length > 0) {
+                for (const key of pendingKeys) {
+                    const dataUrl = await pendingImagesRef.current[key];
+                    if (dataUrl && !String(dataUrl).startsWith('blob:')) {
+                        resolvedOverrides[key] = dataUrl;
+                    }
+                }
+            }
+
             // Use passed isDraftParam, or fallback to current config.isDraft, or default to false (live)
             const currentIsDraft = config.isDraft !== undefined ? config.isDraft : false;
             const finalIsDraft = isDraftParam !== undefined ? isDraftParam : currentIsDraft;
@@ -198,8 +218,16 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 const { clothingSizes: _c, shoeSizes: _sh, sizes: _sz, sizeLinks: _sl, ...rest } = p;
                 return { ...rest, sizes: sizesArray, sizeLinks: cleanSizeLinks };
             });
+            const effectiveConfig = { ...config, ...resolvedOverrides };
+            // Strip dead blob: URLs if compression failed so live site never stores broken blob: refs
+            if (typeof effectiveConfig.coverImage === 'string' && effectiveConfig.coverImage.startsWith('blob:')) {
+                effectiveConfig.coverImage = initialConfig?.coverImage || '';
+            }
+            if (typeof effectiveConfig.logo === 'string' && effectiveConfig.logo.startsWith('blob:')) {
+                effectiveConfig.logo = initialConfig?.logo || '';
+            }
             const updatedConfig = { 
-                ...config, 
+                ...effectiveConfig, 
                 products: sanitizedProducts,
                 lastUpdated: new Date(), 
                 isDraft: finalIsDraft 
@@ -288,7 +316,10 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
 
     return (
         <>
-        <div className="fixed inset-0 z-[5000] bg-black flex flex-col md:flex-row font-sans w-full h-[100dvh] sm:h-screen overscroll-none touch-none select-none" style={{ '--builder-primary': activeTheme?.primary || '#E5B842' }}>
+        <div
+            className={`fixed inset-0 z-[5000] bg-black flex flex-col md:flex-row font-sans w-full overscroll-none ${viewportBounds ? 'h-full' : 'h-[100dvh] sm:h-screen'}`}
+            style={getViewportOverlayStyle(viewportBounds, { '--builder-primary': activeTheme?.primary || '#E5B842' })}
+        >
             
             {/* MOBILE TOP BAR (With Back Button and Tabs, visible on small screens) */}
             <div className="md:hidden flex items-center border-b border-white/10 shrink-0 bg-[#09090b] z-30 shadow-lg px-2"
@@ -317,8 +348,8 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 </div>
             </div>
 
-            {/* ACTION BAR (Fixed at bottom for both PC and Mobile) */}
-            <div className="fixed bottom-0 left-0 w-full p-4 z-[4000] flex gap-3 shadow-[0_-20px_40px_rgba(0,0,0,0.9)] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+            {/* ACTION BAR (Fixed at bottom for PC, hides on mobile while typing so keyboard never overlaps) */}
+            <div className={`fixed bottom-0 left-0 w-full p-4 z-[4000] gap-3 shadow-[0_-20px_40px_rgba(0,0,0,0.9)] pb-[calc(1rem+env(safe-area-inset-bottom))] ${viewportBounds?.isKeyboardOpen ? 'hidden md:flex' : 'flex'}`}
                  style={{
                      background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(5,5,5,0.98) 100%)',
                      backdropFilter: 'blur(30px) saturate(180%)',
@@ -371,7 +402,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto overscroll-contain p-6 pb-40 custom-scrollbar space-y-8 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+                <div className={`flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 ${viewportBounds?.isKeyboardOpen ? 'pb-12' : 'pb-40'} custom-scrollbar space-y-8 touch-pan-y`} style={{ WebkitOverflowScrolling: 'touch' }}>
                     
                     {/* AI Generator */}
                     <div className="bg-[var(--builder-primary)]/10 border border-[var(--builder-primary)]/30 p-5 rounded-2xl relative overflow-hidden">
@@ -388,7 +419,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             onChange={(e) => setAiPrompt(e.target.value)}
                             placeholder="e.g. A premium fitness gym in Athens, Greece"
                             rows="2"
-                            className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md resize-none mb-3"
+                            className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md resize-none mb-3"
                         />
                         <button 
                             onClick={handleAIGenerate}
@@ -507,7 +538,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 value={config.businessName || ''}
                                 onChange={(e) => updateConfig('businessName', e.target.value)}
                                 placeholder="e.g. Acme Corp"
-                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
+                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                             />
                         </div>
                         <div>
@@ -517,7 +548,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 value={config.slogan || ''}
                                 onChange={(e) => updateConfig('slogan', e.target.value)}
                                 placeholder="e.g. Building the future."
-                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
+                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                             />
                         </div>
                         <div>
@@ -527,15 +558,15 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 onChange={(e) => updateConfig('description', e.target.value)}
                                 placeholder="e.g. We provide premium services..."
                                 rows="3"
-                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md resize-none"
+                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md resize-none"
                             />
                         </div>
                         <div className="pt-2 border-t border-white/5">
                             <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 block">{t('wb_navLinks', 'Navigation Links')}</label>
                             <div className="flex gap-2">
-                                <input type="text" value={config.navLink1 || ''} onChange={(e) => updateConfig('navLink1', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Link 1" />
-                                <input type="text" value={config.navLink2 || ''} onChange={(e) => updateConfig('navLink2', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Link 2" />
-                                <input type="text" value={config.navLink3 || ''} onChange={(e) => updateConfig('navLink3', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Link 3" />
+                                <input type="text" value={config.navLink1 || ''} onChange={(e) => updateConfig('navLink1', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Link 1" />
+                                <input type="text" value={config.navLink2 || ''} onChange={(e) => updateConfig('navLink2', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Link 2" />
+                                <input type="text" value={config.navLink3 || ''} onChange={(e) => updateConfig('navLink3', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Link 3" />
                             </div>
                         </div>
                         <div>
@@ -552,7 +583,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 type="text" 
                                 value={config.featuresTitle || ''}
                                 onChange={(e) => updateConfig('featuresTitle', e.target.value)}
-                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md mb-3"
+                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md mb-3"
                                 placeholder="Section Title (e.g. Why Choose Us)"
                             />
                             <div className="space-y-3">
@@ -576,7 +607,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                 updated[idx].title = e.target.value;
                                                 updateConfig('features', updated);
                                             }}
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)] transition-colors" 
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-colors" 
                                             placeholder={t('wb_ph_title', 'Title')} 
                                         />
                                         <textarea 
@@ -587,7 +618,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                 updateConfig('features', updated);
                                             }}
                                             rows="2"
-                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)] transition-colors resize-none" 
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-colors resize-none" 
                                             placeholder={t('wb_ph_description', 'Description')} 
                                         />
                                         <div className="flex items-center justify-between mt-1">
@@ -615,7 +646,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                     updated[idx].linkText = e.target.value;
                                                     updateConfig('features', updated);
                                                 }}
-                                                className="w-1/3 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)] transition-colors" 
+                                                className="w-1/3 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-colors" 
                                                 placeholder="Btn Text" 
                                             />
                                             <input 
@@ -626,7 +657,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                     updated[idx].link = e.target.value;
                                                     updateConfig('features', updated);
                                                 }}
-                                                className="w-2/3 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)] transition-colors" 
+                                                className="w-2/3 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-colors"  
                                                 placeholder="Btn URL (https://...)" 
                                             />
                                         </div>
@@ -645,7 +676,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 value={config.aboutText || ''}
                                 onChange={(e) => updateConfig('aboutText', e.target.value)}
                                 rows="3"
-                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md resize-none"
+                                className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md resize-none"
                             />
                         </div>
                     </div>
@@ -677,7 +708,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                     value={config.logo || ''}
                                     onChange={(e) => updateConfig('logo', e.target.value)}
                                     placeholder="https:// or Base64"
-                                    className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
+                                    className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                                 />
                             )}
                         </div>
@@ -705,7 +736,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                     value={config.coverImage || ''}
                                     onChange={(e) => updateConfig('coverImage', e.target.value)}
                                     placeholder="https:// or Base64"
-                                    className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
+                                    className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                                 />
                             )}
                         </div>
@@ -721,7 +752,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                     type="text" 
                                     value={config.ctaText || ''}
                                     onChange={(e) => updateConfig('ctaText', e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
+                                    className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                                 />
                             </div>
                             <div className="flex-1">
@@ -730,7 +761,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                     type="text" 
                                     value={config.ctaLink || ''}
                                     onChange={(e) => updateConfig('ctaLink', e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
+                                    className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                                 />
                             </div>
                         </div>
@@ -786,7 +817,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                             next[idx] = { ...next[idx], label: e.target.value };
                                                             updateConfig('agencyStats', next);
                                                         }}
-                                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)] transition-all"
+                                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all"
                                                     />
                                                 </div>
                                                 <div className="flex-1">
@@ -799,7 +830,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                             next[idx] = { ...next[idx], val: e.target.value };
                                                             updateConfig('agencyStats', next);
                                                         }}
-                                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)] transition-all font-black"
+                                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all font-black"
                                                     />
                                                 </div>
                                             </div>
@@ -863,7 +894,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                         updateConfig('products', updated);
                                                     }}
                                                     placeholder="Product Name (e.g. Oversized Tee)"
-                                                    className="sm:flex-[2] w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-xs outline-none focus:border-[var(--builder-primary)]"
+                                                    className="sm:flex-[2] w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)]"
                                                 />
                                                 <div className="flex gap-2 items-center">
                                                     <span className="text-[var(--builder-primary)] font-black text-sm">€</span>
@@ -876,7 +907,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                             updateConfig('products', updated);
                                                         }}
                                                         placeholder="Price"
-                                                        className="sm:flex-1 w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-xs outline-none focus:border-[var(--builder-primary)]"
+                                                        className="sm:flex-1 w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)]"
                                                     />
                                                 </div>
                                             </div>
@@ -895,7 +926,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                         updateConfig('products', updated);
                                                     }}
                                                     placeholder="https://buy.stripe.com/..."
-                                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)] font-mono"
+                                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] font-mono"
                                                 />
                                             </div>
 
@@ -932,7 +963,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                         updateConfig('products', updated);
                                                     }}
                                                     placeholder="Image URL (https://...)"
-                                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)]"
+                                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)]"
                                                 />
                                             </div>
 
@@ -993,7 +1024,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                         });
                                                     }}
                                                     placeholder="S, M, L or 42, 43, 44"
-                                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)]"
+                                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)]"
                                                 />
                                             </div>
 
@@ -1016,7 +1047,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                                     updateConfig('products', updated);
                                                                 }}
                                                                 placeholder={`Link for size ${s}`}
-                                                                className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-white text-xs outline-none focus:border-[var(--builder-primary)] font-mono"
+                                                                className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] font-mono"
                                                             />
                                                         </div>
                                                     ))}
@@ -1034,7 +1065,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                         updateConfig('products', updated);
                                                     }}
                                                     placeholder="Badge (e.g. Best Seller / New Drop)"
-                                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)]"
+                                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)]"
                                                 />
                                             </div>
                                         </div>
@@ -1077,14 +1108,14 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                         type="text" 
                                         value={config.contactEmail || ''}
                                         onChange={(e) => updateConfig('contactEmail', e.target.value)}
-                                        className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" 
+                                        className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" 
                                         placeholder="Email Address" 
                                     />
                                     <input 
                                         type="text" 
                                         value={config.contactPhone || ''}
                                         onChange={(e) => updateConfig('contactPhone', e.target.value)}
-                                        className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" 
+                                        className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" 
                                         placeholder="Phone Number" 
                                     />
                                 </div>
@@ -1094,31 +1125,31 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-2">
                                         <XIcon className="w-4 h-4 text-white/50 shrink-0" />
-                                        <input type="text" value={config.socialX || ''} onChange={(e) => updateConfig('socialX', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="X (Twitter) URL" />
+                                        <input type="text" value={config.socialX || ''} onChange={(e) => updateConfig('socialX', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="X (Twitter) URL" />
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Icons.Instagram className="w-4 h-4 text-white/50 shrink-0" />
-                                        <input type="text" value={config.socialInstagram || ''} onChange={(e) => updateConfig('socialInstagram', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Instagram URL" />
+                                        <input type="text" value={config.socialInstagram || ''} onChange={(e) => updateConfig('socialInstagram', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Instagram URL" />
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Icons.Linkedin className="w-4 h-4 text-white/50 shrink-0" />
-                                        <input type="text" value={config.socialLinkedin || ''} onChange={(e) => updateConfig('socialLinkedin', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="LinkedIn URL" />
+                                        <input type="text" value={config.socialLinkedin || ''} onChange={(e) => updateConfig('socialLinkedin', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="LinkedIn URL" />
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <TiktokIcon className="w-4 h-4 text-white/50 shrink-0" />
-                                        <input type="text" value={config.socialTiktok || ''} onChange={(e) => updateConfig('socialTiktok', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="TikTok URL" />
+                                        <input type="text" value={config.socialTiktok || ''} onChange={(e) => updateConfig('socialTiktok', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="TikTok URL" />
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Icons.Youtube className="w-4 h-4 text-white/50 shrink-0" />
-                                        <input type="text" value={config.socialYoutube || ''} onChange={(e) => updateConfig('socialYoutube', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="YouTube URL" />
+                                        <input type="text" value={config.socialYoutube || ''} onChange={(e) => updateConfig('socialYoutube', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="YouTube URL" />
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Icons.Facebook className="w-4 h-4 text-white/50 shrink-0" />
-                                        <input type="text" value={config.socialFacebook || ''} onChange={(e) => updateConfig('socialFacebook', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Facebook URL" />
+                                        <input type="text" value={config.socialFacebook || ''} onChange={(e) => updateConfig('socialFacebook', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Facebook URL" />
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Icons.MessageCircle className="w-4 h-4 text-white/50 shrink-0" />
-                                        <input type="text" value={config.socialWhatsapp || ''} onChange={(e) => updateConfig('socialWhatsapp', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="WhatsApp Number/URL" />
+                                        <input type="text" value={config.socialWhatsapp || ''} onChange={(e) => updateConfig('socialWhatsapp', e.target.value)} className="flex-1 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="WhatsApp Number/URL" />
                                     </div>
                                 </div>
                             </div>
@@ -1214,8 +1245,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 {/* Workspace / Live Preview - Always full size, no phone frame */}
                 <div className="flex-1 overflow-y-auto overscroll-contain custom-scrollbar relative pb-32 w-full touch-pan-y bg-[#0c0c0e] select-none" style={{ WebkitOverflowScrolling: 'touch' }}>
                     {/* The Website Preview Container - Full width always on desktop, natural full width on mobile */}
-                    <motion.div 
-                        layout
+                    <div 
                         className={`w-full md:max-w-7xl md:mx-auto md:my-6 md:rounded-2xl md:border md:border-white/10 relative z-10 flex flex-col shadow-2xl overflow-x-hidden select-none touch-manipulation ${resolvedPalette === 'light' ? 'shadow-white/5' : ''}`}
                         style={{ 
                             fontFamily: config.font ? `"${config.font}", sans-serif` : 'Inter, sans-serif',
@@ -1234,10 +1264,18 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                     <span className="font-black tracking-tight text-base sm:text-lg drop-shadow-md truncate">{config.businessName}</span>
                                 )}
                             </div>
-                            <div className="hidden md:flex gap-6 sm:gap-8 text-sm font-bold opacity-70">
-                                {config.navLink1 !== '' && <a href="#services" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink1 ?? 'Υπηρεσίες'}</a>}
-                                {config.navLink2 !== '' && <a href="#about" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink2 ?? 'Σχετικά'}</a>}
-                                {config.navLink3 !== '' && <a href="#contact" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink3 ?? 'Επικοινωνία'}</a>}
+                            <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-75">
+                                {config.hasStore && config.products?.length > 0 && (
+                                    <a href="#shop" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity flex items-center gap-1.5 font-black uppercase text-[11px] tracking-wider" style={{ color: activeTheme.primary }}>
+                                        <Icons.ShoppingBag className="w-3.5 h-3.5" />
+                                        <span>Store</span>
+                                    </a>
+                                )}
+                                <div className="hidden md:flex gap-6 sm:gap-8">
+                                    {config.navLink1 !== '' && <a href="#services" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink1 ?? 'Υπηρεσίες'}</a>}
+                                    {config.navLink2 !== '' && <a href="#about" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink2 ?? 'Σχετικά'}</a>}
+                                    {config.navLink3 !== '' && <a href="#contact" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink3 ?? 'Επικοινωνία'}</a>}
+                                </div>
                             </div>
                         </nav>
 
@@ -1378,7 +1416,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             </div>
                         </footer>
                         </div>
-                    </motion.div>
+                    </div>
                 </div>
             </div>
         </div>

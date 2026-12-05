@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { useTranslation } from '../../translations';
 import { WebsiteBuilder } from './WebsiteBuilder';
-import { THEME_COLORS, TEMPLATE_CATALOG, getContrastInk } from './themePresets';
+import { THEME_COLORS, TEMPLATE_CATALOG } from './themePresets';
 import axios from '../../api';
 
 export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
@@ -144,22 +144,14 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
                                 boxShadow: '0 4px 30px rgba(0,0,0,0.15)',
                             }}
                         >
-                            <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center justify-between gap-2 mb-4">
                                 {(() => {
-                                    const bgPrimary = THEME_COLORS[site.palette]?.primary || (site.palette === 'gold' ? '#D4AF37' : '#1D9BF0');
                                     const tmplName = TEMPLATE_CATALOG.find(item => item.id === (site.template || 'classic'))?.name;
-                                    return (
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-xl shadow-md" style={{ backgroundColor: bgPrimary, color: getContrastInk(bgPrimary) }}>
-                                                {site.businessName?.charAt(0) || 'W'}
-                                            </div>
-                                            {tmplName && (
-                                                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)]">
-                                                    {tmplName}
-                                                </span>
-                                            )}
-                                        </div>
-                                    );
+                                    return tmplName ? (
+                                        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)] truncate">
+                                            {tmplName}
+                                        </span>
+                                    ) : <span />;
                                 })()}
                                 {site.isDraft ? (
                                     <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-3 py-1 rounded-full flex items-center gap-1 border border-[var(--app-border)] bg-[var(--app-hover)]">

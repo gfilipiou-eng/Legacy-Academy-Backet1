@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { WebsiteTemplateRenderer } from './WebsiteTemplates';
 import { THEME_COLORS, getContrastInk } from './themePresets';
+import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
 
 const XIcon = ({ className }) => (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -23,6 +24,7 @@ export const PublicWebsiteViewer = ({ config }) => {
     const [buyerEmail, setBuyerEmail] = useState('');
     const [buyerPhone, setBuyerPhone] = useState('');
     const [orderComplete, setOrderComplete] = useState(false);
+    const { viewportBounds } = useVisualViewportBounds(!!selectedProduct);
 
     if (!config) return <div className="min-h-screen bg-black flex items-center justify-center text-white">Website not found</div>;
 
@@ -113,38 +115,27 @@ export const PublicWebsiteViewer = ({ config }) => {
                 '--builder-primary': activeTheme?.primary || '#D4AF37'
             }}
         >
-            {/* Navbar */}
-            <nav className={`absolute top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 md:px-12 py-3.5 sm:py-4 flex items-center justify-between ${resolvedPalette === 'light' ? 'border-b border-black/10' : 'border-b border-white/10'}`}
-                 style={{
-                     background: resolvedPalette === 'light' 
-                         ? 'linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.85) 100%)'
-                         : 'linear-gradient(135deg, rgba(15,15,20,0.8) 0%, rgba(5,5,10,0.85) 100%)',
-                     backdropFilter: 'blur(28px) saturate(180%)',
-                     WebkitBackdropFilter: 'blur(28px) saturate(180%)',
-                     boxShadow: resolvedPalette === 'light'
-                         ? '0 4px 20px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.6)'
-                         : '0 4px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1)'
-                 }}
-            >
+            <div className="w-full md:max-w-7xl md:mx-auto flex-1 flex flex-col relative">
+            {/* Global Navbar — Identical to Live Preview */}
+            <nav className={`absolute top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 md:px-12 py-4 sm:py-5 md:py-6 flex items-center justify-between ${resolvedPalette === 'light' ? 'border-b border-black/5' : 'border-b border-white/5'}`}>
                 <div className="flex items-center gap-3 min-w-0">
-                    {config.logo && (
-                        <img src={config.logo} alt="Logo" className="h-8 sm:h-9 w-auto object-contain drop-shadow-lg shrink-0" />
-                    )}
-                    {config.businessName && (
-                        <span className="font-black tracking-tight text-base sm:text-lg drop-shadow-md truncate max-w-[200px] sm:max-w-none">{config.businessName}</span>
+                    {config.logo ? (
+                        <img src={config.logo} alt="Logo" className="h-7 sm:h-8 w-auto object-contain drop-shadow-lg shrink-0" />
+                    ) : (
+                        <span className="font-black tracking-tight text-base sm:text-lg drop-shadow-md truncate max-w-[220px] sm:max-w-none">{config.businessName}</span>
                     )}
                 </div>
-                <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-80">
+                <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-75">
                     {config.hasStore && normalizedProducts?.length > 0 && (
                         <a href="#shop" className="hover:opacity-100 transition-opacity flex items-center gap-1.5 font-black uppercase text-[11px] tracking-wider" style={{ color: activeTheme.primary }}>
                             <Icons.ShoppingBag className="w-3.5 h-3.5" />
                             <span>Store</span>
                         </a>
                     )}
-                    <div className="hidden md:flex gap-8">
-                        {config.navLink1 !== '' && <a href="#services" className="hover:opacity-100 transition-opacity">{config.navLink1 ?? 'Υπηρεσίες'}</a>}
-                        {config.navLink2 !== '' && <a href="#about" className="hover:opacity-100 transition-opacity">{config.navLink2 ?? 'Σχετικά'}</a>}
-                        {config.navLink3 !== '' && <a href="#contact" className="hover:opacity-100 transition-opacity">{config.navLink3 ?? 'Επικοινωνία'}</a>}
+                    <div className="hidden md:flex gap-6 sm:gap-8">
+                        {config.navLink1 !== '' && <a href="#services" className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink1 ?? 'Υπηρεσίες'}</a>}
+                        {config.navLink2 !== '' && <a href="#about" className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink2 ?? 'Σχετικά'}</a>}
+                        {config.navLink3 !== '' && <a href="#contact" className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink3 ?? 'Επικοινωνία'}</a>}
                     </div>
                 </div>
             </nav>
@@ -314,7 +305,10 @@ export const PublicWebsiteViewer = ({ config }) => {
             {/* Buy Modal with Size Selector and Stripe Link Integration */}
             <AnimatePresence>
                 {selectedProduct && (
-                    <div className="fixed inset-0 z-[5000] flex items-center justify-center p-3 sm:p-4">
+                    <div
+                        className="fixed inset-0 z-[5000] flex items-center justify-center p-3 sm:p-4 overflow-hidden"
+                        style={getViewportOverlayStyle(viewportBounds)}
+                    >
                         <motion.div 
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -409,7 +403,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                     value={buyerEmail}
                                                     onChange={(e) => setBuyerEmail(e.target.value)}
                                                     placeholder="john@example.com"
-                                                    className="w-full min-w-0 box-border bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-[var(--builder-primary)] text-white"
+                                                    className="w-full min-w-0 box-border bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] text-white"
                                                 />
                                             </div>
                                             <div>
@@ -419,7 +413,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                     value={buyerPhone}
                                                     onChange={(e) => setBuyerPhone(e.target.value)}
                                                     placeholder="+30 69..."
-                                                    className="w-full min-w-0 box-border bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-[var(--builder-primary)] text-white"
+                                                    className="w-full min-w-0 box-border bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] text-white"
                                                 />
                                             </div>
                                             <button 
@@ -481,6 +475,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                     />
                 </div>
             )}
+            </div>
         </div>
     );
 };
