@@ -3224,6 +3224,57 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
 });
 
 
+// Shared visualViewport hook so full-screen modals & sheets stay strictly above mobile keyboards
+const useVisualViewportBounds = (isActive = true) => {
+    const [viewportBounds, setViewportBounds] = useState(null);
+    const frameRef = useRef(null);
+
+    const syncViewport = useCallback(() => {
+        const vp = window.visualViewport;
+        if (!vp) return;
+        if (frameRef.current) cancelAnimationFrame(frameRef.current);
+        frameRef.current = requestAnimationFrame(() => {
+            setViewportBounds({
+                top: vp.offsetTop,
+                height: vp.height,
+                isKeyboardOpen: (window.innerHeight - vp.height) > 120
+            });
+        });
+    }, []);
+
+    const resyncViewportSoon = useCallback(() => {
+        syncViewport();
+        [60, 160, 320, 520].forEach((delay) => setTimeout(syncViewport, delay));
+    }, [syncViewport]);
+
+    useEffect(() => {
+        if (!isActive) {
+            setViewportBounds(null);
+            return undefined;
+        }
+        const vp = window.visualViewport;
+        if (vp) {
+            syncViewport();
+            vp.addEventListener('resize', syncViewport);
+            vp.addEventListener('scroll', syncViewport);
+        }
+        window.addEventListener('resize', syncViewport);
+        return () => {
+            if (frameRef.current) cancelAnimationFrame(frameRef.current);
+            if (vp) {
+                vp.removeEventListener('resize', syncViewport);
+                vp.removeEventListener('scroll', syncViewport);
+            }
+            window.removeEventListener('resize', syncViewport);
+        };
+    }, [isActive, syncViewport]);
+
+    return { viewportBounds, resyncViewportSoon };
+};
+
+// Format ALL-CAPS locale labels (e.g. 'ΑΚΥΡΩΣΗ') to clean sentence case ('Ακύρωση')
+const formatCancelLabel = (label) => (label && label === label.toUpperCase() ? label.charAt(0) + label.slice(1).toLowerCase() : label);
+
 // ── E2EE CHAT UTILS (EU CHAT CONTROL PREVENTION) ──
 const cryptoSharedKey = (idA, idB) => {
     if (!idA || !idB) return 'default-secret';
@@ -3258,6 +3309,7 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
     const { t, lang } = useTranslation(user);
     const [activeChat, setActiveChat] = useState(null);
     const [mountClickLock, setMountClickLock] = useState(true);
+    const { viewportBounds, resyncViewportSoon } = useVisualViewportBounds(isOpen);
 
     // Prevent ghost-clicks/tap-through when Whispers opens
     useEffect(() => {
@@ -3612,7 +3664,10 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
 
     if (!isOpen) return null;
     return (
-        <div className="fixed inset-0 z-[2200] flex items-center justify-center p-0 sm:p-4 animate-fade-in">
+        <div
+            className="fixed inset-0 z-[2200] flex items-center justify-center p-0 sm:p-4 animate-fade-in overflow-hidden"
+            style={viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : undefined}
+        >
             <div className="absolute inset-0 bg-black/60 md:backdrop-blur-md" onClick={onClose} />
             <div className="relative w-full max-w-5xl h-full sm:h-[85vh] bg-[var(--app-bg)] text-[var(--app-text)] border-0 sm:border border-[var(--app-border)] sm:rounded-2xl flex overflow-hidden shadow-2xl">
                 {/* Live Cyber Background */}
@@ -3715,7 +3770,7 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                 </div>
                                 <button onClick={() => { onClose(); }} aria-label="Close whispers" className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] active:scale-95 rounded-full transition-all cursor-pointer touch-manipulation shrink-0"><Icons.X className="w-6 h-6" /></button>
                             </div>
-                            <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+                            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4 custom-scrollbar">
                                 <>
                                     {(messages[activeChat._id] || []).map((m, i) => {
                                         const audioVal = m.audio || m.audioUrl || "";
@@ -3743,10 +3798,6 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                         return (
                                             <div 
                                                 key={m._id || i}
-                                                initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                                                animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                exit={{ opacity: 0, scale: 0.9, filter: 'blur(8px)', x: isOwn ? 20 : -20, transition: { duration: 0.4, ease: "easeInOut" } }}
-                                                layout
                                                 className={`flex ${isOwn ? 'justify-end' : 'justify-start'} group/msg items-end gap-2`}
                                             >
                                                 {!isOwn && (
@@ -3838,19 +3889,25 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                 </div>
                             )}
 
-                            <div className="w-full min-w-0 p-3 pb-[90px] sm:pb-3 bg-transparent border-t border-[var(--app-border)] flex flex-col gap-2 z-[100] relative backdrop-blur-md">
+                            <div className={`w-full min-w-0 shrink-0 px-3 pt-2.5 sm:pb-3 bg-[var(--app-bg)]/95 border-t border-[var(--app-border)] flex flex-col gap-2 z-[100] relative backdrop-blur-md ${viewportBounds?.isKeyboardOpen ? 'pb-2' : 'pb-[max(12px,env(safe-area-inset-bottom,12px))]'}`}>
                                 {activeChat?.isPrivate && !user?.following?.some(id => isSameId(id, activeChat._id)) ? (
                                     <div className="w-full py-4 text-center text-xs font-bold text-[var(--app-secondary)] uppercase tracking-widest bg-[var(--app-hover,rgba(255,255,255,0.05))] rounded-2xl border border-[var(--app-border)]">
                                         {t('MUST_FOLLOW_PRIVATE_MESSAGE', 'YOU MUST FOLLOW THIS PRIVATE AGENT TO SEND MESSAGES')}
                                     </div>
                                 ) : (
-                                    <div className="w-full relative grid grid-cols-[minmax(0,1fr)_auto] items-center bg-[var(--app-hover,rgba(0,0,0,0.4))] backdrop-blur-2xl border border-[var(--app-border)] rounded-[24px] pl-4 pr-3 py-1.5 transition-all duration-300 group overflow-hidden gap-2">
+                                    <div className="w-full relative grid grid-cols-[minmax(0,1fr)_auto] items-center bg-[var(--app-hover,rgba(0,0,0,0.4))] backdrop-blur-2xl border border-[var(--app-border)] focus-within:border-[var(--gold-primary)] rounded-[24px] pl-4 pr-3 py-1 transition-all duration-200 group overflow-hidden gap-2">
                                         <div className="min-w-0 w-full overflow-hidden">
                                             <input
                                                 id="chat-input"
                                                 name="chat-message"
                                                 type="text"
+                                                enterKeyHint="send"
                                                 value={inputText}
+                                                onFocus={() => {
+                                                    resyncViewportSoon();
+                                                    setTimeout(() => scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 140);
+                                                    setTimeout(() => scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 320);
+                                                }}
                                                 onChange={(e) => {
                                                     let val = e.target.value;
                                                     if (isPhonetic) {
@@ -3862,10 +3919,15 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                                     }
                                                     setInputText(val);
                                                 }}
-                                                onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                                                placeholder={isRecording ? t('RECORDING') : "Send a message..."}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                                        e.preventDefault();
+                                                        handleSend();
+                                                    }
+                                                }}
+                                                placeholder={isRecording ? t('RECORDING') : t('SEND_MESSAGE_PH', 'Send a message...')}
                                                 style={{ fontSize: '16px' }}
-                                                className={`w-full min-w-0 bg-transparent py-2.5 text-base text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] font-medium overflow-hidden text-ellipsis ${isRecording ? 'text-red-400' : ''}`}
+                                                className={`w-full min-w-0 bg-transparent py-2 text-base text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] font-medium ${isRecording ? 'text-red-400' : ''}`}
                                             />
                                         </div>
                                         <div className="flex items-center gap-2 justify-end">
@@ -8236,44 +8298,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
     const [audioBlob, setAudioBlob] = useState(null);
     const [isRecording, setIsRecording] = useState(false);
     const mediaRecorderRef = useRef(null);
-    const [viewportBounds, setViewportBounds] = useState(null);
-    const viewportFrameRef = useRef(null);
-
-    const syncViewport = useCallback(() => {
-        const vp = window.visualViewport;
-        if (!vp) return;
-        if (viewportFrameRef.current) cancelAnimationFrame(viewportFrameRef.current);
-        viewportFrameRef.current = requestAnimationFrame(() => {
-            setViewportBounds({ top: vp.offsetTop, height: vp.height });
-        });
-    }, []);
-
-    const resyncViewportSoon = useCallback(() => {
-        syncViewport();
-        [80, 180, 320, 520].forEach((delay) => setTimeout(syncViewport, delay));
-    }, [syncViewport]);
-
-    useEffect(() => {
-        if (!isOpen) {
-            setViewportBounds(null);
-            return undefined;
-        }
-        const vp = window.visualViewport;
-        if (vp) {
-            syncViewport();
-            vp.addEventListener('resize', syncViewport);
-            vp.addEventListener('scroll', syncViewport);
-        }
-        window.addEventListener('resize', syncViewport);
-        return () => {
-            if (viewportFrameRef.current) cancelAnimationFrame(viewportFrameRef.current);
-            if (vp) {
-                vp.removeEventListener('resize', syncViewport);
-                vp.removeEventListener('scroll', syncViewport);
-            }
-            window.removeEventListener('resize', syncViewport);
-        };
-    }, [isOpen, syncViewport]);
+    const { viewportBounds, resyncViewportSoon } = useVisualViewportBounds(isOpen);
 
     if (!isOpen) return null;
 
@@ -8366,14 +8391,16 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[3200] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden"
+            className="fixed inset-0 z-[3200] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden animate-fade-in"
             style={viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : undefined}
         >
-            <div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/75 backdrop-blur-xl" onClick={onClose} />
+            <div className="absolute inset-0 bg-black/80 backdrop-blur-xl" onClick={onClose} />
             <div 
-                initial={{ scale: 0.96, y: 80 }} 
-                animate={{ scale: 1, y: 0 }} 
-                className="relative w-full max-w-full sm:max-w-[540px] bg-[#0a0a0a] border-t sm:border border-white/[0.1] shadow-2xl px-4 pt-3.5 pb-[max(12px,env(safe-area-inset-bottom,12px))] sm:p-6 rounded-t-[24px] sm:rounded-[24px] flex flex-col max-h-[96%] sm:max-h-[85vh] overflow-hidden box-border"
+                className={`relative w-full max-w-full sm:max-w-[560px] bg-[#0d0d0f] border-t sm:border border-white/[0.12] shadow-2xl px-4 pt-3 sm:p-6 rounded-t-[26px] sm:rounded-[26px] flex flex-col overflow-hidden box-border transition-[height] duration-150 ${
+                    viewportBounds?.isKeyboardOpen
+                        ? 'h-full pb-2.5 sm:h-auto sm:max-h-[88vh]'
+                        : 'h-[90%] pb-[max(14px,env(safe-area-inset-bottom,14px))] sm:h-auto sm:min-h-[360px] sm:max-h-[85vh]'
+                }`}
                 data-dark-surface="true"
                 style={{
                     '--app-bg': '#000000',
@@ -8387,49 +8414,52 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                 }}
             >
                 {/* Mobile Drag Indicator */}
-                <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden shrink-0" />
+                <div className="w-10 h-1 bg-white/25 rounded-full mx-auto mb-2.5 sm:hidden shrink-0" />
 
-                {/* Threads Header */}
-                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/[0.08] mb-3 gap-2">
-                    <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer py-1 px-1 shrink-0 touch-manipulation">
-                        {t('CANCEL')}
-                    </button>
-                    <h2 className="text-[15.5px] font-bold text-white tracking-tight text-center truncate px-1">{t('UPLOAD_TITLE', 'New post')}</h2>
-                    <button 
-                        type="button"
-                        disabled={isSubmitting || (!desc.trim() && !preview)} 
-                        onClick={handleSubmit} 
-                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-semibold text-[13px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation"
-                    >
-                        {isSubmitting ? '...' : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
-                    </button>
-                    <div className="hidden sm:block w-14" />
+                {/* Threads Header — Centered title & balanced controls */}
+                <div className="flex-none grid grid-cols-[1fr_auto_1fr] items-center pb-3 border-b border-white/[0.08] mb-3.5 gap-2">
+                    <div className="flex justify-start">
+                        <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/75 hover:text-white transition-colors duration-150 cursor-pointer py-1.5 px-2 -ml-2 rounded-lg hover:bg-white/[0.06] shrink-0 touch-manipulation">
+                            {formatCancelLabel(t('CANCEL', 'Cancel'))}
+                        </button>
+                    </div>
+                    <h2 className="text-[16px] font-bold text-white tracking-tight text-center truncate px-1">{t('UPLOAD_TITLE', 'New post')}</h2>
+                    <div className="flex justify-end">
+                        <button 
+                            type="button"
+                            disabled={isSubmitting || (!desc.trim() && !preview)} 
+                            onClick={handleSubmit} 
+                            className="sm:hidden px-4 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-bold text-[13.5px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-sm"
+                        >
+                            {isSubmitting ? '...' : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
+                        </button>
+                    </div>
                 </div>
 
-                {/* Threads Composer Body — Zero horizontal scroll */}
-                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar pb-2 flex flex-col gap-3 w-full box-border">
-                    <div className="flex gap-3 w-full max-w-full min-w-0">
+                {/* Threads Composer Body — Spacious on mobile, zero horizontal scroll */}
+                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar pb-3 flex flex-col gap-3 w-full box-border">
+                    <div className="flex-1 flex gap-3.5 w-full max-w-full min-w-0">
                         {/* Left Avatar + Thread Line */}
                         <div className="shrink-0 flex flex-col items-center pt-0.5">
-                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-white/15 bg-neutral-900">
+                            <div className="w-10 h-10 rounded-full overflow-hidden border border-white/15 bg-neutral-900 shadow-sm">
                                 <ProfileAvatar user={user} />
                             </div>
-                            <div className="w-[1.5px] flex-1 min-h-[28px] bg-white/[0.12] rounded-full my-2" />
-                            <div className="w-5 h-5 rounded-full overflow-hidden opacity-35 bg-neutral-900">
+                            <div className="w-[2px] flex-1 min-h-[48px] bg-white/[0.14] rounded-full my-2.5" />
+                            <div className="w-5 h-5 rounded-full overflow-hidden opacity-40 bg-neutral-900">
                                 <ProfileAvatar user={user} />
                             </div>
                         </div>
 
                         {/* Right Composer Column */}
                         <div className="flex-1 min-w-0 w-full flex flex-col">
-                            <div className="flex items-center justify-between gap-2 mb-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2 mb-1.5 min-w-0">
                                 <div className="flex items-center gap-1.5 min-w-0">
                                     <span className="text-[15px] font-semibold text-white truncate min-w-0">{user?.username}</span>
                                     {isStory && (
                                         <span className="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-semibold shrink-0">{t('ADD_STORY', 'Storyline')}</span>
                                     )}
                                 </div>
-                                <span className={`text-[11px] font-medium tabular-nums shrink-0 ${desc.length > 260 ? 'text-amber-400' : 'text-white/35'}`}>{desc.length}/300</span>
+                                <span className={`text-[11px] font-medium tabular-nums shrink-0 ${desc.length > 260 ? 'text-amber-400' : 'text-white/40'}`}>{desc.length}/300</span>
                             </div>
 
                             <textarea
@@ -8442,11 +8472,11 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                                 onChange={(e) => {
                                     setDesc(e.target.value);
                                     e.target.style.height = 'auto';
-                                    e.target.style.height = `${Math.min(e.target.scrollHeight, 180)}px`;
+                                    e.target.style.height = `${Math.min(Math.max(e.target.scrollHeight, 130), 260)}px`;
                                 }}
                                 maxLength={300}
                                 placeholder={t('DECRYPT_PH') || t('WHATS_NEW') || "What's new?"}
-                                className="w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15px] text-white outline-none min-h-[88px] max-h-[180px] overflow-y-auto resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap touch-manipulation"
+                                className={`w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15.5px] text-white outline-none max-h-[260px] overflow-y-auto resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.5] break-words whitespace-pre-wrap touch-manipulation ${preview ? 'min-h-[84px]' : 'flex-1 min-h-[160px] sm:min-h-[120px]'}`}
                             />
 
                             {preview && (
@@ -8500,34 +8530,36 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                 </div>
 
                 {/* Sticky Keyboard-Aware Toolbar (Mobile) */}
-                <div className="sm:hidden flex-none flex items-center justify-between gap-2 pt-2.5 pb-0.5 border-t border-white/[0.08] mt-1">
-                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                        <button
-                            type="button"
-                            onClick={() => fileRef.current.click()}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] active:bg-white/[0.15] border border-white/[0.1] text-white text-[12.5px] font-medium transition-colors cursor-pointer shrink-0 touch-manipulation"
-                        >
-                            <Icons.Image className="w-4 h-4" />
-                            <span>{t('ADD_MEDIA', 'Media')}</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setIsStory(prev => !prev)}
-                            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-[12.5px] font-medium transition-colors cursor-pointer shrink-0 touch-manipulation ${isStory ? 'bg-white text-black border-white' : 'bg-white/[0.08] border-white/[0.1] text-white/75'}`}
-                        >
-                            <Icons.Sparkles className="w-3.5 h-3.5" />
-                            <span>{t('ADD_STORY', 'Storyline')}</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setIs18Plus(prev => !prev)}
-                            className={`inline-flex items-center px-2.5 py-1.5 rounded-full border text-[12px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.08] border-white/[0.1] text-white/65'}`}
-                        >
-                            18+
-                        </button>
+                <div className="sm:hidden flex-none flex flex-col gap-2 pt-2.5 pb-0.5 border-t border-white/[0.08] mt-1">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                            <button
+                                type="button"
+                                onClick={() => fileRef.current.click()}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.08] active:bg-white/[0.16] border border-white/[0.1] text-white text-[13px] font-medium transition-colors cursor-pointer shrink-0 touch-manipulation"
+                            >
+                                <Icons.Image className="w-4 h-4" />
+                                <span>{t('ADD_MEDIA', 'Media')}</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIsStory(prev => !prev)}
+                                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-[13px] font-medium transition-colors cursor-pointer shrink-0 touch-manipulation ${isStory ? 'bg-white text-black border-white' : 'bg-white/[0.08] border-white/[0.1] text-white/80'}`}
+                            >
+                                <Icons.Sparkles className="w-3.5 h-3.5" />
+                                <span>{t('ADD_STORY', 'Storyline')}</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIs18Plus(prev => !prev)}
+                                className={`inline-flex items-center px-3 py-2 rounded-full border text-[12.5px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.08] border-white/[0.1] text-white/70'}`}
+                            >
+                                18+
+                            </button>
+                        </div>
                     </div>
-                    <span className="text-[11px] text-white/40 truncate max-w-[110px] text-right shrink-0">
-                        {isStory ? t('STORY_DURATION', '15s') : t('PUBLIC_THREAD', 'Anyone can reply')}
+                    <span className="text-[11.5px] text-white/45 px-0.5">
+                        {isStory ? t('STORY_DURATION', 'Up to 15 Seconds') : t('PUBLIC_THREAD', 'Anyone can reply')}
                     </span>
                 </div>
 
@@ -8562,6 +8594,7 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
     const [saving, setSaving] = useState(false);
     const fileRef = useRef(null);
     const [audioName, setAudioName] = useState('');
+    const { viewportBounds, resyncViewportSoon } = useVisualViewportBounds(isOpen);
 
     useEffect(() => {
         if (post) {
@@ -8644,12 +8677,17 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-[3200] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden">
-            <div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/75 backdrop-blur-xl" onClick={onClose} />
+        <div
+            className="fixed inset-0 z-[3200] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden animate-fade-in"
+            style={viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : undefined}
+        >
+            <div className="absolute inset-0 bg-black/80 backdrop-blur-xl" onClick={onClose} />
             <div 
-                initial={{ scale: 0.96, y: 80 }} 
-                animate={{ scale: 1, y: 0 }} 
-                className="relative w-full max-w-full sm:max-w-[540px] bg-[#0a0a0a] border-t sm:border border-white/[0.1] shadow-2xl px-4 pt-3.5 pb-[max(12px,env(safe-area-inset-bottom,12px))] sm:p-6 rounded-t-[24px] sm:rounded-[24px] flex flex-col max-h-[92dvh] sm:max-h-[85vh] overflow-hidden box-border"
+                className={`relative w-full max-w-full sm:max-w-[560px] bg-[#0d0d0f] border-t sm:border border-white/[0.12] shadow-2xl px-4 pt-3 sm:p-6 rounded-t-[26px] sm:rounded-[26px] flex flex-col overflow-hidden box-border transition-[height] duration-150 ${
+                    viewportBounds?.isKeyboardOpen
+                        ? 'h-full pb-2.5 sm:h-auto sm:max-h-[88vh]'
+                        : 'h-[88%] pb-[max(14px,env(safe-area-inset-bottom,14px))] sm:h-auto sm:min-h-[340px] sm:max-h-[85vh]'
+                }`}
                 data-dark-surface="true"
                 style={{
                     '--app-bg': '#000000',
@@ -8665,33 +8703,37 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                 {/* Mobile Drag Indicator */}
                 <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden shrink-0" />
 
-                {/* Header */}
-                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/[0.08] mb-3 gap-2">
-                    <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer py-1 px-1 shrink-0 touch-manipulation">
-                        {t('CANCEL')}
-                    </button>
-                    <h2 className="text-[15.5px] font-bold text-white tracking-tight text-center truncate px-1">{t('EDIT_POST', 'Edit post')}</h2>
-                    <button 
-                        type="button"
-                        disabled={saving} 
-                        onClick={handleSave} 
-                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-40 text-black font-semibold text-[13px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation"
-                    >
-                        {saving ? '...' : t('SAVE', 'Save')}
-                    </button>
-                    <button type="button" onClick={onClose} className="hidden sm:flex p-1.5 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white transition-colors duration-150 cursor-pointer">
-                        <Icons.X className="w-5 h-5" />
-                    </button>
+                {/* Threads Header */}
+                <div className="flex-none grid grid-cols-[1fr_auto_1fr] items-center pb-3 border-b border-white/[0.08] mb-3.5 gap-2">
+                    <div className="flex justify-start">
+                        <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/75 hover:text-white transition-colors duration-150 cursor-pointer py-1.5 px-2 -ml-2 rounded-lg hover:bg-white/[0.06] shrink-0 touch-manipulation">
+                            {formatCancelLabel(t('CANCEL', 'Cancel'))}
+                        </button>
+                    </div>
+                    <h2 className="text-[16px] font-bold text-white tracking-tight text-center truncate px-1">{t('EDIT_POST', 'Edit post')}</h2>
+                    <div className="flex justify-end">
+                        <button 
+                            type="button"
+                            disabled={saving} 
+                            onClick={handleSave} 
+                            className="sm:hidden px-4 py-1.5 bg-white hover:opacity-90 disabled:opacity-40 text-black font-bold text-[13.5px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-sm"
+                        >
+                            {saving ? '...' : t('SAVE', 'Save')}
+                        </button>
+                        <button type="button" onClick={onClose} className="hidden sm:flex p-1.5 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white transition-colors duration-150 cursor-pointer">
+                            <Icons.X className="w-5 h-5" />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Threads Edit Body */}
-                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar pb-2 flex flex-col gap-3 w-full box-border">
-                    <div className="flex gap-3 w-full max-w-full min-w-0">
+                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar pb-3 flex flex-col gap-3 w-full box-border">
+                    <div className="flex-1 flex gap-3.5 w-full max-w-full min-w-0">
                         <div className="shrink-0 flex flex-col items-center pt-0.5">
-                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-white/15 bg-neutral-900">
+                            <div className="w-10 h-10 rounded-full overflow-hidden border border-white/15 bg-neutral-900">
                                 <ProfileAvatar user={user} />
                             </div>
-                            <div className="w-[1.5px] flex-1 min-h-[24px] bg-white/[0.12] rounded-full my-2" />
+                            <div className="w-[2px] flex-1 min-h-[40px] bg-white/[0.14] rounded-full my-2.5" />
                         </div>
 
                         <div className="flex-1 min-w-0 w-full flex flex-col">
@@ -8703,14 +8745,18 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                             <textarea
                                 autoFocus
                                 value={desc}
+                                onFocus={(e) => {
+                                    resyncViewportSoon();
+                                    setTimeout(() => e.target?.scrollIntoView({ block: 'nearest' }), 140);
+                                }}
                                 onChange={e => {
                                     setDesc(e.target.value);
                                     e.target.style.height = 'auto';
-                                    e.target.style.height = `${Math.min(e.target.scrollHeight, 180)}px`;
+                                    e.target.style.height = `${Math.min(Math.max(e.target.scrollHeight, 130), 260)}px`;
                                 }}
                                 maxLength={300}
                                 placeholder={t('DECRYPT_PH') || t('WHATS_NEW') || "What's new?"}
-                                className="w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15px] text-white outline-none min-h-[88px] max-h-[180px] overflow-y-auto resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap touch-manipulation"
+                                className={`w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15.5px] text-white outline-none max-h-[260px] overflow-y-auto resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.5] break-words whitespace-pre-wrap touch-manipulation ${preview ? 'min-h-[84px]' : 'flex-1 min-h-[160px] sm:min-h-[120px]'}`}
                             />
 
                             {preview ? (
