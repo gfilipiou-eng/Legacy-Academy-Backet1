@@ -47,10 +47,19 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     const autoSaveTimerRef = useRef(null);
     const pendingExplicitActionRef = useRef(false);
     const configRef = useRef(null);
+    const saveSeqRef = useRef(0);
+    const saveChainRef = useRef(Promise.resolve());
+    const isInitialMountRef = useRef(true);
+
+    const targetSiteIndex = websiteIndex !== undefined && websiteIndex !== null ? websiteIndex : (websitesArray?.length || 0);
+    const getLiveSiteUrl = (withCacheBust = false) => {
+        const base = `${window.location.origin}/?site=${encodeURIComponent(user?.username || '')}&index=${targetSiteIndex}`;
+        return withCacheBust ? `${base}&v=${Date.now()}` : base;
+    };
 
     const handleCopyUrl = (e) => {
-        if(e) e.preventDefault();
-        const url = `${window.location.origin}/?site=${user?.username}&index=${websiteIndex !== undefined ? websiteIndex : (websitesArray?.length || 0)}`;
+        if (e) e.preventDefault();
+        const url = getLiveSiteUrl(false);
         try {
             navigator.clipboard.writeText(url);
         } catch (err) {
@@ -189,119 +198,141 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
         pendingImagesRef.current[key] = compressionPromise;
     };
 
-    const handlePublish = async (isDraftParam, quiet = false) => {
-        if (!user?._id && !user?.userId) return;
-        if (!quiet && saving) return;
+    const handlePublish = (isDraftParam, quiet = false) => {
+        if (!user?._id && !user?.userId && !user?.id) return Promise.resolve();
+        if (!quiet && saving) return Promise.resolve();
 
         if (autoSaveTimerRef.current) {
             clearTimeout(autoSaveTimerRef.current);
             autoSaveTimerRef.current = null;
         }
+
+        const mySeq = ++saveSeqRef.current;
+
         if (!quiet) {
             setSaving(true);
             setPublishError('');
             pendingExplicitActionRef.current = true;
         }
-        try {
-            const latestConfig = configRef.current || config;
 
-            // Ensure any in-flight image compression finishes before persisting (never save ephemeral blob: URLs)
-            const resolvedOverrides = {};
-            const pendingKeys = Object.keys(pendingImagesRef.current);
-            if (pendingKeys.length > 0) {
-                for (const key of pendingKeys) {
-                    const dataUrl = await pendingImagesRef.current[key];
-                    if (dataUrl && !String(dataUrl).startsWith('blob:')) {
-                        resolvedOverrides[key] = dataUrl;
-                    }
-                }
-            }
+        const runSave = async () => {
+            // If a newer save was triggered while this quiet auto-save was queued, skip this stale write
+            if (quiet && mySeq !== saveSeqRef.current) return;
 
-            // Use passed isDraftParam, or fallback to current config.isDraft, or default to false (live)
-            const currentIsDraft = latestConfig.isDraft !== undefined ? latestConfig.isDraft : false;
-            const finalIsDraft = isDraftParam !== undefined ? isDraftParam : currentIsDraft;
-            
-            const newWebsites = [...(websitesArray || [])];
-            // Sanitize products: clean up old clothingSizes/shoeSizes and keep only sizes array + valid sizeLinks
-            const sanitizedProducts = (latestConfig.products || []).map(p => {
-                const sizesArray = Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [];
-                const cleanSizeLinks = {};
-                sizesArray.forEach(sz => {
-                    if (p.sizeLinks && (sz in p.sizeLinks)) cleanSizeLinks[sz] = p.sizeLinks[sz];
-                });
-                const { clothingSizes: _c, shoeSizes: _sh, sizes: _sz, sizeLinks: _sl, ...rest } = p;
-                return { ...rest, sizes: sizesArray, sizeLinks: cleanSizeLinks };
-            });
-            const effectiveConfig = { ...latestConfig, ...resolvedOverrides };
-            // Strip dead blob: URLs if compression failed so live site never stores broken blob: refs
-            if (typeof effectiveConfig.coverImage === 'string' && effectiveConfig.coverImage.startsWith('blob:')) {
-                effectiveConfig.coverImage = initialConfig?.coverImage || '';
-            }
-            if (typeof effectiveConfig.logo === 'string' && effectiveConfig.logo.startsWith('blob:')) {
-                effectiveConfig.logo = initialConfig?.logo || '';
-            }
-            const updatedConfig = { 
-                ...effectiveConfig, 
-                products: sanitizedProducts,
-                lastUpdated: new Date().toISOString(), 
-                isDraft: finalIsDraft 
-            };
-            
-            if (websiteIndex !== undefined && websiteIndex !== null && websiteIndex < newWebsites.length) {
-                newWebsites[websiteIndex] = updatedConfig;
-            } else {
-                newWebsites.push(updatedConfig);
-            }
-
-            const payload = { settings: { businessWebsites: newWebsites } };
-            const res = await axios.put('/users/settings', payload, { timeout: 45000 });
-            
-            // Update local config to remember the draft status so auto-save doesn't overwrite it
-            setConfig(prev => ({ ...prev, ...resolvedOverrides, lastUpdated: updatedConfig.lastUpdated, isDraft: finalIsDraft, products: sanitizedProducts }));
-            
-            // Clear any cached public profile snapshots so live site loads latest changes immediately
             try {
-                Object.keys(window.sessionStorage).forEach((k) => {
-                    if (k.startsWith('public-profile-cache-v3:')) {
-                        window.sessionStorage.removeItem(k);
-                    }
-                });
-            } catch (_) {}
+                const latestConfig = configRef.current || config;
 
-            if (onUpdateUser) {
-                const authoritativeUser = res?.data?._id ? res.data : {
-                    ...user,
-                    settings: {
-                        ...(user.settings || {}),
-                        businessWebsites: newWebsites
+                // Ensure any in-flight image compression finishes before persisting (never save ephemeral blob: URLs)
+                const resolvedOverrides = {};
+                const pendingKeys = Object.keys(pendingImagesRef.current);
+                if (pendingKeys.length > 0) {
+                    for (const key of pendingKeys) {
+                        const dataUrl = await pendingImagesRef.current[key];
+                        if (dataUrl && !String(dataUrl).startsWith('blob:')) {
+                            resolvedOverrides[key] = dataUrl;
+                        }
                     }
-                };
-                onUpdateUser(authoritativeUser);
-            }
-            
-            if (!quiet) {
-                setPublished(true);
-                if (finalIsDraft) {
-                    setShowSaveSuccess(true);
-                    setTimeout(() => setShowSaveSuccess(false), 3000);
-                } else {
-                    setShowPublishSuccess(true);
                 }
-                setTimeout(() => setPublished(false), 3000);
+
+                // Use passed isDraftParam, or fallback to current config.isDraft, or default to false (live)
+                const currentIsDraft = latestConfig.isDraft !== undefined ? latestConfig.isDraft : false;
+                const finalIsDraft = isDraftParam !== undefined ? isDraftParam : currentIsDraft;
+                
+                const sourceWebsites = (Array.isArray(user?.settings?.businessWebsites) && user.settings.businessWebsites.length >= (websitesArray?.length || 0))
+                    ? user.settings.businessWebsites
+                    : (websitesArray || []);
+                const newWebsites = [...sourceWebsites];
+
+                // Sanitize products: clean up old clothingSizes/shoeSizes and keep only sizes array + valid sizeLinks
+                const sanitizedProducts = (latestConfig.products || []).map(p => {
+                    const sizesArray = Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [];
+                    const cleanSizeLinks = {};
+                    sizesArray.forEach(sz => {
+                        if (p.sizeLinks && (sz in p.sizeLinks)) cleanSizeLinks[sz] = p.sizeLinks[sz];
+                    });
+                    const { clothingSizes: _c, shoeSizes: _sh, sizes: _sz, sizeLinks: _sl, ...rest } = p;
+                    return { ...rest, sizes: sizesArray, sizeLinks: cleanSizeLinks };
+                });
+                const effectiveConfig = { ...latestConfig, ...resolvedOverrides };
+                // Strip dead blob: URLs if compression failed so live site never stores broken blob: refs
+                if (typeof effectiveConfig.coverImage === 'string' && effectiveConfig.coverImage.startsWith('blob:')) {
+                    effectiveConfig.coverImage = initialConfig?.coverImage || '';
+                }
+                if (typeof effectiveConfig.logo === 'string' && effectiveConfig.logo.startsWith('blob:')) {
+                    effectiveConfig.logo = initialConfig?.logo || '';
+                }
+                const updatedConfig = { 
+                    ...effectiveConfig, 
+                    products: sanitizedProducts,
+                    lastUpdated: new Date().toISOString(), 
+                    isDraft: finalIsDraft 
+                };
+                
+                if (websiteIndex !== undefined && websiteIndex !== null && websiteIndex < newWebsites.length) {
+                    newWebsites[websiteIndex] = updatedConfig;
+                } else {
+                    newWebsites.push(updatedConfig);
+                }
+
+                const payload = { settings: { businessWebsites: newWebsites } };
+                const res = await axios.put('/users/settings', payload, { timeout: 45000 });
+                
+                // Update local config to remember the draft status so auto-save doesn't overwrite it
+                setConfig(prev => ({ ...prev, ...resolvedOverrides, lastUpdated: updatedConfig.lastUpdated, isDraft: finalIsDraft, products: sanitizedProducts }));
+                
+                // Clear any cached public profile snapshots so live site loads latest changes immediately
+                try {
+                    Object.keys(window.sessionStorage).forEach((k) => {
+                        if (k.startsWith('public-profile-cache-v3:')) {
+                            window.sessionStorage.removeItem(k);
+                        }
+                    });
+                } catch (_) {}
+
+                if (onUpdateUser) {
+                    const authoritativeUser = res?.data?._id ? res.data : {
+                        ...user,
+                        settings: {
+                            ...(user.settings || {}),
+                            businessWebsites: newWebsites
+                        }
+                    };
+                    onUpdateUser(authoritativeUser);
+                }
+                
+                if (!quiet) {
+                    setPublished(true);
+                    if (finalIsDraft) {
+                        setShowSaveSuccess(true);
+                        setTimeout(() => setShowSaveSuccess(false), 3000);
+                    } else {
+                        setShowPublishSuccess(true);
+                    }
+                    setTimeout(() => setPublished(false), 3000);
+                }
+            } catch (e) {
+                if (!quiet) {
+                    setPublishError(e?.response?.data?.message || e?.message || 'Failed to publish. Please try again.');
+                    setTimeout(() => setPublishError(''), 4500);
+                }
+            } finally {
+                if (!quiet) setSaving(false);
             }
-        } catch (e) {
-            if (!quiet) {
-                setPublishError(e?.response?.data?.message || e?.message || 'Failed to publish. Please try again.');
-                setTimeout(() => setPublishError(''), 4500);
-            }
-        } finally {
-            if (!quiet) setSaving(false);
-        }
+        };
+
+        // Serialize saves strictly in order so background auto-save can never overwrite Publish Live
+        const chained = saveChainRef.current.then(runSave, runSave);
+        saveChainRef.current = chained;
+        return chained;
     };
 
-    // Auto-save debounced
+    // Auto-save debounced (skip initial mount)
     useEffect(() => {
         if (!config || Object.keys(config).length === 0) return;
+        if (isInitialMountRef.current) {
+            isInitialMountRef.current = false;
+            return;
+        }
         // Protect Save/Publish race: skip auto-save tick after explicit Save Draft / Publish Live
         if (pendingExplicitActionRef.current === true) {
             pendingExplicitActionRef.current = false;
@@ -1504,7 +1535,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 </div>
                             )}
                             <span className="text-xs text-white/80 font-mono truncate mr-3">
-                                {window.location.origin}/?site={user?.username}&index={websiteIndex !== undefined ? websiteIndex : (websitesArray?.length || 0)}
+                                {getLiveSiteUrl(false)}
                             </span>
                             <button 
                                 type="button"
@@ -1517,7 +1548,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
 
                         <div className="flex flex-col sm:flex-row gap-2.5">
                             <a
-                                href={`${window.location.origin}/?site=${encodeURIComponent(user?.username || '')}&index=${websiteIndex !== undefined ? websiteIndex : (websitesArray?.length || 0)}&v=${Date.now()}`}
+                                href={getLiveSiteUrl(true)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 style={{ backgroundColor: activeTheme.primary, color: buttonInk }}

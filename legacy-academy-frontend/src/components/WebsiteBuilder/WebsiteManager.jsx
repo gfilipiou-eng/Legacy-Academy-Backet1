@@ -63,7 +63,7 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
             e.stopPropagation();
             e.preventDefault();
         }
-        const url = `${window.location.origin}/?site=${user?.username}&index=${index}`;
+        const url = `${window.location.origin}/?site=${encodeURIComponent(user?.username || '')}&index=${index}`;
         try {
             await navigator.clipboard.writeText(url);
         } catch (err) {
