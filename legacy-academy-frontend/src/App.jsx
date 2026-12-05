@@ -1354,14 +1354,16 @@ const CommentItem = memo(({ comment, post, user, allUsers, onEdit, onDelete, t =
                         />
                         <div className="flex gap-2 justify-end">
                             <button
+                                type="button"
                                 onClick={() => setIsEditing(false)}
-                                className="px-4 py-1.5 rounded-full border border-[var(--app-border)] text-[12px] font-bold text-[var(--app-secondary)] hover:text-[var(--app-text)] active:scale-95 uppercase tracking-wide transition-all cursor-pointer"
+                                className="px-4 py-1.5 rounded-full border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] active:scale-95 transition-all cursor-pointer"
                             >
                                 {t('CANCEL')}
                             </button>
                             <button
+                                type="button"
                                 onClick={handleSave}
-                                className="px-4 py-1.5 rounded-full bg-[var(--gold-primary,#1D9BF0)] text-[12px] font-bold text-black active:scale-95 uppercase tracking-wide transition-all cursor-pointer"
+                                className="px-4 py-1.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] text-[12px] font-semibold active:scale-95 transition-all cursor-pointer"
                             >
                                 {t('SAVE')}
                             </button>
@@ -1447,18 +1449,18 @@ const CommentItem = memo(({ comment, post, user, allUsers, onEdit, onDelete, t =
                                 }}
                             />
 
-                            {/* Dropdown / Bottom Sheet Menu (Liquid Glass) */}
+                            {/* Dropdown / Bottom Sheet Menu */}
                             <div className="fixed inset-x-0 bottom-0 z-[99999] flex justify-center pointer-events-none">
-                                <div className="w-full max-w-[680px] pointer-events-auto liquid-glass-panel border-t border-white/20 rounded-t-3xl py-4 shadow-[0_-20px_50px_rgba(0,0,0,0.5)] animate-in slide-in-from-bottom duration-200" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
+                                <div className="w-full max-w-[620px] pointer-events-auto bg-[var(--app-bg,#121214)] border-t border-[var(--app-border)] rounded-t-3xl py-4 shadow-[0_-20px_50px_rgba(0,0,0,0.5)] animate-in slide-in-from-bottom duration-200" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
                                     {/* Grab handle for mobile bottom sheet */}
-                                    <div className="w-12 h-1 bg-white/30 rounded-full mx-auto mb-4 md:hidden" />
+                                    <div className="w-10 h-1 bg-[var(--app-secondary)]/30 rounded-full mx-auto mb-4 md:hidden" />
 
                                 {/* Close X button */}
                                 <button
                                     type="button"
                                     onClick={(e) => { e.stopPropagation(); setMenuOpen(false); }}
-                                    className="absolute top-2 right-4 p-1.5 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/30 text-white transition-colors md:hidden"
-                                    aria-label="Close"
+                                    className="absolute top-3 right-4 p-1.5 rounded-full bg-[var(--app-hover)] text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors md:hidden"
+                                    aria-label={t('CLOSE', 'Close')}
                                 >
                                     <Icons.X className="w-4 h-4" />
                                 </button>
@@ -1471,9 +1473,9 @@ const CommentItem = memo(({ comment, post, user, allUsers, onEdit, onDelete, t =
                                             setIsEditing(true);
                                             setMenuOpen(false);
                                         }}
-                                        className="w-full px-5 py-3 text-left text-base md:text-sm font-bold text-white hover:bg-white/10 active:bg-white/20 transition-colors flex items-center gap-3 cursor-pointer touch-manipulation"
+                                        className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] active:bg-[var(--app-hover)] transition-colors flex items-center gap-3 cursor-pointer touch-manipulation"
                                     >
-                                        <Icons.Edit className="w-5 h-5 text-white/80" />
+                                        <Icons.Edit className="w-5 h-5 text-[var(--app-secondary)]" />
                                         <span>{t('EDIT')}</span>
                                     </button>
                                 )}
@@ -1485,7 +1487,7 @@ const CommentItem = memo(({ comment, post, user, allUsers, onEdit, onDelete, t =
                                             onDelete(comment._id);
                                             setMenuOpen(false);
                                         }}
-                                        className="w-full px-5 py-3 text-left text-base md:text-sm font-bold text-red-400 hover:bg-red-500/20 active:bg-red-500/30 transition-colors flex items-center gap-3 border-t border-white/10 cursor-pointer touch-manipulation"
+                                        className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-red-500 hover:bg-red-500/10 active:bg-red-500/15 transition-colors flex items-center gap-3 border-t border-[var(--app-border)] cursor-pointer touch-manipulation"
                                     >
                                         <Icons.Trash className="w-5 h-5" />
                                         <span>{t('DELETE')}</span>
@@ -1886,6 +1888,7 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
                 const handle = formatUserHandle(username);
                 setCommentText((prev) => prev ? prev + ' ' + handle + ' ' : handle + ' ');
                 setIsWritingComment(true);
+                document.getElementById(`comment-input-${post._id}`)?.focus();
             }, 50);
         });
     }} />
@@ -1925,8 +1928,16 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
                                 </div>
                             </div>
                         ) : (
-                            <form onSubmit={(e) => { e.preventDefault(); if (commentText.trim()) { onComment(post._id, commentText); setCommentText(''); } }} className="flex-1 flex items-center gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[var(--app-border-hover)] transition-colors touch-manipulation">
-                                <div className="w-7 h-7 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
+                            <form onSubmit={(e) => {
+                                e.preventDefault();
+                                if (commentText.trim()) {
+                                    onComment(post._id, commentText);
+                                    setCommentText('');
+                                    const ta = document.getElementById(`comment-input-${post._id}`);
+                                    if (ta) ta.style.height = 'auto';
+                                }
+                            }} className="flex-1 flex items-end gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[var(--app-text)]/35 transition-colors touch-manipulation">
+                                <div className="w-7 h-7 mb-0.5 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
                                     <ProfileAvatar user={user} />
                                 </div>
                                 <textarea
@@ -1936,20 +1947,20 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
                                     onFocus={resyncViewportSoon}
                                     onChange={(e) => {
                                         setCommentText(e.target.value);
-                                        e.target.style.height = 'inherit';
+                                        e.target.style.height = 'auto';
                                         e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
                                     }}
                                     className="flex-1 bg-transparent py-1.5 px-1 text-[16px] sm:text-[15px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] resize-none min-h-[36px] max-h-[120px] custom-scrollbar leading-snug"
                                     rows="1"
                                 />
-                                <button type="button" onClick={toggleCommentRecording} className="p-1.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors active:scale-95 shrink-0" aria-label="Voice reply">
+                                <button type="button" onClick={toggleCommentRecording} className="p-1.5 mb-0.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors active:scale-95 shrink-0 cursor-pointer" aria-label={t('VOICE_REPLY', 'Voice reply')}>
                                     <Icons.Mic className="w-[18px] h-[18px]" />
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={!commentText.trim()}
-                                    aria-label={t('POST', 'Post')}
-                                    className="w-8 h-8 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center disabled:opacity-25 hover:opacity-90 transition-all active:scale-90 shrink-0 cursor-pointer"
+                                    aria-label={t('SEND', 'Send')}
+                                    className="w-8 h-8 mb-0.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center disabled:opacity-25 hover:opacity-90 transition-all active:scale-90 shrink-0 cursor-pointer"
                                 >
                                     <Icons.ArrowUp className="w-4 h-4 stroke-[2.5]" />
                                 </button>
@@ -2746,42 +2757,88 @@ const PostCommentInput = forwardRef(({ post, user, t, onComment }, ref) => {
     };
 
     return (
-        <div className="flex gap-3">
-            <div className="w-10 h-10 relative group shrink-0">
-                <div className="w-full h-full rounded-full overflow-hidden">
-                    <ProfileAvatar user={user} />
+        <div className="w-full">
+            {isRecordingComment ? (
+                <div className="bg-red-500/10 border border-red-500/30 rounded-[22px] px-4 py-2.5 flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-red-500 text-[13.5px] font-semibold animate-pulse">
+                        <Icons.Mic className="w-4 h-4" />
+                        <span>{t('RECORDING', 'Recording...')}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                        <button type="button" onClick={() => stopRecording(true)} className="p-1.5 text-[var(--app-secondary)] hover:text-red-500 rounded-full transition-colors cursor-pointer"><Icons.Trash2 className="w-4 h-4" /></button>
+                        <button type="button" onClick={() => stopRecording(false)} className="px-3.5 py-1 bg-red-500 text-white font-semibold text-[12.5px] rounded-full active:scale-95 transition-all cursor-pointer">{t('STOP', 'Stop')}</button>
+                    </div>
                 </div>
-            </div>
-            <div className="flex-1 flex flex-col gap-3">
-                <div className="relative">
+            ) : commentAudio ? (
+                <div className="bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[22px] px-4 py-2.5 flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-[var(--app-text)] text-[13.5px] font-semibold">
+                        <Icons.Play className="w-4 h-4 fill-current" />
+                        <span>{t('VOICE_NOTE_READY', 'Voice note ready')}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                        <button type="button" onClick={() => setCommentAudio(null)} className="p-1.5 text-[var(--app-secondary)] hover:text-red-500 rounded-full transition-colors cursor-pointer"><Icons.Trash2 className="w-4 h-4" /></button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const fd = new FormData();
+                                fd.append('file', commentAudio, 'voice.webm');
+                                if (commentText.trim()) fd.append('text', commentText.trim());
+                                onComment(post._id, fd);
+                                setCommentAudio(null);
+                                setCommentText('');
+                            }}
+                            className="px-3.5 py-1 bg-[var(--app-text)] text-[var(--app-bg)] font-semibold text-[12.5px] rounded-full active:scale-95 transition-all inline-flex items-center gap-1 cursor-pointer"
+                        >
+                            <span>{t('SEND', 'Send')}</span>
+                            <Icons.ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        if (commentText.trim()) {
+                            onComment(post._id, commentText.trim());
+                            setCommentText('');
+                            const ta = e.currentTarget.querySelector('textarea');
+                            if (ta) ta.style.height = 'auto';
+                        }
+                    }}
+                    className="flex items-end gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[var(--app-text)]/35 transition-colors touch-manipulation"
+                >
+                    <div className="w-7 h-7 mb-0.5 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
+                        <ProfileAvatar user={user} />
+                    </div>
                     <textarea
                         value={commentText}
-                        onChange={(e) => setCommentText(e.target.value)}
-                        placeholder={t('WRITE_COMMENT')}
-                        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-base text-white outline-none focus:border-white/40 min-h-[100px] resize-none pb-12 transition-all"
+                        onChange={(e) => {
+                            setCommentText(e.target.value);
+                            e.target.style.height = 'auto';
+                            e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+                        }}
+                        placeholder={t('WRITE_COMMENT', 'Reply to thread...')}
+                        rows="1"
+                        className="flex-1 bg-transparent py-1.5 px-1 text-[16px] sm:text-[15px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] resize-none min-h-[36px] max-h-[120px] custom-scrollbar leading-snug"
                     />
-                    <div className="absolute bottom-2 left-2 flex gap-2">
-                        <button onClick={toggleCommentRecording} className={`p-2 rounded-full transition-colors ${isRecordingComment ? 'bg-red-600 text-white ' : 'bg-transparent text-gray-500 hover:text-white hover:bg-white/10'}`}>
-                            <Icons.Mic className="w-5 h-5" />
-                        </button>
-                        <button onClick={() => { if (commentText.trim() || commentAudio) { onComment(post._id, commentText || commentAudio); setCommentText(''); setCommentAudio(null); } }} className="p-2 bg-white text-black rounded-full hover:brightness-90 transition-colors">
-                            <Icons.Send className="w-5 h-5" />
-                        </button>
-                    </div>
-                </div>
-                {commentAudio && (
-                    <div className="p-3 bg-white/10 border border-white/30 rounded-2xl flex items-center justify-between mt-3">
-                        <div className="flex items-center gap-3">
-                            <Icons.Mic className="w-4 h-4 text-white" />
-                            <span className="text-[10px] font-black text-white uppercase">VOICE READY</span>
-                        </div>
-                        <div className="flex gap-2">
-                            <button onClick={() => setCommentAudio(null)} className="p-1.5 text-white rounded-full hover:bg-white/10 transition-colors"><Icons.Trash className="w-4 h-4" /></button>
-                            <button onClick={() => { const fd = new FormData(); fd.append('file', commentAudio, 'voice.webm'); onComment(post._id, fd); setCommentAudio(null); }} className="px-4 py-1 bg-white text-black font-black text-[10px] rounded-full hover:brightness-90 transition-colors">SEND</button>
-                        </div>
-                    </div>
-                )}
-            </div>
+                    <button
+                        type="button"
+                        onClick={toggleCommentRecording}
+                        className="p-1.5 mb-0.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors active:scale-95 shrink-0 cursor-pointer"
+                        aria-label={t('VOICE_REPLY', 'Voice reply')}
+                    >
+                        <Icons.Mic className="w-[18px] h-[18px]" />
+                    </button>
+                    <button
+                        type="submit"
+                        disabled={!commentText.trim()}
+                        aria-label={t('SEND', 'Send')}
+                        className="w-8 h-8 mb-0.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center disabled:opacity-25 hover:opacity-90 transition-all active:scale-90 shrink-0 cursor-pointer"
+                    >
+                        <Icons.ArrowUp className="w-4 h-4 stroke-[2.5]" />
+                    </button>
+                </form>
+            )}
         </div>
     );
 });
@@ -4254,7 +4311,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                 {/* SEGMENTED PILL TABS (Icons + Full Readable Labels, Never Cut Off) */}
                 <div className="px-3 sm:px-4 pt-3 pb-1 shrink-0 bg-[var(--app-bg,#000000)]">
                     <div
-                        className="flex items-center gap-1 p-1 rounded-[14px] border overflow-x-auto no-scrollbar"
+                        className="grid grid-cols-4 gap-1 p-1 rounded-[14px] border"
                         style={{
                             backgroundColor: 'var(--app-hover, rgba(255,255,255,0.04))',
                             borderColor: 'var(--app-border)'
@@ -4268,10 +4325,10 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                     key={tab.id}
                                     type="button"
                                     onClick={() => setActiveTab(tab.id)}
-                                    className={`flex-1 min-w-fit px-2.5 sm:px-3 py-2 rounded-[10px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition-all cursor-pointer outline-none ${isCurrent ? 'font-semibold bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)]' : 'font-medium text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)]'}`}
+                                    className={`min-w-0 px-1 sm:px-2.5 py-2 rounded-[10px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer outline-none ${isCurrent ? 'font-semibold bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)]' : 'font-medium text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)]'}`}
                                 >
                                     <TabIcon className="w-4 h-4 shrink-0" />
-                                    <span className="text-[11px] sm:text-[13px] leading-none">{tab.label}</span>
+                                    <span className="text-[10.5px] sm:text-[13px] leading-tight text-center">{tab.label}</span>
                                 </button>
                             );
                         })}
@@ -6084,7 +6141,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             { id: 'website_builder', icon: Icons.LayoutTemplate, label: t('WEBSITE_BUILDER', 'Website Builder'), action: () => handleModalOpen(onOpenWebsiteBuilder) },
                             { id: 'alerts', icon: Icons.Bell, label: t('NOTIFICATIONS_TITLE') || 'Notifications', badge: alerts?.filter(n => !n.read).length, action: () => handleLink('alerts') },
                             { divider: true },
-                            { id: 'settings', icon: Icons.Settings, label: t('SETTINGS_PRIVACY', 'Ρυθμίσεις και απόρρητο'), action: () => handleModalOpen(onOpenSettings) }
+                            { id: 'settings', icon: Icons.Settings, label: t('SETTINGS_PRIVACY', 'Settings and privacy'), action: () => handleModalOpen(onOpenSettings) }
                         ].map((item, idx) => {
                             if (item.divider) {
                                 return (
@@ -8334,23 +8391,20 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                 <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden shrink-0" />
 
                 {/* Threads Header */}
-                <div className="flex-none grid grid-cols-[1fr_auto_1fr] items-center pb-3 border-b border-white/[0.08] mb-3.5 gap-2">
-                    <div className="flex justify-start">
-                        <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer py-1">
-                            {t('CANCEL')}
-                        </button>
-                    </div>
-                    <h2 className="text-[15.5px] font-bold text-white tracking-tight text-center truncate">{t('UPLOAD_TITLE', 'New post')}</h2>
-                    <div className="flex justify-end">
-                        <button 
-                            type="button"
-                            disabled={isSubmitting || (!desc.trim() && !preview)} 
-                            onClick={handleSubmit} 
-                            className="sm:hidden px-4 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-semibold text-[13px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                            {isSubmitting ? '...' : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
-                        </button>
-                    </div>
+                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/[0.08] mb-3 gap-2">
+                    <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer py-1 px-1 shrink-0 touch-manipulation">
+                        {t('CANCEL')}
+                    </button>
+                    <h2 className="text-[15.5px] font-bold text-white tracking-tight text-center truncate px-1">{t('UPLOAD_TITLE', 'New post')}</h2>
+                    <button 
+                        type="button"
+                        disabled={isSubmitting || (!desc.trim() && !preview)} 
+                        onClick={handleSubmit} 
+                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-semibold text-[13px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation"
+                    >
+                        {isSubmitting ? '...' : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
+                    </button>
+                    <div className="hidden sm:block w-14" />
                 </div>
 
                 {/* Threads Composer Body — Zero horizontal scroll */}
@@ -8358,7 +8412,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                     <div className="flex gap-3 w-full max-w-full min-w-0">
                         {/* Left Avatar + Thread Line */}
                         <div className="shrink-0 flex flex-col items-center pt-0.5">
-                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-white/10 bg-neutral-900">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-white/15 bg-neutral-900">
                                 <ProfileAvatar user={user} />
                             </div>
                             <div className="w-[1.5px] flex-1 min-h-[28px] bg-white/[0.12] rounded-full my-2" />
@@ -8370,11 +8424,17 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                         {/* Right Composer Column */}
                         <div className="flex-1 min-w-0 w-full flex flex-col">
                             <div className="flex items-center justify-between gap-2 mb-1 min-w-0">
-                                <span className="text-[15px] font-semibold text-white truncate min-w-0">{user?.username}</span>
-                                <span className="text-[11px] font-medium text-white/35 tabular-nums shrink-0">{desc.length}/300</span>
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                    <span className="text-[15px] font-semibold text-white truncate min-w-0">{user?.username}</span>
+                                    {isStory && (
+                                        <span className="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-semibold shrink-0">{t('ADD_STORY', 'Storyline')}</span>
+                                    )}
+                                </div>
+                                <span className={`text-[11px] font-medium tabular-nums shrink-0 ${desc.length > 260 ? 'text-amber-400' : 'text-white/35'}`}>{desc.length}/300</span>
                             </div>
 
                             <textarea
+                                autoFocus
                                 value={desc}
                                 onFocus={(e) => {
                                     resyncViewportSoon();
@@ -8387,11 +8447,11 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                                 }}
                                 maxLength={300}
                                 placeholder={t('DECRYPT_PH') || t('WHATS_NEW') || "What's new?"}
-                                className="w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15px] text-white outline-none min-h-[84px] max-h-[180px] overflow-y-auto resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap touch-manipulation"
+                                className="w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15px] text-white outline-none min-h-[88px] max-h-[180px] overflow-y-auto resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap touch-manipulation"
                             />
 
                             {preview && (
-                                <div className="mt-3 w-full max-w-full rounded-xl overflow-hidden relative bg-black border border-white/10 flex items-center justify-center">
+                                <div className="mt-3 w-full max-w-full rounded-2xl overflow-hidden relative bg-black border border-white/15 flex items-center justify-center">
                                     {isVideo ? (
                                         <video src={preview} className="w-full h-full object-contain max-h-[240px]" controls playsInline />
                                     ) : isAudio ? (
@@ -8401,14 +8461,14 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                                     ) : (
                                         <img src={preview} className="w-full h-full object-contain max-h-[240px]" alt="Preview" />
                                     )}
-                                    <button type="button" onClick={(e) => { e.stopPropagation(); setPreview(null); setIsVideo(false); setIsAudio(false); if (fileRef.current) fileRef.current.value = ''; }} className="absolute top-2 right-2 p-1.5 bg-black/80 hover:bg-black rounded-full border border-white/20 cursor-pointer">
+                                    <button type="button" onClick={(e) => { e.stopPropagation(); setPreview(null); setIsVideo(false); setIsAudio(false); if (fileRef.current) fileRef.current.value = ''; }} className="absolute top-2.5 right-2.5 p-1.5 bg-black/80 hover:bg-black rounded-full border border-white/20 cursor-pointer">
                                         <Icons.X className="w-4 h-4 text-white" />
                                     </button>
                                 </div>
                             )}
 
-                            {/* Threads Attachment Toolbar — wraps cleanly on all mobile widths */}
-                            <div className="flex flex-wrap items-center gap-2 mt-3 pt-1 w-full max-w-full">
+                            {/* Desktop Inline Toolbar */}
+                            <div className="hidden sm:flex flex-wrap items-center gap-2 mt-3 pt-1 w-full max-w-full">
                                 <button
                                     type="button"
                                     onClick={() => fileRef.current.click()}
@@ -8438,6 +8498,38 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                             <input type="file" ref={fileRef} accept="image/*, video/*, audio/*" hidden onChange={handleFileChange} />
                         </div>
                     </div>
+                </div>
+
+                {/* Sticky Keyboard-Aware Toolbar (Mobile) */}
+                <div className="sm:hidden flex-none flex items-center justify-between gap-2 pt-2.5 pb-0.5 border-t border-white/[0.08] mt-1">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        <button
+                            type="button"
+                            onClick={() => fileRef.current.click()}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] active:bg-white/[0.15] border border-white/[0.1] text-white text-[12.5px] font-medium transition-colors cursor-pointer shrink-0 touch-manipulation"
+                        >
+                            <Icons.Image className="w-4 h-4" />
+                            <span>{t('ADD_MEDIA', 'Media')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setIsStory(prev => !prev)}
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full border text-[12.5px] font-medium transition-colors cursor-pointer shrink-0 touch-manipulation ${isStory ? 'bg-white text-black border-white' : 'bg-white/[0.08] border-white/[0.1] text-white/75'}`}
+                        >
+                            <Icons.Sparkles className="w-3.5 h-3.5" />
+                            <span>{t('ADD_STORY', 'Storyline')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setIs18Plus(prev => !prev)}
+                            className={`inline-flex items-center px-2.5 py-1.5 rounded-full border text-[12px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.08] border-white/[0.1] text-white/65'}`}
+                        >
+                            18+
+                        </button>
+                    </div>
+                    <span className="text-[11px] text-white/40 truncate max-w-[110px] text-right shrink-0">
+                        {isStory ? t('STORY_DURATION', '15s') : t('PUBLIC_THREAD', 'Anyone can reply')}
+                    </span>
                 </div>
 
                 {/* Footer Bar (Desktop) */}
@@ -8552,99 +8644,125 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
         } finally { setSaving(false); }
     };
 
-    return (
-        <div className="fixed inset-0 z-[3200] flex items-stretch sm:items-center justify-center p-0 sm:p-4">
-            <div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/65 backdrop-blur-xl" onClick={onClose} />
+    return createPortal(
+        <div className="fixed inset-0 z-[3200] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden">
+            <div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/75 backdrop-blur-xl" onClick={onClose} />
             <div 
-                initial={{ scale: 0.95, y: 100 }} 
+                initial={{ scale: 0.96, y: 80 }} 
                 animate={{ scale: 1, y: 0 }} 
-                className="relative w-full max-w-full sm:max-w-md bg-[#0a0a0a] border border-white/10 shadow-2xl p-5 sm:p-6 rounded-t-3xl sm:rounded-3xl flex flex-col h-[80dvh] sm:h-auto sm:max-h-[85vh] overflow-hidden mt-auto sm:mt-0"
+                className="relative w-full max-w-full sm:max-w-[540px] bg-[#0a0a0a] border-t sm:border border-white/[0.1] shadow-2xl px-4 pt-3.5 pb-[max(12px,env(safe-area-inset-bottom,12px))] sm:p-6 rounded-t-[24px] sm:rounded-[24px] flex flex-col max-h-[92dvh] sm:max-h-[85vh] overflow-hidden box-border"
                 data-dark-surface="true"
                 style={{
                     '--app-bg': '#000000',
-                    '--app-text': '#e7e9ea',
-                    '--app-secondary': '#71767b',
-                    '--app-border': '#2f3336',
-                    '--app-hover': 'rgba(231, 233, 234, 0.05)',
-                    '--app-active': 'rgba(231, 233, 234, 0.1)',
-                    '--glass-bg': 'rgba(0, 0, 0, 0.92)',
-                    '--glass-border': '#2f3336',
+                    '--app-text': '#f3f5f7',
+                    '--app-secondary': '#777777',
+                    '--app-border': 'rgba(255, 255, 255, 0.085)',
+                    '--app-hover': 'rgba(255, 255, 255, 0.05)',
+                    '--app-active': 'rgba(255, 255, 255, 0.1)',
+                    '--glass-bg': 'rgba(12, 12, 12, 0.92)',
+                    '--glass-border': 'rgba(255, 255, 255, 0.085)',
                 }}
             >
+                {/* Mobile Drag Indicator */}
+                <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden shrink-0" />
+
                 {/* Header */}
-                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/5 mb-4">
-                    <button onClick={onClose} className="sm:hidden text-sm font-semibold text-gray-400 hover:text-white transition-colors duration-200">
+                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/[0.08] mb-3 gap-2">
+                    <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer py-1 px-1 shrink-0 touch-manipulation">
                         {t('CANCEL')}
                     </button>
-                    <h2 className="text-[16px] font-bold text-white tracking-tight">{t('EDIT', 'Edit post')}</h2>
+                    <h2 className="text-[15.5px] font-bold text-white tracking-tight text-center truncate px-1">{t('EDIT_POST', 'Edit post')}</h2>
                     <button 
+                        type="button"
                         disabled={saving} 
                         onClick={handleSave} 
-                        className="sm:hidden px-2.5 py-1.5 bg-[var(--gold-primary)] hover:opacity-90 disabled:opacity-50 text-black font-black text-[10px] uppercase tracking-normal rounded-full shadow-md transition-all duration-200 whitespace-nowrap shrink-0"
+                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-40 text-black font-semibold text-[13px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation"
                     >
-                        {saving ? '...' : t('PUBLISH')}
+                        {saving ? '...' : t('SAVE', 'Save')}
                     </button>
-                    <button onClick={onClose} className="hidden sm:flex p-1.5 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white transition-colors duration-200">
+                    <button type="button" onClick={onClose} className="hidden sm:flex p-1.5 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white transition-colors duration-150 cursor-pointer">
                         <Icons.X className="w-5 h-5" />
                     </button>
                 </div>
 
-                {/* Scrollable Content */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 pb-4 flex flex-col gap-4">
-                    <div className="flex flex-col gap-2">
-                        <textarea
-                            value={desc}
-                            onChange={e => setDesc(e.target.value)}
-                            maxLength={300}
-                            placeholder={t('DECRYPT_PH') || t('WHATS_NEW') || "What's new?"}
-                            className="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-[15px] text-white outline-none min-h-[110px] resize-none placeholder:text-[#777777] focus:border-white/25 transition-colors custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap"
-                        />
-                        <div className="text-right text-[10px] font-black text-gray-500 uppercase tracking-widest pr-1">
-                            {desc.length} / 300
+                {/* Threads Edit Body */}
+                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar pb-2 flex flex-col gap-3 w-full box-border">
+                    <div className="flex gap-3 w-full max-w-full min-w-0">
+                        <div className="shrink-0 flex flex-col items-center pt-0.5">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-white/15 bg-neutral-900">
+                                <ProfileAvatar user={user} />
+                            </div>
+                            <div className="w-[1.5px] flex-1 min-h-[24px] bg-white/[0.12] rounded-full my-2" />
                         </div>
-                    </div>
 
-                    {/* Media Upload & Preview */}
-                    <div onClick={() => fileRef.current.click()} className="cursor-pointer mb-2 group mt-2">
-                        {preview ? (
-                            <div className="w-full min-h-[170px] sm:min-h-[220px] rounded-[1.8rem] overflow-hidden relative bg-black/50 border border-white/10 flex items-center justify-center">
-                                {isVideo ? (
-                                    <video src={preview} className="w-full h-full object-contain max-h-[220px]" controls playsInline />
-                                ) : isAudio ? (
-                                    <div className="w-full p-4">
-                                        <AudioPlayer audioUrl={preview} trackName={audioName || "Audio Preview"} />
-                                    </div>
-                                ) : (
-                                    <img src={preview} className="w-full h-full object-contain max-h-[220px]" alt="Preview" />
-                                )}
-                                <button onClick={(e) => { e.stopPropagation(); setPreview(null); setIsVideo(false); setIsAudio(false); if (fileRef.current) fileRef.current.value = ''; }} className="absolute top-2.5 right-2.5 p-2 bg-slate-950/85 hover:bg-slate-900 rounded-full backdrop-blur-xl border border-white/20 transition-all duration-250">
-                                    <Icons.X className="w-4 h-4 text-slate-100" />
+                        <div className="flex-1 min-w-0 w-full flex flex-col">
+                            <div className="flex items-center justify-between gap-2 mb-1 min-w-0">
+                                <span className="text-[15px] font-semibold text-white truncate min-w-0">{user?.username}</span>
+                                <span className={`text-[11px] font-medium tabular-nums shrink-0 ${desc.length > 260 ? 'text-amber-400' : 'text-white/35'}`}>{desc.length}/300</span>
+                            </div>
+
+                            <textarea
+                                autoFocus
+                                value={desc}
+                                onChange={e => {
+                                    setDesc(e.target.value);
+                                    e.target.style.height = 'auto';
+                                    e.target.style.height = `${Math.min(e.target.scrollHeight, 180)}px`;
+                                }}
+                                maxLength={300}
+                                placeholder={t('DECRYPT_PH') || t('WHATS_NEW') || "What's new?"}
+                                className="w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15px] text-white outline-none min-h-[88px] max-h-[180px] overflow-y-auto resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap touch-manipulation"
+                            />
+
+                            {preview ? (
+                                <div className="mt-3 w-full max-w-full rounded-2xl overflow-hidden relative bg-black border border-white/15 flex items-center justify-center">
+                                    {isVideo ? (
+                                        <video src={preview} className="w-full h-full object-contain max-h-[220px]" controls playsInline />
+                                    ) : isAudio ? (
+                                        <div className="w-full p-4">
+                                            <AudioPlayer audioUrl={preview} trackName={audioName || "Audio Preview"} />
+                                        </div>
+                                    ) : (
+                                        <img src={preview} className="w-full h-full object-contain max-h-[220px]" alt="Preview" />
+                                    )}
+                                    <button type="button" onClick={(e) => { e.stopPropagation(); setPreview(null); setIsVideo(false); setIsAudio(false); if (fileRef.current) fileRef.current.value = ''; }} className="absolute top-2.5 right-2.5 p-1.5 bg-black/80 hover:bg-black rounded-full border border-white/20 cursor-pointer">
+                                        <Icons.X className="w-4 h-4 text-white" />
+                                    </button>
+                                </div>
+                            ) : null}
+
+                            <div className="flex flex-wrap items-center gap-2 mt-3 pt-1">
+                                <button
+                                    type="button"
+                                    onClick={() => fileRef.current.click()}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/85 hover:text-white text-[13px] font-medium transition-colors cursor-pointer shrink-0"
+                                >
+                                    <Icons.Image className="w-4 h-4" />
+                                    <span>{t('UPLOAD_MEDIA', 'Change Media')}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setIs18Plus(prev => !prev)}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[12.5px] font-semibold transition-colors cursor-pointer shrink-0 ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/60'}`}
+                                >
+                                    <span>18+</span>
                                 </button>
                             </div>
-                        ) : (
-                            <div className="w-full py-10 sm:py-12 border-2 border-dashed border-white/10 bg-black/30 rounded-[1.8rem] flex flex-col items-center justify-center gap-4 text-gray-500 cursor-pointer transition-all duration-300 hover:border-[var(--gold-primary)]/50 hover:bg-white/5 hover:text-[var(--gold-primary)]">
-                                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
-                                    <Icons.Upload className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--gold-primary)]" />
-                                </div>
-                                <div className="flex flex-col items-center text-center gap-1">
-                                    <span className="text-sm sm:text-base font-bold uppercase tracking-widest text-white">{t('UPLOAD_MEDIA')}</span>
-                                    <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Image, Video, or Audio</span>
-                                </div>
-                            </div>
-                        )}
-                        <input type="file" ref={fileRef} accept="image/*, video/*, audio/*" hidden onChange={handleFileChange} />
+                            <input type="file" ref={fileRef} accept="image/*, video/*, audio/*" hidden onChange={handleFileChange} />
+                        </div>
                     </div>
                 </div>
 
                 {/* Footer Buttons (Desktop only) */}
-                <div className="hidden sm:flex flex-none gap-4 pt-4 border-t border-white/5 mt-auto">
-                    <button onClick={onClose} className="flex-1 py-3.5 bg-white/5 hover:bg-white/10 rounded-xl font-bold text-xs text-white uppercase tracking-widest transition-colors duration-200">{t('CANCEL')}</button>
-                    <button disabled={saving} onClick={handleSave} className={`flex-1 py-3.5 ${saving ? 'bg-[var(--gold-primary)]/50 cursor-wait' : 'bg-[var(--gold-primary)] hover:opacity-90'} rounded-xl text-black font-black text-xs uppercase tracking-widest shadow-lg shadow-[var(--gold-primary)]/20 transition-all duration-200`}>
-                        {saving ? '...' : t('PUBLISH')}
+                <div className="hidden sm:flex flex-none items-center justify-end gap-3 pt-3.5 border-t border-white/[0.08] mt-2">
+                    <button type="button" onClick={onClose} className="px-4 py-2 bg-white/5 hover:bg-white/10 rounded-full font-medium text-[13.5px] text-white/80 transition-colors duration-150 cursor-pointer">{t('CANCEL')}</button>
+                    <button type="button" disabled={saving} onClick={handleSave} className="px-5 py-2 bg-white hover:opacity-90 rounded-full text-black font-semibold text-[13.5px] disabled:opacity-40 transition-all duration-150 cursor-pointer">
+                        {saving ? '...' : t('SAVE', 'Save')}
                     </button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 
@@ -12414,7 +12532,7 @@ const App = () => {
                                     {activeTab === 'home' && (
                                         <div
                                             onClick={() => { setCreateModeStory(false); setIsCreateOpen(true); }}
-                                            className="flex items-center gap-3 px-4 sm:px-5 py-3 border-b border-[var(--app-border)] cursor-pointer hover:bg-[var(--app-hover)] transition-colors select-none"
+                                            className="flex items-center gap-3 px-4 sm:px-5 py-3.5 border-b border-[var(--app-border)] cursor-pointer hover:bg-[var(--app-hover)] active:bg-[var(--app-hover)] transition-colors select-none touch-manipulation"
                                         >
                                             <div className="w-9 h-9 rounded-full overflow-hidden bg-neutral-800 border border-[var(--app-border)] shrink-0">
                                                 <ProfileAvatar user={user} className="w-full h-full object-cover" cacheKey={imgKey} />
@@ -12422,8 +12540,9 @@ const App = () => {
                                             <span className="flex-1 text-[15px] text-[var(--app-secondary)] truncate">
                                                 {t('WHATS_NEW', "What's new?")}
                                             </span>
-                                            <span className="px-3.5 py-1.5 rounded-xl border border-[var(--app-border)] text-[13px] font-semibold text-[var(--app-text)] shrink-0">
-                                                {t('POST', 'Post')}
+                                            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[13px] font-semibold text-[var(--app-text)] shrink-0">
+                                                <Icons.Plus className="w-3.5 h-3.5" />
+                                                <span>{t('POST', 'Post')}</span>
                                             </span>
                                         </div>
                                     )}

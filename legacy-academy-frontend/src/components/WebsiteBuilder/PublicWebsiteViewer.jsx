@@ -44,6 +44,13 @@ export const PublicWebsiteViewer = ({ config }) => {
     if (!config) return <div className="min-h-screen bg-black flex items-center justify-center text-white">Website not found</div>;
 
     const themeColors = {
+        gotham: { primary: '#D4AF37', bg: '#06070A', card: '#0E1118', border: 'rgba(212,175,55,0.28)' },
+        batcave: { primary: '#94A3B8', bg: '#050608', card: '#0D1016', border: 'rgba(148,163,184,0.25)' },
+        arkham: { primary: '#EF4444', bg: '#080507', card: '#140B0F', border: 'rgba(239,68,68,0.28)' },
+        wayne: { primary: '#E2E8F0', bg: '#07090E', card: '#111622', border: 'rgba(226,232,240,0.24)' },
+        gotham_frost: { primary: '#38BDF8', bg: '#050A12', card: '#0B1626', border: 'rgba(56,189,248,0.26)' },
+        gotham_venom: { primary: '#10B981', bg: '#040A07', card: '#0A1711', border: 'rgba(16,185,129,0.26)' },
+        obsidian_violet: { primary: '#A855F7', bg: '#08060D', card: '#120E1D', border: 'rgba(168,85,247,0.26)' },
         gold: { primary: '#E5B842', bg: '#16141a', card: '#221f28', border: 'rgba(229,184,66,0.22)' },
         blue: { primary: '#38bdf8', bg: '#0c1a2e', card: '#132845', border: 'rgba(56,189,248,0.22)' },
         pink: { primary: '#f472b6', bg: '#241220', card: '#361b30', border: 'rgba(244,114,182,0.22)' },
@@ -142,7 +149,7 @@ export const PublicWebsiteViewer = ({ config }) => {
         <div 
             className="h-[100dvh] w-full flex flex-col font-sans overflow-y-auto overflow-x-hidden relative"
             style={{ 
-                fontFamily: config.font || 'Inter',
+                fontFamily: config.font ? `"${config.font}", sans-serif` : 'Inter, sans-serif',
                 backgroundColor: activeTheme.bg,
                 color: resolvedPalette === 'light' ? '#000' : '#fff',
                 '--builder-primary': activeTheme?.primary || '#D4AF37'

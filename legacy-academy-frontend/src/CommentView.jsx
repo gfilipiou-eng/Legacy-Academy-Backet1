@@ -345,7 +345,7 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
       {/* Threads Header */}
       <header className="shrink-0 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 backdrop-blur-xl z-50">
         <div className="max-w-[620px] mx-auto px-3 sm:px-4 h-[52px] flex items-center justify-between">
-          <button type="button" onClick={onClose} className="w-9 h-9 -ml-1 rounded-full hover:bg-[var(--app-hover)] active:scale-95 transition-all flex items-center justify-center touch-manipulation" aria-label="Back">
+          <button type="button" onClick={onClose} className="w-9 h-9 -ml-1 rounded-full hover:bg-[var(--app-hover)] active:scale-95 transition-all flex items-center justify-center touch-manipulation" aria-label={t('BACK_TO_HQ', 'Back')}>
             <Icons.Back className="w-5 h-5 text-[var(--app-text)]" />
           </button>
           <h1 className="text-[16px] font-bold text-[var(--app-text)] tracking-tight">{t('COMMENTS', 'Replies')}</h1>
@@ -438,14 +438,17 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                 const commentShowBadge = mergedCommentFounder ? true : (mergedCommentAuthor?.settings?.showBadge !== false);
 
                 return (
-                  <div key={c._id || i} className={`comment-view__item py-3.5 px-4 sm:px-5 flex gap-3 relative border-b border-[var(--app-border)] ${activeMenuId === c._id ? 'z-20' : ''}`}>
+                  <div key={c._id || i} className={`comment-view__item py-3.5 px-4 sm:px-5 flex gap-3 relative border-b border-[var(--app-border)] hover:bg-[var(--app-hover)]/40 transition-colors ${activeMenuId === c._id ? 'z-20' : ''}`}>
                     <div
-                      className="relative shrink-0 w-9 h-9 cursor-pointer touch-manipulation mt-0.5"
+                      className="relative shrink-0 flex flex-col items-center cursor-pointer touch-manipulation mt-0.5"
                       onClick={() => onViewProfile && onViewProfile(mergedCommentAuthor)}
                     >
-                      <div className="w-full h-full rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900">
+                      <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900">
                         <ProfileAvatar user={mergedCommentAuthor} />
                       </div>
+                      {i < post.comments.length - 1 && (
+                        <div className="w-[1.5px] flex-1 min-h-[10px] bg-[var(--app-border)] rounded-full mt-2 opacity-60" />
+                      )}
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -476,7 +479,7 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                                 setActiveMenuId(activeMenuId === c._id ? null : c._id);
                               }}
                               className="p-1 -mr-1 rounded-full text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] touch-manipulation"
-                              aria-label="Comment actions"
+                              aria-label={t('COMMENT_ACTIONS', 'Comment actions')}
                             >
                               <Icons.MoreHorizontal className="w-4 h-4" />
                             </button>
@@ -532,8 +535,8 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                           onClick={() => setActiveMenuId(null)}
                         />
                         <div className="fixed inset-x-0 bottom-0 z-[30001] flex justify-center pointer-events-none">
-                          <div className="w-full max-w-[620px] pointer-events-auto bg-[#121214] border-t border-white/10 rounded-t-3xl py-4 animate-in slide-in-from-bottom duration-200" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
-                            <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3" />
+                          <div className="w-full max-w-[620px] pointer-events-auto bg-[var(--app-bg,#121214)] border-t border-[var(--app-border)] rounded-t-3xl py-4 shadow-2xl animate-in slide-in-from-bottom duration-200" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
+                            <div className="w-10 h-1 bg-[var(--app-secondary)]/30 rounded-full mx-auto mb-3" />
                             {canEdit && (
                               <button
                                 type="button"
@@ -542,9 +545,9 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                                   setEditingCommentId(c._id);
                                   setEditText(c.text || '');
                                 }}
-                                className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-white active:bg-white/10 flex items-center gap-3 touch-manipulation"
+                                className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] active:bg-[var(--app-hover)] flex items-center gap-3 touch-manipulation"
                               >
-                                <Icons.Edit className="w-5 h-5 text-white/70" />
+                                <Icons.Edit className="w-5 h-5 text-[var(--app-secondary)]" />
                                 <span>{t('EDIT') || 'Edit'}</span>
                               </button>
                             )}
@@ -555,7 +558,7 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                                   setActiveMenuId(null);
                                   handleDelete(c._id);
                                 }}
-                                className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-red-500 active:bg-red-500/10 flex items-center gap-3 border-t border-white/[0.06] touch-manipulation"
+                                className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-red-500 hover:bg-red-500/10 active:bg-red-500/15 flex items-center gap-3 border-t border-[var(--app-border)] touch-manipulation"
                               >
                                 <Icons.Trash className="w-5 h-5" />
                                 <span>{t('DELETE') || 'Delete'}</span>
@@ -609,31 +612,51 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                 </div>
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => setCommentAudio(null)} className="p-1 text-[var(--app-secondary)] hover:text-red-500 transition-colors"><Icons.Trash2 className="w-5 h-5" /></button>
-                  <button type="button" onClick={handleAudioSubmit} disabled={isSending} className="px-4 py-1.5 bg-[var(--app-text)] text-[var(--app-bg)] font-semibold text-[13px] rounded-full disabled:opacity-40 active:scale-95 transition-all">{t('POST', 'Post')}</button>
+                  <button
+                    type="button"
+                    onClick={handleAudioSubmit}
+                    disabled={isSending}
+                    aria-label={t('SEND', 'Send')}
+                    className="px-4 py-1.5 bg-[var(--app-text)] text-[var(--app-bg)] font-semibold text-[13px] rounded-full disabled:opacity-40 active:scale-95 transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>{t('SEND', 'Send')}</span>
+                    <Icons.ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" />
+                  </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="flex-1 flex items-center gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[var(--app-border-hover)] transition-colors touch-manipulation">
-                <div className="w-7 h-7 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
+              <form
+                onSubmit={(e) => {
+                  handleSubmit(e);
+                  const ta = document.getElementById(`comment-input-${postId}`);
+                  if (ta) ta.style.height = 'auto';
+                }}
+                className="flex-1 flex items-end gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[var(--app-text)]/35 transition-colors touch-manipulation"
+              >
+                <div className="w-7 h-7 mb-0.5 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
                   <ProfileAvatar user={currentUser} />
                 </div>
                 <textarea
                   id={`comment-input-${postId}`}
                   placeholder={t('WRITE_COMMENT', 'Reply to thread...')}
                   value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
+                  onChange={(e) => {
+                    setCommentText(e.target.value);
+                    e.target.style.height = 'auto';
+                    e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+                  }}
                   onFocus={resyncViewportSoon}
                   rows="1"
-                  className="flex-1 bg-transparent py-1.5 px-1 text-[15px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] resize-none min-h-[36px] max-h-[120px] custom-scrollbar leading-snug"
+                  className="flex-1 bg-transparent py-1.5 px-1 text-[16px] sm:text-[15px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] resize-none min-h-[36px] max-h-[120px] custom-scrollbar leading-snug"
                 />
-                <button type="button" onClick={toggleCommentRecording} className="p-1.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors active:scale-95 shrink-0" aria-label="Voice reply">
+                <button type="button" onClick={toggleCommentRecording} className="p-1.5 mb-0.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors active:scale-95 shrink-0 cursor-pointer" aria-label={t('VOICE_REPLY', 'Voice reply')}>
                   <Icons.Mic className="w-[18px] h-[18px]" />
                 </button>
                 <button
                   type="submit"
                   disabled={!commentText.trim() || isSending}
-                  aria-label={t('POST', 'Post')}
-                  className="w-8 h-8 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center disabled:opacity-25 hover:opacity-90 transition-all active:scale-90 shrink-0 cursor-pointer"
+                  aria-label={t('SEND', 'Send')}
+                  className="w-8 h-8 mb-0.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center disabled:opacity-25 hover:opacity-90 transition-all active:scale-90 shrink-0 cursor-pointer"
                 >
                   <Icons.ArrowUp className="w-4 h-4 stroke-[2.5]" />
                 </button>

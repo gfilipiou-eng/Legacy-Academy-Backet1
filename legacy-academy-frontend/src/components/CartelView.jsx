@@ -77,9 +77,10 @@ const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }
                         {isEdit ? t('EDIT_POST', 'Edit') : t('UPLOAD_TITLE', 'Post Intel')}
                     </h2>
                     <button
+                        type="button"
                         disabled={isSubmitting}
                         onClick={handleSubmit}
-                        className="sm:hidden px-2.5 py-1.5 bg-[var(--gold-primary)] hover:opacity-90 disabled:opacity-50 text-black font-black text-[10px] uppercase tracking-normal rounded-full shadow-md transition-all whitespace-nowrap shrink-0"
+                        className="sm:hidden px-3.5 py-1.5 bg-[var(--gold-primary)] hover:opacity-90 disabled:opacity-50 text-black font-bold text-[12px] rounded-full shadow-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
                     >
                         {isSubmitting ? '...' : (isEdit ? t('SAVE', 'Save') : t('POST', 'Post'))}
                     </button>
@@ -246,11 +247,11 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                     <form onSubmit={handleSubmit} id="editCartelForm" className="flex flex-col gap-4">
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_NAME', 'Cartel Name')}</label>
-                            <input type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none" placeholder="e.g. The Syndicate" />
+                            <input type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_NAME_PH', 'e.g. The Syndicate')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_DESC', 'Description')}</label>
-                            <textarea value={desc} onChange={e => setDesc(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-[1.5rem] p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none min-h-[100px] resize-none custom-scrollbar" placeholder="What is this cartel about?" />
+                            <textarea value={desc} onChange={e => setDesc(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-[1.5rem] p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none min-h-[100px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this cartel about?')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_IMAGE', 'Cover Image')}</label>
@@ -271,7 +272,7 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                                 </button>
                             </div>
                             {!imageFile && (
-                                <input type="text" value={imageUrl} onChange={e => setImageUrl(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none" placeholder="Or paste image URL..." />
+                                <input type="text" value={imageUrl} onChange={e => setImageUrl(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_IMAGE_URL_PH', 'Or paste image URL...')} />
                             )}
                         </div>
                         <div className="flex flex-col gap-2">
@@ -280,7 +281,7 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                                     {t('CARTELS_PIN_TOGGLE', 'Enable PIN Access')}
                                     {cartel.isPrivate && (
                                         <span className="px-2 py-0.5 bg-amber-500/20 border border-amber-500/40 rounded-full text-amber-400 text-[9px] font-black tracking-widest">
-                                            ● PIN SET
+                                            ● {t('CARTELS_PIN_SET', 'PIN SET')}
                                         </span>
                                     )}
                                 </label>
@@ -295,10 +296,10 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                                     value={pin}
                                     onChange={e => setPin(e.target.value)}
                                     className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[15px] text-white focus:border-[var(--gold-primary)] outline-none mt-1"
-                                    placeholder={cartel.isPrivate ? '•••••••• (Type to change PIN)' : 'Enter Secret Code...'}
+                                    placeholder={cartel.isPrivate ? `•••••••• (${t('CARTELS_PIN_CHANGE_PH', 'Type to change PIN')})` : t('CARTELS_PIN_PH', 'Enter Secret Code...')}
                                 />
                                 {cartel.isPrivate && pin === '' && (
-                                    <p className="text-[10px] text-amber-400/70 font-bold pl-1">⚠ Leave blank to keep existing PIN</p>
+                                    <p className="text-[10px] text-amber-400/70 font-bold pl-1">⚠ {t('CARTELS_PIN_KEEP_HINT', 'Leave blank to keep existing PIN')}</p>
                                 )}
                                 </>
                             )}
@@ -720,7 +721,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
                                 <form onSubmit={submitJoinPin} className="flex flex-col gap-4">
                                     <div>
                                         <h3 className="text-white font-black italic uppercase tracking-widest text-lg">{t('CARTELS_ENTER_PIN', 'Private Cartel')}</h3>
-                                        <p className="text-white/60 text-sm mt-1">Please enter the secret PIN to join.</p>
+                                        <p className="text-white/60 text-sm mt-1">{t('CARTELS_PIN_PROMPT', 'Please enter the secret PIN to join.')}</p>
                                     </div>
                                     <input 
                                         type="password" 
@@ -738,7 +739,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
                                             onClick={() => setShowJoinPinModal(false)} 
                                             className="px-4 py-2 text-white/60 hover:text-white font-bold text-sm disabled:opacity-50"
                                         >
-                                            Cancel
+                                            {t('CANCEL', 'Cancel')}
                                         </button>
                                         <button 
                                             type="submit" 

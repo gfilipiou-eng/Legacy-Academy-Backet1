@@ -276,23 +276,52 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     };
 
     const themeColors = {
-        gold: { primary: '#E5B842', bg: '#16141a', card: '#221f28', border: 'rgba(229,184,66,0.22)' },
-        blue: { primary: '#38bdf8', bg: '#0c1a2e', card: '#132845', border: 'rgba(56,189,248,0.22)' },
-        pink: { primary: '#f472b6', bg: '#241220', card: '#361b30', border: 'rgba(244,114,182,0.22)' },
-        green: { primary: '#4ade80', bg: '#0d2218', card: '#153526', border: 'rgba(74,222,128,0.22)' },
-        red: { primary: '#E50914', bg: '#140507', card: '#220b0f', border: 'rgba(229,9,20,0.3)' },
-        ranger: { primary: '#FF1E27', bg: '#160407', card: '#26080c', border: 'rgba(255,30,39,0.35)' },
-        cyberpunk: { primary: '#facc15', bg: '#1c1038', card: '#2c1954', border: 'rgba(250,204,21,0.25)' },
-        neon: { primary: '#22d3ee', bg: '#0a232b', card: '#103744', border: 'rgba(34,211,238,0.25)' },
-        darkglass: { primary: '#c084fc', bg: '#151726', card: 'rgba(255,255,255,0.08)', border: 'rgba(192,132,252,0.25)' },
-        emerald: { primary: '#34d399', bg: '#0c241d', card: '#14382e', border: 'rgba(52,211,153,0.22)' },
-        midnight: { primary: '#818cf8', bg: '#131b38', card: '#1e2954', border: 'rgba(129,140,248,0.22)' },
-        rose: { primary: '#fb7185', bg: '#2b121c', card: '#3f1c29', border: 'rgba(251,113,133,0.22)' },
-        amber: { primary: '#fbbf24', bg: '#251b10', card: '#382918', border: 'rgba(251,191,36,0.22)' },
-        mafia: { primary: '#d4af37', bg: '#1c1815', card: '#2b2520', border: 'rgba(212,175,55,0.22)' },
-        light: { primary: '#0284c7', bg: '#f8fafc', card: '#ffffff', border: 'rgba(15,23,42,0.1)' },
-        charcoal: { primary: '#94a3b8', bg: '#1e2330', card: '#2c3345', border: 'rgba(148,163,184,0.2)' }
+        gotham: { label: 'Gotham Noir', primary: '#D4AF37', bg: '#06070A', card: '#0E1118', border: 'rgba(212,175,55,0.28)' },
+        batcave: { label: 'Batcave Stealth', primary: '#94A3B8', bg: '#050608', card: '#0D1016', border: 'rgba(148,163,184,0.25)' },
+        arkham: { label: 'Arkham Crimson', primary: '#EF4444', bg: '#080507', card: '#140B0F', border: 'rgba(239,68,68,0.28)' },
+        wayne: { label: 'Wayne Platinum', primary: '#E2E8F0', bg: '#07090E', card: '#111622', border: 'rgba(226,232,240,0.24)' },
+        gotham_frost: { label: 'Gotham Frost', primary: '#38BDF8', bg: '#050A12', card: '#0B1626', border: 'rgba(56,189,248,0.26)' },
+        gotham_venom: { label: 'Gotham Venom', primary: '#10B981', bg: '#040A07', card: '#0A1711', border: 'rgba(16,185,129,0.26)' },
+        obsidian_violet: { label: 'Obsidian Violet', primary: '#A855F7', bg: '#08060D', card: '#120E1D', border: 'rgba(168,85,247,0.26)' },
+        gold: { label: 'Imperial Gold', primary: '#E5B842', bg: '#16141a', card: '#221f28', border: 'rgba(229,184,66,0.22)' },
+        blue: { label: 'Ocean Blue', primary: '#38bdf8', bg: '#0c1a2e', card: '#132845', border: 'rgba(56,189,248,0.22)' },
+        pink: { label: 'Neon Rose', primary: '#f472b6', bg: '#241220', card: '#361b30', border: 'rgba(244,114,182,0.22)' },
+        green: { label: 'Forest Mint', primary: '#4ade80', bg: '#0d2218', card: '#153526', border: 'rgba(74,222,128,0.22)' },
+        red: { label: 'Crimson Red', primary: '#E50914', bg: '#140507', card: '#220b0f', border: 'rgba(229,9,20,0.3)' },
+        ranger: { label: 'Tactical Red', primary: '#FF1E27', bg: '#160407', card: '#26080c', border: 'rgba(255,30,39,0.35)' },
+        cyberpunk: { label: 'Cyberpunk', primary: '#facc15', bg: '#1c1038', card: '#2c1954', border: 'rgba(250,204,21,0.25)' },
+        neon: { label: 'Cyber Cyan', primary: '#22d3ee', bg: '#0a232b', card: '#103744', border: 'rgba(34,211,238,0.25)' },
+        darkglass: { label: 'Dark Glass', primary: '#c084fc', bg: '#151726', card: 'rgba(255,255,255,0.08)', border: 'rgba(192,132,252,0.25)' },
+        emerald: { label: 'Emerald', primary: '#34d399', bg: '#0c241d', card: '#14382e', border: 'rgba(52,211,153,0.22)' },
+        midnight: { label: 'Midnight', primary: '#818cf8', bg: '#131b38', card: '#1e2954', border: 'rgba(129,140,248,0.22)' },
+        rose: { label: 'Velvet Rose', primary: '#fb7185', bg: '#2b121c', card: '#3f1c29', border: 'rgba(251,113,133,0.22)' },
+        amber: { label: 'Warm Amber', primary: '#fbbf24', bg: '#251b10', card: '#382918', border: 'rgba(251,191,36,0.22)' },
+        mafia: { label: 'Mafia Brass', primary: '#d4af37', bg: '#1c1815', card: '#2b2520', border: 'rgba(212,175,55,0.22)' },
+        light: { label: 'Clean Light', primary: '#0284c7', bg: '#f8fafc', card: '#ffffff', border: 'rgba(15,23,42,0.1)' },
+        charcoal: { label: 'Slate Charcoal', primary: '#94a3b8', bg: '#1e2330', card: '#2c3345', border: 'rgba(148,163,184,0.2)' }
     };
+
+    const typographyOptions = [
+        { name: 'Bebas Neue', tag: 'Gotham Poster' },
+        { name: 'Cinzel', tag: 'Gothic Royal' },
+        { name: 'UnifrakturMaguntia', tag: 'Gotham Blackletter' },
+        { name: 'Anton', tag: 'Heavy Impact' },
+        { name: 'Oswald', tag: 'Gotham Condensed' },
+        { name: 'Rajdhani', tag: 'Tactical Armor' },
+        { name: 'Chakra Petch', tag: 'Cyber Noir' },
+        { name: 'Bodoni Moda', tag: 'Wayne Editorial' },
+        { name: 'Cormorant Garamond', tag: 'Classic Serif' },
+        { name: 'Playfair Display', tag: 'Luxury Serif' },
+        { name: 'Syne', tag: 'Avant-Garde' },
+        { name: 'Space Grotesk', tag: 'Geometric Tech' },
+        { name: 'Inter', tag: 'Clean Sans' },
+        { name: 'Outfit', tag: 'Modern Display' },
+        { name: 'Montserrat', tag: 'Bold Studio' },
+        { name: 'DM Sans', tag: 'Minimalist' },
+        { name: 'Roboto', tag: 'Classic Sans' },
+        { name: 'JetBrains Mono', tag: 'Batcomputer' },
+        { name: 'Roboto Mono', tag: 'Terminal Mono' }
+    ];
 
     // Ensure palette is valid, fallback to gold if invalid
     const resolvedPalette = themeColors[config.palette] ? config.palette : 'gold';
@@ -1055,32 +1084,54 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
 
                         
                         <div>
-                            <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-3 block">Color Theme</label>
-                            <div className="flex flex-wrap items-center gap-3">
-                                {Object.keys(themeColors).map(c => (
-                                    <button 
-                                        key={c}
-                                        type="button"
-                                        onClick={() => updateConfig('palette', c)}
-                                        className={`shrink-0 w-10 h-10 rounded-full border-2 transition-all ${config.palette === c ? 'border-white scale-110' : 'border-transparent opacity-60 hover:opacity-100 hover:scale-105'}`}
-                                        style={{ backgroundColor: themeColors[c].primary }}
-                                        title={c.charAt(0).toUpperCase() + c.slice(1)}
-                                    />
-                                ))}
+                            <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-3 block">{t('wb_colorTheme', 'Color Theme')}</label>
+                            <div className="grid grid-cols-2 gap-2">
+                                {Object.keys(themeColors).map(c => {
+                                    const th = themeColors[c];
+                                    const active = config.palette === c;
+                                    return (
+                                        <button
+                                            key={c}
+                                            type="button"
+                                            onClick={() => updateConfig('palette', c)}
+                                            className={`px-3 py-2.5 rounded-xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${active ? 'border-[var(--builder-primary)] bg-white/10 shadow-md' : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'}`}
+                                        >
+                                            <div
+                                                className="w-6 h-6 rounded-full shrink-0 border border-white/20 flex items-center justify-center shadow-inner"
+                                                style={{ background: `linear-gradient(135deg, ${th.bg} 45%, ${th.primary} 100%)` }}
+                                            >
+                                                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: th.primary }} />
+                                            </div>
+                                            <span className={`text-[11px] font-bold truncate ${active ? 'text-white' : 'text-white/70'}`}>
+                                                {th.label || (c.charAt(0).toUpperCase() + c.slice(1))}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
 
                         <div>
                             <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-3 block">{t('wb_typography', 'Typography')}</label>
                             <div className="space-y-2">
-                                {['Inter', 'Roboto', 'Oswald', 'Space Grotesk', 'Playfair Display', 'Outfit', 'Montserrat', 'Syne', 'Cinzel', 'Roboto Mono', 'DM Sans'].map(f => (
+                                {typographyOptions.map(f => (
                                     <button
-                                        key={f}
-                                        onClick={() => updateConfig('font', f)}
-                                        className={`w-full text-left px-4 py-3 rounded-xl border transition-all text-xs font-bold ${config.font === f ? 'border-[var(--builder-primary)] bg-[var(--builder-primary)]/10 text-white' : 'border-white/10 bg-white/5 hover:border-white/30 text-white/50 hover:bg-white/5'}`}
-                                        style={{ fontFamily: f }}
+                                        key={f.name}
+                                        type="button"
+                                        onClick={() => updateConfig('font', f.name)}
+                                        className={`w-full text-left px-4 py-3 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${config.font === f.name ? 'border-[var(--builder-primary)] bg-[var(--builder-primary)]/10 text-white' : 'border-white/10 bg-white/5 hover:border-white/30 text-white/60 hover:bg-white/5'}`}
                                     >
-                                        {f}
+                                        <div className="min-w-0 flex-1">
+                                            <div className="text-[14px] font-bold truncate" style={{ fontFamily: `"${f.name}", sans-serif` }}>
+                                                {f.name}
+                                            </div>
+                                            <div className="text-[10px] text-white/40 font-semibold uppercase tracking-wider mt-0.5">
+                                                {f.tag}
+                                            </div>
+                                        </div>
+                                        <span className="text-[15px] text-white/80 shrink-0" style={{ fontFamily: `"${f.name}", sans-serif` }}>
+                                            Aa Bb
+                                        </span>
                                     </button>
                                 ))}
                             </div>
@@ -1114,7 +1165,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         layout
                         className={`w-full md:max-w-7xl md:mx-auto md:my-6 md:rounded-2xl md:border md:border-white/10 relative z-10 flex flex-col shadow-2xl overflow-x-hidden select-none touch-manipulation ${resolvedPalette === 'light' ? 'shadow-white/5' : ''}`}
                         style={{ 
-                            fontFamily: config.font,
+                            fontFamily: config.font ? `"${config.font}", sans-serif` : 'Inter, sans-serif',
                             backgroundColor: activeTheme.bg,
                             color: resolvedPalette === 'light' ? '#000' : '#fff',
                             minHeight: 'calc(100vh - 140px)'
