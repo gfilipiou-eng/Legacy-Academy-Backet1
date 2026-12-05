@@ -9572,7 +9572,7 @@ const App = () => {
         const normalizedUsername = decoded.trim().replace(/^@+/, '');
 
         const loadPublicProfile = async () => {
-            const cachedProfile = readPublicProfileCache(normalizedUsername);
+            const cachedProfile = publicSiteUsername ? null : readPublicProfileCache(normalizedUsername);
             let latestUser = cachedProfile?.user || null;
             let latestPosts = Array.isArray(cachedProfile?.posts) ? cachedProfile.posts : [];
             const syncCachedProfile = () => {
@@ -10150,7 +10150,11 @@ const App = () => {
             }
             safeSetItem('user', JSON.stringify(storageMerged));
 
-            try { window.sessionStorage.removeItem(`public-profile-cache-v3:${updatedUser.username}`); } catch (e) {}
+            try {
+                Object.keys(window.sessionStorage).forEach((k) => {
+                    if (k.startsWith(PUBLIC_PROFILE_CACHE_PREFIX)) window.sessionStorage.removeItem(k);
+                });
+            } catch (e) {}
         }
 
         // Update profile view IMMEDIATELY

@@ -42,7 +42,11 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     // Publish success state
     const [showPublishSuccess, setShowPublishSuccess] = useState(false);
     const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+    const [publishError, setPublishError] = useState('');
     const [copyToast, setCopyToast] = useState(false);
+    const autoSaveTimerRef = useRef(null);
+    const pendingExplicitActionRef = useRef(false);
+    const configRef = useRef(null);
 
     const handleCopyUrl = (e) => {
         if(e) e.preventDefault();
@@ -161,6 +165,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     });
 
     const pendingImagesRef = useRef({});
+    configRef.current = config;
 
     const handleImageUpload = (e, key, maxWidth) => {
         const file = e.target.files[0];
@@ -185,12 +190,21 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     };
 
     const handlePublish = async (isDraftParam, quiet = false) => {
-        if (!user?._id) return;
+        if (!user?._id && !user?.userId) return;
+        if (!quiet && saving) return;
+
+        if (autoSaveTimerRef.current) {
+            clearTimeout(autoSaveTimerRef.current);
+            autoSaveTimerRef.current = null;
+        }
         if (!quiet) {
             setSaving(true);
+            setPublishError('');
             pendingExplicitActionRef.current = true;
         }
         try {
+            const latestConfig = configRef.current || config;
+
             // Ensure any in-flight image compression finishes before persisting (never save ephemeral blob: URLs)
             const resolvedOverrides = {};
             const pendingKeys = Object.keys(pendingImagesRef.current);
@@ -204,12 +218,12 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
             }
 
             // Use passed isDraftParam, or fallback to current config.isDraft, or default to false (live)
-            const currentIsDraft = config.isDraft !== undefined ? config.isDraft : false;
+            const currentIsDraft = latestConfig.isDraft !== undefined ? latestConfig.isDraft : false;
             const finalIsDraft = isDraftParam !== undefined ? isDraftParam : currentIsDraft;
             
             const newWebsites = [...(websitesArray || [])];
             // Sanitize products: clean up old clothingSizes/shoeSizes and keep only sizes array + valid sizeLinks
-            const sanitizedProducts = (config.products || []).map(p => {
+            const sanitizedProducts = (latestConfig.products || []).map(p => {
                 const sizesArray = Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [];
                 const cleanSizeLinks = {};
                 sizesArray.forEach(sz => {
@@ -218,7 +232,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 const { clothingSizes: _c, shoeSizes: _sh, sizes: _sz, sizeLinks: _sl, ...rest } = p;
                 return { ...rest, sizes: sizesArray, sizeLinks: cleanSizeLinks };
             });
-            const effectiveConfig = { ...config, ...resolvedOverrides };
+            const effectiveConfig = { ...latestConfig, ...resolvedOverrides };
             // Strip dead blob: URLs if compression failed so live site never stores broken blob: refs
             if (typeof effectiveConfig.coverImage === 'string' && effectiveConfig.coverImage.startsWith('blob:')) {
                 effectiveConfig.coverImage = initialConfig?.coverImage || '';
@@ -229,7 +243,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
             const updatedConfig = { 
                 ...effectiveConfig, 
                 products: sanitizedProducts,
-                lastUpdated: new Date(), 
+                lastUpdated: new Date().toISOString(), 
                 isDraft: finalIsDraft 
             };
             
@@ -240,19 +254,29 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
             }
 
             const payload = { settings: { businessWebsites: newWebsites } };
-            const res = await axios.put('/users/settings', payload);
+            const res = await axios.put('/users/settings', payload, { timeout: 45000 });
             
             // Update local config to remember the draft status so auto-save doesn't overwrite it
-            setConfig(prev => ({ ...prev, lastUpdated: updatedConfig.lastUpdated, isDraft: finalIsDraft, products: sanitizedProducts }));
+            setConfig(prev => ({ ...prev, ...resolvedOverrides, lastUpdated: updatedConfig.lastUpdated, isDraft: finalIsDraft, products: sanitizedProducts }));
             
+            // Clear any cached public profile snapshots so live site loads latest changes immediately
+            try {
+                Object.keys(window.sessionStorage).forEach((k) => {
+                    if (k.startsWith('public-profile-cache-v3:')) {
+                        window.sessionStorage.removeItem(k);
+                    }
+                });
+            } catch (_) {}
+
             if (onUpdateUser) {
-                onUpdateUser({
+                const authoritativeUser = res?.data?._id ? res.data : {
                     ...user,
                     settings: {
                         ...(user.settings || {}),
                         businessWebsites: newWebsites
                     }
-                });
+                };
+                onUpdateUser(authoritativeUser);
             }
             
             if (!quiet) {
@@ -266,28 +290,30 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 setTimeout(() => setPublished(false), 3000);
             }
         } catch (e) {
-            console.error("Failed to publish website", e);
+            if (!quiet) {
+                setPublishError(e?.response?.data?.message || e?.message || 'Failed to publish. Please try again.');
+                setTimeout(() => setPublishError(''), 4500);
+            }
         } finally {
             if (!quiet) setSaving(false);
         }
     };
 
-    const pendingExplicitActionRef = useRef(false);
-
     // Auto-save debounced
     useEffect(() => {
         if (!config || Object.keys(config).length === 0) return;
-        // ✅ Protect Save/Publish race:
-        // When user just clicked Save Draft / Publish Live explicitly,
-        // skip the next auto-save tick so config.isDraft never flips back.
+        // Protect Save/Publish race: skip auto-save tick after explicit Save Draft / Publish Live
         if (pendingExplicitActionRef.current === true) {
             pendingExplicitActionRef.current = false;
             return;
         }
-        const timer = setTimeout(() => {
+        if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = setTimeout(() => {
             handlePublish(undefined, true);
         }, 3000);
-        return () => clearTimeout(timer);
+        return () => {
+            if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+        };
     }, [config]);
 
     const handleAIGenerate = () => {
@@ -348,31 +374,46 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 </div>
             </div>
 
-            {/* ACTION BAR (Fixed at bottom for PC, hides on mobile while typing so keyboard never overlaps) */}
-            <div className={`fixed bottom-0 left-0 w-full p-4 z-[4000] gap-3 shadow-[0_-20px_40px_rgba(0,0,0,0.9)] pb-[calc(1rem+env(safe-area-inset-bottom))] ${viewportBounds?.isKeyboardOpen ? 'hidden md:flex' : 'flex'}`}
+            {/* ACTION BAR (Sleek Floating Glass Pill Dock) */}
+            <div className={`fixed bottom-0 left-0 w-full md:w-[400px] px-3.5 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom,12px))] z-40 items-center gap-2.5 ${viewportBounds?.isKeyboardOpen ? 'hidden md:flex' : 'flex'}`}
                  style={{
-                     background: 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(5,5,5,0.98) 100%)',
-                     backdropFilter: 'blur(30px) saturate(180%)',
-                     WebkitBackdropFilter: 'blur(30px) saturate(180%)',
-                     borderTop: '1px solid rgba(255,255,255,0.12)',
-                     boxShadow: '0 -20px 50px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.1)'
+                     background: 'linear-gradient(180deg, rgba(10,10,14,0.65) 0%, rgba(7,7,10,0.96) 100%)',
+                     backdropFilter: 'blur(28px) saturate(180%)',
+                     WebkitBackdropFilter: 'blur(28px) saturate(180%)',
+                     borderTop: '1px solid rgba(255,255,255,0.1)',
+                     boxShadow: '0 -12px 40px rgba(0,0,0,0.75)'
                  }}
             >
-                <button 
+                <button
+                    type="button"
                     onClick={() => handlePublish(true)}
-                    onTouchEnd={(e) => { e.preventDefault(); handlePublish(true); }}
                     disabled={saving}
-                    className="flex-1 py-3.5 rounded-xl border border-white/20 text-white font-bold text-[12px] uppercase tracking-wider hover:bg-white/10 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 touch-manipulation cursor-pointer"
+                    className="flex-1 min-w-0 h-11 px-3.5 rounded-full border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] active:scale-[0.98] text-white/90 font-semibold text-[12px] tracking-wide transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 touch-manipulation cursor-pointer whitespace-nowrap truncate shadow-inner"
                 >
-                    <Icons.Save className="w-4 h-4" /> {t('wb_saveDraft', 'Save Draft')}
+                    <Icons.Save className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                    <span className="truncate">{t('wb_saveDraft', 'Save Draft')}</span>
                 </button>
-                <button 
+                <button
+                    type="button"
                     onClick={() => handlePublish(false)}
-                    onTouchEnd={(e) => { e.preventDefault(); handlePublish(false); }}
-                    style={{ color: buttonInk }}
-                    className="flex-1 py-3.5 rounded-xl bg-[var(--builder-primary)] font-black text-[12px] uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg touch-manipulation cursor-pointer"
+                    disabled={saving}
+                    style={{
+                        backgroundColor: activeTheme.primary,
+                        color: buttonInk,
+                        boxShadow: `0 8px 26px -6px ${activeTheme.primary}88, inset 0 1px 0 rgba(255,255,255,0.28)`
+                    }}
+                    className="flex-[1.2] min-w-0 h-11 px-4 rounded-full font-bold text-[12.5px] tracking-wide hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 disabled:opacity-60 touch-manipulation cursor-pointer whitespace-nowrap truncate"
                 >
-                    <Icons.Globe className="w-4 h-4" /> {saving ? t('wb_publishing', 'Publishing...') : t('wb_publishLive', 'Publish Live')}
+                    {saving ? (
+                        <Icons.Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    ) : published ? (
+                        <Icons.Check className="w-4 h-4 shrink-0" />
+                    ) : (
+                        <Icons.Globe className="w-4 h-4 shrink-0" />
+                    )}
+                    <span className="truncate">
+                        {saving ? t('wb_publishing', 'Publishing...') : t('wb_publishLive', 'Publish Live')}
+                    </span>
                 </button>
             </div>
 
@@ -1422,62 +1463,77 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
         </div>
 
         
-            {/* Save Success Toast */}
+            {/* Save / Error Toasts */}
             {showSaveSuccess && (
-                <div className="fixed top-4 right-4 z-[5000] bg-green-500/20 border border-green-500/50 backdrop-blur-xl text-green-400 px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4">
-                    <Icons.CheckCircle className="w-6 h-6" />
+                <div className="fixed top-4 right-4 z-[6500] bg-emerald-500/20 border border-emerald-500/40 backdrop-blur-xl text-emerald-300 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in">
+                    <Icons.CheckCircle className="w-5 h-5 shrink-0" />
                     <div>
-                        <div className="font-bold">Draft Saved</div>
-                        <div className="text-sm opacity-80">You can continue editing safely.</div>
+                        <div className="font-bold text-sm">{t('wb_draftSaved', 'Draft Saved')}</div>
+                        <div className="text-xs opacity-80">{t('wb_draftSavedDesc', 'Changes stored safely.')}</div>
                     </div>
+                </div>
+            )}
+            {publishError && (
+                <div className="fixed top-4 right-4 z-[6500] bg-red-500/20 border border-red-500/45 backdrop-blur-xl text-red-300 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in">
+                    <Icons.AlertCircle className="w-5 h-5 shrink-0" />
+                    <div className="text-xs font-bold">{publishError}</div>
                 </div>
             )}
 
             {/* Publish Success Modal */}
         <AnimatePresence>
             {showPublishSuccess && (
-                <div className="fixed inset-0 z-[4000] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[6000] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
                     <motion.div 
-                        initial={{ opacity: 0, scale: 0.9 }}
+                        initial={{ opacity: 0, scale: 0.92 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        className="bg-[#111113] border border-[var(--builder-primary)]/50 rounded-3xl p-8 max-w-md w-full text-center relative overflow-hidden"
+                        exit={{ opacity: 0, scale: 0.92 }}
+                        className="bg-[#111113] border border-[var(--builder-primary)]/50 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center relative overflow-hidden shadow-2xl"
                     >
                         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[var(--builder-primary)] to-transparent" />
-                        <div className="w-20 h-20 mx-auto bg-[var(--builder-primary)]/10 rounded-full flex items-center justify-center mb-6">
-                            <Icons.CheckCircle className="w-10 h-10 text-[var(--builder-primary)]" />
+                        <div className="w-16 h-16 mx-auto bg-[var(--builder-primary)]/15 rounded-full flex items-center justify-center mb-5">
+                            <Icons.CheckCircle className="w-9 h-9 text-[var(--builder-primary)]" />
                         </div>
                         <h2 className="text-2xl font-black text-white mb-2">Website Published!</h2>
-                        <p className="text-gray-400 text-sm mb-8">Your automated website is now live and can be shared with the world.</p>
+                        <p className="text-gray-400 text-sm mb-6">Your website is now live with the latest template & changes.</p>
                         
-                        <div className="bg-black border border-white/10 rounded-xl p-4 flex items-center justify-between mb-8 relative">
+                        <div className="bg-black border border-white/10 rounded-2xl p-3.5 flex items-center justify-between mb-6 relative">
                             {copyToast && (
-                                <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-white text-black px-4 py-1.5 rounded-full font-black text-[10px] uppercase tracking-wider shadow-xl animate-fade-in whitespace-nowrap">
+                                <div className="absolute -top-9 left-1/2 -translate-x-1/2 bg-white text-black px-4 py-1 rounded-full font-black text-[10px] uppercase tracking-wider shadow-xl animate-fade-in whitespace-nowrap">
                                     {t('LINK_COPIED', 'Copied to clipboard!')}
                                 </div>
                             )}
-                            <span className="text-xs text-white/80 font-mono truncate mr-4">
+                            <span className="text-xs text-white/80 font-mono truncate mr-3">
                                 {window.location.origin}/?site={user?.username}&index={websiteIndex !== undefined ? websiteIndex : (websitesArray?.length || 0)}
                             </span>
                             <button 
                                 type="button"
                                 onClick={handleCopyUrl}
-                                onTouchEnd={handleCopyUrl}
-                                className={`w-8 h-8 shrink-0 rounded-md flex items-center justify-center transition-all touch-manipulation ${copyToast ? 'bg-green-500/20 text-green-400' : 'bg-white/10 hover:bg-white/20 text-white'}`}
+                                className={`w-8 h-8 shrink-0 rounded-lg flex items-center justify-center transition-all cursor-pointer touch-manipulation ${copyToast ? 'bg-green-500/20 text-green-400' : 'bg-white/10 hover:bg-white/20 text-white'}`}
                             >
                                 {copyToast ? <Icons.Check className="w-4 h-4" /> : <Icons.Copy className="w-4 h-4" />}
                             </button>
                         </div>
-                        
-                        <button 
-                            type="button"
-                            onClick={(e) => { e.preventDefault(); setShowPublishSuccess(false); }}
-                            onTouchEnd={(e) => { e.preventDefault(); setShowPublishSuccess(false); }}
-                            style={{ color: buttonInk }}
-                            className="w-full py-4 rounded-xl bg-[var(--builder-primary)] font-black text-xs uppercase tracking-wider hover:opacity-90 transition-opacity touch-manipulation"
-                        >
-                            {t('CONTINUE_EDITING', 'Continue Editing')}
-                        </button>
+
+                        <div className="flex flex-col sm:flex-row gap-2.5">
+                            <a
+                                href={`${window.location.origin}/?site=${encodeURIComponent(user?.username || '')}&index=${websiteIndex !== undefined ? websiteIndex : (websitesArray?.length || 0)}&v=${Date.now()}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                style={{ backgroundColor: activeTheme.primary, color: buttonInk }}
+                                className="flex-1 py-3.5 px-4 rounded-full font-bold text-xs uppercase tracking-wider hover:brightness-110 transition-all flex items-center justify-center gap-2 touch-manipulation"
+                            >
+                                <Icons.ExternalLink className="w-4 h-4" />
+                                <span>Open Live</span>
+                            </a>
+                            <button 
+                                type="button"
+                                onClick={() => setShowPublishSuccess(false)}
+                                className="flex-1 py-3.5 px-4 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs uppercase tracking-wider transition-all touch-manipulation cursor-pointer"
+                            >
+                                {t('CONTINUE_EDITING', 'Continue Editing')}
+                            </button>
+                        </div>
                     </motion.div>
                 </div>
             )}
