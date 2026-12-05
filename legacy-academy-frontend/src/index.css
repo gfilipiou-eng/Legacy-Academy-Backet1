@@ -3394,18 +3394,10 @@ body.bg-light .threads-create-pill:hover {
   background-blend-mode: normal;
 }
 
-/* Row dividers: indented like iOS — start 20px from left, clean hairline */
+/* Row dividers: sleek Threads hairline */
 .settings-group .settings-row {
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
-  border-bottom-color: transparent;
-  border-image: linear-gradient(
-    to right,
-    transparent 0,
-    transparent 20px,
-    rgba(84, 84, 88, 0.45) 20px,
-    rgba(84, 84, 88, 0.45) 100%
-  ) 1;
+  border-bottom: 1px solid var(--app-border, rgba(255, 255, 255, 0.085));
+  border-image: none;
 }
 .settings-group .settings-row:last-child {
   border-bottom: none !important;
@@ -3595,15 +3587,15 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   display: flex !important;
   gap: 12px !important;
   align-items: flex-start !important;
-  padding: 8px 4px !important;
+  padding: 14px 16px !important;
   margin: 0 !important;
   background: transparent !important;
-  border-bottom: 1px solid var(--app-border, #2f3336) !important;
+  border-bottom: 1px solid var(--app-border, rgba(255, 255, 255, 0.085)) !important;
 }
 
 .x-comment__avatar {
-  width: 40px !important;
-  height: 40px !important;
+  width: 36px !important;
+  height: 36px !important;
   border-radius: 9999px !important;
   overflow: hidden !important;
   flex-shrink: 0 !important;
@@ -3631,20 +3623,20 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 
 .x-comment__username {
   font-size: 14.5px !important;
-  font-weight: 700 !important;
-  color: var(--app-text, #e7e9ea) !important;
+  font-weight: 600 !important;
+  color: var(--app-text, #f3f5f7) !important;
 }
 
 .x-comment__dot,
 .x-comment__time {
-  font-size: 13px !important;
-  color: var(--app-secondary, #71767b) !important;
+  font-size: 12.5px !important;
+  color: var(--app-secondary, #777777) !important;
 }
 
 .x-comment__text {
-  font-size: 14.5px !important;
-  line-height: 1.5 !important;
-  color: var(--app-text, #e7e9ea) !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  color: var(--app-text, #f3f5f7) !important;
   margin: 2px 0 4px !important;
 }
 

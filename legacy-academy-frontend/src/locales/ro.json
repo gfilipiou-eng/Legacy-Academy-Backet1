@@ -150,8 +150,8 @@
   "TAB_VIDEO": "VIDEO",
   "HIGHLIGHTS": "POVESTE",
   "NO_CONTENT": "Nu a fost găsit niciun conținut",
-  "UPLOAD_TITLE": "Postează Intel",
-  "DECRYPT_PH": "Decriptați-vă gândurile...",
+  "UPLOAD_TITLE": "Postare nouă",
+  "DECRYPT_PH": "Ce mai e nou?",
   "YOUTUBE_PH": "URL YouTube (opțional)",
   "YOUTUBE_NOTE": "Notă: linkurile YouTube nu pot fi verificate automat pentru durată - asigurați-vă că videoclipul durează 20 de minute sau mai puțin.",
   "ADD_MEDIA": "Adăugați media",
@@ -707,5 +707,6 @@
   "WEBSITES_HIDDEN_TOAST": "Site-urile și linkurile sunt acum ascunse din profilul tău public",
   "WEBSITES_SHOWN_TOAST": "Site-urile și linkurile sunt acum vizibile pe profilul tău",
   "UNHIDE": "Afișează",
-  "HIDE_ALL": "Ascunde"
+  "HIDE_ALL": "Ascunde",
+  "WHATS_NEW": "Ce mai e nou?"
 }

@@ -27,11 +27,13 @@ const resolveMediaUrl = (path, width = null, isAvatar = false) => {
         transform = `w_250,h_250,c_fill,so_0,eo_3,q_auto:best,f_webp,fl_animated`;
         parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.webp');
       } else if (isAvatar) {
-        transform = `w_400,h_400,c_fill,g_face,q_auto:best,f_auto`;
+        transform = `w_400,h_400,c_fill,q_auto:best,f_auto`;
       } else if (width && !isNaN(width)) {
-        transform = `w_${width},c_limit,q_auto:best,f_auto`;
+        transform = `w_${width},c_limit,q_auto:best,${isVideo ? 'vc_auto' : 'f_auto,e_sharpen:35'}`;
       } else {
-        transform = `c_limit,w_1920,q_auto:best,f_auto`;
+        transform = isVideo
+          ? `c_limit,w_2400,q_auto:best,vc_auto`
+          : `c_limit,w_3840,q_auto:best,f_auto,e_sharpen:35`;
       }
       url = `${parts[0]}/upload/${transform}/${parts[1]}`;
     }
@@ -48,24 +50,21 @@ const formatDate = (dateString, t, lang) => {
 
     const isGreek = lang === 'el';
 
-    if (diffInSeconds < 60) return isGreek ? 'Μόλις τώρα' : 'Just now';
+    if (diffInSeconds < 60) return isGreek ? 'Τώρα' : 'now';
 
     const diffInMinutes = Math.floor(diffInSeconds / 60);
     if (diffInMinutes < 60) {
-      if (isGreek) return `${diffInMinutes} λεπτά`;
-      return diffInMinutes === 1 ? '1 min' : `${diffInMinutes} mins`;
+      return isGreek ? `${diffInMinutes}λ` : `${diffInMinutes}m`;
     }
 
     const diffInHours = Math.floor(diffInMinutes / 60);
     if (diffInHours < 24) {
-      if (isGreek) return `${diffInHours} ώρες`;
-      return diffInHours === 1 ? '1 hour' : `${diffInHours} hours`;
+      return isGreek ? `${diffInHours}ώ` : `${diffInHours}h`;
     }
 
     const diffInDays = Math.floor(diffInHours / 24);
     if (diffInDays < 7) {
-      if (isGreek) return `${diffInDays} μέρες`;
-      return diffInDays === 1 ? '1 day' : `${diffInDays} days`;
+      return isGreek ? `${diffInDays}μ` : `${diffInDays}d`;
     }
 
     const locale = (lang === 'el') ? 'el-GR' : (lang === 'de') ? 'de-DE' : 'en-US';
@@ -74,20 +73,14 @@ const formatDate = (dateString, t, lang) => {
 };
 
 const ProfileAvatarBase = ({ user }) => {
-  if (!user) return <div className="w-full h-full rounded-full bg-gray-800" />;
+  if (!user) return <div className="w-full h-full rounded-full bg-neutral-800" />;
   const url = user.profilePic || user.authorProfilePic;
   const name = user.username || user.authorName || 'Agent';
-  const timestamp = Date.now();
   
   const rawIsVideo = url && (url.match(/\.(mp4|mov|webm)($|\?)/i) || url.includes('/video/upload/'));
-  let mediaUrl = url ? resolveMediaUrl(url, 150, true) : null;
-  
-  if (mediaUrl && !mediaUrl.startsWith('blob:') && !mediaUrl.includes('t=')) {
-    const sep = mediaUrl.includes('?') ? '&' : '?';
-    mediaUrl += `${sep}t=${timestamp}`;
-  }
+  const mediaUrl = url ? resolveMediaUrl(url, 200, true) : null;
 
-    if (rawIsVideo && mediaUrl) {
+  if (rawIsVideo && mediaUrl) {
     return (
       <video
         src={mediaUrl}
@@ -134,9 +127,6 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
   const commentRecorderRef = useRef(null);
   const discardRef = useRef(false);
 
-  // Fixed overlays don't resize when the mobile software keyboard opens, so the
-  // composer ends up hidden behind it. Bind the shell to the visual viewport so
-  // it always matches the visible area (keyboard closed == full screen).
   const [viewportBounds, setViewportBounds] = useState(null);
   const viewportFrameRef = useRef(null);
   const syncViewport = useCallback(() => {
@@ -162,8 +152,6 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
     };
   }, [syncViewport]);
 
-  // iOS fires the visualViewport resize a beat after the keyboard animates in;
-  // re-sync a few times after focus so the composer never stays hidden.
   const resyncViewportSoon = useCallback(() => {
     syncViewport();
     [80, 180, 320, 520].forEach((delay) => setTimeout(syncViewport, delay));
@@ -316,7 +304,7 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
 
   const shell = (content) => createPortal(
     <div
-      className="comment-view fixed inset-0 z-[9999] flex flex-col bg-[var(--app-bg,#0a0a0a)] text-[var(--app-text,#ffffff)] touch-manipulation overscroll-contain"
+      className="comment-view fixed inset-0 z-[9999] flex flex-col bg-[var(--app-bg,#000000)] text-[var(--app-text,#f3f5f7)] touch-manipulation overscroll-contain"
       style={{ isolation: 'isolate', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', ...(viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : {}) }}
     >
       {content}
@@ -328,7 +316,7 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
   if (loading) {
     return shell(
       <div className="flex-1 flex items-center justify-center px-6">
-        <div className="text-[var(--app-secondary,#71767b)] font-bold text-xs uppercase tracking-[0.3em]">{t('LOADING', 'Loading...')}</div>
+        <div className="text-[var(--app-secondary,#777777)] font-medium text-sm">{t('LOADING', 'Loading...')}</div>
       </div>
     );
   }
@@ -336,15 +324,14 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
   if (!post) {
     return shell(
       <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-        <Icons.XCircle className="w-16 h-16 text-red-500 mb-4" />
-        <h2 className="text-[var(--app-text,#ffffff)] font-black text-xl mb-2">{t('POST_NOT_FOUND', 'Post not found')}</h2>
-        <p className="text-[var(--app-secondary,#71767b)] text-sm max-w-xs">{errorMsg || t('POST_NOT_FOUND')}</p>
-        <button type="button" onClick={onClose} className="mt-8 px-6 py-3 rounded-full bg-[var(--gold-primary,#1D9BF0)] text-black font-black uppercase tracking-widest text-sm touch-manipulation">{t('BACK_TO_HQ', 'Back')}</button>
+        <Icons.XCircle className="w-14 h-14 text-red-500 mb-4" />
+        <h2 className="text-[var(--app-text,#ffffff)] font-bold text-lg mb-2">{t('POST_NOT_FOUND', 'Post not found')}</h2>
+        <p className="text-[var(--app-secondary,#777777)] text-sm max-w-xs">{errorMsg || t('POST_NOT_FOUND')}</p>
+        <button type="button" onClick={onClose} className="mt-6 px-6 py-2.5 rounded-full bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)] font-semibold text-sm touch-manipulation">{t('BACK_TO_HQ', 'Back')}</button>
       </div>
     );
   }
 
-  // Merge live settings from allUsers for the main post author
   const postAuthorId = String(post.author?._id || post.authorId || post.user);
   const foundPostAuthorInAllUsers = (allUsers || []).find(u => String(u._id) === postAuthorId);
   const mergedPostAuthor = foundPostAuthorInAllUsers
@@ -355,179 +342,199 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
 
   return shell(
     <>
-      <header className="shrink-0 border-b border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-bg,#0a0a0a)]/95 flex items-center justify-between px-3 sm:px-4 py-3 z-50">
-        <div className="flex items-center gap-2 min-w-0">
-          <button type="button" onClick={onClose} className="p-2.5 rounded-full hover:bg-[var(--app-hover)] active:scale-95 transition-all touch-manipulation" aria-label="Back">
-            <Icons.Back className="w-6 h-6 text-[var(--app-text,#ffffff)]" />
+      {/* Threads Header */}
+      <header className="shrink-0 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 backdrop-blur-xl z-50">
+        <div className="max-w-[620px] mx-auto px-3 sm:px-4 h-[52px] flex items-center justify-between">
+          <button type="button" onClick={onClose} className="w-9 h-9 -ml-1 rounded-full hover:bg-[var(--app-hover)] active:scale-95 transition-all flex items-center justify-center touch-manipulation" aria-label="Back">
+            <Icons.Back className="w-5 h-5 text-[var(--app-text)]" />
           </button>
-          <div className="min-w-0">
-            <h1 className="text-sm font-black text-[var(--app-text,#ffffff)] uppercase tracking-widest">{t('COMMENTS')}</h1>
-            <p className="text-[10px] text-[var(--app-secondary,#71767b)] font-bold tracking-tighter truncate">{post.authorName || post.author?.username || 'Post'}</p>
-          </div>
+          <h1 className="text-[16px] font-bold text-[var(--app-text)] tracking-tight">{t('COMMENTS', 'Replies')}</h1>
+          <div className="w-9 text-right text-[13px] font-medium text-[var(--app-secondary)] tabular-nums">{post.comments?.length || 0}</div>
         </div>
-        <div className="text-[11px] font-bold text-[var(--app-secondary,#71767b)] tabular-nums shrink-0">{post.comments?.length || 0}</div>
       </header>
 
       <div
         className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar"
         style={{ WebkitOverflowScrolling: 'touch', paddingBottom: 'max(6rem, calc(env(safe-area-inset-bottom, 0px) + 5rem))' }}
       >
-        <div className="px-4 py-4 border-b border-[var(--app-border,rgba(255,255,255,0.1))]">
-          <div className="flex gap-3">
-            <div
-              className="relative w-11 h-11 shrink-0 cursor-pointer"
-              onClick={() => onViewProfile && onViewProfile(mergedPostAuthor)}
-            >
-              <div className="w-full h-full rounded-full overflow-hidden border border-[var(--app-border,rgba(255,255,255,0.15))]">
-                <ProfileAvatar user={mergedPostAuthor} />
-              </div>
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mb-2">
-                <button
-                  type="button"
-                  className="font-bold text-[var(--app-text,#ffffff)] text-[15px] text-left hover:underline touch-manipulation"
+        <div className="max-w-[620px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full">
+          {/* Original Post (Threads Parent Row) */}
+          <div className="px-4 sm:px-5 py-4 border-b border-[var(--app-border)]">
+            <div className="flex gap-3">
+              <div className="shrink-0 flex flex-col items-center">
+                <div
+                  className="relative w-10 h-10 cursor-pointer rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900"
                   onClick={() => onViewProfile && onViewProfile(mergedPostAuthor)}
                 >
-                  {mergedPostAuthor.username || post.authorName}
-                </button>
-                <VerifiedBadge
-                  isFounder={mergedPostFounder}
-                  isUser={!mergedPostFounder && postShowBadge}
-                  className="w-3.5 h-3.5 shrink-0"
-                  user={mergedPostAuthor}
-                />
-                <span className="text-[var(--app-secondary,#71767b)] text-[13px] break-all">{`@${String(mergedPostAuthor.username || post.authorName || 'agent').toLowerCase().replace(/\s+/g, '')}`}</span>
-                <span className="text-[var(--app-secondary,#71767b)] text-[13px]">·</span>
-                <span className="text-[11px] font-bold text-[var(--app-secondary,#71767b)] whitespace-nowrap">{formatDate(post.createdAt, t, lang)}</span>
+                  <ProfileAvatar user={mergedPostAuthor} />
+                </div>
+                {(post.comments?.length || 0) > 0 && (
+                  <div className="w-[1.5px] flex-1 min-h-[16px] bg-[var(--app-border)] rounded-full mt-2" />
+                )}
               </div>
-              <p className="text-[var(--app-text,#ffffff)] text-[15px] font-medium leading-relaxed whitespace-pre-wrap break-words">
-                {post.desc || post.text || 'No description provided.'}
-              </p>
-              {(post.image || post.videoUrl) && (
-                <div className="mt-3 rounded-2xl overflow-hidden border border-white/10 bg-[#050505]">
-                  {post.videoUrl ? (
-                    <video src={resolveMediaUrl(post.videoUrl)} controls playsInline className="w-full h-auto bg-black" />
-                  ) : (
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <button
                       type="button"
-                      className="w-full touch-manipulation"
-                      onClick={() => setZoomImage(resolveMediaUrl(post.image))}
+                      className="font-semibold text-[var(--app-text)] text-[15px] text-left hover:underline truncate touch-manipulation"
+                      onClick={() => onViewProfile && onViewProfile(mergedPostAuthor)}
                     >
-                      <img src={resolveMediaUrl(post.image)} alt="Post media" className="w-full h-auto max-h-[50vh] object-contain bg-[#050505]" />
+                      {mergedPostAuthor.username || post.authorName}
                     </button>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="px-2 sm:px-4">
-          {post.comments?.length === 0 ? (
-            <div className="py-16 text-center px-4">
-              <Icons.MessageCircle className="w-12 h-12 text-gray-700 mx-auto mb-4" />
-              <p className="text-gray-500 text-sm font-bold uppercase tracking-widest">{t('ZERO_COMMENTS') || 'No comments yet'}</p>
-            </div>
-          ) : (
-            post.comments.map((c, i) => {
-              const isCommentAuthor = String(c.user?._id || c.userId || c.authorId) === String(currentUser?._id);
-              const commentAuthorRole = c.user?.role || c.authorRole;
-              const isCommentFounder = commentAuthorRole === 'Founder';
-              const canEdit = isCommentAuthor || currentUser?.role === 'Founder';
-              const canDelete = isCommentAuthor || currentUser?.role === 'Founder';
-
-              // Merge live settings from allUsers
-              const commentAuthorId = String(c.user?._id || c.userId || c.authorId);
-              const foundInAllUsers = (allUsers || []).find(u => String(u._id) === commentAuthorId);
-              const mergedCommentAuthor = foundInAllUsers
-                ? { ...(c.user || {}), settings: { ...(c.user?.settings || {}), ...(foundInAllUsers.settings || {}) }, role: foundInAllUsers.role || commentAuthorRole }
-                : (c.user || { username: c.authorName, profilePic: c.authorProfilePic, settings: c.authorSettings, role: c.authorRole });
-              const mergedCommentFounder = (mergedCommentAuthor?.role || commentAuthorRole) === 'Founder';
-              const commentShowBadge = mergedCommentFounder ? true : (mergedCommentAuthor?.settings?.showBadge !== false);
-
-              return (
-                <div key={c._id || i} className={`comment-view__item py-4 px-2 flex gap-3 relative border-b border-white/[0.06] ${activeMenuId === c._id ? 'z-20' : ''}`}>
-                  <div
-                    className="relative shrink-0 w-10 h-10 cursor-pointer touch-manipulation mt-1"
-                    onClick={() => onViewProfile && onViewProfile(mergedCommentAuthor)}
-                  >
-                    <div className="w-full h-full rounded-full overflow-hidden">
-                      <ProfileAvatar user={mergedCommentAuthor} />
-                    </div>
+                    <VerifiedBadge
+                      isFounder={mergedPostFounder}
+                      isUser={!mergedPostFounder && postShowBadge}
+                      className="w-[15px] h-[15px] shrink-0"
+                      user={mergedPostAuthor}
+                    />
                   </div>
-
-                  <div className="flex-1 min-w-0 pr-8">
-                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mb-1">
+                  <span className="text-[13px] text-[var(--app-secondary)] whitespace-nowrap shrink-0">{formatDate(post.createdAt, t, lang)}</span>
+                </div>
+                {post.desc && (
+                  <p className="text-[var(--app-text)] text-[15px] font-normal leading-[1.45] whitespace-pre-wrap break-words">
+                    {post.desc}
+                  </p>
+                )}
+                {(post.image || post.videoUrl) && (
+                  <div className="mt-2.5 rounded-xl overflow-hidden border border-[var(--app-border)] bg-black">
+                    {post.videoUrl ? (
+                      <video src={resolveMediaUrl(post.videoUrl)} controls playsInline className="w-full h-auto bg-black" />
+                    ) : (
                       <button
                         type="button"
-                        className="font-bold text-[15px] text-white truncate max-w-[40vw] touch-manipulation"
-                        onClick={() => onViewProfile && onViewProfile(mergedCommentAuthor)}
+                        className="w-full block touch-manipulation"
+                        onClick={() => setZoomImage(resolveMediaUrl(post.image))}
                       >
-                        {mergedCommentAuthor.username || c.authorName}
+                        <img src={resolveMediaUrl(post.image)} alt="Post media" className="w-full h-auto max-h-[52vh] object-contain bg-black" />
                       </button>
-                      <VerifiedBadge
-                        isFounder={mergedCommentFounder}
-                        isUser={!mergedCommentFounder && commentShowBadge}
-                        className="w-3.5 h-3.5 shrink-0"
-                        user={mergedCommentAuthor}
-                      />
-                      <span className="text-[13px] text-gray-500 truncate max-w-[28vw]">
-                        {`@${String(c.user?.username || c.authorName || 'user').toLowerCase().replace(/\s+/g, '')}`}
-                      </span>
-                      <span className="text-gray-500">·</span>
-                      <span className="text-[12px] text-gray-500">{formatDate(c.createdAt, t, lang)}</span>
-                    </div>
-
-                    {editingCommentId === c._id ? (
-                      <div className="mt-2 flex flex-col gap-2">
-                        <textarea
-                          value={editText}
-                          onChange={(e) => setEditText(e.target.value)}
-                          className="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2.5 text-[16px] text-white outline-none focus:border-white/35 min-h-[88px] resize-none leading-relaxed"
-                          autoFocus
-                        />
-                        <div className="flex gap-2 justify-end">
-                          <button type="button" onClick={() => setEditingCommentId(null)} className="px-4 py-2 rounded-full border border-white/15 text-[12px] font-bold text-white/70 touch-manipulation">{t('CANCEL') || 'Cancel'}</button>
-                          <button type="button" onClick={() => handleEdit(c._id, editText)} className="px-4 py-2 rounded-full bg-white text-[12px] font-bold text-black touch-manipulation">{t('SAVE') || 'Save'}</button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        {c.text && <p className="text-[15px] leading-relaxed text-white/90 whitespace-pre-wrap break-words mb-2">{c.text}</p>}
-                        {c.audioUrl && (
-                          <div className="mb-2 w-full max-w-sm">
-                            <VoiceNotePlayer src={resolveMediaUrl(c.audioUrl)} t={t} />
-                          </div>
-                        )}
-                      </>
                     )}
                   </div>
+                )}
+              </div>
+            </div>
+          </div>
 
-                  {(canEdit || canDelete) && editingCommentId !== c._id && (
-                    <div className="absolute right-1 top-3">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveMenuId(activeMenuId === c._id ? null : c._id);
-                        }}
-                        className="p-2 rounded-full text-white/40 hover:text-white hover:bg-white/10 touch-manipulation"
-                        aria-label="Comment actions"
-                      >
-                        <Icons.MoreHorizontal className="w-5 h-5" />
-                      </button>
+          {/* Replies Feed */}
+          <div>
+            {post.comments?.length === 0 ? (
+              <div className="py-16 text-center px-4">
+                <Icons.MessageCircle className="w-10 h-10 text-[var(--app-secondary)]/50 mx-auto mb-3" />
+                <p className="text-[var(--app-secondary)] text-[14px] font-medium">{t('ZERO_COMMENTS') || 'No replies yet'}</p>
+              </div>
+            ) : (
+              post.comments.map((c, i) => {
+                const isCommentAuthor = String(c.user?._id || c.userId || c.authorId) === String(currentUser?._id);
+                const commentAuthorRole = c.user?.role || c.authorRole;
+                const canEdit = isCommentAuthor || currentUser?.role === 'Founder';
+                const canDelete = isCommentAuthor || currentUser?.role === 'Founder';
 
-                      {activeMenuId === c._id && createPortal(
-                        <>
-                          <div
-                            className="fixed inset-0 z-[30000] bg-black/70 touch-manipulation"
-                            onClick={() => setActiveMenuId(null)}
+                const commentAuthorId = String(c.user?._id || c.userId || c.authorId);
+                const foundInAllUsers = (allUsers || []).find(u => String(u._id) === commentAuthorId);
+                const mergedCommentAuthor = foundInAllUsers
+                  ? { ...(c.user || {}), settings: { ...(c.user?.settings || {}), ...(foundInAllUsers.settings || {}) }, role: foundInAllUsers.role || commentAuthorRole }
+                  : (c.user || { username: c.authorName, profilePic: c.authorProfilePic, settings: c.authorSettings, role: c.authorRole });
+                const mergedCommentFounder = (mergedCommentAuthor?.role || commentAuthorRole) === 'Founder';
+                const commentShowBadge = mergedCommentFounder ? true : (mergedCommentAuthor?.settings?.showBadge !== false);
+
+                return (
+                  <div key={c._id || i} className={`comment-view__item py-3.5 px-4 sm:px-5 flex gap-3 relative border-b border-[var(--app-border)] ${activeMenuId === c._id ? 'z-20' : ''}`}>
+                    <div
+                      className="relative shrink-0 w-9 h-9 cursor-pointer touch-manipulation mt-0.5"
+                      onClick={() => onViewProfile && onViewProfile(mergedCommentAuthor)}
+                    >
+                      <div className="w-full h-full rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900">
+                        <ProfileAvatar user={mergedCommentAuthor} />
+                      </div>
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2 mb-0.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <button
+                            type="button"
+                            className="font-semibold text-[14.5px] text-[var(--app-text)] truncate hover:underline touch-manipulation"
+                            onClick={() => onViewProfile && onViewProfile(mergedCommentAuthor)}
+                          >
+                            {mergedCommentAuthor.username || c.authorName}
+                          </button>
+                          <VerifiedBadge
+                            isFounder={mergedCommentFounder}
+                            isUser={!mergedCommentFounder && commentShowBadge}
+                            className="w-[14px] h-[14px] shrink-0"
+                            user={mergedCommentAuthor}
                           />
-                          <div className="fixed inset-x-0 bottom-0 z-[30001] flex justify-center pointer-events-none">
-                            <div className="w-full max-w-[680px] pointer-events-auto liquid-glass-panel border-t border-white/20 rounded-t-3xl py-4 shadow-[0_-20px_50px_rgba(0,0,0,0.5)] animate-in slide-in-from-bottom duration-200" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
-                              <div className="w-12 h-1 bg-white/30 rounded-full mx-auto mb-4" />
-                              {canEdit && (
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[12.5px] text-[var(--app-secondary)] whitespace-nowrap">{formatDate(c.createdAt, t, lang)}</span>
+                          {(canEdit || canDelete) && editingCommentId !== c._id && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveMenuId(activeMenuId === c._id ? null : c._id);
+                              }}
+                              className="p-1 -mr-1 rounded-full text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] touch-manipulation"
+                              aria-label="Comment actions"
+                            >
+                              <Icons.MoreHorizontal className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {editingCommentId === c._id ? (
+                        <div className="mt-2 flex flex-col gap-2">
+                          <textarea
+                            value={editText}
+                            onChange={(e) => setEditText(e.target.value)}
+                            className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-xl px-3 py-2.5 text-[15px] text-[var(--app-text)] outline-none min-h-[84px] resize-none leading-relaxed"
+                            autoFocus
+                          />
+                          <div className="flex gap-2 justify-end">
+                            <button type="button" onClick={() => setEditingCommentId(null)} className="px-4 py-1.5 rounded-full border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-secondary)] touch-manipulation">{t('CANCEL') || 'Cancel'}</button>
+                            <button type="button" onClick={() => handleEdit(c._id, editText)} className="px-4 py-1.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] text-[12px] font-semibold touch-manipulation">{t('SAVE') || 'Save'}</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          {c.text && <p className="text-[15px] leading-[1.45] text-[var(--app-text)] whitespace-pre-wrap break-words">{c.text}</p>}
+                          {c.audioUrl && (
+                            <div className="mt-2 w-full max-w-sm">
+                              <VoiceNotePlayer src={resolveMediaUrl(c.audioUrl)} t={t} />
+                            </div>
+                          )}
+                          {!readOnly && (
+                            <div className="flex items-center gap-3 mt-1.5 -ml-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const name = mergedCommentAuthor.username || c.authorName || '';
+                                  const handle = name ? `@${String(name).toLowerCase().replace(/\s+/g, '')} ` : '';
+                                  setCommentText(prev => prev ? `${prev} ${handle}` : handle);
+                                  document.getElementById(`comment-input-${postId}`)?.focus();
+                                }}
+                                className="p-1.5 rounded-full text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] transition-colors flex items-center gap-1 text-[12px]"
+                              >
+                                <Icons.Comment className="w-[16px] h-[16px]" />
+                              </button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    {activeMenuId === c._id && createPortal(
+                      <>
+                        <div
+                          className="fixed inset-0 z-[30000] bg-black/70 touch-manipulation"
+                          onClick={() => setActiveMenuId(null)}
+                        />
+                        <div className="fixed inset-x-0 bottom-0 z-[30001] flex justify-center pointer-events-none">
+                          <div className="w-full max-w-[620px] pointer-events-auto bg-[#121214] border-t border-white/10 rounded-t-3xl py-4 animate-in slide-in-from-bottom duration-200" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
+                            <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3" />
+                            {canEdit && (
                               <button
                                 type="button"
                                 onClick={() => {
@@ -535,7 +542,7 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                                   setEditingCommentId(c._id);
                                   setEditText(c.text || '');
                                 }}
-                                className="w-full px-5 py-3.5 text-left text-base font-bold text-white active:bg-white/10 flex items-center gap-3 touch-manipulation"
+                                className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-white active:bg-white/10 flex items-center gap-3 touch-manipulation"
                               >
                                 <Icons.Edit className="w-5 h-5 text-white/70" />
                                 <span>{t('EDIT') || 'Edit'}</span>
@@ -548,7 +555,7 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                                   setActiveMenuId(null);
                                   handleDelete(c._id);
                                 }}
-                                className="w-full px-5 py-3.5 text-left text-base font-bold text-red-500 active:bg-red-500/10 flex items-center gap-3 border-t border-white/[0.06] touch-manipulation"
+                                className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-red-500 active:bg-red-500/10 flex items-center gap-3 border-t border-white/[0.06] touch-manipulation"
                               >
                                 <Icons.Trash className="w-5 h-5" />
                                 <span>{t('DELETE') || 'Delete'}</span>
@@ -556,78 +563,75 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                             )}
                           </div>
                         </div>
-                        </>,
-                        document.body
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
-          <div ref={scrollRef} />
+                      </>,
+                      document.body
+                    )}
+                  </div>
+                );
+              })
+            )}
+            <div ref={scrollRef} />
+          </div>
         </div>
       </div>
 
       {readOnly ? (
         <div
-          className="shrink-0 px-4 py-4 border-t border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-bg,#0a0a0a)]/95 text-center"
+          className="shrink-0 px-4 py-3.5 border-t border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 text-center"
           style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
         >
-          <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--app-secondary,#71767b)] bg-[var(--app-hover)] py-3 px-4 border border-[var(--app-border)] rounded-xl">
+          <div className="text-[12px] font-medium text-[var(--app-secondary)] bg-[var(--app-hover)] py-2.5 px-4 border border-[var(--app-border)] rounded-xl max-w-[620px] mx-auto">
             {t('COMMENTS_DISABLED', 'Comments are read-only for shared links')}
           </div>
         </div>
       ) : (
         <div
-          className="shrink-0 px-3 sm:px-4 py-3 bg-[var(--app-bg,#0a0a0a)]/95 backdrop-blur-2xl border-t border-[var(--app-border,rgba(255,255,255,0.1))] z-[100]"
+          className="shrink-0 px-3 sm:px-4 py-2.5 bg-[var(--app-bg,#000000)]/95 backdrop-blur-2xl border-t border-[var(--app-border)] z-[100]"
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
         >
-          <div className="flex items-end gap-2.5 w-full max-w-4xl mx-auto">
-            <div className="w-9 h-9 shrink-0 rounded-full overflow-hidden hidden sm:block">
-              <ProfileAvatar user={currentUser} />
-            </div>
+          <div className="flex items-end gap-2.5 w-full max-w-[620px] mx-auto">
             {isRecordingComment ? (
-              <div className="flex-1 bg-red-500/10 border border-red-500/30 rounded-[24px] px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-red-500 text-[14px] font-bold animate-pulse">
+              <div className="flex-1 bg-red-500/10 border border-red-500/30 rounded-[22px] px-4 py-2.5 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-red-500 text-[14px] font-semibold animate-pulse">
                   <Icons.Mic className="w-5 h-5" />
-                  {t('RECORDING', 'RECORDING...')}
+                  {t('RECORDING', 'Recording...')}
                 </div>
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => stopRecording(true)} className="p-1 text-[var(--app-secondary)] hover:text-red-500 transition-colors"><Icons.Trash2 className="w-5 h-5" /></button>
-                  <button type="button" onClick={() => stopRecording(false)} className="px-4 py-1.5 bg-red-500 text-white font-bold text-[13px] rounded-full active:scale-95 transition-all">{t('STOP', 'STOP')}</button>
+                  <button type="button" onClick={() => stopRecording(false)} className="px-4 py-1.5 bg-red-500 text-white font-semibold text-[13px] rounded-full active:scale-95 transition-all">{t('STOP', 'Stop')}</button>
                 </div>
               </div>
             ) : commentAudio ? (
-              <div className="flex-1 bg-[var(--gold-primary,#1D9BF0)]/10 border border-[var(--gold-primary,#1D9BF0)]/30 rounded-[24px] px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[var(--gold-primary,#1D9BF0)] text-[14px] font-bold">
-                  <Icons.Play className="w-5 h-5 fill-current" />
-                  {t('VOICE_NOTE_READY', 'VOICE NOTE READY')}
+              <div className="flex-1 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[22px] px-4 py-2.5 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-[var(--app-text)] text-[14px] font-semibold">
+                  <Icons.Play className="w-4 h-4 fill-current" />
+                  {t('VOICE_NOTE_READY', 'Voice note ready')}
                 </div>
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => setCommentAudio(null)} className="p-1 text-[var(--app-secondary)] hover:text-red-500 transition-colors"><Icons.Trash2 className="w-5 h-5" /></button>
-                  <button type="button" onClick={handleAudioSubmit} disabled={isSending} className="px-5 py-1.5 bg-[var(--gold-primary,#1D9BF0)] text-black font-bold text-[13px] rounded-full disabled:opacity-40 active:scale-95 transition-all">{t('SEND', 'SEND')}</button>
+                  <button type="button" onClick={handleAudioSubmit} disabled={isSending} className="px-4 py-1.5 bg-[var(--app-text)] text-[var(--app-bg)] font-semibold text-[13px] rounded-full disabled:opacity-40 active:scale-95 transition-all">{t('POST', 'Post')}</button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="flex-1 flex flex-col bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] overflow-hidden focus-within:border-[var(--gold-primary)] transition-all duration-300 touch-manipulation">
+              <form onSubmit={handleSubmit} className="flex-1 flex items-center gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[var(--app-border-hover)] transition-colors touch-manipulation">
+                <div className="w-7 h-7 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
+                  <ProfileAvatar user={currentUser} />
+                </div>
                 <textarea
                   id={`comment-input-${postId}`}
-                  placeholder={t('WRITE_COMMENT', 'Add a comment...')}
+                  placeholder={t('WRITE_COMMENT', 'Reply to thread...')}
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   onFocus={resyncViewportSoon}
                   rows="1"
-                  className="w-full bg-transparent py-3 px-4 text-[16px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] resize-none min-h-[48px] max-h-[140px] custom-scrollbar leading-relaxed"
+                  className="flex-1 bg-transparent py-1.5 px-1 text-[15px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] resize-none min-h-[36px] max-h-[120px] custom-scrollbar leading-snug"
                 />
-                <div className="flex items-center justify-between px-3 pb-2 pt-1">
-                  <button type="button" onClick={toggleCommentRecording} className="p-2 text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] rounded-full transition-colors active:scale-95">
-                    <Icons.Mic className="w-5 h-5" />
-                  </button>
-                  <button type="submit" disabled={!commentText.trim() || isSending} className="px-4 py-1.5 bg-[var(--gold-primary,#1D9BF0)] text-black font-bold text-[13px] sm:text-[14px] rounded-full disabled:opacity-30 hover:opacity-90 transition-all active:scale-95 flex items-center gap-1.5 uppercase tracking-wide">
-                    {t('POST', 'Post')} <Icons.Send className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                <button type="button" onClick={toggleCommentRecording} className="p-1.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors active:scale-95 shrink-0" aria-label="Voice reply">
+                  <Icons.Mic className="w-[18px] h-[18px]" />
+                </button>
+                <button type="submit" disabled={!commentText.trim() || isSending} className="px-3.5 py-1.5 bg-[var(--app-text)] text-[var(--app-bg)] font-semibold text-[13px] rounded-full disabled:opacity-25 hover:opacity-90 transition-all active:scale-95 shrink-0">
+                  {t('POST', 'Post')}
+                </button>
               </form>
             )}
           </div>

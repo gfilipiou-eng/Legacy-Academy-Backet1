@@ -150,8 +150,8 @@
   "TAB_VIDEO": "VİDEO",
   "HIGHLIGHTS": "STORYLINE",
   "NO_CONTENT": "İçerik bulunamadı",
-  "UPLOAD_TITLE": "Intel Paylaş",
-  "DECRYPT_PH": "Düşüncelerini çöz...",
+  "UPLOAD_TITLE": "Yeni gönderi",
+  "DECRYPT_PH": "Neler oluyor?",
   "YOUTUBE_PH": "YouTube URL (isteğe bağlı)",
   "YOUTUBE_NOTE": "Not: YouTube videoları 20 dakika veya daha kısa olmalıdır.",
   "ADD_MEDIA": "Medya ekle",
@@ -707,5 +707,6 @@
   "WEBSITES_HIDDEN_TOAST": "Web siteleri ve bağlantılar artık herkese açık profilinden gizli",
   "WEBSITES_SHOWN_TOAST": "Web siteleri ve bağlantılar artık profilinde görünür",
   "UNHIDE": "Göster",
-  "HIDE_ALL": "Gizle"
+  "HIDE_ALL": "Gizle",
+  "WHATS_NEW": "Neler oluyor?"
 }

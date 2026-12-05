@@ -150,8 +150,8 @@
   "TAB_VIDEO": "ΒΙΝΤΕΟ",
   "HIGHLIGHTS": "STORYLINE",
   "NO_CONTENT": "Δεν βρέθηκε περιεχομενο",
-  "UPLOAD_TITLE": "Postio Intel",
-  "DECRYPT_PH": "Αποκρυπτογράφηση σκέψεων...",
+  "UPLOAD_TITLE": "Νέον ποστ",
+  "DECRYPT_PH": "Τι νέα;",
   "YOUTUBE_PH": "YouTube URL (προαιρετικό)",
   "YOUTUBE_NOTE": "Σημείωση: Τα βίντεο YouTube πρέπει να είναι κάτω από 20 λεπτά.",
   "ADD_MEDIA": "Βάλε",
@@ -709,5 +709,6 @@
   "WEBSITES_HIDDEN_TOAST": "Οι ιστοσελίδες είναι πλέον κρυφές από το δημόσιο προφίλ",
   "WEBSITES_SHOWN_TOAST": "Οι ιστοσελίδες είναι πλέον ορατές στο προφίλ σου",
   "UNHIDE": "Εμφάνιση",
-  "HIDE_ALL": "Απόκρυψη"
+  "HIDE_ALL": "Απόκρυψη",
+  "WHATS_NEW": "Τι νέα;"
 }

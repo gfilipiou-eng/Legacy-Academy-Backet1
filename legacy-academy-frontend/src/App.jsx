@@ -142,31 +142,28 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
         if (!parts[1].startsWith('c_') && !parts[1].startsWith('w_') && !parts[1].startsWith('so_') && !parts[1].startsWith('q_')) {
             const isVideo = cleanUrl.includes('/video/upload/');
 
-            // 4K Background Support: Keep high quality for cover images
+            // 4K CDN Delivery: Crisp 4K resolution + sharpening on-the-fly (0 extra storage)
             if (isCover) {
-                url = cleanUrl.replace(/\/upload\/.*?(v\d+\/)/i, '/upload/w_2000,c_limit,q_auto:best/$1');
+                const coverTx = isVideo ? 'w_3840,c_limit,q_auto:best,vc_auto' : 'w_3840,c_limit,q_auto:best,f_auto,e_sharpen:30';
+                url = cleanUrl.replace(/\/upload\/.*?(v\d+\/)/i, `/upload/${coverTx}/$1`);
             } else {
                 let transform = '';
-                // SAVE CREDITS: Use 'q_auto' (Balanced) for high visual fidelity with storage savings
-                // Increased widths to avoid pixelation on high-PPI displays
                 if (isPoster && isVideo) {
                     transform = `so_0.0,f_auto,q_auto:best,w_1200,c_limit`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.jpg');
                 } else if (isAvatar && isVideo) {
-                    // Animated avatars: WebP (animated) + 500px
                     transform = `w_500,h_500,c_fill,so_0,eo_2,q_auto:best,f_webp,fl_animated`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.webp');
                 } else if (isAvatar) {
-                    // Reliable Cloudinary avatar crop without requiring g_auto add-on
                     transform = `w_800,h_800,c_fill,q_auto:best,f_auto`;
                 } else if (width === 2000 || isCover) {
-                    // Founder 4K Background / High-Res Cover
-                    transform = `w_3000,c_limit,q_auto:best,${isVideo ? 'vc_auto' : 'f_auto'}`;
+                    transform = `w_3840,c_limit,q_auto:best,${isVideo ? 'vc_auto' : 'f_auto,e_sharpen:30'}`;
                 } else if (width && !isNaN(width)) {
-                    transform = `w_${Math.min(width, 2400)},c_limit,q_auto:best,${isVideo ? 'vc_auto' : 'f_auto'}`;
+                    transform = `w_${Math.min(width, 3840)},c_limit,q_auto:best,${isVideo ? 'vc_auto' : 'f_auto,e_sharpen:35'}`;
                 } else {
-                    // Default: 2400px max, best quality — crisp on all monitors
-                    transform = `c_limit,w_2400,q_auto:best,f_auto`;
+                    transform = isVideo
+                        ? `c_limit,w_2400,q_auto:best,vc_auto`
+                        : `c_limit,w_3840,q_auto:best,f_auto,e_sharpen:35`;
                 }
 
                 url = parts[0] + '/upload/' + transform + '/' + parts[1];
@@ -1332,20 +1329,18 @@ const CommentItem = memo(({ comment, post, user, allUsers, onEdit, onDelete, t =
             {/* Body */}
             <div className="x-comment__body pr-7">
 
-                {/* Header: Name + Badge + Handle + Dot + Time */}
-                <div className="x-comment__header flex items-center flex-wrap gap-x-1.5 gap-y-0.5">
-                    <span
-                        className="x-comment__username font-bold text-[14px] text-[var(--app-text)] hover:underline cursor-pointer truncate max-w-[120px] sm:max-w-[160px] shrink-0"
-                        onClick={() => onViewProfile && onViewProfile(commentAuthor)}
-                    >
-                        {commentAuthor?.username || 'User'}
-                    </span>
-                    <VerifiedBadge isFounder={isFounder} isUser={!isFounder && showBadge} className="w-3.5 h-3.5 shrink-0" user={commentAuthor} forceGold={isFounder && !commentAuthor?.settings?.badgeColor} />
-                    <span className="text-[13px] text-[var(--app-secondary,#71767b)] truncate max-w-[100px] sm:max-w-none shrink">
-                        {`@${String(commentAuthor?.username || 'user').toLowerCase().replace(/\s+/g, '')}`}
-                    </span>
-                    <span className="x-comment__dot">·</span>
-                    <span className="x-comment__time"><CyberDate date={comment.createdAt} t={t} lang={lang} /></span>
+                {/* Threads-style Single-Line Comment Header */}
+                <div className="x-comment__header flex items-center justify-between gap-2 mb-0.5">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                        <span
+                            className="x-comment__username font-semibold text-[14.5px] text-[var(--app-text)] hover:underline cursor-pointer truncate"
+                            onClick={() => onViewProfile && onViewProfile(commentAuthor)}
+                        >
+                            {commentAuthor?.username || 'User'}
+                        </span>
+                        <VerifiedBadge isFounder={isFounder} isUser={!isFounder && showBadge} className="w-3.5 h-3.5 shrink-0" user={commentAuthor} forceGold={isFounder && !commentAuthor?.settings?.badgeColor} />
+                    </div>
+                    <span className="x-comment__time shrink-0 pr-1"><CyberDate date={comment.createdAt} t={t} lang={lang} /></span>
                 </div>
 
                 {/* Edit mode */}
@@ -1690,7 +1685,7 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
         <div className="post-detail-modal fixed inset-0 z-[2500] flex items-end md:items-center justify-center bg-black/80 md:bg-black/60 md:backdrop-blur-md p-0 md:p-8 overflow-hidden animate-fade-in touch-manipulation overscroll-contain" onClick={handleBackdropClose} style={{ isolation: 'isolate', ...(viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : {}) }}>
             {/* The "Sheet" / Modal */}
             <div 
-                className="post-detail-modal__sheet w-full h-full max-h-full md:h-auto md:max-h-[90vh] md:max-w-2xl bg-[var(--app-bg)] text-[var(--app-text)] md:rounded-[32px] rounded-t-[24px] border-t md:border border-[var(--app-border)] flex flex-col overflow-hidden relative shadow-[0_-10px_40px_rgba(0,0,0,0.5)] md:shadow-2xl overscroll-contain" 
+                className="post-detail-modal__sheet w-full h-full max-h-full md:h-auto md:max-h-[90vh] md:max-w-[620px] bg-[var(--app-bg)] text-[var(--app-text)] md:rounded-[24px] rounded-t-[24px] border-t md:border border-[var(--app-border)] flex flex-col overflow-hidden relative shadow-[0_-10px_40px_rgba(0,0,0,0.5)] md:shadow-2xl overscroll-contain" 
                 onClick={(e) => e.stopPropagation()}
                 style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
             >
@@ -1806,9 +1801,9 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
                         <span>{new Date(post.createdAt || Date.now()).toLocaleDateString()}</span>
                     </div>
 
-                    {/* Action Bar (Modern Twitter Style) */}
-                    <div className="px-4 py-1.5 border-b border-[var(--app-border,rgba(255,255,255,0.08))]">
-                        <div className="flex items-center justify-between w-full max-w-[420px] mx-auto text-[var(--app-secondary)]">
+                    {/* Action Bar (Threads Style) */}
+                    <div className="px-4 py-1.5 border-b border-[var(--app-border)]">
+                        <div className="flex items-center gap-4 sm:gap-6 w-full text-[var(--app-secondary)]">
                             {/* COMMENTS */}
                             <button
                                 onClick={(e) => { e.stopPropagation(); setDetailCommentPop(v => v + 1); document.getElementById(`comment-input-${post._id}`)?.focus(); }}
@@ -3902,8 +3897,8 @@ const Toggle = ({ active, onToggle, color = 'blue' }) => {
             role="switch"
             aria-checked={active}
             onClick={() => { playCyberSFX('click'); onToggle(); }}
-            className={`settings-toggle relative w-[48px] h-[28px] rounded-full border transition-all duration-200 ease-out shrink-0 touch-manipulation outline-none cursor-pointer active:scale-[0.96] ${
-                active ? 'border-transparent' : 'bg-transparent border-[var(--app-secondary,#71767b)]'
+            className={`settings-toggle relative w-[46px] h-[28px] rounded-full border transition-all duration-200 ease-out shrink-0 touch-manipulation outline-none cursor-pointer active:scale-[0.95] ${
+                active ? 'border-transparent' : 'bg-[var(--app-hover,rgba(255,255,255,0.14))] border-[var(--app-border)]'
             }`}
             style={{
                 backgroundColor: active ? (color === 'gold' ? '#FFD400' : color === 'red' ? '#F4212E' : 'var(--gold-primary, #1D9BF0)') : undefined
@@ -3911,7 +3906,7 @@ const Toggle = ({ active, onToggle, color = 'blue' }) => {
         >
             <span
                 className={`settings-toggle-knob absolute top-[2px] left-[2px] w-[22px] h-[22px] rounded-full transition-all duration-200 shadow-sm ${
-                    active ? 'translate-x-[20px] bg-white' : 'translate-x-0 bg-[var(--app-secondary,#71767b)]'
+                    active ? 'translate-x-[18px] bg-white' : 'translate-x-0 bg-white/80'
                 }`}
             />
         </button>
@@ -3932,11 +3927,11 @@ const ShareSettingLabel = ({ t }) => (
 );
 
 const SectionHeader = ({ label }) => (
-    <h3 className="text-[12px] font-bold text-[var(--app-secondary,#71767b)] uppercase tracking-[0.12em] mb-2.5 mt-5 px-1 first:mt-0 leading-none">{label}</h3>
+    <h3 className="text-[13px] font-semibold text-[var(--app-secondary,#777777)] mb-2 mt-4 px-1 first:mt-0 leading-none">{label}</h3>
 );
 
 const SettingsGroup = ({ children, className = '' }) => (
-    <div className={`rounded-[18px] overflow-hidden bg-[var(--app-hover,rgba(255,255,255,0.03))] settings-group border border-[var(--app-border,#2f3336)] shadow-sm ${className}`}>
+    <div className={`rounded-[16px] overflow-hidden bg-[var(--app-card-bg,#0a0a0a)] settings-group border border-[var(--app-border)] ${className}`}>
         {children}
     </div>
 );
@@ -4269,8 +4264,8 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                 {tab.label}
                                 {isCurrent && (
                                     <span
-                                        className="absolute bottom-0 left-4 right-4 h-[3.5px] rounded-full transition-all"
-                                        style={{ backgroundColor: activeThemeColor }}
+                                        className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full transition-all"
+                                        style={{ backgroundColor: 'var(--app-text, #ffffff)' }}
                                     />
                                 )}
                             </button>
@@ -4304,8 +4299,8 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                 <div
                                     className="flex items-center gap-4 px-4 py-3.5 rounded-2xl border"
                                     style={{
-                                        backgroundColor: currentBgMode === 'light' ? '#f7f9f9' : currentBgMode === 'dim' ? '#1e2732' : '#16181c',
-                                        borderColor: currentBgMode === 'light' ? '#eff3f4' : currentBgMode === 'dim' ? '#38444d' : '#2f3336'
+                                        backgroundColor: currentBgMode === 'light' ? '#f7f9f9' : currentBgMode === 'dim' ? '#1e2732' : '#0f0f11',
+                                        borderColor: 'var(--app-border)'
                                     }}
                                 >
                                     <span className="text-xs font-bold text-[var(--app-secondary,#71767b)] select-none">Aa</span>
@@ -4340,8 +4335,8 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                 <div
                                     className="grid grid-cols-6 gap-2.5 px-3 py-3.5 rounded-2xl border"
                                     style={{
-                                        backgroundColor: currentBgMode === 'light' ? '#f7f9f9' : currentBgMode === 'dim' ? '#1e2732' : '#16181c',
-                                        borderColor: currentBgMode === 'light' ? '#eff3f4' : currentBgMode === 'dim' ? '#38444d' : '#2f3336'
+                                        backgroundColor: currentBgMode === 'light' ? '#f7f9f9' : currentBgMode === 'dim' ? '#1e2732' : '#0f0f11',
+                                        borderColor: 'var(--app-border)'
                                     }}
                                 >
                                     {THEME_PALETTE.map(({ value, label }) => {
@@ -4390,8 +4385,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="rounded-full px-9 py-2.5 font-extrabold text-[15px] text-white shadow-md hover:brightness-110 active:scale-95 transition-all cursor-pointer"
-                                    style={{ backgroundColor: activeThemeColor }}
+                                    className="rounded-xl px-10 py-2.5 font-semibold text-[15px] bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)] hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                                 >
                                     {t('DONE', 'Done')}
                                 </button>
@@ -7490,10 +7484,10 @@ const ProfileModal = ({
 
                             <div className="mb-6 w-full flex flex-col items-center text-center">
                                 <div className="flex flex-col mb-4 items-center w-full max-w-full">
-                                    <div className="flex items-center justify-center gap-2 sm:gap-3 leading-none tracking-wide flex-nowrap whitespace-nowrap overflow-hidden w-full max-w-full px-2">
-                                        <span className="profile-headline font-black text-[var(--app-text,#ffffff)] text-xl sm:text-2xl truncate min-w-0">{displayUser?.username || "Unknown Agent"}</span>
-                                        <VerifiedBadge isFounder={isFounderProfile} isUser={!isFounderProfile} className="w-6 h-6 sm:w-8 sm:h-8 shrink-0 flex-shrink-0" user={displayUser} />
-                                        {getActiveStreak(displayUser) > 0 && <span className="text-orange-500 font-bold text-lg sm:text-xl shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em]" />{getActiveStreak(displayUser)}</span>}
+                                    <div className="flex items-center justify-center gap-2 leading-tight tracking-tight flex-nowrap whitespace-nowrap overflow-hidden w-full max-w-full px-2">
+                                        <span className="profile-headline font-bold text-[var(--app-text,#ffffff)] text-[22px] sm:text-2xl truncate min-w-0 tracking-tight">{displayUser?.username || "Unknown Agent"}</span>
+                                        <VerifiedBadge isFounder={isFounderProfile} isUser={!isFounderProfile} className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 flex-shrink-0" user={displayUser} />
+                                        {getActiveStreak(displayUser) > 0 && <span className="text-orange-500 font-bold text-base sm:text-lg shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em]" />{getActiveStreak(displayUser)}</span>}
                                     </div>
                                     {selectedProfileDescriptor && SelectedProfileDescriptorIcon && (() => {
                                         const isFounder = displayUser?.role?.toLowerCase() === 'founder';
@@ -7531,39 +7525,32 @@ const ProfileModal = ({
                                 </div>
 
                                 {displayUser?.bio && displayUser.bio.trim() !== "" && (
-                                    <div className="mb-6 w-full p-[1px] bg-gradient-to-br from-[var(--gold-primary)]/20 via-transparent to-[var(--gold-primary)]/10 rounded-[1.5rem]" style={{ textAlign: "left" }}>
-                                        <div className="w-full h-full bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl border border-[var(--app-border,#eff3f4)] rounded-[1.4rem] p-5 text-left shadow-sm relative group transition-all duration-300">
-                                            <div className="absolute top-3 right-3 text-[var(--gold-primary)]/60">
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-4 h-4">
-                                                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                                                </svg>
-                                            </div>
-                                            <p className="text-[14px] sm:text-[15px] text-[var(--app-text,#ffffff)] font-medium select-text whitespace-pre-wrap break-words leading-relaxed pr-5">
-                                                {parseText(
-                                                    displayUser.bio,
-                                                    (tag) => onHashtagClick?.(tag),
-                                                    (username) => {
-                                                        const u = allUsers?.find(user => String(user.username).toLowerCase() === String(username).toLowerCase());
-                                                        if (u && onViewProfile) onViewProfile(u);
-                                                    }
-                                                )}
-                                            </p>
-                                        </div>
+                                    <div className="mb-5 w-full rounded-2xl bg-[var(--app-hover,rgba(255,255,255,0.03))] border border-[var(--app-border)] p-4 sm:p-5 text-left relative transition-colors" style={{ textAlign: "left" }}>
+                                        <p className="text-[14.5px] sm:text-[15px] text-[var(--app-text,#ffffff)] font-normal select-text whitespace-pre-wrap break-words leading-[1.45]">
+                                            {parseText(
+                                                displayUser.bio,
+                                                (tag) => onHashtagClick?.(tag),
+                                                (username) => {
+                                                    const u = allUsers?.find(user => String(user.username).toLowerCase() === String(username).toLowerCase());
+                                                    if (u && onViewProfile) onViewProfile(u);
+                                                }
+                                            )}
+                                        </p>
                                     </div>
                                 )}
 
-                                {/* STATS GRID — 4 equal columns, no scroll */}
-                                <div className="grid grid-cols-4 gap-2 w-full">
+                                {/* STATS GRID — Clean Threads 4-column bar */}
+                                <div className="grid grid-cols-4 w-full rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] divide-x divide-[var(--app-border)] overflow-hidden">
 
                                     {/* POSTS */}
-                                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 rounded-2xl border border-[var(--app-border,#eff3f4)] bg-[var(--app-hover,rgba(255,255,255,0.03))] shadow-sm select-none">
-                                        <span className="font-black text-[var(--app-text,#ffffff)] text-base leading-none tabular-nums">{(userPosts || []).length}</span>
-                                        <Icons.Grid className="w-3.5 h-3.5 text-[var(--app-secondary,#71767b)]" />
+                                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
+                                        <span className="font-bold text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">{(userPosts || []).length}</span>
+                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('POSTS', 'Posts')}</span>
                                     </div>
 
                                     {/* REPOSTS */}
-                                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 rounded-2xl border border-[var(--app-border,#eff3f4)] bg-[var(--app-hover,rgba(255,255,255,0.03))] shadow-sm select-none">
-                                        <span className="font-black text-[var(--app-text,#ffffff)] text-base leading-none tabular-nums">
+                                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
+                                        <span className="font-bold text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">
                                             {(() => {
                                                 const uid = safeId(displayUser);
                                                 return (userSpecificPosts || []).filter(p =>
@@ -7572,40 +7559,40 @@ const ProfileModal = ({
                                                 ).length;
                                             })()}
                                         </span>
-                                        <Icons.Repost className="w-3.5 h-3.5 text-[var(--app-secondary,#71767b)]" />
+                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('REPOSTS', 'Reposts')}</span>
                                     </div>
 
                                     {/* FOLLOWERS */}
                                     <div onClick={(e) => {
                                         e.preventDefault(); e.stopPropagation(); setClickLock(true); lastOpenedAt.current = Date.now(); setActiveList('followers');
-                                    }} className="flex flex-col items-center justify-center gap-1 py-3.5 rounded-2xl border border-[var(--app-border,#eff3f4)] bg-[var(--app-hover,rgba(255,255,255,0.03))] shadow-sm relative z-10 select-none cursor-pointer">
-                                        <span className="font-black text-[var(--app-text,#ffffff)] text-base leading-none tabular-nums">
+                                    }} className="flex flex-col items-center justify-center gap-1 py-3 relative z-10 select-none cursor-pointer hover:bg-[var(--app-hover)] transition-colors">
+                                        <span className="font-bold text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">
                                             {getUniqueCount(displayUser?.followers)}
                                         </span>
-                                        <span className="text-[var(--app-secondary,#71767b)] text-[7.5px] font-black uppercase tracking-wider mt-0.5 truncate w-full text-center px-1">
-                                            {getUniqueCount(displayUser?.followers) === 1 ? (t('FOLLOWER') || 'FOLLOWER') : t('FOLLOWERS')}
+                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">
+                                            {getUniqueCount(displayUser?.followers) === 1 ? (t('FOLLOWER') || 'Follower') : t('FOLLOWERS')}
                                         </span>
                                     </div>
 
                                     {/* FOLLOWING */}
                                     <div onClick={(e) => {
                                         e.preventDefault(); e.stopPropagation(); setClickLock(true); lastOpenedAt.current = Date.now(); setActiveList('following');
-                                    }} className="flex flex-col items-center justify-center gap-1 py-3.5 rounded-2xl border border-[var(--app-border,#eff3f4)] bg-[var(--app-hover,rgba(255,255,255,0.03))] shadow-sm relative z-10 select-none cursor-pointer">
-                                        <span className="font-black text-[var(--app-text,#ffffff)] text-base leading-none tabular-nums">
+                                    }} className="flex flex-col items-center justify-center gap-1 py-3 relative z-10 select-none cursor-pointer hover:bg-[var(--app-hover)] transition-colors">
+                                        <span className="font-bold text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">
                                             {getUniqueCount(displayUser?.following)}
                                         </span>
-                                        <span className="text-[var(--app-secondary,#71767b)] text-[7.5px] font-black uppercase tracking-wider mt-0.5 truncate w-full text-center px-1">{t('FOLLOWING')}</span>
+                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('FOLLOWING')}</span>
                                     </div>
 
                                 </div>
                             </div>
 
                             {/* ACTION BUTTONS */}
-                            <div className="px-2 mb-6 space-y-3 mt-4 w-full">
-                                <div className="flex items-center gap-3">
+                            <div className="mb-5 space-y-2.5 mt-3 w-full">
+                                <div className="flex items-center gap-2.5">
                                     {isMe ? (
-                                        <button onClick={() => setIsEditing(true)} className="profile-edit-btn flex-1 py-3 rounded-full border border-[var(--app-border,#eff3f4)] text-[var(--app-text,#ffffff)] font-black text-[11px] sm:text-[12px] uppercase tracking-[0.2em] flex items-center justify-center gap-2 cursor-pointer select-none touch-manipulation hover:bg-[var(--app-hover,rgba(255,255,255,0.05))]">
-                                            <Icons.Settings className="w-4 h-4" />
+                                        <button onClick={() => setIsEditing(true)} className="profile-edit-btn flex-1 py-2.5 rounded-xl border border-[var(--app-border)] text-[var(--app-text,#ffffff)] font-semibold text-[14px] flex items-center justify-center gap-2 cursor-pointer select-none touch-manipulation hover:bg-[var(--app-hover)] active:scale-[0.98] transition-all">
+                                            <Icons.Edit className="w-4 h-4 opacity-75" />
                                             {t('EDIT_PROFILE')}
                                         </button>
                                     ) : (
@@ -7613,7 +7600,7 @@ const ProfileModal = ({
                                             <button
                                                 disabled={followLoading[displayUser?._id]}
                                                 onClick={() => onFollow(displayUser)}
-                                                className={`flex-1 relative py-2.5 rounded-full text-[14px] font-bold transition-colors active:scale-[0.97] flex items-center justify-center touch-manipulation select-none cursor-pointer ${isFollowing ? 'bg-transparent border border-[var(--app-border,#eff3f4)] text-[var(--app-text,#ffffff)] active:border-red-500/50 active:text-red-500 active:bg-red-500/5 md:hover:border-red-500/50 md:hover:text-red-500 md:hover:bg-red-500/5' : 'bg-[var(--app-text,#ffffff)] border border-transparent text-[var(--app-bg,#000000)] active:opacity-90 md:hover:opacity-90'}`}
+                                                className={`flex-1 relative py-2.5 rounded-xl text-[14px] font-semibold transition-all active:scale-[0.98] flex items-center justify-center touch-manipulation select-none cursor-pointer ${isFollowing ? 'bg-transparent border border-[var(--app-border)] text-[var(--app-text,#ffffff)] active:border-red-500/50 active:text-red-500 md:hover:border-red-500/50 md:hover:text-red-500' : 'bg-[var(--app-text,#ffffff)] border border-transparent text-[var(--app-bg,#000000)] active:opacity-90 md:hover:opacity-90'}`}
                                             >
                                                 <span className="relative z-10 flex items-center justify-center">
                                                     {isFollowing ? t('UNFOLLOW') : (hasRequested ? t('REQUESTED') : t('FOLLOW'))}
@@ -7626,7 +7613,7 @@ const ProfileModal = ({
                                                 }}
                                                 title={t('DM_SAFE_DESC')}
                                                 style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                                                className="relative py-2.5 px-6 rounded-full text-[14px] font-bold transition-colors active:bg-[var(--app-hover,rgba(255,255,255,0.06))] md:hover:bg-[var(--app-hover,rgba(255,255,255,0.06))] flex items-center justify-center bg-transparent border border-[var(--app-border,#eff3f4)] text-[var(--app-text,#ffffff)] shrink-0 touch-manipulation select-none cursor-pointer"
+                                                className="relative py-2.5 px-5 rounded-xl text-[14px] font-semibold transition-all active:scale-[0.98] active:bg-[var(--app-hover)] md:hover:bg-[var(--app-hover)] flex items-center justify-center bg-transparent border border-[var(--app-border)] text-[var(--app-text,#ffffff)] shrink-0 touch-manipulation select-none cursor-pointer"
                                             >
                                                 <span className="relative z-10 flex items-center justify-center gap-2">
                                                     <Icons.MessageSquare className="w-4 h-4" />
@@ -8246,110 +8233,113 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                     '--glass-border': '#2f3336',
                 }}
             >
-                {/* Header */}
-                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/5 mb-4">
-                    <button onClick={onClose} className="sm:hidden text-sm font-semibold text-gray-400 hover:text-white transition-colors duration-200">
+                {/* Threads Header */}
+                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/[0.08] mb-4">
+                    <button onClick={onClose} className="text-[14px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer">
                         {t('CANCEL')}
                     </button>
-                    <h2 className="text-lg sm:text-xl font-black italic text-[var(--app-text)] uppercase tracking-tighter">{t('UPLOAD_TITLE')}</h2>
+                    <h2 className="text-[16px] font-bold text-white tracking-tight">{t('UPLOAD_TITLE', 'New post')}</h2>
                     <button 
-                        disabled={isSubmitting} 
+                        disabled={isSubmitting || (!desc.trim() && !preview)} 
                         onClick={handleSubmit} 
-                        className="sm:hidden px-2.5 py-1.5 bg-[var(--gold-primary)] hover:opacity-90 disabled:opacity-50 text-black font-black text-[10px] uppercase tracking-normal rounded-full shadow-md transition-all duration-200 whitespace-nowrap shrink-0"
+                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-35 text-black font-semibold text-[13px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                        {isSubmitting ? '...' : (isStory ? t('POST_STORY') : t('POST'))}
+                        {isSubmitting ? '...' : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
                     </button>
-                    <button onClick={onClose} className="hidden sm:flex p-1.5 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white transition-colors duration-200">
-                        <Icons.X className="w-5 h-5" />
-                    </button>
+                    <div className="hidden sm:block w-12" />
                 </div>
 
-                {/* Scrollable Content */}
+                {/* Threads Composer Body */}
                 <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 pb-4 flex flex-col gap-4">
-                    <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 relative group shrink-0">
-                              <div className="w-full h-full rounded-full overflow-hidden">
-                                  <ProfileAvatar user={user} />
-                              </div>
-                          </div>
-                          <span className="text-xs font-black text-gray-400 uppercase tracking-widest">{user?.username}</span>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                        <div className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1 flex items-center gap-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-[var(--gold-primary)]" /> {t('DESCRIPTION') || 'DESCRIPTION'}
+                    <div className="flex gap-3">
+                        {/* Left Avatar + Thread Line */}
+                        <div className="shrink-0 flex flex-col items-center pt-0.5">
+                            <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 bg-neutral-900">
+                                <ProfileAvatar user={user} />
+                            </div>
+                            <div className="w-[1.5px] flex-1 min-h-[24px] bg-white/[0.12] rounded-full my-2" />
+                            <div className="w-5 h-5 rounded-full overflow-hidden opacity-35 bg-neutral-900">
+                                <ProfileAvatar user={user} />
+                            </div>
                         </div>
-                        <div className="relative">
+
+                        {/* Right Composer Column */}
+                        <div className="flex-1 min-w-0 flex flex-col">
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                                <span className="text-[15px] font-semibold text-white truncate">{user?.username}</span>
+                                <span className="text-[11px] font-medium text-white/35 tabular-nums">{desc.length}/300</span>
+                            </div>
+
                             <textarea
                                 value={desc}
                                 onChange={(e) => setDesc(e.target.value)}
                                 maxLength={300}
-                                placeholder={t('DECRYPT_PH') || "Decrypt your thoughts..."}
-                                className="relative w-full bg-black/40 border border-white/10 rounded-[1.5rem] px-5 py-4 text-[15px] text-white outline-none min-h-[120px] resize-none placeholder:text-gray-500 transition-all duration-300 custom-scrollbar font-bold break-words whitespace-pre-wrap"
+                                autoFocus
+                                placeholder={t('DECRYPT_PH') || t('WHATS_NEW') || "What's new?"}
+                                className="w-full bg-transparent border-0 p-0 text-[15px] text-white outline-none min-h-[96px] resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap"
                             />
-                            <div className="absolute bottom-3 right-4 text-[10px] font-black text-gray-500 uppercase tracking-widest pointer-events-none">
-                                {desc.length} / 300
-                            </div>
-                        </div>
-                    </div>
 
-                    <div onClick={() => fileRef.current.click()} className="cursor-pointer mb-2 group mt-2">
-                        {preview ? (
-                            <div className="w-full min-h-[170px] sm:min-h-[220px] rounded-[1.8rem] overflow-hidden relative bg-gradient-to-br from-amber-950/20 via-slate-950/90 to-slate-900 border border-white/10 flex items-center justify-center">
-                                {isVideo ? (
-                                    <video src={preview} className="w-full h-full object-contain max-h-[220px]" controls playsInline />
-                                ) : isAudio ? (
-                                    <div className="w-full p-4">
-                                        <AudioPlayer audioUrl={preview} trackName={audioName || "Audio Preview"} />
-                                    </div>
-                                ) : (
-                                    <img src={preview} className="w-full h-full object-contain max-h-[220px]" alt="Preview" />
-                                )}
-                                <button onClick={(e) => { e.stopPropagation(); setPreview(null); setIsVideo(false); setIsAudio(false); if (fileRef.current) fileRef.current.value = ''; }} className="absolute top-2.5 right-2.5 p-2 bg-slate-950/85 hover:bg-slate-900 rounded-full border border-white/20">
-                                    <Icons.X className="w-4 h-4 text-slate-100" />
+                            {preview && (
+                                <div className="mt-3 w-full rounded-xl overflow-hidden relative bg-black border border-white/10 flex items-center justify-center">
+                                    {isVideo ? (
+                                        <video src={preview} className="w-full h-full object-contain max-h-[240px]" controls playsInline />
+                                    ) : isAudio ? (
+                                        <div className="w-full p-4">
+                                            <AudioPlayer audioUrl={preview} trackName={audioName || "Audio Preview"} />
+                                        </div>
+                                    ) : (
+                                        <img src={preview} className="w-full h-full object-contain max-h-[240px]" alt="Preview" />
+                                    )}
+                                    <button onClick={(e) => { e.stopPropagation(); setPreview(null); setIsVideo(false); setIsAudio(false); if (fileRef.current) fileRef.current.value = ''; }} className="absolute top-2 right-2 p-1.5 bg-black/80 hover:bg-black rounded-full border border-white/20 cursor-pointer">
+                                        <Icons.X className="w-4 h-4 text-white" />
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Threads Attachment Toolbar */}
+                            <div className="flex items-center gap-2 mt-3 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => fileRef.current.click()}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/80 hover:text-white text-[12.5px] font-medium transition-colors cursor-pointer"
+                                >
+                                    <Icons.Image className="w-4 h-4" />
+                                    <span>{t('ADD_MEDIA', 'Media')}</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setIsStory(prev => !prev)}
+                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[12.5px] font-medium transition-colors cursor-pointer ${isStory ? 'bg-white text-black border-white' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/70'}`}
+                                >
+                                    <Icons.Sparkles className="w-3.5 h-3.5" />
+                                    <span>{t('ADD_STORY', 'Storyline')}</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setIs18Plus(prev => !prev)}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[12px] font-semibold transition-colors cursor-pointer ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/60'}`}
+                                >
+                                    <span>18+</span>
                                 </button>
                             </div>
-                        ) : (
-                            <div className="w-full py-10 sm:py-12 border-2 border-dashed border-white/10 bg-black/30 rounded-[1.8rem] flex flex-col items-center justify-center gap-4 text-gray-500 cursor-pointer">
-                                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
-                                    <Icons.Upload className="w-7 h-7 sm:w-8 sm:h-8 text-[var(--gold-primary)]" />
-                                </div>
-                                <div className="flex flex-col items-center text-center gap-1">
-                                    <span className="text-sm sm:text-base font-bold uppercase tracking-widest text-white">{t('UPLOAD_MEDIA')}</span>
-                                    <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Image, Video, or Audio</span>
-                                </div>
-                            </div>
-                        )}
-                        <input type="file" ref={fileRef} accept="image/*, video/*, audio/*" hidden onChange={handleFileChange} />
-                    </div>
-
-                    <div className="flex flex-wrap gap-2.5 mb-2">
-                        <div onClick={() => setIsStory(prev => !prev)} className={`flex-1 flex items-center gap-3 cursor-pointer px-3 py-2.5 rounded-2xl border ${isStory ? 'bg-[var(--gold-primary)]/10 border-[var(--gold-primary)]/50' : 'bg-white/5 border-white/10'}`}>
-                            <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${isStory ? 'border-[var(--gold-primary)] bg-[var(--gold-primary)]' : 'border-gray-500'}`}>
-                                {isStory && <Icons.Check className="w-3.5 h-3.5 text-black font-black" />}
-                            </div>
-                            <div className="flex flex-col min-w-0">
-                                <span className={`text-[10px] font-black uppercase tracking-widest ${isStory ? 'text-[var(--gold-primary)]' : 'text-gray-400'} truncate`}>{t('ADD_STORY')}</span>
-                                <span className="text-[9px] text-gray-500 font-black uppercase tracking-wider mt-0.5 truncate">{t('STORY_DURATION')}</span>
-                            </div>
-                        </div>
-                        <div onClick={() => setIs18Plus(prev => !prev)} className={`flex-1 flex items-center gap-3 cursor-pointer px-3 py-2.5 rounded-2xl border ${is18Plus ? 'bg-red-500/10 border-red-500/50' : 'bg-white/5 border-white/10'}`}>
-                            <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${is18Plus ? 'border-red-500 bg-red-500' : 'border-gray-500'}`}>
-                                {is18Plus && <Icons.Check className="w-3.5 h-3.5 text-white font-black" />}
-                            </div>
-                            <div className="flex flex-col min-w-0">
-                                <span className={`text-[10px] font-black uppercase tracking-widest ${is18Plus ? 'text-red-500' : 'text-gray-400'} truncate`}>{t('NSFW_18_PLUS') || '18+ NSFW'}</span>
-                                <span className="text-[9px] text-gray-500 font-black uppercase tracking-wider mt-0.5 truncate">{t('NSFW_18_PLUS_DESC') || 'SENSITIVE CONTENT'}</span>
-                            </div>
+                            <input type="file" ref={fileRef} accept="image/*, video/*, audio/*" hidden onChange={handleFileChange} />
                         </div>
                     </div>
                 </div>
 
-                {/* Footer Buttons (Desktop only) */}
-                <div className="hidden sm:flex flex-none gap-4 pt-4 border-t border-white/5 mt-auto">
-                    <button onClick={onClose} className="flex-1 py-3.5 bg-white/5 hover:bg-white/10 rounded-xl font-bold text-xs text-white uppercase tracking-widest transition-colors duration-200">{t('CANCEL')}</button>
-                    <button disabled={isSubmitting} onClick={handleSubmit} className="flex-1 py-3.5 bg-[var(--gold-primary)] hover:opacity-90 rounded-xl text-black font-black text-xs uppercase tracking-widest shadow-lg shadow-[var(--gold-primary)]/20 disabled:opacity-50 transition-all duration-200">
-                        {isSubmitting ? (isStory ? t('UPLOADING') || '...' : '...') : (isStory ? t('POST_STORY') : t('POST'))}
+                {/* Footer Bar (Desktop) */}
+                <div className="hidden sm:flex flex-none items-center justify-between pt-3.5 border-t border-white/[0.08] mt-auto">
+                    <span className="text-[12.5px] text-[#777777]">
+                        {isStory ? t('STORY_DURATION', 'Up to 15 Seconds') : (t('PUBLIC_THREAD', 'Anyone can reply'))}
+                    </span>
+                    <button
+                        disabled={isSubmitting || (!desc.trim() && !preview)}
+                        onClick={handleSubmit}
+                        className="px-5 py-2 bg-white hover:opacity-90 rounded-full text-black font-semibold text-[14px] disabled:opacity-35 transition-all duration-150 cursor-pointer"
+                    >
+                        {isSubmitting ? (isStory ? t('UPLOADING') || '...' : '...') : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
                     </button>
                 </div>
             </div>
@@ -8473,7 +8463,7 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                     <button onClick={onClose} className="sm:hidden text-sm font-semibold text-gray-400 hover:text-white transition-colors duration-200">
                         {t('CANCEL')}
                     </button>
-                    <h2 className="text-lg sm:text-xl font-black italic text-[var(--app-text)] uppercase tracking-tighter">{t('EDIT_INTEL')}</h2>
+                    <h2 className="text-[16px] font-bold text-white tracking-tight">{t('EDIT', 'Edit post')}</h2>
                     <button 
                         disabled={saving} 
                         onClick={handleSave} 
@@ -8489,15 +8479,12 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                 {/* Scrollable Content */}
                 <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 pb-4 flex flex-col gap-4">
                     <div className="flex flex-col gap-2">
-                        <div className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1 flex items-center gap-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-[var(--gold-primary)]" /> {t('DESCRIPTION') || 'DESCRIPTION'}
-                        </div>
                         <textarea
                             value={desc}
                             onChange={e => setDesc(e.target.value)}
                             maxLength={300}
-                            placeholder={t('DECRYPT_PH') || "Decrypt your thoughts..."}
-                            className="w-full bg-black/40 border border-white/10 rounded-[1.5rem] px-5 py-4 text-[15px] text-white outline-none min-h-[120px] resize-none placeholder:text-gray-500 focus:border-[var(--gold-primary)]/50 transition-all duration-300 custom-scrollbar font-bold break-words whitespace-pre-wrap"
+                            placeholder={t('DECRYPT_PH') || t('WHATS_NEW') || "What's new?"}
+                            className="w-full bg-white/[0.04] border border-white/10 rounded-2xl px-4 py-3.5 text-[15px] text-white outline-none min-h-[110px] resize-none placeholder:text-[#777777] focus:border-white/25 transition-colors custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap"
                         />
                         <div className="text-right text-[10px] font-black text-gray-500 uppercase tracking-widest pr-1">
                             {desc.length} / 300
@@ -8890,7 +8877,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
 
                     <div className="text-center space-y-1 w-full">
                     <div className="flex items-center justify-center gap-2 flex-wrap">
-                        <h1 className="profile-headline text-lg sm:text-xl font-black text-[var(--app-text)] tracking-[0.1em]">{publicUser.username}</h1>
+                        <h1 className="profile-headline text-[22px] sm:text-2xl font-bold text-[var(--app-text)] tracking-tight">{publicUser.username}</h1>
                         <VerifiedBadge isFounder={isFounder} isUser={!isFounder} className="w-5 h-5 shrink-0" user={publicUser} />
                         {getActiveStreak(publicUser) > 0 && <span className="text-orange-500 font-bold text-base sm:text-lg shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em]" />{getActiveStreak(publicUser)}</span>}
                         {publicUser.profileDescriptor && PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor] && (
@@ -8916,24 +8903,17 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
  
                 {/* BIO CARD */}
                 {publicUser.bio && (
-                    <div className="mt-6 w-full p-[1px] bg-gradient-to-br from-[var(--gold-primary)]/20 via-transparent to-[var(--gold-primary)]/10 rounded-[1.5rem]">
-                        <div className="w-full h-full bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl border border-[var(--app-border,#eff3f4)] rounded-[1.4rem] p-5 text-left shadow-sm relative group transition-all duration-300">
-                            <div className="absolute top-3 right-3 text-[var(--gold-primary)]/60">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-4 h-4">
-                                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                                </svg>
-                            </div>
-                            <p className="text-[14px] sm:text-[15px] text-[var(--app-text,#ffffff)] font-medium select-text whitespace-pre-wrap break-words leading-relaxed pr-5">
-                                {parseText(publicUser.bio, null, (mention) => onNavigateProfile?.(mention))}
-                            </p>
-                        </div>
+                    <div className="mt-5 w-full rounded-2xl bg-[var(--app-hover,rgba(255,255,255,0.03))] border border-[var(--app-border)] p-4 sm:p-5 text-left transition-colors" style={{ textAlign: "left" }}>
+                        <p className="text-[14.5px] sm:text-[15px] text-[var(--app-text,#ffffff)] font-normal select-text whitespace-pre-wrap break-words leading-[1.45]">
+                            {parseText(publicUser.bio, null, (mention) => onNavigateProfile?.(mention))}
+                        </p>
                     </div>
                 )}
-                {/* STATS GRID — 4 equal columns */}
-                <div className="grid grid-cols-4 gap-2 w-full mt-6">
+                {/* STATS GRID — Clean Threads 4-column bar */}
+                <div className="grid grid-cols-4 w-full mt-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] divide-x divide-[var(--app-border)] overflow-hidden">
                     {/* POSTS */}
-                    <div className="flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-[var(--app-border,#eff3f4)] bg-[var(--app-hover,rgba(255,255,255,0.03))] shadow-sm select-none">
-                        <span className="font-black text-[var(--app-text)] text-base leading-none tabular-nums">
+                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
+                        <span className="font-bold text-[var(--app-text)] text-[15px] leading-none tabular-nums">
                             {(() => {
                                 const uid = safeId(publicUser);
                                 return (publicPosts || []).filter(p =>
@@ -8941,12 +8921,12 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 ).length;
                             })()}
                         </span>
-                        <Icons.Grid className="w-3.5 h-3.5 text-[var(--app-secondary,#71767b)]" />
+                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('POSTS', 'Posts')}</span>
                     </div>
  
                     {/* REPOSTS */}
-                    <div className="flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-[var(--app-border,#eff3f4)] bg-[var(--app-hover,rgba(255,255,255,0.03))] shadow-sm select-none">
-                        <span className="font-black text-[var(--app-text)] text-base leading-none tabular-nums">
+                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
+                        <span className="font-bold text-[var(--app-text)] text-[15px] leading-none tabular-nums">
                             {(() => {
                                 const uid = safeId(publicUser);
                                 return (publicPosts || []).filter(p =>
@@ -8954,25 +8934,25 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 ).length;
                             })()}
                         </span>
-                        <Icons.Repost className="w-3.5 h-3.5 text-[var(--app-secondary,#71767b)]" />
+                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('REPOSTS', 'Reposts')}</span>
                     </div>
  
                     {/* FOLLOWERS */}
-                    <div className="flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-[var(--app-border,#eff3f4)] bg-[var(--app-hover,rgba(255,255,255,0.03))] shadow-sm select-none">
-                        <span className="font-black text-[var(--app-text)] text-base leading-none tabular-nums">
+                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
+                        <span className="font-bold text-[var(--app-text)] text-[15px] leading-none tabular-nums">
                             {getUniqueCount(publicUser.followers)}
                         </span>
-                        <span className="text-[var(--app-secondary,#71767b)] text-[7.5px] font-black uppercase tracking-wider mt-0.5 truncate w-full text-center px-1">
-                            {t('FOLLOWERS') || 'FOLLOWERS'}
+                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">
+                            {t('FOLLOWERS') || 'Followers'}
                         </span>
                     </div>
  
                     {/* FOLLOWING */}
-                    <div className="flex flex-col items-center justify-center gap-1.5 py-3.5 rounded-2xl border border-[var(--app-border,#eff3f4)] bg-[var(--app-hover,rgba(255,255,255,0.03))] shadow-sm select-none">
-                        <span className="font-black text-[var(--app-text)] text-base leading-none tabular-nums">
+                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
+                        <span className="font-bold text-[var(--app-text)] text-[15px] leading-none tabular-nums">
                             {getUniqueCount(publicUser.following)}
                         </span>
-                        <span className="text-[var(--app-secondary,#71767b)] text-[7.5px] font-black uppercase tracking-wider mt-0.5 truncate w-full text-center px-1">{t('FOLLOWING')}</span>
+                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('FOLLOWING')}</span>
                     </div>
                 </div>
  
@@ -9012,37 +8992,29 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         <a
                                             key={site.originalIndex}
                                             href={siteUrl}
-                                            className="group relative block rounded-[1.35rem] p-[1px] bg-gradient-to-br from-white/[0.14] via-white/[0.05] to-transparent hover:from-[var(--gold-primary,#1D9BF0)]/50 hover:via-[var(--gold-primary,#1D9BF0)]/10 hover:to-transparent active:scale-[0.99] transition-all duration-300 select-none cursor-pointer"
+                                            className="group relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] hover:border-[var(--app-border-hover)] active:scale-[0.99] transition-all duration-200 select-none cursor-pointer"
                                         >
-                                            <div className="relative flex items-center justify-between gap-4 p-4 sm:p-5 rounded-[1.3rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl overflow-hidden">
-                                                <div className="flex items-center gap-3.5 min-w-0">
-                                                    <div
-                                                        className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
-                                                            site.palette === 'gold' 
-                                                                ? 'bg-amber-500/15 border-amber-500/30 text-amber-300' 
-                                                                : 'bg-sky-500/15 border-sky-500/30 text-sky-300'
-                                                        }`}
-                                                    >
-                                                        <Icons.Globe className="w-5 h-5" />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <div className="flex items-center gap-2">
-                                                            <h4 className="text-base font-black text-[var(--app-text)] truncate leading-tight group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors">
-                                                                {site.businessName || 'Personal Website'}
-                                                            </h4>
-                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center gap-1.5">
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
-                                                                {t('LIVE', 'Live')}
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-xs text-[var(--app-secondary,#71767b)] truncate mt-1">
-                                                            {site.slogan || `site/${publicUser?.username || ''}`}
-                                                        </p>
-                                                    </div>
+                                            <div className="flex items-center gap-3.5 min-w-0">
+                                                <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)]">
+                                                    <Icons.Globe className="w-5 h-5" />
                                                 </div>
-                                                <div className="w-10 h-10 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-[var(--app-text)] group-hover:bg-[var(--gold-primary,#1D9BF0)] group-hover:text-black group-hover:border-[var(--gold-primary,#1D9BF0)] transition-all shrink-0 group-hover:scale-105">
-                                                    <Icons.ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                                                <div className="min-w-0">
+                                                    <div className="flex items-center gap-2">
+                                                        <h4 className="text-[15px] font-semibold text-[var(--app-text)] truncate leading-tight">
+                                                            {site.businessName || 'Personal Website'}
+                                                        </h4>
+                                                        <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center gap-1">
+                                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
+                                                            {t('LIVE', 'Live')}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-[13px] text-[var(--app-secondary,#777777)] truncate mt-0.5">
+                                                        {site.slogan || `site/${publicUser?.username || ''}`}
+                                                    </p>
                                                 </div>
+                                            </div>
+                                            <div className="w-9 h-9 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-secondary)] group-hover:text-[var(--app-text)] transition-colors shrink-0">
+                                                <Icons.ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                                             </div>
                                         </a>
                                     );
@@ -9053,25 +9025,23 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         href={externalUrl.startsWith('http') ? externalUrl : `https://${externalUrl}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="group relative block rounded-[1.35rem] p-[1px] bg-gradient-to-br from-white/[0.14] via-white/[0.05] to-transparent hover:from-[var(--gold-primary,#1D9BF0)]/50 hover:via-[var(--gold-primary,#1D9BF0)]/10 hover:to-transparent active:scale-[0.99] transition-all duration-300 select-none cursor-pointer"
+                                        className="group relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] hover:border-[var(--app-border-hover)] active:scale-[0.99] transition-all duration-200 select-none cursor-pointer"
                                     >
-                                        <div className="relative flex items-center justify-between gap-4 p-4 sm:p-5 rounded-[1.3rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl overflow-hidden">
-                                            <div className="flex items-center gap-3.5 min-w-0">
-                                                <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center font-black text-sm text-[var(--gold-primary,#1D9BF0)] shrink-0">
-                                                    <Icons.Link className="w-5 h-5" />
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <h4 className="text-base font-black text-[var(--app-text)] truncate leading-tight group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors">
-                                                        {t('OFFICIAL_LINK', 'Official Link')}
-                                                    </h4>
-                                                    <p className="text-xs text-[var(--app-secondary,#71767b)] truncate mt-1">
-                                                        {externalUrl}
-                                                    </p>
-                                                </div>
+                                        <div className="flex items-center gap-3.5 min-w-0">
+                                            <div className="w-11 h-11 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] flex items-center justify-center text-[var(--app-text)] shrink-0">
+                                                <Icons.Link className="w-5 h-5" />
                                             </div>
-                                            <div className="w-10 h-10 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-[var(--app-text)] group-hover:bg-[var(--gold-primary,#1D9BF0)] group-hover:text-black group-hover:border-[var(--gold-primary,#1D9BF0)] transition-all shrink-0 group-hover:scale-105">
-                                                <Icons.ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                                            <div className="min-w-0">
+                                                <h4 className="text-[15px] font-semibold text-[var(--app-text)] truncate leading-tight">
+                                                    {t('OFFICIAL_LINK', 'Official Link')}
+                                                </h4>
+                                                <p className="text-[13px] text-[var(--app-secondary,#777777)] truncate mt-0.5">
+                                                    {externalUrl}
+                                                </p>
                                             </div>
+                                        </div>
+                                        <div className="w-9 h-9 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-secondary)] group-hover:text-[var(--app-text)] transition-colors shrink-0">
+                                            <Icons.ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                                         </div>
                                     </a>
                                 )}
@@ -9080,25 +9050,23 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     );
                 })()}
 
-                {/* LINKTREE STYLE INVITATION CARD */}
-                <div className="w-full mt-6 rounded-[1.5rem] group border border-[var(--app-border)] overflow-hidden shadow-sm">
-                    <div className="w-full h-full bg-[var(--app-card-bg,var(--app-bg))] p-6 flex flex-col sm:flex-row items-center justify-between gap-5 relative z-10 overflow-hidden">
-                        <div className="space-y-2.5 text-center sm:text-left min-w-0 flex-1 w-full">
-                            <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                                <span className="px-2 py-0.5 rounded border border-[var(--gold-primary)]/30 text-[9px] font-black uppercase tracking-[0.3em] text-[var(--gold-primary)]">
-                                    {t('MEMBERSHIP', 'MEMBERSHIP')}
-                                </span>
-                            </div>
-                            <h3 className="text-xl sm:text-2xl font-black uppercase tracking-widest text-[var(--app-text)] leading-tight">
-                                {t('JOIN_ELITE', 'ENTER THE LEGACY')}
+                {/* MEMBERSHIP INVITATION CARD */}
+                <div className="w-full mt-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] overflow-hidden">
+                    <div className="w-full h-full p-5 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10 overflow-hidden">
+                        <div className="space-y-1.5 text-center sm:text-left min-w-0 flex-1 w-full">
+                            <span className="inline-block text-[11px] font-semibold text-[var(--app-secondary)]">
+                                {t('MEMBERSHIP', 'Membership')}
+                            </span>
+                            <h3 className="text-[18px] sm:text-xl font-bold tracking-tight text-[var(--app-text)] leading-tight">
+                                {t('JOIN_ELITE', 'Enter Legacy')}
                             </h3>
-                            <p className="text-[11px] text-[var(--app-secondary,#71767b)] font-bold uppercase tracking-[0.2em]">
-                                {t('JOIN_ELITE_MEMBERSHIP', 'MEMBERSHIP • 49€ / MONTH')}
+                            <p className="text-[12.5px] text-[var(--app-secondary,#777777)] font-medium">
+                                {t('JOIN_ELITE_MEMBERSHIP', 'Membership • 49€ / month')}
                             </p>
                         </div>
-                        <div onClick={(e) => { e.stopPropagation(); window.location.href = '/?paywall=true'; }} className="w-full sm:w-auto mt-2 sm:mt-0 px-7 py-3.5 rounded-2xl bg-[var(--gold-primary,#1D9BF0)] hover:brightness-105 active:scale-95 text-black font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shrink-0 shadow-sm">
-                            {t('UNLOCK_ACCESS', 'UNLOCK ACCESS')}
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-4 h-4"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                        <div onClick={(e) => { e.stopPropagation(); window.location.href = '/?paywall=true'; }} className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)] hover:opacity-90 active:scale-95 font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer shrink-0">
+                            {t('UNLOCK_ACCESS', 'Unlock access')}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                         </div>
                     </div>
                 </div>
@@ -9153,7 +9121,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         onEditPost={() => {}} 
                                         onShare={() => {}} 
                                         onMediaClick={(post) => {
-                                            const mediaUrl = resolveMediaUrl(post.image || post.thumbnailUrl || post.videoUrl, null, false, true);
+                                            const mediaUrl = resolveMediaUrl(post.image || post.thumbnailUrl || post.videoUrl, null, false, false);
                                             if (mediaUrl) setZoomImage(mediaUrl);
                                         }}
                                         isReadOnly={true}
@@ -9165,25 +9133,8 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 </div>
             </div>
 
-            {/* FULL SCREEN IMAGE ZOOM MODAL */}
-            {zoomImage && (
-                <div 
-                    className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out"
-                    onClick={() => setZoomImage(null)}
-                >
-                    <button 
-                        onClick={() => setZoomImage(null)} 
-                        className="absolute top-4 right-4 p-3 bg-transparent hover:bg-white/10 hover:scale-105 active:scale-95 rounded-full transition-all duration-300 z-50 group"
-                    >
-                        <Icons.X className="w-6 h-6 text-red-500 group-hover:text-red-400 group-hover:rotate-90 transition-all duration-300" />
-                    </button>
-                    <img 
-                        src={zoomImage} 
-                        className="max-w-full max-h-full object-contain shadow-2xl rounded-sm"
-                        alt="Zoomed"
-                    />
-                </div>
-            )}
+            {/* FULL SCREEN 4K UPSCALED IMAGE ZOOM MODAL */}
+            <ImageLightbox src={zoomImage} onClose={() => setZoomImage(null)} alt="Profile media" />
         </div>
     );
 };
@@ -12513,7 +12464,7 @@ const App = () => {
                                                                             }}
                                                                             className="relative"
                                                                         >
-                                                                            <PostCard post={p} user={user} allUsers={users} onLike={handleLike} onDislike={handleDislike} onRepost={handleRepost} onComment={handleComment} onDelete={handleDeletePost} onViewProfile={viewProfile} onOpenDetail={setSelectedPost} onOpenChat={handleOpenChat} onEditComment={handleEditComment} onDeleteComment={handleDeleteComment} onEditPost={(post) => { setPostToEdit(post); setIsEditOpen(true); }} onShare={handleShare} onHashtagClick={handleHashtagClick} onMediaClick={(post) => setSelectedPost(post)} loadingActions={loadingActions} forcePause={isAnyModalOpen} isDeleting={deletingPostIds.has(p._id)} cacheKey={imgKey} onOpenSubscription={() => setIsSubscriptionOpen(true)} openCommentsInModal={true} onOpenComments={openCommentsWindow} />
+                                                                            <PostCard post={p} user={user} allUsers={users} onLike={handleLike} onDislike={handleDislike} onRepost={handleRepost} onComment={handleComment} onDelete={handleDeletePost} onViewProfile={viewProfile} onOpenDetail={setSelectedPost} onOpenChat={handleOpenChat} onEditComment={handleEditComment} onDeleteComment={handleDeleteComment} onEditPost={(post) => { setPostToEdit(post); setIsEditOpen(true); }} onShare={handleShare} onHashtagClick={handleHashtagClick} onMediaClick={(post) => (post?.image && !post?.videoUrl && !post?.audioUrl) ? setLightboxPost(post) : setSelectedPost(post)} loadingActions={loadingActions} forcePause={isAnyModalOpen} isDeleting={deletingPostIds.has(p._id)} cacheKey={imgKey} onOpenSubscription={() => setIsSubscriptionOpen(true)} openCommentsInModal={true} onOpenComments={openCommentsWindow} />
                                                                         </div>
                                                                     ))}
                                                                 </>
@@ -12576,7 +12527,7 @@ const App = () => {
                         loadingActions={loadingActions}
                         deletingPostIds={deletingPostIds}
                         onOpenSubscription={() => setIsSubscriptionOpen(true)}
-                        onMediaClick={(post) => setSelectedPost(post)}
+                        onMediaClick={(post) => (post?.image && !post?.videoUrl && !post?.audioUrl) ? setLightboxPost(post) : setSelectedPost(post)}
                         onOpenWebsiteBuilder={() => setIsWebsiteBuilderOpen(true)}
                         onOpenComments={openCommentsWindow}
                     />

@@ -150,8 +150,8 @@
   "TAB_VIDEO": "VIDÉO",
   "HIGHLIGHTS": "STORYLINE",
   "NO_CONTENT": "Aucun contenu trouvé",
-  "UPLOAD_TITLE": "Publier Intel",
-  "DECRYPT_PH": "Déchiffrez vos pensées...",
+  "UPLOAD_TITLE": "Nouvelle publication",
+  "DECRYPT_PH": "Quoi de neuf ?",
   "YOUTUBE_PH": "URL YouTube (optionnel)",
   "YOUTUBE_NOTE": "Note : Les vidéos YouTube doivent être de 20 minutes ou moins.",
   "ADD_MEDIA": "Ajouter un média",
@@ -707,5 +707,6 @@
   "WEBSITES_HIDDEN_TOAST": "Les sites et liens sont désormais masqués de votre profil public",
   "WEBSITES_SHOWN_TOAST": "Les sites et liens sont désormais visibles sur votre profil",
   "UNHIDE": "Afficher",
-  "HIDE_ALL": "Masquer"
+  "HIDE_ALL": "Masquer",
+  "WHATS_NEW": "Quoi de neuf ?"
 }
