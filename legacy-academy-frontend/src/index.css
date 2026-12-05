@@ -118,16 +118,16 @@ body.bg-light {
 
 body.bg-dark {
   --app-bg: #000000;
-  --app-text: #e7e9ea;
-  --app-secondary: #71767b;
-  --app-border: #2f3336;
-  --app-border-hover: #38444d;
-  --app-card-bg: #000000;
-  --app-hover: rgba(231, 233, 234, 0.05);
-  --app-active: rgba(231, 233, 234, 0.1);
-  --glass-bg: rgba(0, 0, 0, 0.92);
-  --glass-border: #2f3336;
-  color: #e7e9ea;
+  --app-text: #f3f5f7;
+  --app-secondary: #777777;
+  --app-border: rgba(255, 255, 255, 0.085);
+  --app-border-hover: rgba(255, 255, 255, 0.16);
+  --app-card-bg: #0a0a0a;
+  --app-hover: rgba(255, 255, 255, 0.045);
+  --app-active: rgba(255, 255, 255, 0.09);
+  --glass-bg: rgba(12, 12, 12, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.085);
+  color: #f3f5f7;
   background-color: #000000;
 }
 
@@ -3112,12 +3112,10 @@ textarea:focus {
 
 .bottom-nav-glass {
   position: relative;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 46%),
-    rgba(0, 0, 0, 0.90) !important;
-  backdrop-filter: blur(30px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  background: rgba(12, 12, 12, 0.88) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
   box-shadow: none !important;
   transform: translate3d(0, 0, 0);
   -webkit-transform: translate3d(0, 0, 0);
@@ -3128,22 +3126,40 @@ textarea:focus {
   -webkit-user-select: none;
 }
 
-/* Full-bleed tab bar on mobile — flush to the screen bottom, no black gaps */
+.threads-create-pill {
+  background: rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.threads-create-pill:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Full-bleed Threads tab bar on mobile — flush to the screen bottom */
 @media (max-width: 639px) {
   .bottom-nav-glass {
     border-left: none !important;
     border-right: none !important;
     border-bottom: none !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
-    border-radius: 26px 26px 0 0 !important;
-    padding-bottom: max(4px, env(safe-area-inset-bottom, 4px)) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 0 !important;
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 6px)) !important;
   }
 }
 
 body.bg-light .bottom-nav-glass {
-  background: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
   box-shadow: none !important;
+}
+
+body.bg-light .threads-create-pill {
+  background: rgba(0, 0, 0, 0.06);
+  color: #0f1419;
+}
+
+body.bg-light .threads-create-pill:hover {
+  background: rgba(0, 0, 0, 0.11);
 }
 
 @media (max-width: 639px) {
@@ -3152,11 +3168,8 @@ body.bg-light .bottom-nav-glass {
     border-right: none !important;
     border-bottom: none !important;
     border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: 0 !important;
   }
-}
-
-.bottom-nav-glass button svg {
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
 
 

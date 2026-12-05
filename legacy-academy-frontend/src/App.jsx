@@ -2477,7 +2477,7 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
 const StoriesBar = ({ stories, user, onAddStory, onViewStory, imgKey }) => {
     const { t } = useTranslation(user);
     return (
-        <div className="flex gap-4 overflow-x-auto no-scrollbar py-4 px-4 border-b border-white/5 bg-transparent">
+        <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-3 px-4 border-b border-[var(--app-border)] bg-transparent">
 
             {/* CURRENT USER — Add Story */}
             <div onClick={onAddStory} className="flex flex-col items-center gap-2 cursor-pointer shrink-0 group w-[72px]">
@@ -2845,11 +2845,11 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
         e.stopPropagation();
         setRevealed(true);
     };
-    const cardSpacingClass = compact ? 'p-2.5 sm:p-3' : 'p-3 sm:p-4';
+    const cardSpacingClass = compact ? 'px-3 py-2.5 sm:px-4 sm:py-3' : 'px-4 py-3.5 sm:px-5 sm:py-4';
     const headerGapClass = 'gap-3';
-    const nameClass = 'font-bold text-[15px] text-[var(--app-text)] hover:underline cursor-pointer truncate shrink min-w-0';
-    const handleClass = 'text-[14px] text-[var(--app-secondary)] truncate shrink';
-    const bodyTextClass = 'text-[15px] text-[var(--app-text)] leading-normal font-normal whitespace-pre-wrap break-words pr-1 pb-1';
+    const nameClass = 'font-semibold text-[15px] text-[var(--app-text)] hover:underline cursor-pointer truncate shrink min-w-0 tracking-[-0.01em]';
+    const handleClass = 'text-[13px] text-[var(--app-secondary)] truncate shrink';
+    const bodyTextClass = 'text-[15px] text-[var(--app-text)] leading-[1.45] font-normal whitespace-pre-wrap break-words pr-1';
 
     const [translatedText, setTranslatedText] = useState(null);
     const [isTranslating, setIsTranslating] = useState(false);
@@ -2913,35 +2913,38 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                     </div>
                 )}
                 <div className={`flex ${headerGapClass} w-full max-w-full`}>
-                    {/* LEFT COL: AVATAR */}
+                    {/* LEFT COL: AVATAR + THREAD CONNECTOR */}
                     <div className="shrink-0 flex flex-col items-center pt-0.5">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 relative cursor-pointer rounded-full overflow-hidden bg-neutral-800 shrink-0 border border-[var(--app-border)] hover:opacity-90 transition-opacity" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 relative cursor-pointer rounded-full overflow-hidden bg-neutral-800 shrink-0 border border-[var(--app-border)] hover:opacity-90 transition-opacity" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
                             <ProfileAvatar user={author} className="object-cover w-full h-full" cacheKey={cacheKey} />
                         </div>
+                        {!isReadOnly && (post.comments?.length || 0) > 0 && (
+                            <div className="w-[1.5px] flex-1 min-h-[14px] bg-[var(--app-border)] rounded-full mt-2" />
+                        )}
                     </div>
 
                     {/* RIGHT COL: CONTENT */}
                     <div className="flex-1 flex flex-col min-w-0 w-full max-w-full">
-                        {/* Header Row */}
-                        <div className="flex items-center justify-between gap-1 mb-1 min-w-0 w-full">
-                            <div className="min-w-0 flex-1 pr-1 flex items-center gap-1.5 flex-wrap">
+                        {/* Threads-style Single-Line Header Row */}
+                        <div className="flex items-center justify-between gap-2 mb-0.5 min-w-0 w-full">
+                            <div className="min-w-0 flex-1 flex items-center gap-1.5 overflow-hidden">
                                 <span className={nameClass} onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>{author?.username}</span>
-                                <VerifiedBadge isFounder={isFounder} isUser={!isFounder && (author?.settings?.showBadge !== false)} className="w-4 h-4 shrink-0 flex-shrink-0" user={author} hideFootball={true} />
-                                {getActiveStreak(author) > 0 && <span className="text-orange-500 font-bold text-[11px] sm:text-xs shrink-0 flex items-center gap-0.5"><Icons.Streak className="w-[1.2em] h-[1.2em]" />{getActiveStreak(author)}</span>}
+                                <VerifiedBadge isFounder={isFounder} isUser={!isFounder && (author?.settings?.showBadge !== false)} className="w-[15px] h-[15px] shrink-0 flex-shrink-0" user={author} hideFootball={true} />
+                                {getActiveStreak(author) > 0 && <span className="text-orange-500 font-bold text-[11px] shrink-0 flex items-center gap-0.5"><Icons.Streak className="w-[1.15em] h-[1.15em]" />{getActiveStreak(author)}</span>}
                                 {author?.profileDescriptor && PROFILE_DESCRIPTOR_MAP[author.profileDescriptor] && (
-                                    <div className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 backdrop-blur-[32px] transition-all duration-300 -translate-z-0 text-[9px] font-bold uppercase tracking-wider shrink-0 ${getDescriptorAccentClass(author.profileDescriptor, author?.role).replace(/rounded-none/g, "")}`}>
+                                    <div className={`hidden xs:inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider shrink-0 ${getDescriptorAccentClass(author.profileDescriptor, author?.role).replace(/rounded-none/g, "")}`}>
                                         {React.createElement(PROFILE_DESCRIPTOR_MAP[author.profileDescriptor].Icon, { className: "w-2.5 h-2.5 shrink-0" })}
                                         <span className="text-[9px] font-bold">{t(`DESC_${author.profileDescriptor.toUpperCase()}`, PROFILE_DESCRIPTOR_MAP[author.profileDescriptor].label)}</span>
                                     </div>
                                 )}
-                                <span className={handleClass}>{formatUserHandle(author?.username)}</span>
-                                <span className="text-[14px] text-[var(--app-secondary)] select-none">·</span>
-                                <div className="text-[14px] text-[var(--app-secondary)] hover:underline">
-                                    <CyberDate date={post.createdAt} t={t} lang={lang} />
-                                </div>
                             </div>
 
-                            {!isReadOnly && <DropdownMenu post={post} user={user} onShare={onShare} onEdit={onEditPost} onDelete={onDelete} t={t} />}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                                <div className="text-[13px] text-[var(--app-secondary)] whitespace-nowrap">
+                                    <CyberDate date={post.createdAt} t={t} lang={lang} />
+                                </div>
+                                {!isReadOnly && <DropdownMenu post={post} user={user} onShare={onShare} onEdit={onEditPost} onDelete={onDelete} t={t} />}
+                            </div>
                         </div>
 
                         <div className="mt-0.5 space-y-2.5">
@@ -2988,7 +2991,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
 
                             {/* MEDIA OR TWITTER LINK PREVIEW CARD */}
                             {postHasMedia(post) ? (
-                                <div className="rounded-2xl border border-[var(--app-border)] overflow-hidden bg-[var(--app-bg,#000000)] relative shadow-none mt-2.5">
+                                <div className="rounded-xl border border-[var(--app-border)] overflow-hidden bg-[var(--app-bg,#000000)] relative shadow-none mt-2">
                                     <div className={shouldBlur ? 'blur-2xl pointer-events-none select-none transition-all duration-300' : 'transition-all duration-300'}>
                                         {isPostMediaPath(post.audioUrl) ? (
                                             <AudioPlayer audioUrl={resolveMediaUrl(post.audioUrl)} trackName={post.desc ? post.desc.split('\n')[0] : 'Audio Track'} />
@@ -3045,9 +3048,9 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                             )}
                         </div>
 
-                        {/* ── POST ACTIONS/STATS BAR (100% Old School Twitter) ── */}
+                        {/* ── POST ACTIONS BAR (Threads style) ── */}
                         {!isReadOnly ? (
-                            <div className="flex items-center justify-between w-full max-w-[360px] mt-2.5 text-[var(--app-secondary)]">
+                            <div className="flex items-center gap-3.5 sm:gap-5 mt-2 -ml-1.5 text-[var(--app-secondary)]">
                                 {/* COMMENTS */}
                                 <button
                                     onClick={(e) => {
@@ -12046,37 +12049,46 @@ const App = () => {
                     <div className="fixed inset-0 z-0 pointer-events-none" style={{ backgroundColor: 'var(--app-bg)' }}></div>
                     <div id="app-content" className="flex-1 overflow-hidden relative flex flex-col min-h-0 w-full">
                         <main ref={mainScrollRef} className="flex-1 overflow-y-auto no-scrollbar app-main-scroll p-0 relative z-10 overscroll-y-contain min-h-0 h-full w-full" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
-                        <header className="relative w-full z-[20] bg-[var(--app-bg)] text-[var(--app-text,#ffffff)] border-b border-[var(--app-border,#eff3f4)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
-                            <div className="w-full px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
-                                <div className="flex items-center gap-1 sm:gap-2">
+                        <header className="relative sm:sticky sm:top-0 w-full z-[35] bg-[var(--app-bg,#000000)]/90 backdrop-blur-xl text-[var(--app-text,#ffffff)] border-b border-[var(--app-border)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
+                            <div className="max-w-[620px] mx-auto px-3 sm:px-4 h-[52px] sm:h-[56px] flex items-center justify-between">
+                                <div className="w-10 flex items-center justify-start">
                                     <EnhancedButton
                                         onClick={() => { playCyberSFX('click'); setIsDrawerOpen(true); }}
-                                        className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-transparent transition-colors duration-300 z-50 p-2.5 -ml-2 group touch-manipulation cursor-pointer select-none"
+                                        className="relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-transparent hover:bg-[var(--app-hover)] transition-colors duration-150 z-50 p-2 -ml-1.5 group touch-manipulation cursor-pointer select-none"
                                         aria-label="Open menu"
-                                        scaleDown={1}
-                                        duration={0}
+                                        scaleDown={0.95}
+                                        duration={120}
                                     >
-                                        <svg fill="none" width="28" viewBox="0 0 24 24" height="28" className="text-[var(--app-text,#0f1419)] group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors duration-300 pointer-events-none">
-                                            <path fill="currentColor" stroke="none" strokeWidth="0" strokeLinecap="butt" strokeLinejoin="miter" fillRule="evenodd" clipRule="evenodd" d="M2 6a1 1 0 0 1 1-1h18a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm0 6a1 1 0 0 1 1-1h18a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm0 6a1 1 0 0 1 1-1h18a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Z"></path>
+                                        <svg fill="none" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" className="text-[var(--app-text,#ffffff)] opacity-85 group-hover:opacity-100 transition-opacity pointer-events-none">
+                                            <line x1="3" y1="8.5" x2="21" y2="8.5" />
+                                            <line x1="3" y1="15.5" x2="15" y2="15.5" />
                                         </svg>
                                     </EnhancedButton>
                                 </div>
-                                <div className="flex-1 flex justify-center py-2">
-                                    <div className="relative flex items-center justify-center transition-transform duration-300 hover:scale-[1.02]">
+                                <div className="flex-1 flex justify-center items-center">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setActiveTab('home');
+                                            mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                                        }}
+                                        aria-label="Legacy Home"
+                                        className="relative h-[34px] sm:h-[38px] w-[108px] sm:w-[120px] overflow-hidden flex items-center justify-center cursor-pointer active:scale-95 transition-transform duration-150 select-none"
+                                    >
                                         <img
                                             src={ASSET_PATHS.logo}
                                             alt="Legacy"
-                                            className="h-40 sm:h-48 md:h-56 w-auto object-contain"
+                                            className="h-[106px] sm:h-[118px] w-[106px] sm:w-[118px] max-w-none object-contain -translate-y-[3.5%] -translate-x-[1%]"
                                             decoding="sync"
                                             loading="eager"
                                             fetchPriority="high"
                                         />
-                                    </div>
+                                    </button>
                                 </div>
-                                <div className="w-10"></div> {/* Spacer for symmetry */}
+                                <div className="w-10" /> {/* Spacer for symmetry */}
                             </div>
                         </header>
-                        <div id="zoomable-content" className="pt-0 sm:pt-4 max-w-2xl sm:max-w-xl md:max-w-2xl mx-auto pb-[calc(110px+env(safe-area-inset-bottom,16px))]">
+                        <div id="zoomable-content" className="pt-0 max-w-[620px] mx-auto sm:border-x sm:border-[var(--app-border)] min-h-[calc(100dvh-56px)] pb-[calc(96px+env(safe-area-inset-bottom,16px))]">
                             {activeTab === 'exchange' ? (
                                 <div className="animate-fade-in p-4 sm:p-8">
                                     <div className="mb-6 px-2">
@@ -12270,13 +12282,13 @@ const App = () => {
                                     
                                     {/* Feed Sort Tabs */}
                                     {activeTab !== 'search' && activeTab !== 'cartels' && (
-                                        <div className="flex items-center justify-between w-full px-3 sm:px-4 pt-3 pb-1.5 border-b border-white/5 bg-transparent relative z-[45]">
+                                        <div className="flex items-center justify-between w-full px-4 py-2 border-b border-[var(--app-border)] bg-transparent relative z-[45]">
                                             
                                             {/* Dropdown Button */}
                                             <div className="relative w-full flex items-center justify-center">
                                                 <button 
                                                     onClick={() => setIsFeedSortMenuOpen(!isFeedSortMenuOpen)}
-                                                    className="flex items-center gap-2 pb-2.5 font-bold text-[13px] sm:text-[14px] text-white hover:text-white/80 transition-colors"
+                                                    className="flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold text-[13px] text-[var(--app-text)] hover:bg-[var(--app-hover)] transition-colors"
                                                 >
                                                     {feedSortOrder === 'newest' && <><Icons.Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> {t('NEWEST', 'Newest')}</>}
                                                     {feedSortOrder === 'hashtags' && <><Icons.Hash className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2.5} /> {t('HASHTAGS', 'Hashtags')}</>}
@@ -12337,7 +12349,23 @@ const App = () => {
                                     )}
 
                                     {activeTab !== 'search' && activeTab !== 'cartels' && <StoriesBar stories={stories} user={user} imgKey={imgKey} key={imgKey || 'stories'} onAddStory={() => { setCreateModeStory(true); setIsCreateOpen(true); }} onViewStory={(s) => setSelectedPost(s)} />}
-                                    <div className="px-2 py-4 sm:p-8">
+                                    {activeTab === 'home' && (
+                                        <div
+                                            onClick={() => { setCreateModeStory(false); setIsCreateOpen(true); }}
+                                            className="flex items-center gap-3 px-4 sm:px-5 py-3 border-b border-[var(--app-border)] cursor-pointer hover:bg-[var(--app-hover)] transition-colors select-none"
+                                        >
+                                            <div className="w-9 h-9 rounded-full overflow-hidden bg-neutral-800 border border-[var(--app-border)] shrink-0">
+                                                <ProfileAvatar user={user} className="w-full h-full object-cover" cacheKey={imgKey} />
+                                            </div>
+                                            <span className="flex-1 text-[15px] text-[var(--app-secondary)] truncate">
+                                                {t('WHATS_NEW', "What's new?")}
+                                            </span>
+                                            <span className="px-3.5 py-1.5 rounded-xl border border-[var(--app-border)] text-[13px] font-semibold text-[var(--app-text)] shrink-0">
+                                                {t('POST', 'Post')}
+                                            </span>
+                                        </div>
+                                    )}
+                                    <div className={activeTab === 'home' ? 'px-0 py-0' : 'px-3 py-4 sm:p-5'}>
                                         {activeTab === 'search' && (
                                             <div className="mb-8 space-y-4 animate-fade-in">
                                                 <div className="relative">
@@ -12429,7 +12457,7 @@ const App = () => {
                                                 </div>
                                             </div>
                                         )}
-                                        <div className="space-y-6">
+                                        <div className={activeTab === 'home' ? '' : 'space-y-6'}>
                                             {isLoadingFeed ? (
                                                 <PlatformLoadingPanel label={t('DECRYPTING_FEED')} />
                                             ) : activeTab === 'search' && searchQuery && (
@@ -12455,7 +12483,7 @@ const App = () => {
                                                     ))}
                                                 </div>
                                             )}
-                                            <div className="space-y-4">
+                                            <div className={activeTab === 'home' ? '' : 'space-y-4'}>
 
                                                 
                                     {/* Cartels UI */}
@@ -12467,8 +12495,8 @@ const App = () => {
                                                 {(activeTab === 'home' || (activeTab === 'search' && searchQuery)) && groupedPosts.map(group => {
                                                     const dateKey = group.key;
                                                     return (
-                                                        <div key={dateKey} className="animate-fade-in group mb-12">
-                                                            <div className="space-y-8">
+                                                        <div key={dateKey} className="animate-fade-in group">
+                                                            <div>
                                                                 <>
                                                                     {group.posts.map(p => (
                                                                         <div

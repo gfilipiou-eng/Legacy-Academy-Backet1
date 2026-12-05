@@ -135,14 +135,14 @@ const BottomNavbar = memo(({
         };
     }, []);
 
-    const navItemBaseClass = 'relative h-[48px] xs:h-[50px] sm:h-[52px] w-full max-w-[72px] sm:max-w-[88px] flex flex-col items-center justify-center rounded-2xl overflow-hidden select-none cursor-pointer active:scale-95 transition-all duration-150';
-    const navItemClass = (isActive) => `${navItemBaseClass} ${isActive ? 'text-[var(--gold-primary,#1D9BF0)]' : 'text-white/65 hover:text-white'}`;
-    const iconClass = (isActive) => `relative z-10 transition-transform duration-200 w-[24px] h-[24px] xs:w-[26px] xs:h-[26px] sm:w-[27px] sm:h-[27px] ${isActive ? 'scale-105 text-[var(--gold-primary,#1D9BF0)]' : 'text-white/65 group-hover:text-white'}`;
+    const navItemBaseClass = 'relative h-[46px] sm:h-[48px] w-full max-w-[68px] flex items-center justify-center rounded-xl overflow-hidden select-none cursor-pointer active:scale-90 transition-transform duration-150';
+    const navItemClass = (isActive) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)]'}`;
+    const iconClass = (isActive) => `relative z-10 transition-all duration-150 w-[25px] h-[25px] sm:w-[26px] sm:h-[26px] ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text,#ffffff)]'}`;
 
     return (
         <nav 
             ref={navRef}
-            className={`fixed bottom-0 left-0 right-0 z-[100] pointer-events-none px-0 sm:px-4 pb-0 sm:pb-5 transition-[transform,opacity] duration-200 ${
+            className={`fixed bottom-0 left-0 right-0 z-[100] pointer-events-none px-0 sm:px-4 pb-0 sm:pb-3.5 transition-[transform,opacity] duration-200 ${
                 isKeyboardVisible ? 'translate-y-28 opacity-0' : 'opacity-100'
             }`}
             onTouchStart={handleTouchStart}
@@ -150,7 +150,7 @@ const BottomNavbar = memo(({
             onTouchEnd={handleTouchEnd}
             aria-label="Bottom Navigation"
         >
-            <div className="bottom-nav-glass w-full sm:max-w-[480px] sm:mx-auto rounded-full pointer-events-auto px-1.5 xs:px-2.5 sm:px-3 pt-1 xs:pt-1.5 sm:py-2 flex items-center justify-between relative gap-0.5 xs:gap-1 sm:gap-2">
+            <div className="bottom-nav-glass threads-bottom-bar w-full sm:max-w-[560px] sm:mx-auto rounded-none sm:rounded-[20px] pointer-events-auto px-2 sm:px-4 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom,6px))] sm:py-1.5 flex items-center justify-between relative gap-1">
                 
                 {/* Tab: Home */}
                 <button
@@ -160,7 +160,7 @@ const BottomNavbar = memo(({
                     className="flex items-center justify-center flex-1 min-w-0 group"
                 >
                     <div className={navItemClass(activeTab === 'home')}>
-                        <Icons.Home className={iconClass(activeTab === 'home')} fill={activeTab === 'home' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'home' ? '2.5' : '2.2'} shapeRendering="geometricPrecision" />
+                        <Icons.Home className={iconClass(activeTab === 'home')} fill={activeTab === 'home' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'home' ? '2.1' : '1.9'} shapeRendering="geometricPrecision" />
                     </div>
                 </button>
 
@@ -172,22 +172,19 @@ const BottomNavbar = memo(({
                     className="flex items-center justify-center flex-1 min-w-0 group"
                 >
                     <div className={navItemClass(activeTab === 'search')}>
-                        <Icons.Search className={iconClass(activeTab === 'search')} fill="none" stroke="currentColor" strokeWidth={activeTab === 'search' ? '2.8' : '2.2'} shapeRendering="geometricPrecision" />
+                        <Icons.Search className={iconClass(activeTab === 'search')} fill="none" stroke="currentColor" strokeWidth={activeTab === 'search' ? '2.6' : '1.9'} shapeRendering="geometricPrecision" />
                     </div>
                 </button>
 
-                {/* Tab: Create */}
+                {/* Tab: Create — Threads rounded squircle pill */}
                 <button
                     type="button"
                     onClick={() => { playCyberSFX('menu'); onCreate(); }}
                     aria-label="Create post"
                     className="flex items-center justify-center relative z-20 flex-1 min-w-0 group cursor-pointer"
                 >
-                    <div 
-                        className="w-11 h-11 xs:w-12 xs:h-12 flex items-center justify-center rounded-full text-black hover:scale-105 active:scale-90 transition-all duration-150 ring-2 ring-black/70"
-                        style={{ background: 'linear-gradient(135deg, var(--gold-primary, #1D9BF0), var(--gold-secondary, #1a8cd8))' }}
-                    >
-                        <Icons.Plus className="w-6 h-6 xs:w-7 xs:h-7 stroke-[3] text-black" stroke="currentColor" shapeRendering="geometricPrecision" />
+                    <div className="threads-create-pill w-[52px] h-[38px] sm:w-[56px] sm:h-[40px] flex items-center justify-center rounded-[12px] active:scale-90 transition-all duration-150">
+                        <Icons.Plus className="w-[22px] h-[22px] stroke-[2.3]" stroke="currentColor" shapeRendering="geometricPrecision" />
                     </div>
                 </button>
 
@@ -199,10 +196,10 @@ const BottomNavbar = memo(({
                     className="flex items-center justify-center relative flex-1 min-w-0 group"
                 >
                     <div className={navItemClass(activeTab === 'alerts')}>
-                        <Icons.Bell className={iconClass(activeTab === 'alerts')} fill={activeTab === 'alerts' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'alerts' ? '2.5' : '2.2'} shapeRendering="geometricPrecision" />
+                        <Icons.Bell className={iconClass(activeTab === 'alerts')} fill={activeTab === 'alerts' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'alerts' ? '2.1' : '1.9'} shapeRendering="geometricPrecision" />
                         {unreadCount > 0 && (
-                            <div className="absolute top-[3px] xs:top-[5px] right-[14%] sm:right-[20%] min-w-[18px] h-[18px] px-1 bg-[#F91880] rounded-full flex items-center justify-center border border-black/80 shadow-sm z-20">
-                                <span className="text-[10px] font-black text-white leading-none">
+                            <div className="absolute top-[5px] right-[18%] sm:right-[22%] min-w-[16px] h-[16px] px-1 bg-[#FF3040] rounded-full flex items-center justify-center border-[1.5px] border-[var(--app-bg,#000000)] z-20">
+                                <span className="text-[9px] font-bold text-white leading-none tabular-nums">
                                     {unreadCount > 9 ? '9+' : unreadCount}
                                 </span>
                             </div>
@@ -218,7 +215,7 @@ const BottomNavbar = memo(({
                     className="flex items-center justify-center flex-1 min-w-0 group"
                 >
                     <div className={navItemClass(isProfileActive)}>
-                        <div className={`relative z-10 overflow-hidden bg-neutral-900 transition-all duration-200 w-7 h-7 xs:w-8 xs:h-8 sm:w-[34px] sm:h-[34px] rounded-full ${isProfileActive ? 'ring-2 ring-[var(--gold-primary,#1D9BF0)] ring-offset-2 ring-offset-black scale-105' : 'border border-white/20'}`}>
+                        <div className={`relative z-10 overflow-hidden bg-neutral-900 transition-all duration-150 w-[27px] h-[27px] sm:w-[28px] sm:h-[28px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
                             {ProfileAvatar ? (
                                 <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
                             ) : (
