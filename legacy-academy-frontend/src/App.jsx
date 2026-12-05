@@ -4500,7 +4500,6 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                 <SectionHeader label={t('BADGE_SETTINGS', 'Verified Badge & Identity')} />
                                 <SettingsGroup>
                                     <SettingRow
-                                        icon={<Icons.CheckCircle className="w-4 h-4" />}
                                         label={t('SHOW_BADGE', 'Show Badge')}
                                         desc={t('SHOW_BADGE_DESC', 'Display verification badge next to your handle')}
                                     >
