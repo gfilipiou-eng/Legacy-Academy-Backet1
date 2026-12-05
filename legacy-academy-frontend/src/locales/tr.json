@@ -708,5 +708,12 @@
   "WEBSITES_SHOWN_TOAST": "Web siteleri ve bağlantılar artık profilinde görünür",
   "UNHIDE": "Göster",
   "HIDE_ALL": "Gizle",
-  "WHATS_NEW": "Neler oluyor?"
+  "WHATS_NEW": "Neler oluyor?",
+  "PERFORMANCE": "Performans",
+  "PUBLIC_THREAD": "Herkes yanıtlayabilir",
+  "SAVING": "Kaydediliyor",
+  "NO_COMMENTS_TITLE": "Henüz yorum yok",
+  "BE_FIRST_COMMENT": "Düşüncelerini paylaşan ilk kişi ol!",
+  "SEND": "Gönder",
+  "MEDIA_EXPIRED": "Medya süresi doldu"
 }

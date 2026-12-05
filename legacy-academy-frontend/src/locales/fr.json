@@ -708,5 +708,12 @@
   "WEBSITES_SHOWN_TOAST": "Les sites et liens sont désormais visibles sur votre profil",
   "UNHIDE": "Afficher",
   "HIDE_ALL": "Masquer",
-  "WHATS_NEW": "Quoi de neuf ?"
+  "WHATS_NEW": "Quoi de neuf ?",
+  "PERFORMANCE": "Performance",
+  "PUBLIC_THREAD": "Tout le monde peut répondre",
+  "SAVING": "Enregistrement",
+  "NO_COMMENTS_TITLE": "Aucun commentaire pour le moment",
+  "BE_FIRST_COMMENT": "Soyez le premier à donner votre avis !",
+  "SEND": "Envoyer",
+  "MEDIA_EXPIRED": "Média expiré"
 }

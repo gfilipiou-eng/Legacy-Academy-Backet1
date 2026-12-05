@@ -710,5 +710,12 @@
   "WEBSITES_SHOWN_TOAST": "Οι ιστοσελίδες είναι πλέον ορατές στο προφίλ σου",
   "UNHIDE": "Εμφάνιση",
   "HIDE_ALL": "Απόκρυψη",
-  "WHATS_NEW": "Τι νέα;"
+  "WHATS_NEW": "Τι νέα;",
+  "PERFORMANCE": "Απόδοση",
+  "PUBLIC_THREAD": "Όλοι μπορούν να απαντήσουν",
+  "SAVING": "Σώσιμο",
+  "NO_COMMENTS_TITLE": "Κανέναν σχόλιον ακόμα",
+  "BE_FIRST_COMMENT": "Γίνε ο πρώτος που εν να σχολιάσει!",
+  "SEND": "Στείλε",
+  "MEDIA_EXPIRED": "Το αρχείο έληξε"
 }

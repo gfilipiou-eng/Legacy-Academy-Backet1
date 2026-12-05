@@ -708,5 +708,12 @@
   "WEBSITES_SHOWN_TOAST": "Webseiten & Links sind jetzt in deinem Profil sichtbar",
   "UNHIDE": "Einblenden",
   "HIDE_ALL": "Ausblenden",
-  "WHATS_NEW": "Was gibt's Neues?"
+  "WHATS_NEW": "Was gibt's Neues?",
+  "PERFORMANCE": "Leistung",
+  "PUBLIC_THREAD": "Jeder kann antworten",
+  "SAVING": "Speichern",
+  "NO_COMMENTS_TITLE": "Noch keine Kommentare",
+  "BE_FIRST_COMMENT": "Teile als Erster deine Gedanken!",
+  "SEND": "Senden",
+  "MEDIA_EXPIRED": "Medien abgelaufen"
 }

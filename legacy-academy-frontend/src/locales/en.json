@@ -708,5 +708,12 @@
   "BADGE_PRISM_BLUE": "Prism",
   "BADGE_COBALT": "Cobalt",
   "BADGE_NOVA": "Nova",
-  "WHATS_NEW": "What's new?"
+  "WHATS_NEW": "What's new?",
+  "PERFORMANCE": "Performance",
+  "PUBLIC_THREAD": "Anyone can reply",
+  "SAVING": "Saving",
+  "NO_COMMENTS_TITLE": "No comments yet",
+  "BE_FIRST_COMMENT": "Be the first to share your thoughts!",
+  "SEND": "Send",
+  "MEDIA_EXPIRED": "Media expired"
 }

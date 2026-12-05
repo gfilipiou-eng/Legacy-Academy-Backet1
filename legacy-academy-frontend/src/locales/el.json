@@ -719,5 +719,12 @@
   "BADGE_PRISM_BLUE": "Πρίσμα",
   "BADGE_COBALT": "Κοβάλτιο",
   "BADGE_NOVA": "Νόβα",
-  "WHATS_NEW": "Τι νέα;"
+  "WHATS_NEW": "Τι νέα;",
+  "PERFORMANCE": "Απόδοση",
+  "PUBLIC_THREAD": "Όλοι μπορούν να απαντήσουν",
+  "SAVING": "Αποθήκευση",
+  "NO_COMMENTS_TITLE": "Κανένα σχόλιο ακόμα",
+  "BE_FIRST_COMMENT": "Γίνε ο πρώτος που θα σχολιάσει!",
+  "SEND": "Αποστολή",
+  "MEDIA_EXPIRED": "Το αρχείο έληξε"
 }

@@ -708,5 +708,12 @@
   "WEBSITES_SHOWN_TOAST": "Site-urile și linkurile sunt acum vizibile pe profilul tău",
   "UNHIDE": "Afișează",
   "HIDE_ALL": "Ascunde",
-  "WHATS_NEW": "Ce mai e nou?"
+  "WHATS_NEW": "Ce mai e nou?",
+  "PERFORMANCE": "Performanță",
+  "PUBLIC_THREAD": "Oricine poate răspunde",
+  "SAVING": "Se salvează",
+  "NO_COMMENTS_TITLE": "Niciun comentariu încă",
+  "BE_FIRST_COMMENT": "Fii primul care își spune părerea!",
+  "SEND": "Trimite",
+  "MEDIA_EXPIRED": "Media a expirat"
 }

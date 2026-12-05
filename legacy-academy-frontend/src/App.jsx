@@ -1786,8 +1786,8 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
                                     />
                                 ) : (
                                     <div className="flex flex-col items-center justify-center p-10 text-[var(--app-secondary)] bg-[var(--app-hover)] w-full aspect-video">
-                                        <Icons.Image className="w-16 h-16 opacity-20 mb-4" />
-                                        <span className="text-[11px] font-black uppercase tracking-widest opacity-50">Media Expired</span>
+                                        <Icons.Image className="w-12 h-12 opacity-30 mb-3" />
+                                        <span className="text-[13px] font-medium opacity-70">{t('MEDIA_EXPIRED', 'Media expired')}</span>
                                     </div>
                                 )
                             )}
@@ -1867,12 +1867,12 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
                     {/* Edge-to-Edge Comments Feed */}
                     <div className="w-full pb-6">
                         {!post.comments?.length ? (
-                            <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-                                <div className="w-16 h-16 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] flex items-center justify-center mb-4 text-[var(--app-secondary)]">
-                                    <Icons.MessageSquare className="w-8 h-8" />
+                            <div className="flex flex-col items-center justify-center py-14 px-4 text-center">
+                                <div className="w-14 h-14 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] flex items-center justify-center mb-3 text-[var(--app-secondary)]">
+                                    <Icons.MessageSquare className="w-7 h-7" />
                                 </div>
-                                <h3 className="text-[var(--app-text)] font-bold text-lg mb-1">No Comments Yet</h3>
-                                <p className="text-[var(--app-secondary)] text-[15px]">Be the first to share your thoughts!</p>
+                                <h3 className="text-[var(--app-text)] font-semibold text-[16px] mb-1">{t('NO_COMMENTS_TITLE', 'No comments yet')}</h3>
+                                <p className="text-[var(--app-secondary)] text-[14px]">{t('BE_FIRST_COMMENT', 'Be the first to share your thoughts!')}</p>
                             </div>
                         ) : (
                             <div className="px-1 py-1">
@@ -1895,43 +1895,43 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
                     </div>
                 </div>
 
-                {/* Sleek Bottom Input Area */}
-                <div className="px-3 sm:px-4 py-3 sm:py-4 bg-[var(--app-bg)]/95 backdrop-blur-2xl shrink-0 z-[100] border-t border-[var(--app-border)]" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
-                    <div className="flex items-end gap-3 w-full max-w-4xl mx-auto">
-                        <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)] mb-0.5 hidden sm:block">
-                            <ProfileAvatar user={user} />
-                        </div>
+                {/* Sleek Threads Bottom Reply Bar */}
+                <div className="px-3 sm:px-4 py-2.5 bg-[var(--app-bg)]/95 backdrop-blur-2xl shrink-0 z-[100] border-t border-[var(--app-border)]" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
+                    <div className="flex items-end gap-2.5 w-full max-w-[620px] mx-auto">
                         {isRecordingComment ? (
-                            <div className="flex-1 bg-red-500/10 border border-red-500/30 rounded-[24px] px-4 py-3 flex items-center justify-between">
-                                <div className="flex items-center gap-2 text-red-500 text-[14px] font-bold animate-pulse">
+                            <div className="flex-1 bg-red-500/10 border border-red-500/30 rounded-[24px] px-4 py-2.5 flex items-center justify-between">
+                                <div className="flex items-center gap-2 text-red-500 text-[14px] font-semibold animate-pulse">
                                     <Icons.Mic className="w-5 h-5" />
-                                    RECORDING...
+                                    {t('RECORDING', 'Recording...')}
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <button onClick={() => stopRecording(true)} className="p-1 text-[var(--app-secondary)] hover:text-red-500 transition-colors"><Icons.Trash2 className="w-5 h-5" /></button>
-                                    <button onClick={() => stopRecording(false)} className="px-4 py-1.5 bg-red-500 text-white font-bold text-[13px] rounded-full shadow-lg shadow-red-500/20 active:scale-95 transition-all">STOP</button>
+                                    <button type="button" onClick={() => stopRecording(true)} className="p-1 text-[var(--app-secondary)] hover:text-red-500 transition-colors"><Icons.Trash2 className="w-5 h-5" /></button>
+                                    <button type="button" onClick={() => stopRecording(false)} className="px-4 py-1.5 bg-red-500 text-white font-semibold text-[13px] rounded-full active:scale-95 transition-all">{t('STOP', 'Stop')}</button>
                                 </div>
                             </div>
                         ) : commentAudio ? (
-                            <div className="flex-1 bg-[var(--gold-primary,#1D9BF0)]/10 border border-[var(--gold-primary,#1D9BF0)]/30 rounded-[24px] px-4 py-3 flex items-center justify-between">
-                                <div className="flex items-center gap-2 text-[var(--gold-primary,#1D9BF0)] text-[14px] font-bold">
-                                    <Icons.Play className="w-5 h-5 fill-current" />
-                                    VOICE NOTE READY
+                            <div className="flex-1 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-4 py-2.5 flex items-center justify-between">
+                                <div className="flex items-center gap-2 text-[var(--app-text)] text-[14px] font-semibold">
+                                    <Icons.Play className="w-4 h-4 fill-current" />
+                                    {t('VOICE_NOTE_READY', 'Voice note ready')}
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <button onClick={() => setCommentAudio(null)} className="p-1 text-[var(--app-secondary)] hover:text-red-500 transition-colors"><Icons.Trash2 className="w-5 h-5" /></button>
-                                    <button onClick={() => {
+                                    <button type="button" onClick={() => setCommentAudio(null)} className="p-1 text-[var(--app-secondary)] hover:text-red-500 transition-colors"><Icons.Trash2 className="w-5 h-5" /></button>
+                                    <button type="button" onClick={() => {
                                         const fd = new FormData(); fd.append('file', commentAudio, 'voice.webm');
                                         if (commentText.trim()) fd.append('text', commentText.trim());
                                         onComment(post._id, fd); setCommentAudio(null); setCommentText('');
-                                    }} className="px-5 py-1.5 bg-[var(--gold-primary,#1D9BF0)] text-black font-bold text-[13px] rounded-full shadow-lg shadow-[var(--gold-primary)]/20 active:scale-95 transition-all">SEND</button>
+                                    }} className="px-4 py-1.5 bg-[var(--app-text)] text-[var(--app-bg)] font-semibold text-[13px] rounded-full active:scale-95 transition-all">{t('SEND', 'Send')}</button>
                                 </div>
                             </div>
                         ) : (
-                            <form onSubmit={(e) => { e.preventDefault(); if (commentText.trim()) { onComment(post._id, commentText); setCommentText(''); } }} className="flex-1 flex flex-col bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] overflow-hidden focus-within:border-[var(--gold-primary)] transition-all duration-300 touch-manipulation">
+                            <form onSubmit={(e) => { e.preventDefault(); if (commentText.trim()) { onComment(post._id, commentText); setCommentText(''); } }} className="flex-1 flex items-center gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[var(--app-border-hover)] transition-colors touch-manipulation">
+                                <div className="w-7 h-7 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
+                                    <ProfileAvatar user={user} />
+                                </div>
                                 <textarea
                                     id={`comment-input-${post._id}`}
-                                    placeholder="Add a comment..."
+                                    placeholder={t('WRITE_COMMENT', 'Add a comment...')}
                                     value={commentText}
                                     onFocus={resyncViewportSoon}
                                     onChange={(e) => {
@@ -1939,17 +1939,20 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
                                         e.target.style.height = 'inherit';
                                         e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
                                     }}
-                                    className="w-full bg-transparent py-3 px-4 text-[15px] sm:text-[16px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] resize-none min-h-[48px] max-h-[120px] custom-scrollbar leading-relaxed"
+                                    className="flex-1 bg-transparent py-1.5 px-1 text-[16px] sm:text-[15px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] resize-none min-h-[36px] max-h-[120px] custom-scrollbar leading-snug"
                                     rows="1"
                                 />
-                                <div className="flex items-center justify-between px-3 pb-2 pt-1 border-t border-[var(--app-border,rgba(255,255,255,0.05))]">
-                                    <button type="button" onClick={toggleCommentRecording} className="p-2 text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] rounded-full transition-colors active:scale-95">
-                                        <Icons.Mic className="w-5 h-5" />
-                                    </button>
-                                    <button type="submit" disabled={!commentText.trim()} className="px-4 py-1.5 bg-[var(--gold-primary,#1D9BF0)] text-black font-bold text-[13px] sm:text-[14px] rounded-full disabled:opacity-30 hover:opacity-90 transition-all active:scale-95 flex items-center gap-1.5 uppercase tracking-wide">
-                                        Post <Icons.Send className="w-3.5 h-3.5" />
-                                    </button>
-                                </div>
+                                <button type="button" onClick={toggleCommentRecording} className="p-1.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors active:scale-95 shrink-0" aria-label="Voice reply">
+                                    <Icons.Mic className="w-[18px] h-[18px]" />
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={!commentText.trim()}
+                                    aria-label={t('POST', 'Post')}
+                                    className="w-8 h-8 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center disabled:opacity-25 hover:opacity-90 transition-all active:scale-90 shrink-0 cursor-pointer"
+                                >
+                                    <Icons.ArrowUp className="w-4 h-4 stroke-[2.5]" />
+                                </button>
                             </form>
                         )}
                     </div>
@@ -4201,10 +4204,10 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
     ];
 
     const tabs = [
-        { id: 'display', label: t('DISPLAY', 'Display') },
-        { id: 'privacy', label: t('PRIVACY', 'Privacy') },
-        { id: 'preferences', label: t('PREFERENCES', 'Preferences') },
-        { id: 'account', label: t('ACCOUNT', 'Account') },
+        { id: 'display', icon: Icons.Palette, label: t('DISPLAY', 'Display') },
+        { id: 'privacy', icon: Icons.Lock, label: t('PRIVACY', 'Privacy') },
+        { id: 'preferences', icon: Icons.Globe, label: t('PREFERENCES', 'Preferences') },
+        { id: 'account', icon: Icons.User, label: t('ACCOUNT', 'Account') },
     ];
 
     return (
@@ -4248,10 +4251,10 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                     </button>
                 </div>
 
-                {/* SEGMENTED PILL TABS */}
-                <div className="px-4 pt-3 pb-1 shrink-0 bg-[var(--app-bg,#000000)]">
+                {/* SEGMENTED PILL TABS (Icons + Full Readable Labels, Never Cut Off) */}
+                <div className="px-3 sm:px-4 pt-3 pb-1 shrink-0 bg-[var(--app-bg,#000000)]">
                     <div
-                        className="grid grid-cols-4 gap-1 p-1 rounded-[14px] border"
+                        className="flex items-center gap-1 p-1 rounded-[14px] border overflow-x-auto no-scrollbar"
                         style={{
                             backgroundColor: 'var(--app-hover, rgba(255,255,255,0.04))',
                             borderColor: 'var(--app-border)'
@@ -4259,14 +4262,16 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                     >
                         {tabs.map((tab) => {
                             const isCurrent = activeTab === tab.id;
+                            const TabIcon = tab.icon;
                             return (
                                 <button
                                     key={tab.id}
                                     type="button"
                                     onClick={() => setActiveTab(tab.id)}
-                                    className={`py-2 px-1.5 text-[12.5px] sm:text-[13px] rounded-[10px] text-center transition-all cursor-pointer truncate outline-none ${isCurrent ? 'font-semibold bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)]' : 'font-medium text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)]'}`}
+                                    className={`flex-1 min-w-fit px-2.5 sm:px-3 py-2 rounded-[10px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap transition-all cursor-pointer outline-none ${isCurrent ? 'font-semibold bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)]' : 'font-medium text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)]'}`}
                                 >
-                                    {tab.label}
+                                    <TabIcon className="w-4 h-4 shrink-0" />
+                                    <span className="text-[11px] sm:text-[13px] leading-none">{tab.label}</span>
                                 </button>
                             );
                         })}

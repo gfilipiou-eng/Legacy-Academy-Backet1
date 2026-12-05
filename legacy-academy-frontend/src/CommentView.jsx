@@ -629,8 +629,13 @@ const CommentView = ({ postId, user: currentUser, onClose, onViewProfile, allUse
                 <button type="button" onClick={toggleCommentRecording} className="p-1.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors active:scale-95 shrink-0" aria-label="Voice reply">
                   <Icons.Mic className="w-[18px] h-[18px]" />
                 </button>
-                <button type="submit" disabled={!commentText.trim() || isSending} className="px-3.5 py-1.5 bg-[var(--app-text)] text-[var(--app-bg)] font-semibold text-[13px] rounded-full disabled:opacity-25 hover:opacity-90 transition-all active:scale-95 shrink-0">
-                  {t('POST', 'Post')}
+                <button
+                  type="submit"
+                  disabled={!commentText.trim() || isSending}
+                  aria-label={t('POST', 'Post')}
+                  className="w-8 h-8 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center disabled:opacity-25 hover:opacity-90 transition-all active:scale-90 shrink-0 cursor-pointer"
+                >
+                  <Icons.ArrowUp className="w-4 h-4 stroke-[2.5]" />
                 </button>
               </form>
             )}
