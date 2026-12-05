@@ -7150,7 +7150,7 @@ const ProfileModal = ({
                             type="button"
                             onClick={handleProfileSave}
                             disabled={profileSaving}
-                            className="px-3.5 py-1.5 rounded-full bg-[var(--gold-primary,#1D9BF0)] hover:opacity-90 active:scale-95 disabled:opacity-50 text-black font-black text-[11px] uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm cursor-pointer select-none"
+                            className="px-4 py-1.5 rounded-full bg-white hover:opacity-90 active:scale-95 disabled:opacity-50 text-black font-semibold text-[13px] transition-all flex items-center gap-1.5 cursor-pointer select-none"
                         >
                             {profileSaving ? (
                                 <Icons.Loader className="w-3.5 h-3.5 animate-spin" />
@@ -7188,8 +7188,8 @@ const ProfileModal = ({
                     ) : isEditing ? (
                         <div className="relative p-5 sm:p-6 space-y-6 animate-fade-in w-full max-w-full box-border profile-edit-form bg-black pb-16">
                             {/* Media & Photos Section */}
-                            <div className="relative z-10 w-full max-w-full box-border p-[1px] bg-gradient-to-br from-[var(--gold-primary)]/20 via-transparent to-[var(--gold-primary)]/10 rounded-[1.5rem]">
-                            <div className="relative w-full bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl border border-[var(--app-border,#eff3f4)] rounded-[1.4rem] p-5 flex flex-col items-center gap-5">
+                            <div className="relative z-10 w-full max-w-full box-border">
+                            <div className="relative w-full edit-glass-card p-5 flex flex-col items-center gap-5">
                                 <div className="relative group">
                                     <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-2 border-white/15 bg-black/40 relative shadow-lg">
                                         {profileUploading ? (
@@ -7245,7 +7245,7 @@ const ProfileModal = ({
                                     <div className="flex gap-2 w-full">
                                         <label
                                             htmlFor="profile-pic-input"
-                                            className={`flex-1 py-2.5 px-3 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all select-none ${profileUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                            className={`flex-1 py-2.5 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all select-none ${profileUploading ? 'opacity-50 pointer-events-none' : ''}`}
                                         >
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-[var(--gold-primary,#1D9BF0)]">
                                                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
@@ -7285,7 +7285,7 @@ const ProfileModal = ({
                                     <div className="flex gap-2 w-full">
                                         <label
                                             htmlFor="cover-pic-input"
-                                            className={`flex-1 py-2.5 px-3 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                            className={`flex-1 py-2.5 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
                                         >
                                             <Icons.Image className="w-4 h-4 text-[var(--gold-primary,#1D9BF0)]" />
                                             <span>{coverUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_COVER') || 'Change Cover')}</span>
@@ -7349,42 +7349,35 @@ const ProfileModal = ({
 
                             {/* Username Card */}
                             <div className="relative z-10 edit-glass-card p-4 space-y-2 text-left w-full max-w-full box-border">
-                                <div className="flex items-center justify-between px-1">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('USERNAME')}</label>
-                                    <span className="text-[10px] font-black text-white/30 tracking-wider tabular-nums">{editUsername?.length || 0}/19</span>
+                                <div className="flex items-center justify-between">
+                                    <label className="text-[12.5px] font-semibold text-white/60">{t('USERNAME')}</label>
+                                    <span className="text-[11px] font-medium text-white/35 tabular-nums">{editUsername?.length || 0}/19</span>
                                 </div>
                                 <div className="relative">
-                                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 font-bold text-sm">@</span>
-                                    <input type="text" id="edit-username" name="username" aria-label="Username" value={editUsername} maxLength={19} autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="text" onChange={e => setEditUsername(e.target.value.substring(0, 19))} className="profile-edit-field w-full block box-border border border-white/10 rounded-2xl text-white font-bold outline-none pl-8 pr-4 py-3 bg-black/30 transition-colors duration-200 touch-manipulation" placeholder={t('USERNAME_PH')} />
+                                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#777777] font-semibold text-[15px]">@</span>
+                                    <input type="text" id="edit-username" name="username" aria-label="Username" value={editUsername} maxLength={19} autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="text" onChange={e => setEditUsername(e.target.value.substring(0, 19))} className="profile-edit-field w-full block box-border border border-white/10 rounded-xl text-white font-semibold outline-none pl-8 pr-4 py-2.5 bg-black/50 transition-colors duration-200 touch-manipulation" placeholder={t('USERNAME_PH')} />
                                 </div>
                             </div>
 
-                            {/* Bio / Description Card — mirrors the public profile bio card */}
-                            <div className="relative z-10 w-full max-w-full box-border p-[1px] bg-gradient-to-br from-[var(--gold-primary)]/20 via-transparent to-[var(--gold-primary)]/10 rounded-[1.5rem] text-left">
-                                <div className="w-full h-full min-w-0 bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl border border-[var(--app-border,#eff3f4)] rounded-[1.4rem] p-5 text-left shadow-sm relative transition-all duration-300">
-                                    <div className="absolute top-3 right-3 text-[var(--gold-primary)]/60 pointer-events-none">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-4 h-4">
-                                            <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                                        </svg>
-                                    </div>
-                                    <div className="flex items-center justify-between gap-2 mb-3 pr-6 min-w-0">
-                                        <label className="min-w-0 truncate text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('DESCRIPTION')}</label>
-                                        <span className="shrink-0 text-[10px] font-black text-white/30 tracking-wider tabular-nums">{bio?.length || 0} / 500</span>
-                                    </div>
-                                    <textarea
-                                        ref={bioTextareaRef}
-                                        value={bio}
-                                        onChange={e => {
-                                            setBio(e.target.value);
-                                            e.target.style.height = 'auto';
-                                            e.target.style.height = `${e.target.scrollHeight}px`;
-                                        }}
-                                        maxLength={500}
-                                        spellCheck={false}
-                                        className="edit-bio-textarea profile-edit-field w-full block box-border outline-none resize-none whitespace-pre-wrap touch-manipulation"
-                                        placeholder={t('BIO_PH')}
-                                    />
+                            {/* Bio / Description Card — Clean Threads style matching profile bio */}
+                            <div className="relative z-10 edit-glass-card p-4 sm:p-5 text-left w-full max-w-full box-border">
+                                <div className="flex items-center justify-between gap-2 mb-2.5 min-w-0">
+                                    <label className="min-w-0 truncate text-[12.5px] font-semibold text-white/60">{t('DESCRIPTION', 'Bio')}</label>
+                                    <span className="shrink-0 text-[11px] font-medium text-white/35 tabular-nums">{bio?.length || 0}/500</span>
                                 </div>
+                                <textarea
+                                    ref={bioTextareaRef}
+                                    value={bio}
+                                    onChange={e => {
+                                        setBio(e.target.value);
+                                        e.target.style.height = 'auto';
+                                        e.target.style.height = `${e.target.scrollHeight}px`;
+                                    }}
+                                    maxLength={500}
+                                    spellCheck={false}
+                                    className="edit-bio-textarea profile-edit-field w-full block box-border outline-none resize-none whitespace-pre-wrap touch-manipulation"
+                                    placeholder={t('BIO_PH')}
+                                />
                             </div>
 
                             {/* Profile Descriptor Card */}
@@ -8215,72 +8208,82 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
     };
 
     return (
-        <div className="fixed inset-0 z-[3200] flex items-stretch sm:items-center justify-center p-0 sm:p-4">
-            <div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/65 backdrop-blur-xl" onClick={onClose} />
+        <div className="fixed inset-0 z-[3200] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden">
+            <div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/75 backdrop-blur-xl" onClick={onClose} />
             <div 
-                initial={{ scale: 0.95, y: 100 }} 
+                initial={{ scale: 0.96, y: 80 }} 
                 animate={{ scale: 1, y: 0 }} 
-                className="relative w-full max-w-full sm:max-w-md bg-[#0a0a0a] border border-white/10 shadow-2xl p-5 sm:p-6 rounded-t-3xl sm:rounded-3xl flex flex-col h-[80dvh] sm:h-auto sm:max-h-[85vh] overflow-hidden mt-auto sm:mt-0"
+                className="relative w-full max-w-full sm:max-w-[540px] bg-[#0a0a0a] border-t sm:border border-white/[0.1] shadow-2xl px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom,16px))] sm:p-6 rounded-t-[24px] sm:rounded-[24px] flex flex-col max-h-[90dvh] sm:max-h-[85vh] overflow-hidden box-border"
                 data-dark-surface="true"
                 style={{
                     '--app-bg': '#000000',
-                    '--app-text': '#e7e9ea',
-                    '--app-secondary': '#71767b',
-                    '--app-border': '#2f3336',
-                    '--app-hover': 'rgba(231, 233, 234, 0.05)',
-                    '--app-active': 'rgba(231, 233, 234, 0.1)',
-                    '--glass-bg': 'rgba(0, 0, 0, 0.92)',
-                    '--glass-border': '#2f3336',
+                    '--app-text': '#f3f5f7',
+                    '--app-secondary': '#777777',
+                    '--app-border': 'rgba(255, 255, 255, 0.085)',
+                    '--app-hover': 'rgba(255, 255, 255, 0.05)',
+                    '--app-active': 'rgba(255, 255, 255, 0.1)',
+                    '--glass-bg': 'rgba(12, 12, 12, 0.92)',
+                    '--glass-border': 'rgba(255, 255, 255, 0.085)',
                 }}
             >
+                {/* Mobile Drag Indicator */}
+                <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden shrink-0" />
+
                 {/* Threads Header */}
-                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/[0.08] mb-4">
-                    <button onClick={onClose} className="text-[14px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer">
-                        {t('CANCEL')}
-                    </button>
-                    <h2 className="text-[16px] font-bold text-white tracking-tight">{t('UPLOAD_TITLE', 'New post')}</h2>
-                    <button 
-                        disabled={isSubmitting || (!desc.trim() && !preview)} 
-                        onClick={handleSubmit} 
-                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-35 text-black font-semibold text-[13px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                        {isSubmitting ? '...' : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
-                    </button>
-                    <div className="hidden sm:block w-12" />
+                <div className="flex-none grid grid-cols-[1fr_auto_1fr] items-center pb-3 border-b border-white/[0.08] mb-3.5 gap-2">
+                    <div className="flex justify-start">
+                        <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer py-1">
+                            {t('CANCEL')}
+                        </button>
+                    </div>
+                    <h2 className="text-[15.5px] font-bold text-white tracking-tight text-center truncate">{t('UPLOAD_TITLE', 'New post')}</h2>
+                    <div className="flex justify-end">
+                        <button 
+                            type="button"
+                            disabled={isSubmitting || (!desc.trim() && !preview)} 
+                            onClick={handleSubmit} 
+                            className="sm:hidden px-4 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-semibold text-[13px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                            {isSubmitting ? '...' : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
+                        </button>
+                    </div>
                 </div>
 
-                {/* Threads Composer Body */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 pb-4 flex flex-col gap-4">
-                    <div className="flex gap-3">
+                {/* Threads Composer Body — Zero horizontal scroll */}
+                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar pb-2 flex flex-col gap-3 w-full box-border">
+                    <div className="flex gap-3 w-full max-w-full min-w-0">
                         {/* Left Avatar + Thread Line */}
                         <div className="shrink-0 flex flex-col items-center pt-0.5">
-                            <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 bg-neutral-900">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-white/10 bg-neutral-900">
                                 <ProfileAvatar user={user} />
                             </div>
-                            <div className="w-[1.5px] flex-1 min-h-[24px] bg-white/[0.12] rounded-full my-2" />
+                            <div className="w-[1.5px] flex-1 min-h-[28px] bg-white/[0.12] rounded-full my-2" />
                             <div className="w-5 h-5 rounded-full overflow-hidden opacity-35 bg-neutral-900">
                                 <ProfileAvatar user={user} />
                             </div>
                         </div>
 
                         {/* Right Composer Column */}
-                        <div className="flex-1 min-w-0 flex flex-col">
-                            <div className="flex items-center justify-between gap-2 mb-1">
-                                <span className="text-[15px] font-semibold text-white truncate">{user?.username}</span>
-                                <span className="text-[11px] font-medium text-white/35 tabular-nums">{desc.length}/300</span>
+                        <div className="flex-1 min-w-0 w-full flex flex-col">
+                            <div className="flex items-center justify-between gap-2 mb-1 min-w-0">
+                                <span className="text-[15px] font-semibold text-white truncate min-w-0">{user?.username}</span>
+                                <span className="text-[11px] font-medium text-white/35 tabular-nums shrink-0">{desc.length}/300</span>
                             </div>
 
                             <textarea
                                 value={desc}
-                                onChange={(e) => setDesc(e.target.value)}
+                                onChange={(e) => {
+                                    setDesc(e.target.value);
+                                    e.target.style.height = 'auto';
+                                    e.target.style.height = `${Math.min(e.target.scrollHeight, 220)}px`;
+                                }}
                                 maxLength={300}
-                                autoFocus
                                 placeholder={t('DECRYPT_PH') || t('WHATS_NEW') || "What's new?"}
-                                className="w-full bg-transparent border-0 p-0 text-[15px] text-white outline-none min-h-[96px] resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap"
+                                className="w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15px] text-white outline-none min-h-[104px] resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap touch-manipulation"
                             />
 
                             {preview && (
-                                <div className="mt-3 w-full rounded-xl overflow-hidden relative bg-black border border-white/10 flex items-center justify-center">
+                                <div className="mt-3 w-full max-w-full rounded-xl overflow-hidden relative bg-black border border-white/10 flex items-center justify-center">
                                     {isVideo ? (
                                         <video src={preview} className="w-full h-full object-contain max-h-[240px]" controls playsInline />
                                     ) : isAudio ? (
@@ -8290,18 +8293,18 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                                     ) : (
                                         <img src={preview} className="w-full h-full object-contain max-h-[240px]" alt="Preview" />
                                     )}
-                                    <button onClick={(e) => { e.stopPropagation(); setPreview(null); setIsVideo(false); setIsAudio(false); if (fileRef.current) fileRef.current.value = ''; }} className="absolute top-2 right-2 p-1.5 bg-black/80 hover:bg-black rounded-full border border-white/20 cursor-pointer">
+                                    <button type="button" onClick={(e) => { e.stopPropagation(); setPreview(null); setIsVideo(false); setIsAudio(false); if (fileRef.current) fileRef.current.value = ''; }} className="absolute top-2 right-2 p-1.5 bg-black/80 hover:bg-black rounded-full border border-white/20 cursor-pointer">
                                         <Icons.X className="w-4 h-4 text-white" />
                                     </button>
                                 </div>
                             )}
 
-                            {/* Threads Attachment Toolbar */}
-                            <div className="flex items-center gap-2 mt-3 pt-2">
+                            {/* Threads Attachment Toolbar — wraps cleanly on all mobile widths */}
+                            <div className="flex flex-wrap items-center gap-2 mt-3 pt-1 w-full max-w-full">
                                 <button
                                     type="button"
                                     onClick={() => fileRef.current.click()}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/80 hover:text-white text-[12.5px] font-medium transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/85 hover:text-white text-[13px] font-medium transition-colors cursor-pointer shrink-0"
                                 >
                                     <Icons.Image className="w-4 h-4" />
                                     <span>{t('ADD_MEDIA', 'Media')}</span>
@@ -8310,7 +8313,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                                 <button
                                     type="button"
                                     onClick={() => setIsStory(prev => !prev)}
-                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[12.5px] font-medium transition-colors cursor-pointer ${isStory ? 'bg-white text-black border-white' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/70'}`}
+                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[13px] font-medium transition-colors cursor-pointer shrink-0 ${isStory ? 'bg-white text-black border-white' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/75'}`}
                                 >
                                     <Icons.Sparkles className="w-3.5 h-3.5" />
                                     <span>{t('ADD_STORY', 'Storyline')}</span>
@@ -8319,7 +8322,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                                 <button
                                     type="button"
                                     onClick={() => setIs18Plus(prev => !prev)}
-                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[12px] font-semibold transition-colors cursor-pointer ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/60'}`}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[12.5px] font-semibold transition-colors cursor-pointer shrink-0 ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/60'}`}
                                 >
                                     <span>18+</span>
                                 </button>
@@ -8330,11 +8333,12 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                 </div>
 
                 {/* Footer Bar (Desktop) */}
-                <div className="hidden sm:flex flex-none items-center justify-between pt-3.5 border-t border-white/[0.08] mt-auto">
+                <div className="hidden sm:flex flex-none items-center justify-between pt-3.5 border-t border-white/[0.08] mt-2">
                     <span className="text-[12.5px] text-[#777777]">
                         {isStory ? t('STORY_DURATION', 'Up to 15 Seconds') : (t('PUBLIC_THREAD', 'Anyone can reply'))}
                     </span>
                     <button
+                        type="button"
                         disabled={isSubmitting || (!desc.trim() && !preview)}
                         onClick={handleSubmit}
                         className="px-5 py-2 bg-white hover:opacity-90 rounded-full text-black font-semibold text-[14px] disabled:opacity-35 transition-all duration-150 cursor-pointer"
