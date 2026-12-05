@@ -10,7 +10,7 @@ const isSameId = (a, b) => {
     return String(idA) === String(idB);
 };
 
-// Upgrade Cloudinary image URLs dynamically on CDN (0 extra storage) to 4K max crisp delivery
+// Deliver full crisp 4K Cloudinary quality dynamically on CDN (0 extra storage)
 const upgradeToHighResUrl = (rawUrl) => {
     if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
     if (
@@ -20,111 +20,20 @@ const upgradeToHighResUrl = (rawUrl) => {
         return rawUrl;
     }
     if (rawUrl.includes('cloudinary.com') && rawUrl.includes('/image/upload/')) {
-        // Strip existing transform segment before v1234/ if present, otherwise inject after /upload/
         const clean = rawUrl.replace(/([?&])t=[^&]+(&|$)/, '$1').replace(/[?&]$/, '');
         if (/\/image\/upload\/[^/]+\/v\d+\//i.test(clean)) {
             return clean.replace(
                 /\/image\/upload\/[^/]+\/(v\d+\/)/i,
-                '/image/upload/w_3840,c_limit,q_auto:best,f_auto,e_sharpen:50/$1'
+                '/image/upload/w_3840,c_limit,q_auto:best,f_auto,e_sharpen:45/$1'
             );
         }
         return clean.replace(
             '/image/upload/',
-            '/image/upload/w_3840,c_limit,q_auto:best,f_auto,e_sharpen:50/'
+            '/image/upload/w_3840,c_limit,q_auto:best,f_auto,e_sharpen:45/'
         );
     }
     return rawUrl;
 };
-
-// Lightweight client-side 4K Canvas + Luminance Unsharp Mask (zero server/DB storage)
-const upscaleImageInMemory = (imageUrl) =>
-    new Promise((resolve) => {
-        if (!imageUrl || imageUrl.startsWith('blob:') || imageUrl.startsWith('data:')) {
-            resolve(null);
-            return;
-        }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-            try {
-                const nw = img.naturalWidth || 0;
-                const nh = img.naturalHeight || 0;
-                if (!nw || !nh) {
-                    resolve(null);
-                    return;
-                }
-                // Only upscale if smaller than 3200px; cap at 3840px (4K) so mobile memory stays safe
-                const maxSide = Math.max(nw, nh);
-                if (maxSide >= 3200) {
-                    resolve(null);
-                    return;
-                }
-                const scale = Math.min(3840 / maxSide, 2.25);
-                if (scale <= 1.08) {
-                    resolve(null);
-                    return;
-                }
-                const targetW = Math.round(nw * scale);
-                const targetH = Math.round(nh * scale);
-
-                const canvas = document.createElement('canvas');
-                canvas.width = targetW;
-                canvas.height = targetH;
-                const ctx = canvas.getContext('2d', { willReadFrequently: false });
-                if (!ctx) {
-                    resolve(null);
-                    return;
-                }
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'high';
-                ctx.drawImage(img, 0, 0, targetW, targetH);
-
-                // Subtle luminance unsharp mask on medium-sized upscales (<= 10MP) for crisp 4K edge clarity
-                if (targetW * targetH <= 10_000_000) {
-                    const imgData = ctx.getImageData(0, 0, targetW, targetH);
-                    const srcData = imgData.data;
-                    const copy = new Uint8ClampedArray(srcData);
-                    const amount = 0.24;
-                    const rowStride = targetW * 4;
-                    for (let y = 1; y < targetH - 1; y++) {
-                        const yOff = y * rowStride;
-                        for (let x = 1; x < targetW - 1; x++) {
-                            const idx = yOff + x * 4;
-                            for (let c = 0; c < 3; c++) {
-                                const center = copy[idx + c];
-                                const avg =
-                                    (copy[idx - 4 + c] +
-                                        copy[idx + 4 + c] +
-                                        copy[idx - rowStride + c] +
-                                        copy[idx + rowStride + c]) *
-                                    0.25;
-                                const sharpened = center + (center - avg) * amount;
-                                srcData[idx + c] = sharpened < 0 ? 0 : sharpened > 255 ? 255 : sharpened;
-                            }
-                        }
-                    }
-                    ctx.putImageData(imgData, 0, 0);
-                }
-
-                canvas.toBlob(
-                    (blob) => {
-                        if (blob) {
-                            resolve(URL.createObjectURL(blob));
-                        } else {
-                            resolve(null);
-                        }
-                    },
-                    'image/jpeg',
-                    0.94
-                );
-            } catch {
-                // CORS-blocked external images gracefully fall back to high-res original
-                resolve(null);
-            }
-        };
-        img.onerror = () => resolve(null);
-        img.src = imageUrl;
-    });
 
 export const ImageLightbox = ({
     src,
@@ -140,8 +49,6 @@ export const ImageLightbox = ({
 }) => {
     const [loaded, setLoaded] = useState(false);
     const [failed, setFailed] = useState(false);
-    const [upscaledBlobUrl, setUpscaledBlobUrl] = useState(null);
-    const [isZoomed, setIsZoomed] = useState(false);
     const [localLikes, setLocalLikes] = useState(post?.likes || []);
     const [localReposts, setLocalReposts] = useState(post?.reposts || []);
     const [likePop, setLikePop] = useState(0);
@@ -166,27 +73,9 @@ export const ImageLightbox = ({
         if (!highResSrc) return undefined;
         setLoaded(false);
         setFailed(false);
-        setIsZoomed(false);
-
-        let cancelled = false;
-        let createdBlobUrl = null;
-        setUpscaledBlobUrl(null);
 
         if (imgRef.current && imgRef.current.complete) {
             setLoaded(true);
-        }
-
-        if (!isVideoMedia) {
-            upscaleImageInMemory(highResSrc).then((blobUrl) => {
-                if (cancelled) {
-                    if (blobUrl) URL.revokeObjectURL(blobUrl);
-                    return;
-                }
-                if (blobUrl) {
-                    createdBlobUrl = blobUrl;
-                    setUpscaledBlobUrl(blobUrl);
-                }
-            });
         }
 
         const onKeyDown = (e) => {
@@ -195,11 +84,9 @@ export const ImageLightbox = ({
         window.addEventListener('keydown', onKeyDown);
 
         return () => {
-            cancelled = true;
-            if (createdBlobUrl) URL.revokeObjectURL(createdBlobUrl);
             window.removeEventListener('keydown', onKeyDown);
         };
-    }, [highResSrc, isVideoMedia, onClose]);
+    }, [highResSrc, onClose]);
 
     if (!src) return null;
 
@@ -245,7 +132,6 @@ export const ImageLightbox = ({
     };
 
     const authorName = post?.author?.username || (typeof post?.author === 'string' ? post.author : 'Author');
-    const displaySrc = upscaledBlobUrl || highResSrc;
 
     return createPortal(
         <div
@@ -289,20 +175,12 @@ export const ImageLightbox = ({
                     )}
                 </div>
 
-                {!isVideoMedia && (
-                    <button
-                        type="button"
-                        onClick={() => setIsZoomed(z => !z)}
-                        className="px-3 py-1 rounded-full text-[11px] font-semibold text-white/80 hover:text-white bg-white/10 hover:bg-white/20 transition-colors backdrop-blur-md shrink-0"
-                    >
-                        {isZoomed ? '1×' : '4K Zoom'}
-                    </button>
-                )}
+                <div className="w-9 shrink-0" />
             </div>
 
             {/* CENTER IMAGE / VIDEO */}
             <div 
-                className={`relative flex-1 w-full flex items-center justify-center px-2 sm:px-4 py-2 min-h-0 ${isZoomed ? 'overflow-auto' : 'overflow-hidden'}`}
+                className="relative flex-1 w-full flex items-center justify-center overflow-hidden px-2 sm:px-4 py-2 min-h-0"
                 style={{ touchAction: 'pan-x pan-y pinch-zoom' }}
             >
                 {!loaded && !failed && (
@@ -322,7 +200,7 @@ export const ImageLightbox = ({
                         controls
                         autoPlay
                         playsInline
-                        className={`max-w-[98vw] max-h-[calc(100dvh-150px)] sm:max-h-[82vh] w-auto h-auto object-contain rounded-xl transition-all duration-300 ${loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-98'}`}
+                        className={`max-w-[98vw] max-h-[calc(100dvh-150px)] sm:max-h-[82vh] w-auto h-auto object-contain rounded-xl transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
                         onClick={(e) => e.stopPropagation()}
                         onLoadedData={() => setLoaded(true)}
                         onError={() => setFailed(true)}
@@ -330,22 +208,13 @@ export const ImageLightbox = ({
                 ) : (
                     <img
                         ref={imgRef}
-                        src={displaySrc}
+                        src={highResSrc}
                         alt={alt}
-                        className={`max-w-[98vw] max-h-[calc(100dvh-150px)] sm:max-h-[82vh] w-auto h-auto object-contain rounded-xl transition-transform duration-300 cursor-zoom-in ${isZoomed ? 'scale-[2] sm:scale-[2.2] cursor-zoom-out' : 'scale-100'} ${loaded ? 'opacity-100' : 'opacity-0'}`}
+                        className={`max-w-[98vw] max-h-[calc(100dvh-150px)] sm:max-h-[82vh] w-auto h-auto object-contain rounded-xl transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
                         style={{ imageRendering: 'high-quality' }}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setIsZoomed(z => !z);
-                        }}
+                        onClick={(e) => e.stopPropagation()}
                         onLoad={() => setLoaded(true)}
-                        onError={() => {
-                            if (upscaledBlobUrl) {
-                                setUpscaledBlobUrl(null);
-                            } else {
-                                setFailed(true);
-                            }
-                        }}
+                        onError={() => setFailed(true)}
                         draggable={false}
                     />
                 )}

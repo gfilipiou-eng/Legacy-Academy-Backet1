@@ -3936,15 +3936,20 @@ const SettingsGroup = ({ children, className = '' }) => (
     </div>
 );
 
-const SettingRow = ({ label, desc, children, hasChevron = false, onClick }) => (
+const SettingRow = ({ icon = null, label, desc, children, hasChevron = false, onClick }) => (
     <div
-        className={`settings-row flex items-center justify-between gap-4 px-4 sm:px-5 py-[14px] sm:py-3.5 min-h-[54px] hover:bg-[var(--app-hover,rgba(255,255,255,0.04))] transition-colors active:bg-[var(--app-active,rgba(255,255,255,0.08))] border-b border-[var(--app-border,#2f3336)] last:border-b-0 ${onClick ? 'cursor-pointer' : ''}`}
+        className={`settings-row flex items-center justify-between gap-3.5 px-4 py-3.5 min-h-[54px] hover:bg-[var(--app-hover,rgba(255,255,255,0.04))] transition-colors active:bg-[var(--app-active,rgba(255,255,255,0.08))] border-b border-[var(--app-border)] last:border-b-0 ${onClick ? 'cursor-pointer' : ''}`}
         onClick={onClick}
     >
-        <div className="flex-1 min-w-0 pr-2 flex items-center gap-3">
+        <div className="flex-1 min-w-0 pr-1 flex items-center gap-3">
+            {icon && (
+                <div className="w-8 h-8 rounded-xl bg-[var(--app-hover,rgba(255,255,255,0.06))] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)]/80 shrink-0">
+                    {icon}
+                </div>
+            )}
             <div className="flex-1 min-w-0">
-                {typeof label === 'string' ? <div className="text-[15px] font-normal text-[var(--app-text,#ffffff)] leading-tight">{label}</div> : label}
-                {desc && <div className="text-[13px] text-[var(--app-secondary,#71767b)] mt-1 leading-snug">{desc}</div>}
+                {typeof label === 'string' ? <div className="text-[14.5px] font-medium text-[var(--app-text,#ffffff)] leading-tight">{label}</div> : label}
+                {desc && <div className="text-[12.5px] text-[var(--app-secondary,#777777)] mt-0.5 leading-snug">{desc}</div>}
             </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -4215,177 +4220,178 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
             />
 
             <div
-                className="settings-modal-shell relative w-[min(96vw,580px)] my-auto max-h-[calc(100dvh-max(48px,calc(env(safe-area-inset-top,0px)+36px))-max(28px,calc(env(safe-area-inset-bottom,0px)+16px)))] rounded-[22px] overflow-hidden flex flex-col shadow-2xl border transition-colors"
+                className="settings-modal-shell relative w-[min(96vw,560px)] my-auto max-h-[calc(100dvh-max(48px,calc(env(safe-area-inset-top,0px)+36px))-max(28px,calc(env(safe-area-inset-bottom,0px)+16px)))] rounded-[24px] overflow-hidden flex flex-col shadow-2xl border transition-colors"
                 style={{
                     backgroundColor: 'var(--app-bg, #000000)',
-                    borderColor: 'var(--app-border, #2f3336)',
+                    borderColor: 'var(--app-border)',
                     color: 'var(--app-text, #ffffff)'
                 }}
             >
                 {/* HEADER */}
                 <div
-                    className="px-4 sm:px-5 py-3 sm:py-3.5 border-b flex items-center justify-between shrink-0 relative z-20 bg-[var(--app-bg,#000000)]"
-                    style={{ borderColor: 'var(--app-border, #2f3336)' }}
+                    className="px-5 py-3.5 border-b flex items-center justify-between shrink-0 relative z-20 bg-[var(--app-bg,#000000)]"
+                    style={{ borderColor: 'var(--app-border)' }}
                 >
-                    <div className="w-10 h-10 flex items-center justify-center">
-                        <Icons.Settings className="w-6 h-6" style={{ color: activeThemeColor }} />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-bold text-[18px] tracking-tight text-[var(--app-text,#ffffff)]">
+                            {t('SETTINGS', 'Settings')}
+                        </span>
                     </div>
-                    <span className="font-extrabold text-[17px] text-[var(--app-text,#ffffff)]">
-                        {t('SETTINGS', 'Settings')}
-                    </span>
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label={t('CLOSE', 'Close')}
-                        className="min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center transition-all cursor-pointer hover:opacity-80 active:scale-95 touch-manipulation"
+                        className="w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer hover:opacity-80 active:scale-95 touch-manipulation"
                         style={{ backgroundColor: 'var(--app-hover, rgba(255,255,255,0.08))' }}
                     >
-                        <Icons.X className="w-5 h-5 text-[var(--app-text,#ffffff)]" />
+                        <Icons.X className="w-[18px] h-[18px] text-[var(--app-text,#ffffff)]" />
                     </button>
                 </div>
 
-                {/* TABS */}
-                <div
-                    className="flex border-b shrink-0 overflow-x-auto no-scrollbar"
-                    style={{ borderColor: 'var(--app-border, #2f3336)' }}
-                >
-                    {tabs.map((tab) => {
-                        const isCurrent = activeTab === tab.id;
-                        return (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                onClick={() => setActiveTab(tab.id)}
-                                className="flex-1 py-3 px-3 text-[14px] sm:text-[15px] font-bold text-center transition-colors relative cursor-pointer whitespace-nowrap outline-none"
-                                style={{
-                                    color: isCurrent ? 'var(--app-text, #ffffff)' : 'var(--app-secondary, #71767b)'
-                                }}
-                            >
-                                {tab.label}
-                                {isCurrent && (
-                                    <span
-                                        className="absolute bottom-0 left-3 right-3 h-[2px] rounded-full transition-all"
-                                        style={{ backgroundColor: 'var(--app-text, #ffffff)' }}
-                                    />
-                                )}
-                            </button>
-                        );
-                    })}
+                {/* SEGMENTED PILL TABS */}
+                <div className="px-4 pt-3 pb-1 shrink-0 bg-[var(--app-bg,#000000)]">
+                    <div
+                        className="grid grid-cols-4 gap-1 p-1 rounded-[14px] border"
+                        style={{
+                            backgroundColor: 'var(--app-hover, rgba(255,255,255,0.04))',
+                            borderColor: 'var(--app-border)'
+                        }}
+                    >
+                        {tabs.map((tab) => {
+                            const isCurrent = activeTab === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`py-2 px-1.5 text-[12.5px] sm:text-[13px] rounded-[10px] text-center transition-all cursor-pointer truncate outline-none ${isCurrent ? 'font-semibold bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)]' : 'font-medium text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)]'}`}
+                                >
+                                    {tab.label}
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
 
                 {/* CONTENT */}
                 <div
-                    className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-5 space-y-6 min-h-0"
+                    className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-4 sm:p-5 space-y-5 min-h-0"
                     style={{ WebkitOverflowScrolling: 'touch' }}
                 >
-                    {/* TAB: DISPLAY (CUSTOMIZE YOUR VIEW) */}
+                    {/* TAB: DISPLAY */}
                     {activeTab === 'display' && (
-                        <div className="space-y-6">
-                            <div className="text-center">
-                                <h3 className="text-[19px] sm:text-[21px] font-extrabold text-[var(--app-text,#ffffff)]">
-                                    {t('CUSTOMIZE_VIEW', 'Customize your view')}
-                                </h3>
-                                <p className="text-[13.5px] text-[var(--app-secondary,#71767b)] mt-1 max-w-sm mx-auto leading-normal">
-                                    {t('CUSTOMIZE_VIEW_SUBTITLE', 'Manage your font size, color, and background. These settings affect all your accounts on this browser.')}
-                                </p>
-                            </div>
-
-
-                            {/* Font Size */}
-                            <div className="space-y-2">
-                                <span className="text-[13px] font-bold text-[var(--app-secondary,#71767b)]">
-                                    {t('FONT_SIZE', 'Font size')}
-                                </span>
-                                <div
-                                    className="flex items-center gap-4 px-4 py-3.5 rounded-2xl border"
-                                    style={{
-                                        backgroundColor: currentBgMode === 'light' ? '#f7f9f9' : currentBgMode === 'dim' ? '#1e2732' : '#0f0f11',
-                                        borderColor: 'var(--app-border)'
-                                    }}
-                                >
-                                    <span className="text-xs font-bold text-[var(--app-secondary,#71767b)] select-none">Aa</span>
-                                    <input
-                                        type="range"
-                                        min="0.95"
-                                        max="1"
-                                        step="0.01"
-                                        value={zoomLevel}
-                                        onChange={(e) => {
-                                            const val = parseFloat(e.target.value);
-                                            setZoomLevel(val);
-                                            applyZoom(val);
-                                        }}
-                                        onPointerUp={() => { handleSave('zoom', zoomLevel); }}
-                                        onKeyUp={() => { handleSave('zoom', zoomLevel); }}
-                                        className="settings-range flex-1 h-1.5 cursor-pointer"
-                                        style={{
-                                            accentColor: activeThemeColor,
-                                            '--progress-width': `${((zoomLevel - 0.95) / 0.05) * 100}%`
-                                        }}
-                                    />
-                                    <span className="text-xl font-bold text-[var(--app-text,#ffffff)] select-none">Aa</span>
+                        <div className="space-y-5">
+                            {/* Live Preview Card */}
+                            <div
+                                className="rounded-2xl border p-4 flex gap-3 items-start"
+                                style={{
+                                    backgroundColor: 'var(--app-card-bg, #0a0a0a)',
+                                    borderColor: 'var(--app-border)'
+                                }}
+                            >
+                                <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--app-border)] shrink-0 bg-neutral-900">
+                                    <ProfileAvatar user={user} />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="font-semibold text-[14.5px] text-[var(--app-text)] truncate">{user?.username || 'Legacy'}</span>
+                                        <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={user} />
+                                        <span className="text-[12px] text-[var(--app-secondary)] ml-auto">now</span>
+                                    </div>
+                                    <p
+                                        className="text-[var(--app-text)]/90 mt-1 leading-[1.4]"
+                                        style={{ fontSize: `${Math.round(14.5 * zoomLevel * 10) / 10}px` }}
+                                    >
+                                        {t('CUSTOMIZE_VIEW_SUBTITLE', 'Clean, sharp typography and accent colors across your feed.')}
+                                    </p>
                                 </div>
                             </div>
 
-                            {/* Color */}
-                            <div className="space-y-2">
-                                <span className="text-[13px] font-bold text-[var(--app-secondary,#71767b)]">
-                                    {t('COLOR', 'Color')}
-                                </span>
-                                <div
-                                    className="grid grid-cols-6 gap-2.5 px-3 py-3.5 rounded-2xl border"
-                                    style={{
-                                        backgroundColor: currentBgMode === 'light' ? '#f7f9f9' : currentBgMode === 'dim' ? '#1e2732' : '#0f0f11',
-                                        borderColor: 'var(--app-border)'
-                                    }}
-                                >
-                                    {THEME_PALETTE.map(({ value, label }) => {
-                                        const isSelected = activeThemeColor === value;
-                                        return (
-                                            <button
-                                                key={value}
-                                                type="button"
-                                                aria-label={label}
-                                                onClick={() => {
-                                                    applyTheme(value);
-                                                    handleSave('theme', value);
-                                                }}
-                                                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-transform hover:scale-110 active:scale-95 shadow-md relative focus:outline-none cursor-pointer border-2"
-                                                style={{
-                                                    backgroundColor: value,
-                                                    borderColor: isSelected ? '#fff' : 'transparent',
-                                                    boxShadow: isSelected ? `0 0 0 2px ${value}` : undefined
-                                                }}
-                                            >
-                                                {isSelected && (
-                                                    <Icons.Check className="w-5 h-5 text-white" strokeWidth={3} />
-                                                )}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-
-                            {/* Background — Lights Out only, no selector needed */}
-
-                            {/* Optional Enhancements */}
-                            <div className="space-y-2 pt-1">
+                            {/* Text Size & Accent Color */}
+                            <section>
+                                <SectionHeader label={t('CUSTOMIZE_VIEW', 'Appearance')} />
                                 <SettingsGroup>
-                                    <SettingRow label={t('BATTERY_SAVER', 'Battery Saver')} desc={t('BATTERY_SAVER_DESC', 'Disable heavy animations to save battery')}>
+                                    <div className="px-4 py-3.5 border-b border-[var(--app-border)] space-y-2.5">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-[14px] font-medium text-[var(--app-text)]">{t('FONT_SIZE', 'Font size')}</span>
+                                            <span className="text-[12px] font-medium text-[var(--app-secondary)] tabular-nums">{Math.round(zoomLevel * 100)}%</span>
+                                        </div>
+                                        <div className="flex items-center gap-3.5">
+                                            <span className="text-xs font-semibold text-[var(--app-secondary)] select-none">Aa</span>
+                                            <input
+                                                type="range"
+                                                min="0.95"
+                                                max="1"
+                                                step="0.01"
+                                                value={zoomLevel}
+                                                onChange={(e) => {
+                                                    const val = parseFloat(e.target.value);
+                                                    setZoomLevel(val);
+                                                    applyZoom(val);
+                                                }}
+                                                onPointerUp={() => { handleSave('zoom', zoomLevel); }}
+                                                onKeyUp={() => { handleSave('zoom', zoomLevel); }}
+                                                className="settings-range flex-1 h-1.5 cursor-pointer"
+                                                style={{
+                                                    accentColor: activeThemeColor,
+                                                    '--progress-width': `${((zoomLevel - 0.95) / 0.05) * 100}%`
+                                                }}
+                                            />
+                                            <span className="text-lg font-semibold text-[var(--app-text)] select-none">Aa</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="px-4 py-3.5 space-y-2.5">
+                                        <span className="block text-[14px] font-medium text-[var(--app-text)]">{t('COLOR', 'Accent color')}</span>
+                                        <div className="grid grid-cols-6 gap-2.5">
+                                            {THEME_PALETTE.map(({ value, label }) => {
+                                                const isSelected = activeThemeColor === value;
+                                                return (
+                                                    <button
+                                                        key={value}
+                                                        type="button"
+                                                        aria-label={label}
+                                                        onClick={() => {
+                                                            applyTheme(value);
+                                                            handleSave('theme', value);
+                                                        }}
+                                                        className="w-8 h-8 sm:w-9 sm:h-9 mx-auto rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95 relative focus:outline-none cursor-pointer border-2"
+                                                        style={{
+                                                            backgroundColor: value,
+                                                            borderColor: isSelected ? '#ffffff' : 'transparent'
+                                                        }}
+                                                    >
+                                                        {isSelected && (
+                                                            <Icons.Check className="w-4 h-4 text-white" strokeWidth={3} />
+                                                        )}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                </SettingsGroup>
+                            </section>
+
+                            {/* Performance */}
+                            <section>
+                                <SectionHeader label={t('PERFORMANCE', 'Performance')} />
+                                <SettingsGroup>
+                                    <SettingRow
+                                        icon={<Icons.Zap className="w-4 h-4" />}
+                                        label={t('BATTERY_SAVER', 'Battery Saver')}
+                                        desc={t('BATTERY_SAVER_DESC', 'Disable heavy animations to save battery')}
+                                    >
                                         <Toggle active={batterySaver} onToggle={() => handleSave('batterySaver', !batterySaver)} saving={saving} color="blue" />
                                     </SettingRow>
-                                    <SettingRow label={t('ENABLE_PROFILE_ZOOM', 'Enable Profile Zoom')} desc={t('ENABLE_PROFILE_ZOOM_DESC', 'Allow visitors to zoom profile pictures on click')}>
-                                        <Toggle active={enableProfileZoom} onToggle={() => handleSave('enableProfileZoom', !enableProfileZoom)} saving={saving} color="blue" />
-                                    </SettingRow>
                                 </SettingsGroup>
-                            </div>
+                            </section>
 
                             {/* Done Button */}
-                            <div className="pt-2 flex justify-center">
+                            <div className="pt-1">
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="rounded-xl px-10 py-2.5 font-semibold text-[15px] bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)] hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                                    className="w-full rounded-xl py-2.5 font-semibold text-[14.5px] bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)] hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer"
                                 >
                                     {t('DONE', 'Done')}
                                 </button>
@@ -4395,14 +4401,22 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
 
                     {/* TAB: PRIVACY */}
                     {activeTab === 'privacy' && (
-                        <div className="space-y-6">
+                        <div className="space-y-5">
                             <section>
                                 <SectionHeader label={t('PRIVACY', 'Privacy')} />
                                 <SettingsGroup>
-                                    <SettingRow label={t('PRIVATE_TITLE', 'Private Account')} desc={t('PRIVATE_DESC_SHORT', 'Only approved followers can view your posts')}>
+                                    <SettingRow
+                                        icon={<Icons.Lock className="w-4 h-4" />}
+                                        label={t('PRIVATE_TITLE', 'Private Account')}
+                                        desc={t('PRIVATE_DESC_SHORT', 'Only approved followers can view your posts')}
+                                    >
                                         <Toggle active={isPrivate} onToggle={() => { const v = !isPrivate; setIsPrivate(v); handleSave('isPrivate', v); }} saving={saving} color="gold" />
                                     </SettingRow>
-                                    <SettingRow label={t('GUARD_TITLE', 'Protected Mode')} desc={t('GUARD_DESC_SHORT', 'Block unsolicited interactions')}>
+                                    <SettingRow
+                                        icon={<Icons.Shield className="w-4 h-4" />}
+                                        label={t('GUARD_TITLE', 'Protected Mode')}
+                                        desc={t('GUARD_DESC_SHORT', 'Block unsolicited interactions')}
+                                    >
                                         <Toggle active={isFollowersOnly} onToggle={() => { const v = !isFollowersOnly; setIsFollowersOnly(v); handleSave('isFollowersOnly', v); }} saving={saving} color="blue" />
                                     </SettingRow>
                                     <SettingRow label={<ShareSettingLabel t={t} />} desc={t('SHARE_PROFILE_DESC', 'Allow one-click profile link sharing')}>
@@ -4423,7 +4437,11 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                             <section>
                                 <SectionHeader label={t('BADGE_SETTINGS', 'Verified Badge & Identity')} />
                                 <SettingsGroup>
-                                    <SettingRow label={t('SHOW_BADGE', 'Show Badge')} desc={t('SHOW_BADGE_DESC', 'Display verification badge next to your handle')}>
+                                    <SettingRow
+                                        icon={<Icons.CheckCircle className="w-4 h-4" />}
+                                        label={t('SHOW_BADGE', 'Show Badge')}
+                                        desc={t('SHOW_BADGE_DESC', 'Display verification badge next to your handle')}
+                                    >
                                         <Toggle active={showBadge} onToggle={() => { const v = !showBadge; setShowBadge(v); handleSave('showBadge', v); }} saving={saving} color="blue" />
                                     </SettingRow>
 
@@ -4504,13 +4522,25 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                         </div>
                                     )}
 
-                                    <SettingRow label={t('BLUR_18_PLUS', 'Blur sensitive content')} desc={t('BLUR_18_PLUS_DESC', 'Require click to view sensitive media')}>
+                                    <SettingRow
+                                        icon={<Icons.EyeOff className="w-4 h-4" />}
+                                        label={t('BLUR_18_PLUS', 'Blur sensitive content')}
+                                        desc={t('BLUR_18_PLUS_DESC', 'Require click to view sensitive media')}
+                                    >
                                         <Toggle active={blur18Plus} onToggle={() => { const v = !blur18Plus; setBlur18Plus(v); handleSave('blur18Plus', v); }} saving={saving} color="blue" />
                                     </SettingRow>
-                                    <SettingRow label={t('IS_18_PLUS_PROFILE', '18+ Profile (NSFW)')} desc={t('IS_18_PLUS_PROFILE_DESC', 'Require age verification for visitors')}>
+                                    <SettingRow
+                                        icon={<Icons.AlertCircle className="w-4 h-4" />}
+                                        label={t('IS_18_PLUS_PROFILE', '18+ Profile (NSFW)')}
+                                        desc={t('IS_18_PLUS_PROFILE_DESC', 'Require age verification for visitors')}
+                                    >
                                         <Toggle active={is18PlusProfile} onToggle={() => { const v = !is18PlusProfile; setIs18PlusProfile(v); handleSave('is18PlusProfile', v); }} saving={saving} color="red" />
                                     </SettingRow>
-                                    <SettingRow label={t('HIDE_OFFICIAL_WEBSITES', 'Hide Official Websites & Links')} desc={t('HIDE_OFFICIAL_WEBSITES_DESC', 'Hide all published websites and external links from your profile')}>
+                                    <SettingRow
+                                        icon={<Icons.Globe className="w-4 h-4" />}
+                                        label={t('HIDE_OFFICIAL_WEBSITES', 'Hide Official Websites & Links')}
+                                        desc={t('HIDE_OFFICIAL_WEBSITES_DESC', 'Hide all published websites and external links from your profile')}
+                                    >
                                         <Toggle active={hideOfficialWebsites} onToggle={() => { const v = !hideOfficialWebsites; setHideOfficialWebsites(v); handleSave('hideOfficialWebsites', v); }} saving={saving} color="blue" />
                                     </SettingRow>
 
@@ -4610,10 +4640,18 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                             <section>
                                 <SectionHeader label={t('NEURAL_UPGRADES', 'Interface & Audio')} />
                                 <SettingsGroup>
-                                    <SettingRow label={t('CYBER_SFX', 'Sound Effects')} desc={t('CYBER_SFX_DESC', 'Play sound effects on interaction')}>
+                                    <SettingRow
+                                        icon={<Icons.Volume2 className="w-4 h-4" />}
+                                        label={t('CYBER_SFX', 'Sound Effects')}
+                                        desc={t('CYBER_SFX_DESC', 'Play sound effects on interaction')}
+                                    >
                                         <Toggle active={cyberSFX} onToggle={() => { const v = !cyberSFX; setCyberSFX(v); handleSave('cyberSFX', v); }} saving={saving} color="blue" />
                                     </SettingRow>
-                                    <SettingRow label={t('NEURAL_NARRATOR', 'Voice Reader')} desc={t('NEURAL_NARRATOR_DESC', 'Enable Text-To-Speech reader button next to translate button')}>
+                                    <SettingRow
+                                        icon={<Icons.Mic className="w-4 h-4" />}
+                                        label={t('NEURAL_NARRATOR', 'Voice Reader')}
+                                        desc={t('NEURAL_NARRATOR_DESC', 'Enable Text-To-Speech reader button next to translate button')}
+                                    >
                                         <Toggle active={neuralNarrator} onToggle={() => { const v = !neuralNarrator; setNeuralNarrator(v); handleSave('neuralNarrator', v); }} saving={saving} color="blue" />
                                     </SettingRow>
                                 </SettingsGroup>
@@ -4623,7 +4661,27 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
 
                     {/* TAB: ACCOUNT */}
                     {activeTab === 'account' && (
-                        <div className="space-y-6">
+                        <div className="space-y-5">
+                            <section>
+                                <SectionHeader label={t('PROFILE', 'Profile')} />
+                                <SettingsGroup>
+                                    <div className="px-4 py-3.5 flex items-center gap-3">
+                                        <div className="w-11 h-11 rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900 shrink-0">
+                                            <ProfileAvatar user={user} />
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="font-semibold text-[15px] text-[var(--app-text)] truncate">{user?.username || 'Member'}</span>
+                                                <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={user} />
+                                            </div>
+                                            <div className="text-[12.5px] text-[var(--app-secondary)] truncate">
+                                                @{String(user?.username || 'member').toLowerCase().replace(/\s+/g, '')} · {user?.role || 'Member'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </SettingsGroup>
+                            </section>
+
                             <section>
                                 <SectionHeader label={t('ACCOUNT', 'Account')} />
                                 <SettingsGroup>
@@ -8799,8 +8857,8 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
     }
 
     const isFounder = publicUser.role === 'Founder';
-    const resolvedPublicProfilePic = resolveMediaUrl(publicUser.profilePic, 320, true);
-    const resolvedPublicCoverPic = resolveMediaUrl(publicUser.coverPic);
+    const resolvedPublicProfilePic = resolveMediaUrl(publicUser.profilePic, null, true);
+    const resolvedPublicCoverPic = resolveMediaUrl(publicUser.coverPic, null, false, false, true);
     const publicFounderAffiliation = getFounderAffiliation(publicUser);
     const publicBackground = getBackgroundEntry(getBackgroundMode(publicUser));
 
@@ -8829,11 +8887,10 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     ) : (
                         <img 
                             src={resolvedPublicCoverPic} 
-                            className="w-full h-full object-cover opacity-60 blur-[1px] cursor-pointer" 
+                            className="w-full h-full object-cover opacity-60" 
                             alt="" 
                             loading="eager" 
                             decoding="async" 
-                            onClick={() => setZoomImage(resolvedPublicCoverPic)}
                         />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
@@ -8865,11 +8922,10 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                         {resolvedPublicProfilePic ? (
                             <img 
                                 src={resolvedPublicProfilePic} 
-                                className={`w-full h-full object-cover rounded-full ${effectiveSettings?.enableProfileZoom ? 'cursor-pointer' : ''}`} 
+                                className="w-full h-full object-cover rounded-full" 
                                 alt="" 
                                 loading="eager" 
                                 decoding="async" 
-                                onClick={() => effectiveSettings?.enableProfileZoom && setZoomImage(resolveMediaUrl(publicUser.profilePic, null, false, false))}
                             />
                         ) : (
                             <div className="w-full h-full flex items-center justify-center bg-neutral-800 rounded-full text-4xl font-bold uppercase text-white/60">
