@@ -3,12 +3,15 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100dvh;
   z-index: 9999;
-  background: linear-gradient(180deg, #04060d 0%, #070a14 50%, #030508 100%);
+  background: radial-gradient(circle at 50% 20%, #0d1220 0%, #05070d 55%, #000000 100%);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .bubble-close-btn {
@@ -16,10 +19,10 @@
   top: 20px;
   right: 20px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: white;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   font-size: 20px;
   cursor: pointer;
@@ -27,105 +30,115 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .bubble-close-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.25);
 }
 
 .bubble-space-canvas {
   flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100%;
-  padding: 16px 12px;
+  padding: 18px 14px;
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
   justify-content: center;
-  gap: 16px;
+  gap: 18px 16px;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
 
-/* 3D Soap Bubble Effect — Smooth, Mobile Friendly, NO heavy filters */
+/* Gentle independent organic floating wrapper */
+.bubble-float-wrapper {
+  animation: floatBubble var(--float-duration, 6.2s) ease-in-out var(--float-delay, 0s) infinite;
+  will-change: transform;
+}
+
+/* Realistic Spherical Soap-Film / Glass Bubble */
 .bubble-container {
   position: relative;
   border-radius: 50%;
   flex-shrink: 0;
-  background: radial-gradient(
-    circle at 30% 25%,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(120, 180, 255, 0.08) 25%,
-    rgba(180, 140, 255, 0.06) 50%,
-    rgba(100, 200, 255, 0.1) 75%,
-    rgba(200, 180, 255, 0.2) 100%
-  );
+  /* Translucent hollow center -> iridescent soap-film thin meniscus rim */
+  background:
+    radial-gradient(
+      circle at 28% 24%,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.05) 18%,
+      rgba(120, 195, 255, 0.03) 45%,
+      rgba(175, 130, 255, 0.07) 72%,
+      rgba(110, 225, 255, 0.22) 92%,
+      rgba(255, 255, 255, 0.34) 100%
+    );
   box-shadow:
-    inset 0 0 10px rgba(255, 255, 255, 0.18),
-    inset -8px -6px 18px rgba(120, 80, 220, 0.15),
-    inset 8px 6px 18px rgba(80, 180, 255, 0.15);
+    inset 0 0 18px rgba(175, 220, 255, 0.14),
+    inset 10px 12px 24px rgba(255, 255, 255, 0.12),
+    inset -10px -12px 26px rgba(135, 110, 255, 0.22),
+    inset 0 -3px 12px rgba(95, 225, 240, 0.24);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  transition: transform 0.18s ease-out;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
   contain: layout style paint;
   transform: translateZ(0);
 }
 
+.bubble-container:hover {
+  transform: scale(1.04);
+}
+
 .bubble-container.new-bubble-effect {
-  animation: bubbleBlowIn 0.7s cubic-bezier(0.22, 1.6, 0.36, 1) forwards;
+  animation: bubbleBlowIn 0.72s cubic-bezier(0.22, 1.5, 0.36, 1) forwards;
 }
 
 @keyframes bubbleBlowIn {
   0% {
-    transform: scale(0.2) translateY(30px);
+    transform: scale(0.22) translateY(28px);
     opacity: 0;
-    filter: blur(6px);
   }
-  35% {
-    transform: scale(1.12) translateY(-2px);
+  40% {
+    transform: scale(1.1) translateY(-2px);
     opacity: 1;
-    filter: blur(0);
   }
-  55% {
-    transform: scale(0.95) translateY(1px);
-  }
-  75% {
-    transform: scale(1.04);
+  65% {
+    transform: scale(0.96) translateY(1px);
   }
   100% {
     transform: scale(1) translateY(0);
     opacity: 1;
-    filter: blur(0);
   }
 }
 
-/* Subtle iridescent shimmer on the bubble surface */
+/* Curved top-left soap-film iridescent rim reflection */
 .bubble-container::before {
   content: '';
   position: absolute;
-  inset: -1px;
+  inset: 2px;
   border-radius: 50%;
   background: conic-gradient(
-    from 0deg at 50% 50%,
-    rgba(120, 180, 255, 0.08),
-    rgba(180, 140, 255, 0.12),
-    rgba(255, 140, 200, 0.08),
-    rgba(100, 200, 255, 0.12),
-    rgba(120, 180, 255, 0.08)
+    from 210deg at 50% 50%,
+    rgba(120, 210, 255, 0.16) 0deg,
+    rgba(255, 150, 220, 0.14) 75deg,
+    rgba(120, 255, 220, 0.12) 160deg,
+    rgba(160, 145, 255, 0.18) 260deg,
+    rgba(120, 210, 255, 0.16) 360deg
   );
-  z-index: 0;
-  mix-blend-mode: screen;
-  animation: bubbleShimmerSlow 8s linear infinite;
+  -webkit-mask: radial-gradient(circle, transparent 62%, black 98%);
+  mask: radial-gradient(circle, transparent 62%, black 98%);
+  z-index: 1;
+  animation: bubbleShimmerSlow 12s linear infinite;
   pointer-events: none;
-  opacity: 0.8;
+  opacity: 0.9;
 }
 
 @keyframes bubbleShimmerSlow {
@@ -133,40 +146,50 @@
   100% { transform: rotate(360deg); }
 }
 
-/* Primary glare (strong highlight) */
+/* Soft curved top-left specular glass window highlight */
 .bubble-glare {
   position: absolute;
-  top: 12%;
-  left: 18%;
-  width: 32%;
-  height: 20%;
+  top: 10%;
+  left: 16%;
+  width: 34%;
+  height: 17%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.25) 40%, rgba(255,255,255,0) 75%);
-  transform: rotate(-35deg);
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.35) 38%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  transform: rotate(-32deg);
   pointer-events: none;
   z-index: 2;
 }
 
-/* Secondary smaller glare (tiny sparkle) */
+/* Secondary bottom-right internal caustic bounce arc */
 .bubble-container::after {
   content: '';
   position: absolute;
-  bottom: 18%;
-  right: 22%;
-  width: 14%;
-  height: 10%;
+  bottom: 13%;
+  right: 17%;
+  width: 24%;
+  height: 11%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 70%);
-  transform: rotate(15deg);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(165, 235, 255, 0.55) 0%,
+    rgba(210, 175, 255, 0.25) 45%,
+    rgba(255, 255, 255, 0) 78%
+  );
+  transform: rotate(-32deg);
   pointer-events: none;
   z-index: 2;
 }
 
 .bubble-content {
   text-align: center;
-  padding: 10px 8px;
+  padding: 12px 10px;
   color: white;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 8px rgba(0,0,0,0.4);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92), 0 0 10px rgba(0, 0, 0, 0.5);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -179,11 +202,11 @@
 
 .bubble-text {
   font-size: 0.82rem;
-  font-weight: 700;
-  margin-bottom: 4px;
-  line-height: 1.2;
+  font-weight: 600;
+  margin-bottom: 5px;
+  line-height: 1.24;
   display: -webkit-box;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: break-word;
@@ -194,134 +217,127 @@
 .bubble-has-image .bubble-text {
   font-size: 0.72rem;
   -webkit-line-clamp: 2;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .bubble-creator {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(0,0,0,0.55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.48);
   padding: 2px 7px;
-  border-radius: 12px;
-  max-width: 95%;
-  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 999px;
+  max-width: 92%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .bubble-avatar {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   flex-shrink: 0;
 }
 
 .bubble-username {
   font-size: 0.65rem;
   font-weight: 600;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: rgba(255,255,255,0.92);
+  color: rgba(255, 255, 255, 0.92);
 }
 
-/* Input Area — Clean Insta-style, NO heavy backdrop-filter on iOS/Android */
+/* Input Area — Sits cleanly above mobile keyboard via visualViewport */
 .bubble-input-container {
-  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to top, rgba(4,6,13,1) 60%, rgba(4,6,13,0.85) 85%, transparent);
+  flex-shrink: 0;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(5, 7, 13, 0.95);
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  z-index: 10;
-  gap: 8px;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  z-index: 20;
+  gap: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .bubble-form {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
   align-items: center;
 }
 
-/* CLEAN text input: no backdrop-blur, no inner shadow — removes typing lag */
+/* 16px on mobile prevents iOS Safari auto-zooming / obscuring input */
 .bubble-input {
   flex: 1;
-  min-width: 150px;
-  background: #111318;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 24px;
-  padding: 13px 18px;
+  padding: 10px 16px;
   color: white;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 400;
   outline: none;
   box-sizing: border-box;
   transition: border-color 0.15s ease, background 0.15s ease;
   -webkit-appearance: none;
   appearance: none;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .bubble-input:focus {
-  border-color: rgba(120, 180, 255, 0.5);
-  background: #151820;
-  box-shadow: 0 0 0 3px rgba(120, 180, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .bubble-input::placeholder {
-  color: rgba(255, 255, 255, 0.35);
-  font-weight: 500;
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 400;
 }
 
 .bubble-img-btn {
   flex-shrink: 0;
-  background: #111318;
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 50%;
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: background 0.18s ease, transform 0.15s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .bubble-img-btn:hover {
-  background: #1a1d25;
-  border-color: rgba(120, 180, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
 }
 .bubble-img-btn:active {
   transform: scale(0.94);
 }
 
-/* ======= BLOW BUBBLE BUTTON — Clean solid design without glow ======= */
 .bubble-blow-btn {
   flex-shrink: 0;
-  min-width: 140px;
-  background: #1d9bf0;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #ffffff;
+  border: none;
   border-radius: 24px;
-  padding: 13px 22px;
-  color: white;
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: 0.2px;
+  padding: 10px 18px;
+  color: #000000;
+  font-weight: 600;
+  font-size: 13.5px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease;
   white-space: nowrap;
-  text-transform: none;
   box-shadow: none !important;
-  position: relative;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -330,56 +346,51 @@
 }
 
 .bubble-blow-btn:hover:not(:disabled) {
-  background: #1a8cd8;
-  box-shadow: none !important;
+  opacity: 0.9;
 }
 
 .bubble-blow-btn:active:not(:disabled) {
-  transform: scale(0.97);
-  box-shadow: none !important;
+  transform: scale(0.95);
 }
 
 .bubble-blow-btn:disabled {
-  opacity: 0.38;
+  opacity: 0.3;
   cursor: not-allowed;
-  filter: saturate(0.5);
-  box-shadow: none !important;
 }
 
 .bubble-character-count {
   font-size: 11px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.28);
-  align-self: flex-end;
-  max-width: 500px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.32);
+  max-width: 620px;
   width: 100%;
+  margin: 0 auto;
   text-align: right;
   padding-right: 4px;
-  letter-spacing: 0.2px;
 }
 
-/* Image preview nice style */
 .bubble-image-preview {
   position: relative;
-  margin-bottom: 4px;
-  border-radius: 16px;
+  margin: 0 auto 4px;
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.5);
-  max-width: 220px;
-  align-self: flex-start;
-  border: 1px solid rgba(255,255,255,0.1);
+  max-width: 180px;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 .bubble-image-preview img {
   width: 100%;
   height: auto;
+  max-height: 120px;
+  object-fit: cover;
   display: block;
 }
 .bubble-image-preview button {
   position: absolute;
   top: 6px;
   right: 6px;
-  background: rgba(0,0,0,0.7);
-  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 50%;
   width: 26px;
   height: 26px;
@@ -388,70 +399,31 @@
   justify-content: center;
   color: white;
   cursor: pointer;
-  transition: all 0.15s;
-  backdrop-filter: blur(6px);
-}
-.bubble-image-preview button:hover {
-  background: rgba(220,40,40,0.85);
-  transform: scale(1.06);
 }
 
-/* MOBILE OPTIMIZATIONS — No lag, no heavy effects */
-@media (max-width: 600px) {
+@media (max-width: 639px) {
   .bubble-space-canvas {
-    padding: 14px 8px;
-    gap: 12px;
-  }
-
-  .bubble-input-container {
-    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-    gap: 6px;
-  }
-
-  .bubble-form {
-    gap: 8px;
-    flex-wrap: nowrap;
-    align-items: center;
-  }
-
-  .bubble-img-btn {
-    width: 44px;
-    height: 44px;
-    order: 1;
-    flex-shrink: 0;
-  }
-
-  .bubble-input {
-    order: 2;
-    flex: 1 1 auto;
-    padding: 12px 16px;
-    font-size: 15px;
-    min-width: 0;
+    padding: 14px 10px;
+    gap: 14px 12px;
   }
 
   .bubble-blow-btn {
-    order: 3;
-    width: 100%;
-    min-width: 0;
-    padding: 12px 18px;
-    font-size: 14px;
-  }
-
-  .bubble-form {
-    flex-wrap: wrap;
-  }
-
-  .bubble-form > .bubble-img-btn,
-  .bubble-form > .bubble-input {
-    flex: 0 0 auto;
-  }
-  .bubble-form > .bubble-input {
-    flex: 1;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
   }
 }
 
-/* Float animation: very subtle (was heavy) */
+/* Smooth organic floating animation */
 @keyframes floatBubble {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-5px) scale(1.01); }
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(3px, -7px, 0) rotate(1.2deg);
+  }
+  66% {
+    transform: translate3d(-3px, -3px, 0) rotate(-1deg);
+  }
 }

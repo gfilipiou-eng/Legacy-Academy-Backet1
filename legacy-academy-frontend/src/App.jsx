@@ -8175,6 +8175,44 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
     const [audioBlob, setAudioBlob] = useState(null);
     const [isRecording, setIsRecording] = useState(false);
     const mediaRecorderRef = useRef(null);
+    const [viewportBounds, setViewportBounds] = useState(null);
+    const viewportFrameRef = useRef(null);
+
+    const syncViewport = useCallback(() => {
+        const vp = window.visualViewport;
+        if (!vp) return;
+        if (viewportFrameRef.current) cancelAnimationFrame(viewportFrameRef.current);
+        viewportFrameRef.current = requestAnimationFrame(() => {
+            setViewportBounds({ top: vp.offsetTop, height: vp.height });
+        });
+    }, []);
+
+    const resyncViewportSoon = useCallback(() => {
+        syncViewport();
+        [80, 180, 320, 520].forEach((delay) => setTimeout(syncViewport, delay));
+    }, [syncViewport]);
+
+    useEffect(() => {
+        if (!isOpen) {
+            setViewportBounds(null);
+            return undefined;
+        }
+        const vp = window.visualViewport;
+        if (vp) {
+            syncViewport();
+            vp.addEventListener('resize', syncViewport);
+            vp.addEventListener('scroll', syncViewport);
+        }
+        window.addEventListener('resize', syncViewport);
+        return () => {
+            if (viewportFrameRef.current) cancelAnimationFrame(viewportFrameRef.current);
+            if (vp) {
+                vp.removeEventListener('resize', syncViewport);
+                vp.removeEventListener('scroll', syncViewport);
+            }
+            window.removeEventListener('resize', syncViewport);
+        };
+    }, [isOpen, syncViewport]);
 
     if (!isOpen) return null;
 
@@ -8265,13 +8303,16 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
         setIsSubmitting(false);
     };
 
-    return (
-        <div className="fixed inset-0 z-[3200] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden">
+    return createPortal(
+        <div
+            className="fixed inset-0 z-[3200] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden"
+            style={viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : undefined}
+        >
             <div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-black/75 backdrop-blur-xl" onClick={onClose} />
             <div 
                 initial={{ scale: 0.96, y: 80 }} 
                 animate={{ scale: 1, y: 0 }} 
-                className="relative w-full max-w-full sm:max-w-[540px] bg-[#0a0a0a] border-t sm:border border-white/[0.1] shadow-2xl px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom,16px))] sm:p-6 rounded-t-[24px] sm:rounded-[24px] flex flex-col max-h-[90dvh] sm:max-h-[85vh] overflow-hidden box-border"
+                className="relative w-full max-w-full sm:max-w-[540px] bg-[#0a0a0a] border-t sm:border border-white/[0.1] shadow-2xl px-4 pt-3.5 pb-[max(12px,env(safe-area-inset-bottom,12px))] sm:p-6 rounded-t-[24px] sm:rounded-[24px] flex flex-col max-h-[96%] sm:max-h-[85vh] overflow-hidden box-border"
                 data-dark-surface="true"
                 style={{
                     '--app-bg': '#000000',
@@ -8330,14 +8371,18 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
 
                             <textarea
                                 value={desc}
+                                onFocus={(e) => {
+                                    resyncViewportSoon();
+                                    setTimeout(() => e.target?.scrollIntoView({ block: 'nearest' }), 140);
+                                }}
                                 onChange={(e) => {
                                     setDesc(e.target.value);
                                     e.target.style.height = 'auto';
-                                    e.target.style.height = `${Math.min(e.target.scrollHeight, 220)}px`;
+                                    e.target.style.height = `${Math.min(e.target.scrollHeight, 180)}px`;
                                 }}
                                 maxLength={300}
                                 placeholder={t('DECRYPT_PH') || t('WHATS_NEW') || "What's new?"}
-                                className="w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15px] text-white outline-none min-h-[104px] resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap touch-manipulation"
+                                className="w-full max-w-full box-border bg-transparent border-0 p-0 text-[16px] sm:text-[15px] text-white outline-none min-h-[84px] max-h-[180px] overflow-y-auto resize-none placeholder:text-[#777777] custom-scrollbar font-normal leading-[1.45] break-words whitespace-pre-wrap touch-manipulation"
                             />
 
                             {preview && (
@@ -8405,7 +8450,8 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                     </button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

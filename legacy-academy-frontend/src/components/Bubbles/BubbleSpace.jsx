@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './bubbles.css';
 import { useTranslation } from '../../translations';
@@ -6,7 +6,7 @@ import { Icons } from '../Icons';
 import Bubble from './Bubble';
 import { fetchBubbles, createBubble, deleteBubble } from '../../api';
 
-const BubbleInputForm = ({ onBlow, isBlowing, t }) => {
+const BubbleInputForm = ({ onBlow, isBlowing, t, onInputFocus }) => {
   const [newBubbleText, setNewBubbleText] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
   const fileInputRef = useRef(null);
@@ -47,22 +47,31 @@ const BubbleInputForm = ({ onBlow, isBlowing, t }) => {
           onClick={() => fileInputRef.current?.click()}
           title="Add Image"
         >
-          <Icons.Image className="w-5 h-5 text-white/70" />
+          <Icons.Image className="w-5 h-5 text-white/75" />
         </button>
-        <input 
-          type="text" 
-          placeholder={t('BUBBLES_PLACEHOLDER', "What's in your bubble?")} 
+        <input
+          type="text"
+          placeholder={t('BUBBLES_PLACEHOLDER', "What's in your bubble?")}
           value={newBubbleText}
           onChange={(e) => setNewBubbleText(e.target.value)}
+          onFocus={(e) => {
+            onInputFocus?.();
+            setTimeout(() => e.target?.scrollIntoView({ block: 'nearest' }), 120);
+          }}
           maxLength={100}
           className="bubble-input"
         />
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           className="bubble-blow-btn"
           disabled={!newBubbleText.trim() || isBlowing}
         >
-          {isBlowing ? t('BUBBLES_BLOWING', "Blowing...") : t('BUBBLES_BLOW_BTN', "Blow Bubble 🫧")}
+          {isBlowing ? '...' : (
+            <>
+              <span className="hidden sm:inline">{t('BUBBLES_BLOW_BTN', "Blow Bubble")}</span>
+              <Icons.Send className="w-4 h-4 sm:hidden" />
+            </>
+          )}
         </button>
       </form>
       <div className="bubble-character-count">
@@ -78,24 +87,41 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
   const [isBlowing, setIsBlowing] = useState(false);
   const [deleteMode, setDeleteMode] = useState(false);
   const containerRef = useRef(null);
-  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+
+  // Track visualViewport so the bottom input stays directly above the mobile keyboard
+  const [viewportBounds, setViewportBounds] = useState(null);
+  const viewportFrameRef = useRef(null);
+  const syncViewport = useCallback(() => {
+    const vp = window.visualViewport;
+    if (!vp) return;
+    if (viewportFrameRef.current) cancelAnimationFrame(viewportFrameRef.current);
+    viewportFrameRef.current = requestAnimationFrame(() => {
+      setViewportBounds({ top: vp.offsetTop, height: vp.height });
+    });
+  }, []);
+
+  const resyncViewportSoon = useCallback(() => {
+    syncViewport();
+    [80, 180, 320, 520].forEach((delay) => setTimeout(syncViewport, delay));
+  }, [syncViewport]);
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
-    
-    if (containerRef.current) {
-      setContainerSize({
-        width: containerRef.current.offsetWidth,
-        height: containerRef.current.offsetHeight
-      });
+
+    const vp = window.visualViewport;
+    if (vp) {
+      syncViewport();
+      vp.addEventListener('resize', syncViewport);
+      vp.addEventListener('scroll', syncViewport);
     }
+    window.addEventListener('resize', syncViewport);
 
     const loadBubbles = async () => {
       try {
         const data = await fetchBubbles();
         const positionedBubbles = data.map(b => ({
           ...b,
-          size: b.image ? (160 + Math.random() * 40) : (110 + Math.random() * 50)
+          size: b.image ? (168 + Math.random() * 34) : (124 + Math.random() * 44)
         }));
         setBubbles(positionedBubbles);
       } catch (err) {
@@ -107,8 +133,14 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
 
     return () => {
       document.body.style.overflow = '';
+      if (viewportFrameRef.current) cancelAnimationFrame(viewportFrameRef.current);
+      if (vp) {
+        vp.removeEventListener('resize', syncViewport);
+        vp.removeEventListener('scroll', syncViewport);
+      }
+      window.removeEventListener('resize', syncViewport);
     };
-  }, []);
+  }, [syncViewport]);
 
   const handleDeleteBubble = async (id) => {
     setBubbles(prev => prev.filter(b => b._id !== id));
@@ -121,12 +153,12 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
 
   const handleBlowBubble = async (text, image, resetForm) => {
     if (!text.trim() || isBlowing) return;
-    
+
     setIsBlowing(true);
-    
+
     const tempId = Date.now().toString();
-    const bubbleSize = image ? (160 + Math.random() * 40) : (110 + Math.random() * 50);
-    
+    const bubbleSize = image ? (168 + Math.random() * 34) : (124 + Math.random() * 44);
+
     const optimisticBubble = {
       _id: tempId,
       text: text,
@@ -143,12 +175,12 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
 
     try {
       const newB = await createBubble(text, image);
-      
-      setBubbles(prev => prev.map(b => b._id === tempId ? { 
-        ...b, 
-        ...newB, 
-        _id: newB._id, 
-        isOptimistic: false 
+
+      setBubbles(prev => prev.map(b => b._id === tempId ? {
+        ...b,
+        ...newB,
+        _id: newB._id,
+        isOptimistic: false
       } : b));
     } catch (err) {
       console.error("Error blowing bubble:", err);
@@ -165,39 +197,40 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
       }
       return;
     }
-    
+
     setTimeout(() => {
       setBubbles(prev => prev.filter(b => b._id !== bubble._id));
-    }, 400);
+    }, 350);
   };
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-md bubble-space-overlay"
+      className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md bubble-space-overlay"
       ref={containerRef}
+      style={viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : undefined}
     >
-      <div 
-        className="absolute right-4 sm:right-6 z-[60] flex flex-col gap-3"
-        style={{ top: 'max(16px, env(safe-area-inset-top, 16px))' }}
+      <div
+        className="absolute right-4 sm:right-6 z-[60] flex flex-col gap-2.5"
+        style={{ top: 'max(14px, env(safe-area-inset-top, 14px))' }}
       >
-        <button 
-          className="bubble-close-btn min-w-[44px] min-h-[44px] touch-manipulation active:scale-95 transition-transform" 
-          style={{ position: 'static' }} 
-          onClick={onClose} 
+        <button
+          className="bubble-close-btn min-w-[42px] min-h-[42px] touch-manipulation active:scale-95 transition-transform"
+          style={{ position: 'static' }}
+          onClick={onClose}
           title="Close"
           aria-label="Close"
         >
-          <Icons.X className="w-6 h-6 text-white" />
+          <Icons.X className="w-5 h-5 text-white" />
         </button>
-        <button 
-          className="bubble-close-btn min-w-[44px] min-h-[44px] touch-manipulation active:scale-95 transition-transform" 
+        <button
+          className="bubble-close-btn min-w-[42px] min-h-[42px] touch-manipulation active:scale-95 transition-transform"
           style={{
-            position: 'static', 
-            background: deleteMode ? '#dc2626' : 'rgba(255, 255, 255, 0.1)',
-            border: deleteMode ? '1px solid #ef4444' : '1px solid rgba(255, 255, 255, 0.15)',
+            position: 'static',
+            background: deleteMode ? '#dc2626' : 'rgba(255, 255, 255, 0.08)',
+            border: deleteMode ? '1px solid #ef4444' : '1px solid rgba(255, 255, 255, 0.14)',
             boxShadow: 'none',
             color: 'white'
-          }} 
+          }}
           onClick={() => setDeleteMode(!deleteMode)}
           title="Delete Mode"
           aria-label="Delete Mode"
@@ -206,12 +239,13 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
         </button>
       </div>
 
-      <div className="bubble-space-canvas" style={{ paddingTop: 'max(70px, calc(env(safe-area-inset-top, 0px) + 65px))' }}>
+      <div className="bubble-space-canvas" style={{ paddingTop: 'max(64px, calc(env(safe-area-inset-top, 0px) + 58px))' }}>
         <AnimatePresence>
-          {bubbles.map(bubble => (
-            <Bubble 
-              key={bubble._id} 
-              bubble={bubble} 
+          {bubbles.map((bubble, idx) => (
+            <Bubble
+              key={bubble._id}
+              bubble={bubble}
+              index={idx}
               currentUser={currentUser}
               size={bubble.size}
               isDeleteMode={deleteMode}
@@ -221,7 +255,12 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
         </AnimatePresence>
       </div>
 
-      <BubbleInputForm onBlow={handleBlowBubble} isBlowing={isBlowing} t={t} />
+      <BubbleInputForm
+        onBlow={handleBlowBubble}
+        isBlowing={isBlowing}
+        t={t}
+        onInputFocus={resyncViewportSoon}
+      />
     </div>
   );
 };
