@@ -1,25 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
-import { 
-    ClassicTemplate, 
-    EcommerceTemplate, 
-    AgencyTemplate, 
-    LuxuryTemplate, 
-    SaasTemplate, 
-    NewspaperTemplate, 
-    RestaurantTemplate, 
-    TechnologyTemplate, 
-    FootballTemplate, 
-    BettingTemplate, 
-    CorporateTemplate, 
-    CreativeTemplate, 
-    FitnessTemplate, 
-    PortfolioTemplate, 
-    RealEstateTemplate, 
-    GamingTemplate,
-    MafiaTemplate
-} from './WebsiteTemplates';
+import { WebsiteTemplateRenderer } from './WebsiteTemplates';
+import { THEME_COLORS, getContrastInk } from './themePresets';
 
 const XIcon = ({ className }) => (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -43,35 +26,10 @@ export const PublicWebsiteViewer = ({ config }) => {
 
     if (!config) return <div className="min-h-screen bg-black flex items-center justify-center text-white">Website not found</div>;
 
-    const themeColors = {
-        gotham: { primary: '#D4AF37', bg: '#06070A', card: '#0E1118', border: 'rgba(212,175,55,0.28)' },
-        batcave: { primary: '#94A3B8', bg: '#050608', card: '#0D1016', border: 'rgba(148,163,184,0.25)' },
-        arkham: { primary: '#EF4444', bg: '#080507', card: '#140B0F', border: 'rgba(239,68,68,0.28)' },
-        wayne: { primary: '#E2E8F0', bg: '#07090E', card: '#111622', border: 'rgba(226,232,240,0.24)' },
-        gotham_frost: { primary: '#38BDF8', bg: '#050A12', card: '#0B1626', border: 'rgba(56,189,248,0.26)' },
-        gotham_venom: { primary: '#10B981', bg: '#040A07', card: '#0A1711', border: 'rgba(16,185,129,0.26)' },
-        obsidian_violet: { primary: '#A855F7', bg: '#08060D', card: '#120E1D', border: 'rgba(168,85,247,0.26)' },
-        gold: { primary: '#E5B842', bg: '#16141a', card: '#221f28', border: 'rgba(229,184,66,0.22)' },
-        blue: { primary: '#38bdf8', bg: '#0c1a2e', card: '#132845', border: 'rgba(56,189,248,0.22)' },
-        pink: { primary: '#f472b6', bg: '#241220', card: '#361b30', border: 'rgba(244,114,182,0.22)' },
-        green: { primary: '#4ade80', bg: '#0d2218', card: '#153526', border: 'rgba(74,222,128,0.22)' },
-        red: { primary: '#E50914', bg: '#140507', card: '#220b0f', border: 'rgba(229,9,20,0.3)' },
-        ranger: { primary: '#FF1E27', bg: '#160407', card: '#26080c', border: 'rgba(255,30,39,0.35)' },
-        cyberpunk: { primary: '#facc15', bg: '#1c1038', card: '#2c1954', border: 'rgba(250,204,21,0.25)' },
-        neon: { primary: '#22d3ee', bg: '#0a232b', card: '#103744', border: 'rgba(34,211,238,0.25)' },
-        darkglass: { primary: '#c084fc', bg: '#151726', card: 'rgba(255,255,255,0.08)', border: 'rgba(192,132,252,0.25)' },
-        emerald: { primary: '#34d399', bg: '#0c241d', card: '#14382e', border: 'rgba(52,211,153,0.22)' },
-        midnight: { primary: '#818cf8', bg: '#131b38', card: '#1e2954', border: 'rgba(129,140,248,0.22)' },
-        rose: { primary: '#fb7185', bg: '#2b121c', card: '#3f1c29', border: 'rgba(251,113,133,0.22)' },
-        amber: { primary: '#fbbf24', bg: '#251b10', card: '#382918', border: 'rgba(251,191,36,0.22)' },
-        mafia: { primary: '#d4af37', bg: '#1c1815', card: '#2b2520', border: 'rgba(212,175,55,0.22)' },
-        light: { primary: '#0284c7', bg: '#f8fafc', card: '#ffffff', border: 'rgba(15,23,42,0.1)' },
-        charcoal: { primary: '#94a3b8', bg: '#1e2330', card: '#2c3345', border: 'rgba(148,163,184,0.2)' }
-    };
-
     // Ensure palette is valid, fallback to gold if invalid
-    const resolvedPalette = themeColors[config.palette] ? config.palette : 'gold';
-    const activeTheme = themeColors[resolvedPalette];
+    const resolvedPalette = THEME_COLORS[config.palette] ? config.palette : 'gold';
+    const activeTheme = THEME_COLORS[resolvedPalette];
+    const buttonInk = getContrastInk(activeTheme.primary);
 
     // Normalize products: same logic as WebsiteBuilder
     const normalizedProducts = (config.products || []).map(p => {
@@ -192,30 +150,7 @@ export const PublicWebsiteViewer = ({ config }) => {
             </nav>
 
             {/* Render Template Body based on config.template */}
-            {(() => {
-                const tmplProps = { config: normalizedConfig, activeTheme, setZoomImage, resolvedPalette };
-                switch (config.template) {
-                    case 'ecommerce': return <EcommerceTemplate {...tmplProps} />;
-                    case 'agency': return <AgencyTemplate {...tmplProps} />;
-                    case 'luxury': return <LuxuryTemplate {...tmplProps} />;
-                    case 'saas': return <SaasTemplate {...tmplProps} />;
-                    case 'newspaper': return <NewspaperTemplate {...tmplProps} />;
-                    case 'restaurant': return <RestaurantTemplate {...tmplProps} />;
-                    case 'technology': return <TechnologyTemplate {...tmplProps} />;
-                    case 'football': return <FootballTemplate {...tmplProps} />;
-                    case 'betting': return <BettingTemplate {...tmplProps} />;
-                    case 'corporate': return <CorporateTemplate {...tmplProps} />;
-                    case 'creative': return <CreativeTemplate {...tmplProps} />;
-                    case 'fitness': return <FitnessTemplate {...tmplProps} />;
-                    case 'portfolio': return <PortfolioTemplate {...tmplProps} />;
-                    case 'realestate': return <RealEstateTemplate {...tmplProps} />;
-                    case 'gaming': return <GamingTemplate {...tmplProps} />;
-                    case 'mafia': return <MafiaTemplate {...tmplProps} />;
-                    case 'classic':
-                    default:
-                        return <ClassicTemplate {...tmplProps} />;
-                }
-            })()}
+            <WebsiteTemplateRenderer config={normalizedConfig} activeTheme={activeTheme} setZoomImage={setZoomImage} resolvedPalette={resolvedPalette} />
 
             {/* Shop Section is globally available below any template if products exist */}
             {config.hasStore && normalizedProducts && normalizedProducts.length > 0 && (
@@ -254,7 +189,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                             <span className="text-white font-black text-sm sm:text-base">€{product.price}</span>
                                         </div>
                                         {product.badge && (
-                                            <div className="absolute top-3 sm:top-3.5 left-3 sm:left-3.5 bg-[var(--builder-primary)] text-black px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full font-black text-[10px] uppercase tracking-wider shadow-md">
+                                            <div className="absolute top-3 sm:top-3.5 left-3 sm:left-3.5 bg-[var(--builder-primary)] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full font-black text-[10px] uppercase tracking-wider shadow-md" style={{ color: buttonInk }}>
                                                 {product.badge}
                                             </div>
                                         )}
@@ -287,7 +222,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                 className="flex-1 py-3 sm:py-3.5 rounded-2xl font-black uppercase tracking-wider text-xs transition-all hover:scale-102 flex items-center justify-center gap-1.5 shadow-lg active:scale-95"
                                                 style={{ 
                                                     backgroundColor: activeTheme.primary, 
-                                                    color: resolvedPalette === 'light' ? '#fff' : '#000' 
+                                                    color: buttonInk 
                                                 }}
                                             >
                                                 <Icons.ShoppingBag className="w-3.5 h-3.5" />
@@ -429,9 +364,10 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                         key={idx}
                                                         type="button"
                                                         onClick={() => setSelectedSize(sz)}
+                                                        style={selectedSize === sz ? { color: buttonInk } : undefined}
                                                         className={`py-2 rounded-xl text-xs font-black transition-all border ${
                                                             selectedSize === sz 
-                                                                ? 'bg-[var(--builder-primary)] text-black border-transparent shadow-lg scale-105' 
+                                                                ? 'bg-[var(--builder-primary)] border-transparent shadow-lg scale-105' 
                                                                 : 'bg-white/5 border-white/10 hover:border-white/30 text-white/80'
                                                         }`}
                                                     >
@@ -454,7 +390,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                 className="w-full py-4 rounded-2xl font-black uppercase tracking-widest text-xs sm:text-sm transition-all hover:scale-102 flex items-center justify-center gap-2 shadow-xl"
                                                 style={{ 
                                                     backgroundColor: activeTheme.primary, 
-                                                    color: '#000' 
+                                                    color: buttonInk 
                                                 }}
                                             >
                                                 <Icons.CreditCard className="w-4 h-4" />
@@ -501,7 +437,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                 className="w-full py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all disabled:opacity-40 shadow-lg mt-2"
                                                 style={{ 
                                                     backgroundColor: activeTheme.primary, 
-                                                    color: '#000' 
+                                                    color: buttonInk 
                                                 }}
                                             >
                                                 Confirm Order (€{selectedProduct.price})

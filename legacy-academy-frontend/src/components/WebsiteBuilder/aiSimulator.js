@@ -53,6 +53,56 @@ export const simulateAIGeneration = (prompt) => {
         palette = 'midnight';
         template = 'agency';
         cta = isGreek ? 'Κλείστε Consultation' : 'Book Consultation';
+    } else if (p.includes('gotham') || p.includes('batman') || p.includes('noir') || p.includes('dark knight') || p.includes('γκoθαμ')) {
+        name = isGreek ? 'Gotham Atelier' : 'Wayne Noir Group';
+        slogan = isGreek ? 'Σκιές, Δύναμη & Απόλυτη Ακρίβεια.' : 'Built For The Shadows.';
+        desc = isGreek ? 'Σκοτεινή αισθητική υψηλής ακρίβειας, αυστηρή αρχιτεκτονική και διακριτική πολυτέλεια.' : 'Architectural dark-mode precision, classified dossiers, and uncompromising presence.';
+        palette = 'gotham';
+        template = 'gotham';
+        cta = isGreek ? 'Είσοδος' : 'Enter The Vault';
+    } else if (p.includes('barber') || p.includes('κουρειο') || p.includes('hair') || p.includes('κομμωτ')) {
+        name = isGreek ? 'Noir Heritage Barber' : 'The Obsidian Barber';
+        slogan = isGreek ? 'Κλασική Τέχνη. Απόλυτο Στυλ.' : 'Sharp Cuts. Timeless Craft.';
+        desc = isGreek ? 'Παραδοσιακό ξύρισμα με ζεστές πετσέτες, σύγχρονα fades και περιποίηση γενειάδας από master barbers.' : 'Master fades, hot towel straight-razor shaves, and gentleman grooming rituals.';
+        palette = 'gotham';
+        template = 'barber';
+        cta = isGreek ? 'Κλείστε Ραντεβού' : 'Book A Chair';
+    } else if (p.includes('music') || p.includes('dj') || p.includes('label') || p.includes('album') || p.includes('μουσικ')) {
+        name = isGreek ? 'Nightfall Records' : 'Obsidian Sound';
+        slogan = isGreek ? 'Ο Ήχος Της Νέας Εποχής.' : 'Sound Beyond The Static.';
+        desc = isGreek ? 'Επίσημη δισκογραφία, exclusive singles, επερχόμενα live shows και merch drops.' : 'Official releases, tour dates, studio sessions, and exclusive collector editions.';
+        palette = 'obsidian_violet';
+        template = 'music';
+        cta = isGreek ? 'Ακούστε Τώρα' : 'Stream Release';
+    } else if (p.includes('crypto') || p.includes('web3') || p.includes('defi') || p.includes('token') || p.includes('blockchain')) {
+        name = isGreek ? 'Aegis Protocol' : 'Aegis Web3 Protocol';
+        slogan = isGreek ? 'Αποκεντρωμένη Ταχύτητα & Ασφάλεια.' : 'Zero-Latency Onchain Liquidity.';
+        desc = isGreek ? 'Θεσμικού επιπέδου αποκεντρωμένη υποδομή με real-time διαφάνεια και audited smart contracts.' : 'Institutional-grade decentralized infrastructure engineered with audited vaults and sub-second finality.';
+        palette = 'gotham_frost';
+        template = 'crypto';
+        cta = isGreek ? 'Άνοιγμα App' : 'Launch App';
+    } else if (p.includes('club') || p.includes('night') || p.includes('party') || p.includes('event') || p.includes('vip')) {
+        name = isGreek ? 'Velvet Room Athens' : 'The Midnight Lounge';
+        slogan = isGreek ? 'Η Νύχτα Ανήκει Σε Εμάς.' : 'After Hours Exclusives.';
+        desc = isGreek ? 'VIP τραπέζια, guest DJs παγκόσμιας κλάσης και private events μέχρι το ξημέρωμα.' : 'Private bottle service, curated international lineups, and unforgettable late-night experiences.';
+        palette = 'arkham';
+        template = 'nightlife';
+        cta = isGreek ? 'Κράτηση VIP' : 'Reserve Table';
+    } else if (p.includes('clinic') || p.includes('doctor') || p.includes('medical') || p.includes('dent') || p.includes('ιατρ') || p.includes('κλινικ')) {
+        name = isGreek ? 'Aura Medical Atelier' : 'Lumiere Medical Clinic';
+        slogan = isGreek ? 'Επιστήμη, Φροντίδα & Αποτελέσματα.' : 'Precision Care & Modern Aesthetics.';
+        desc = isGreek ? 'Προηγμένες ιατρικές θεραπείες και εξατομικευμένη φροντίδα με διεθνείς πιστοποιήσεις.' : 'Board-certified specialists offering personalized clinical care and modern wellness treatments.';
+        palette = 'light';
+        template = 'medical';
+        cta = isGreek ? 'Κλείστε Επίσκεψη' : 'Book Consultation';
+    } else if (p.includes('streetwear') || p.includes('drip') || p.includes('hoodie')) {
+        hasStore = true;
+        template = 'streetwear';
+        palette = 'batcave';
+        name = 'Nocturne Supply';
+        slogan = isGreek ? 'Heavyweight Urban Archive.' : 'Heavyweight Urban Archive.';
+        desc = isGreek ? 'Περιορισμένες κυκλοφορίες streetwear 500GSM με παγκόσμια αποστολή.' : 'Limited-batch 500GSM streetwear essentials engineered for city nights.';
+        cta = isGreek ? 'Δείτε το Lookbook' : 'Shop The Archive';
     } else if (p.includes('shoe') || p.includes('sneaker') || p.includes('παπουτσι') || p.includes('cloth') || p.includes('fashion') || p.includes('store') || p.includes('eshop') || p.includes('shop') || p.includes('καταστημα') || p.includes('ρουχ')) {
         hasStore = true;
         template = 'ecommerce';

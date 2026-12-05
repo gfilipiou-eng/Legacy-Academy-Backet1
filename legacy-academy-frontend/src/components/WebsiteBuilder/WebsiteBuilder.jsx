@@ -4,7 +4,8 @@ import * as Icons from 'lucide-react';
 import { useTranslation } from '../../translations';
 import axios from '../../api';
 import { simulateAIGeneration } from './aiSimulator';
-import { ClassicTemplate } from './WebsiteTemplates';
+import { WebsiteTemplateRenderer } from './WebsiteTemplates';
+import { THEME_COLORS, TYPOGRAPHY_OPTIONS, TEMPLATE_CATALOG, TEMPLATE_CATEGORIES, getContrastInk } from './themePresets';
 
 const XIcon = ({ className }) => (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -34,6 +35,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     // AI Generator State
     const [aiPrompt, setAiPrompt] = useState('');
     const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+    const [templateCategory, setTemplateCategory] = useState('all');
     
     // Publish success state
     const [showPublishSuccess, setShowPublishSuccess] = useState(false);
@@ -275,57 +277,14 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
         }, 2000);
     };
 
-    const themeColors = {
-        gotham: { label: 'Gotham Noir', primary: '#D4AF37', bg: '#06070A', card: '#0E1118', border: 'rgba(212,175,55,0.28)' },
-        batcave: { label: 'Batcave Stealth', primary: '#94A3B8', bg: '#050608', card: '#0D1016', border: 'rgba(148,163,184,0.25)' },
-        arkham: { label: 'Arkham Crimson', primary: '#EF4444', bg: '#080507', card: '#140B0F', border: 'rgba(239,68,68,0.28)' },
-        wayne: { label: 'Wayne Platinum', primary: '#E2E8F0', bg: '#07090E', card: '#111622', border: 'rgba(226,232,240,0.24)' },
-        gotham_frost: { label: 'Gotham Frost', primary: '#38BDF8', bg: '#050A12', card: '#0B1626', border: 'rgba(56,189,248,0.26)' },
-        gotham_venom: { label: 'Gotham Venom', primary: '#10B981', bg: '#040A07', card: '#0A1711', border: 'rgba(16,185,129,0.26)' },
-        obsidian_violet: { label: 'Obsidian Violet', primary: '#A855F7', bg: '#08060D', card: '#120E1D', border: 'rgba(168,85,247,0.26)' },
-        gold: { label: 'Imperial Gold', primary: '#E5B842', bg: '#16141a', card: '#221f28', border: 'rgba(229,184,66,0.22)' },
-        blue: { label: 'Ocean Blue', primary: '#38bdf8', bg: '#0c1a2e', card: '#132845', border: 'rgba(56,189,248,0.22)' },
-        pink: { label: 'Neon Rose', primary: '#f472b6', bg: '#241220', card: '#361b30', border: 'rgba(244,114,182,0.22)' },
-        green: { label: 'Forest Mint', primary: '#4ade80', bg: '#0d2218', card: '#153526', border: 'rgba(74,222,128,0.22)' },
-        red: { label: 'Crimson Red', primary: '#E50914', bg: '#140507', card: '#220b0f', border: 'rgba(229,9,20,0.3)' },
-        ranger: { label: 'Tactical Red', primary: '#FF1E27', bg: '#160407', card: '#26080c', border: 'rgba(255,30,39,0.35)' },
-        cyberpunk: { label: 'Cyberpunk', primary: '#facc15', bg: '#1c1038', card: '#2c1954', border: 'rgba(250,204,21,0.25)' },
-        neon: { label: 'Cyber Cyan', primary: '#22d3ee', bg: '#0a232b', card: '#103744', border: 'rgba(34,211,238,0.25)' },
-        darkglass: { label: 'Dark Glass', primary: '#c084fc', bg: '#151726', card: 'rgba(255,255,255,0.08)', border: 'rgba(192,132,252,0.25)' },
-        emerald: { label: 'Emerald', primary: '#34d399', bg: '#0c241d', card: '#14382e', border: 'rgba(52,211,153,0.22)' },
-        midnight: { label: 'Midnight', primary: '#818cf8', bg: '#131b38', card: '#1e2954', border: 'rgba(129,140,248,0.22)' },
-        rose: { label: 'Velvet Rose', primary: '#fb7185', bg: '#2b121c', card: '#3f1c29', border: 'rgba(251,113,133,0.22)' },
-        amber: { label: 'Warm Amber', primary: '#fbbf24', bg: '#251b10', card: '#382918', border: 'rgba(251,191,36,0.22)' },
-        mafia: { label: 'Mafia Brass', primary: '#d4af37', bg: '#1c1815', card: '#2b2520', border: 'rgba(212,175,55,0.22)' },
-        light: { label: 'Clean Light', primary: '#0284c7', bg: '#f8fafc', card: '#ffffff', border: 'rgba(15,23,42,0.1)' },
-        charcoal: { label: 'Slate Charcoal', primary: '#94a3b8', bg: '#1e2330', card: '#2c3345', border: 'rgba(148,163,184,0.2)' }
-    };
-
-    const typographyOptions = [
-        { name: 'Bebas Neue', tag: 'Gotham Poster' },
-        { name: 'Cinzel', tag: 'Gothic Royal' },
-        { name: 'UnifrakturMaguntia', tag: 'Gotham Blackletter' },
-        { name: 'Anton', tag: 'Heavy Impact' },
-        { name: 'Oswald', tag: 'Gotham Condensed' },
-        { name: 'Rajdhani', tag: 'Tactical Armor' },
-        { name: 'Chakra Petch', tag: 'Cyber Noir' },
-        { name: 'Bodoni Moda', tag: 'Wayne Editorial' },
-        { name: 'Cormorant Garamond', tag: 'Classic Serif' },
-        { name: 'Playfair Display', tag: 'Luxury Serif' },
-        { name: 'Syne', tag: 'Avant-Garde' },
-        { name: 'Space Grotesk', tag: 'Geometric Tech' },
-        { name: 'Inter', tag: 'Clean Sans' },
-        { name: 'Outfit', tag: 'Modern Display' },
-        { name: 'Montserrat', tag: 'Bold Studio' },
-        { name: 'DM Sans', tag: 'Minimalist' },
-        { name: 'Roboto', tag: 'Classic Sans' },
-        { name: 'JetBrains Mono', tag: 'Batcomputer' },
-        { name: 'Roboto Mono', tag: 'Terminal Mono' }
-    ];
-
     // Ensure palette is valid, fallback to gold if invalid
-    const resolvedPalette = themeColors[config.palette] ? config.palette : 'gold';
-    const activeTheme = themeColors[resolvedPalette];
+    const resolvedPalette = THEME_COLORS[config.palette] ? config.palette : 'gold';
+    const activeTheme = THEME_COLORS[resolvedPalette];
+    const buttonInk = getContrastInk(activeTheme.primary);
+    const activeTemplateMeta = TEMPLATE_CATALOG.find(item => item.id === (config.template || 'classic')) || TEMPLATE_CATALOG[1];
+    const filteredTemplates = templateCategory === 'all'
+        ? TEMPLATE_CATALOG
+        : TEMPLATE_CATALOG.filter(item => item.category === templateCategory);
 
     return (
         <>
@@ -379,7 +338,8 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 <button 
                     onClick={() => handlePublish(false)}
                     onTouchEnd={(e) => { e.preventDefault(); handlePublish(false); }}
-                    className="flex-1 py-3.5 rounded-xl bg-[var(--builder-primary)] text-white font-black text-[12px] uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg touch-manipulation cursor-pointer"
+                    style={{ color: buttonInk }}
+                    className="flex-1 py-3.5 rounded-xl bg-[var(--builder-primary)] font-black text-[12px] uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg touch-manipulation cursor-pointer"
                 >
                     <Icons.Globe className="w-4 h-4" /> {saving ? t('wb_publishing', 'Publishing...') : t('wb_publishLive', 'Publish Live')}
                 </button>
@@ -433,7 +393,8 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         <button 
                             onClick={handleAIGenerate}
                             disabled={isGeneratingAI || !aiPrompt.trim()}
-                            className="w-full py-3 rounded-xl bg-[var(--builder-primary)] text-white font-black text-[11px] uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50"
+                            style={{ color: buttonInk }}
+                            className="w-full py-3 rounded-xl bg-[var(--builder-primary)] font-black text-[11px] uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50"
                         >
                             {isGeneratingAI ? (
                                 <>
@@ -447,6 +408,93 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 </>
                             )}
                         </button>
+                    </div>
+
+                    {/* Template & Style Selector */}
+                    <div className="space-y-3.5">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2">
+                                <Icons.LayoutTemplate className="w-3.5 h-3.5 text-[var(--builder-primary)]" />
+                                <span>{t('wb_templates', 'Templates & Styles')}</span>
+                            </div>
+                            <span className="text-[10px] font-black text-[var(--builder-primary)] bg-[var(--builder-primary)]/10 border border-[var(--builder-primary)]/25 px-2.5 py-0.5 rounded-full">
+                                {TEMPLATE_CATALOG.length} Styles
+                            </span>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                            {TEMPLATE_CATEGORIES.map((cat) => {
+                                const isCatActive = templateCategory === cat.id;
+                                return (
+                                    <button
+                                        key={cat.id}
+                                        type="button"
+                                        onClick={() => setTemplateCategory(cat.id)}
+                                        style={isCatActive ? { backgroundColor: activeTheme.primary, color: buttonInk, borderColor: activeTheme.primary } : undefined}
+                                        className={`px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition-all border cursor-pointer touch-manipulation ${
+                                            isCatActive
+                                                ? 'shadow-sm'
+                                                : 'bg-white/[0.04] border-white/10 text-white/65 hover:text-white hover:border-white/25'
+                                        }`}
+                                    >
+                                        {cat.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 max-h-[320px] overflow-y-auto overscroll-contain pr-1 custom-scrollbar touch-pan-y">
+                            {filteredTemplates.map((tmpl) => {
+                                const TmplIcon = Icons[tmpl.icon] || Icons.Layout;
+                                const isSelected = (config.template || 'classic') === tmpl.id;
+                                const recTheme = THEME_COLORS[tmpl.recommendedPalette];
+                                return (
+                                    <button
+                                        key={tmpl.id}
+                                        type="button"
+                                        onClick={() => updateConfig('template', tmpl.id)}
+                                        className={`p-2.5 rounded-xl border text-left transition-all flex flex-col gap-1.5 cursor-pointer touch-manipulation ${
+                                            isSelected
+                                                ? 'border-[var(--builder-primary)] bg-[var(--builder-primary)]/12 shadow-md'
+                                                : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-between gap-1.5 w-full">
+                                            <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${isSelected ? 'bg-[var(--builder-primary)]/20 text-[var(--builder-primary)]' : 'bg-white/10 text-white/75'}`}>
+                                                <TmplIcon className="w-3.5 h-3.5" />
+                                            </span>
+                                            {recTheme && (
+                                                <span
+                                                    className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/25"
+                                                    style={{ backgroundColor: recTheme.primary }}
+                                                    title={recTheme.label}
+                                                />
+                                            )}
+                                        </div>
+                                        <div className={`text-[11.5px] font-bold leading-tight line-clamp-1 ${isSelected ? 'text-white' : 'text-white/85'}`}>
+                                            {tmpl.name}
+                                        </div>
+                                        <div className="text-[10px] text-white/45 leading-snug line-clamp-2">
+                                            {tmpl.tagline}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {activeTemplateMeta?.recommendedPalette && activeTemplateMeta.recommendedPalette !== resolvedPalette && THEME_COLORS[activeTemplateMeta.recommendedPalette] && (
+                            <button
+                                type="button"
+                                onClick={() => updateConfig('palette', activeTemplateMeta.recommendedPalette)}
+                                className="w-full py-2 px-3 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-bold text-white/80 flex items-center justify-center gap-2 transition-colors cursor-pointer touch-manipulation"
+                            >
+                                <span
+                                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                                    style={{ backgroundColor: THEME_COLORS[activeTemplateMeta.recommendedPalette].primary }}
+                                />
+                                <span>Match {activeTemplateMeta.name} Palette ({THEME_COLORS[activeTemplateMeta.recommendedPalette].label})</span>
+                            </button>
+                        )}
                     </div>
 
                     {/* Basic Info */}
@@ -1086,8 +1134,8 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         <div>
                             <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-3 block">{t('wb_colorTheme', 'Color Theme')}</label>
                             <div className="grid grid-cols-2 gap-2">
-                                {Object.keys(themeColors).map(c => {
-                                    const th = themeColors[c];
+                                {Object.keys(THEME_COLORS).map(c => {
+                                    const th = THEME_COLORS[c];
                                     const active = config.palette === c;
                                     return (
                                         <button
@@ -1114,7 +1162,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         <div>
                             <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-3 block">{t('wb_typography', 'Typography')}</label>
                             <div className="space-y-2">
-                                {typographyOptions.map(f => (
+                                {TYPOGRAPHY_OPTIONS.map(f => (
                                     <button
                                         key={f.name}
                                         type="button"
@@ -1153,9 +1201,14 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             <span className="text-xs font-bold text-white max-w-[300px] truncate">{config.businessName}</span>
                         )}
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-3 py-1 rounded-full bg-white/5 border border-white/10">
-                        Desktop Full View
-                    </span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--builder-primary)] px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                            {activeTemplateMeta?.name || 'Classic'}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                            Desktop Full View
+                        </span>
+                    </div>
                 </div>
 
                 {/* Workspace / Live Preview - Always full size, no phone frame */}
@@ -1188,10 +1241,10 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             </div>
                         </nav>
 
-                        {/* Always Classic Template */}
+                        {/* Dynamic Template Renderer (Matches PublicWebsiteViewer) */}
                         {(() => {
                             const tmplProps = { config, activeTheme, setZoomImage, resolvedPalette };
-                            return <ClassicTemplate {...tmplProps} />;
+                            return <WebsiteTemplateRenderer {...tmplProps} />;
                         })()}
 
                         {/* Shop Section is globally available below any template if products exist */}
@@ -1219,7 +1272,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                         <span className="break-words hyphens-auto text-white font-black text-[11px] sm:text-sm">€{product.price}</span>
                                                     </div>
                                                     {product.badge && (
-                                                        <div className="absolute top-3 sm:top-4 left-3 sm:left-4 bg-[var(--builder-primary)] text-black px-2 py-0.5 rounded-full font-black text-[9px] uppercase tracking-wider shadow-sm">
+                                                        <div className="absolute top-3 sm:top-4 left-3 sm:left-4 bg-[var(--builder-primary)] px-2 py-0.5 rounded-full font-black text-[9px] uppercase tracking-wider shadow-sm" style={{ color: buttonInk }}>
                                                             {product.badge}
                                                         </div>
                                                     )}
@@ -1240,7 +1293,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                     <button 
                                                         onClick={e=>e.preventDefault()}
                                                         className="w-full py-2.5 sm:py-3 rounded-xl font-black uppercase tracking-widest text-[10px] sm:text-[11px] transition-all mt-auto flex items-center justify-center gap-1.5 shadow-md active:scale-95"
-                                                        style={{ backgroundColor: activeTheme.primary, color: resolvedPalette === 'light' ? '#fff' : '#000' }}
+                                                        style={{ backgroundColor: activeTheme.primary, color: buttonInk }}
                                                     >
                                                         <Icons.ShoppingBag className="w-3.5 h-3.5" />
                                                         <span>{hasStripe ? 'Buy (Stripe)' : 'Buy Now'}</span>
@@ -1382,7 +1435,8 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             type="button"
                             onClick={(e) => { e.preventDefault(); setShowPublishSuccess(false); }}
                             onTouchEnd={(e) => { e.preventDefault(); setShowPublishSuccess(false); }}
-                            className="w-full py-4 rounded-xl bg-[var(--builder-primary)] text-white font-black text-xs uppercase tracking-wider hover:opacity-90 transition-opacity touch-manipulation"
+                            style={{ color: buttonInk }}
+                            className="w-full py-4 rounded-xl bg-[var(--builder-primary)] font-black text-xs uppercase tracking-wider hover:opacity-90 transition-opacity touch-manipulation"
                         >
                             {t('CONTINUE_EDITING', 'Continue Editing')}
                         </button>

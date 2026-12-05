@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { useTranslation } from '../../translations';
 import { WebsiteBuilder } from './WebsiteBuilder';
+import { THEME_COLORS, TEMPLATE_CATALOG, getContrastInk } from './themePresets';
 import axios from '../../api';
 
 export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
@@ -20,20 +21,8 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
         websites = [user.settings.businessWebsite];
     }
 
-    const themeColors = {
-        gold: { primary: '#E5B842', bg: '#16141a', card: '#221f28', border: 'rgba(229,184,66,0.22)' },
-        blue: { primary: '#38bdf8', bg: '#0c1a2e', card: '#132845', border: 'rgba(56,189,248,0.22)' },
-        pink: { primary: '#f472b6', bg: '#241220', card: '#361b30', border: 'rgba(244,114,182,0.22)' },
-        green: { primary: '#4ade80', bg: '#0d2218', card: '#153526', border: 'rgba(74,222,128,0.22)' },
-        red: { primary: '#E50914', bg: '#140507', card: '#220b0f', border: 'rgba(229,9,20,0.3)' },
-        ranger: { primary: '#FF1E27', bg: '#160407', card: '#26080c', border: 'rgba(255,30,39,0.35)' },
-        cyberpunk: { primary: '#facc15', bg: '#1c1038', card: '#2c1954', border: 'rgba(250,204,21,0.25)' },
-        neon: { primary: '#22d3ee', bg: '#0a232b', card: '#103744', border: 'rgba(34,211,238,0.25)' },
-        minimal: { primary: '#94a3b8', bg: '#1e2330', card: '#2c3345', border: 'rgba(148,163,184,0.2)' },
-        darkglass: { primary: '#c084fc', bg: '#151726', card: 'rgba(255,255,255,0.08)', border: 'rgba(192,132,252,0.25)' }
-    };
     const activePalette = websites.length > 0 ? (websites[0].palette || 'blue') : 'blue';
-    const builderPrimary = themeColors[activePalette]?.primary || '#38bdf8';
+    const builderPrimary = THEME_COLORS[activePalette]?.primary || '#38bdf8';
 
     const handleCreateNew = () => {
         if (websites.length >= 2) return;
@@ -156,9 +145,22 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
                             }}
                         >
                             <div className="flex items-center justify-between mb-4">
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-tr flex items-center justify-center font-black text-white text-xl" style={{ backgroundColor: themeColors[site.palette]?.primary || (site.palette === 'gold' ? '#D4AF37' : '#1D9BF0') }}>
-                                    {site.businessName?.charAt(0) || 'W'}
-                                </div>
+                                {(() => {
+                                    const bgPrimary = THEME_COLORS[site.palette]?.primary || (site.palette === 'gold' ? '#D4AF37' : '#1D9BF0');
+                                    const tmplName = TEMPLATE_CATALOG.find(item => item.id === (site.template || 'classic'))?.name;
+                                    return (
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-xl shadow-md" style={{ backgroundColor: bgPrimary, color: getContrastInk(bgPrimary) }}>
+                                                {site.businessName?.charAt(0) || 'W'}
+                                            </div>
+                                            {tmplName && (
+                                                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)]">
+                                                    {tmplName}
+                                                </span>
+                                            )}
+                                        </div>
+                                    );
+                                })()}
                                 {site.isDraft ? (
                                     <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-3 py-1 rounded-full flex items-center gap-1 border border-[var(--app-border)] bg-[var(--app-hover)]">
                                         <Icons.FileText className="w-3 h-3" /> {t('DRAFT', 'Draft')}

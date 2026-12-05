@@ -1,17 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import * as Icons from 'lucide-react';
+import { getContrastInk, getTemplateFont } from './themePresets';
 
-const renderFeatures = (features, activeTheme, setZoomImage) => {
+const renderFeatures = (features, activeTheme, setZoomImage, resolvedPalette) => {
     if (!features || features.length === 0) return null;
+    const isLight = resolvedPalette === 'light';
+    const ctaInk = getContrastInk(activeTheme.primary);
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
             {features.map((feat, idx) => (
                 <div 
                     key={idx} 
-                    className="p-6 md:p-7 rounded-[24px] flex flex-col gap-4 transition-all duration-500 hover:-translate-y-2 overflow-hidden relative group backdrop-blur-xl" 
+                    className="p-6 md:p-7 rounded-[24px] flex flex-col gap-4 transition-all duration-500 hover:-translate-y-1.5 overflow-hidden relative group backdrop-blur-xl" 
                     style={{ 
                         backgroundColor: activeTheme.card,
-                        boxShadow: `0 0 0 1px ${activeTheme.primary}18, 0 4px 32px -8px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset`
+                        boxShadow: isLight
+                            ? `0 0 0 1px rgba(15,23,42,0.08), 0 10px 30px -12px rgba(15,23,42,0.12)`
+                            : `0 0 0 1px ${activeTheme.primary}18, 0 4px 32px -8px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset`
                     }}
                 >
                     {feat.badge && (
@@ -29,10 +34,10 @@ const renderFeatures = (features, activeTheme, setZoomImage) => {
                             onClick={() => setZoomImage && setZoomImage(feat.image)}
                         >
                             <div className="absolute inset-0 z-10 transition-opacity duration-500 group-hover/img:opacity-100 opacity-80"
-                                style={{ backgroundImage: `linear-gradient(to top, ${activeTheme.card}ff 0%, transparent 55%)` }}
+                                style={{ backgroundImage: `linear-gradient(to top, ${activeTheme.card} 0%, transparent 55%)` }}
                             />
                             <img src={feat.image} className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-30 scale-125 z-0" alt="ambient" />
-                            <img src={feat.image} alt={feat.title} className="relative z-10 w-full h-full object-cover transition-transform duration-1000 group-hover/img:scale-110" loading="lazy" decoding="async" />
+                            <img src={feat.image} alt={feat.title} className="relative z-10 w-full h-full object-cover transition-transform duration-1000 group-hover/img:scale-105" loading="lazy" decoding="async" />
                         </div>
                     )}
                     <div className="relative z-10 flex flex-col gap-2.5">
@@ -41,9 +46,9 @@ const renderFeatures = (features, activeTheme, setZoomImage) => {
                                 style={{ backgroundColor: `${activeTheme.primary}22`, color: activeTheme.primary }}>
                             ✦
                             </span>
-                            <h4 className="text-[18px] md:text-[19px] font-black tracking-tight leading-tight">{feat.title}</h4>
+                            <h4 className="text-[18px] md:text-[19px] font-black tracking-tight leading-tight break-words">{feat.title}</h4>
                         </div>
-                        <p className="opacity-65 text-[14px] leading-relaxed pl-[36px]">{feat.desc}</p>
+                        <p className="opacity-65 text-[14px] leading-relaxed pl-[38px] break-words">{feat.desc}</p>
                     </div>
                     {feat.link && feat.link.trim() !== '' && (
                         <a 
@@ -53,7 +58,7 @@ const renderFeatures = (features, activeTheme, setZoomImage) => {
                             className="relative z-10 mt-1 group/btn px-5 py-3 rounded-[16px] font-black text-[12px] md:text-[13px] uppercase tracking-[0.14em] text-center transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2.5 self-start w-full sm:w-auto" 
                             style={{ 
                                 backgroundColor: activeTheme.primary, 
-                                color: '#000',
+                                color: ctaInk,
                                 boxShadow: '0 4px 16px rgba(0,0,0,0.22)'
                             }}
                         >
@@ -70,21 +75,12 @@ const renderFeatures = (features, activeTheme, setZoomImage) => {
 // ==========================================
 // 1. CLASSIC TEMPLATE
 // ==========================================
-export const ClassicTemplate = ({ config, activeTheme, setZoomImage }) => (
+export const ClassicTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const ctaInk = getContrastInk(activeTheme.primary);
+    return (
     <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-24 pb-10 md:pt-32 md:pb-20">
         <div className="flex-1 flex flex-col md:flex-row items-center justify-center py-10 md:py-24 gap-10 md:gap-16 relative">
             <div className="flex-1 flex flex-col items-start z-10 text-left relative">
-                {false && (
-                <div className="inline-flex items-center gap-2.5 px-4.5 py-2 rounded-full text-[11px] font-bold uppercase tracking-[0.14em] mb-7 border backdrop-blur-xl"
-                    style={{
-                        backgroundColor: `${activeTheme.primary}12`,
-                        borderColor: `${activeTheme.primary}33`,
-                        color: activeTheme.primary
-                    }}>
-                    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: activeTheme.primary }} />
-                    {config.businessName}
-                </div>
-                )}
                 <h1 className="text-4xl sm:text-6xl md:text-8xl font-black leading-[1.02] tracking-tight mb-7 break-words hyphens-auto w-full">
                     {config.slogan || ''}
                 </h1>
@@ -98,16 +94,16 @@ export const ClassicTemplate = ({ config, activeTheme, setZoomImage }) => (
                             href={config.ctaLink || '#'} 
                             target={config.ctaLink?.startsWith('http') ? '_blank' : '_self'}
                             rel="noopener noreferrer"
-                            className="group px-8 py-4.5 sm:px-11 sm:py-5 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-3 border" 
+                            className="group px-8 py-4 sm:px-11 sm:py-5 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-3 border" 
                             style={{
                                 backgroundColor: activeTheme.primary,
-                                color: '#000',
+                                color: ctaInk,
                                 borderColor: `${activeTheme.primary}aa`,
                                 boxShadow: '0 4px 18px rgba(0,0,0,0.22)'
                             }}
                         >
                             <span>{config.ctaText}</span>
-                            <Icons.ArrowRight className="w-4.5 h-4.5 transition-transform duration-300 group-hover:translate-x-1" />
+                            <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                         </a>
                     </div>
                 )}
@@ -124,7 +120,7 @@ export const ClassicTemplate = ({ config, activeTheme, setZoomImage }) => (
             )}
         </div>
         {config.features?.length > 0 && (
-            <div id="services" className="pt-28 pb-14 md:pt-36 md:pb-24 border-t border-white/5 relative">
+            <div id="services" className="pt-20 pb-14 md:pt-28 md:pb-24 border-t border-white/5 relative">
                 <div className="max-w-3xl mx-auto text-center mb-14 md:mb-20">
                     {config.featuresTitle && (
                         <div className="flex flex-col items-center gap-4">
@@ -133,22 +129,26 @@ export const ClassicTemplate = ({ config, activeTheme, setZoomImage }) => (
                         </div>
                     )}
                 </div>
-                {renderFeatures(config.features, activeTheme, setZoomImage)}
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
             </div>
         )}
     </div>
-);
+    );
+};
 
 // ==========================================
 // 2. E-COMMERCE / STORE TEMPLATE (Apparel, Sneakers, Products with Sizes)
 // ==========================================
-export const EcommerceTemplate = ({ config, activeTheme, setZoomImage }) => (
+export const EcommerceTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const ctaInk = getContrastInk(activeTheme.primary);
+    return (
     <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-24 pb-8 md:pt-32 md:pb-14 relative overflow-hidden">
         {/* Banner Hero */}
         <div className="relative w-full rounded-[2.5rem] overflow-hidden border shadow-2xl p-6 sm:p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-8 mb-14 md:mb-20 z-10"
             style={{
                 backgroundImage: `linear-gradient(135deg, ${activeTheme.bg} 0%, ${activeTheme.card} 55%, ${activeTheme.bg} 100%)`,
-                borderColor: 'rgba(255,255,255,0.1)',
+                borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)',
                 boxShadow: `0 20px 60px -25px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06) inset`
             }}
         >
@@ -156,35 +156,25 @@ export const EcommerceTemplate = ({ config, activeTheme, setZoomImage }) => (
                 style={{ backgroundImage: `radial-gradient(circle at 12% 20%, ${activeTheme.primary}1f 0%, transparent 55%)` }}
             />
             <div className="relative z-10 flex-1 flex flex-col items-start text-left max-w-2xl">
-                {false && (
-                <span className="px-4 py-1.5 rounded-full text-[11px] font-black tracking-[0.14em] uppercase mb-5 inline-flex items-center gap-2 backdrop-blur-xl border"
-                    style={{
-                        backgroundColor: `${activeTheme.primary}14`,
-                        borderColor: `${activeTheme.primary}3c`,
-                        color: activeTheme.primary
-                    }}>
-                    <Icons.ShoppingBag className="w-3.5 h-3.5" /> {config.businessName}
-                </span>
-                )}
-                <h1 className="text-4xl sm:text-6xl md:text-8xl font-black uppercase tracking-tight leading-[1.02] mb-5">
+                <h1 className="text-4xl sm:text-6xl md:text-8xl font-black uppercase tracking-tight leading-[1.02] mb-5 break-words">
                     {config.slogan || ''}
                 </h1>
                 <div className="w-14 h-1 rounded-full mb-5" style={{ backgroundColor: activeTheme.primary }} />
-                <p className="text-sm sm:text-base md:text-lg opacity-75 mb-8 leading-relaxed max-w-xl">
+                <p className="text-sm sm:text-base md:text-lg opacity-75 mb-8 leading-relaxed max-w-xl break-words">
                     {config.description || ''}
                 </p>
                 {config.ctaText && (
                     <a 
                         href={config.ctaLink || '#shop'} 
-                        className="group px-8 py-4.5 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 shadow-2xl border"
+                        className="group px-8 py-4 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 shadow-2xl border"
                         style={{
                             backgroundColor: activeTheme.primary,
-                            color: '#000',
+                            color: ctaInk,
                             borderColor: `${activeTheme.primary}aa`,
                             boxShadow: '0 4px 18px rgba(0,0,0,0.22)'
                         }}
                     >
-                        <Icons.Zap className="w-4.5 h-4.5" />
+                        <Icons.Zap className="w-4 h-4" />
                         <span>{config.ctaText}</span>
                         <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </a>
@@ -193,66 +183,59 @@ export const EcommerceTemplate = ({ config, activeTheme, setZoomImage }) => (
             {config.coverImage && (
                 <div className="relative z-10 w-full md:w-[44%] max-w-md aspect-square rounded-3xl overflow-hidden shadow-2xl border group cursor-pointer"
                     onClick={() => setZoomImage && setZoomImage(config.coverImage)}
-                    style={{ borderColor: 'rgba(255,255,255,0.12)' }}
+                    style={{ borderColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.12)' }}
                 >
-                    <img src={config.coverImage} className="relative z-10 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-108" alt="Store Spotlight" loading="lazy" decoding="async" />
+                    <img src={config.coverImage} className="relative z-10 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Store Spotlight" loading="lazy" decoding="async" />
                 </div>
             )}
         </div>
 
         {/* Features / Highlights */}
         {config.features?.length > 0 && (
-            <div id="services" className="pt-24 pb-10 md:pt-32 md:pb-16 relative z-10">
-                <div className="flex items-end justify-between mb-10 md:mb-14 pb-5 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+            <div id="services" className="pt-16 pb-10 md:pt-24 md:pb-16 relative z-10">
+                <div className="flex items-end justify-between mb-10 md:mb-14 pb-5 border-b" style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.07)' }}>
                     <div className="flex flex-col gap-2.5">
                         <h3 className="text-[28px] sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-none">{config.featuresTitle || 'Collections'}</h3>
                         <p className="text-xs sm:text-sm opacity-60 tracking-wide">Handpicked favorites & signature drops</p>
                     </div>
-                    {false && <span className="hidden sm:block text-[11px] font-black opacity-60 uppercase tracking-[0.16em]">{config.businessName}</span>}
                 </div>
-                {renderFeatures(config.features, activeTheme, setZoomImage)}
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
             </div>
         )}
     </div>
-);
+    );
+};
 
 // ==========================================
 // 3. AGENCY & BUSINESS TEMPLATE
 // ==========================================
-export const AgencyTemplate = ({ config, activeTheme, setZoomImage }) => (
+export const AgencyTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const ctaInk = getContrastInk(activeTheme.primary);
+    return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
         <div className="text-center max-w-4xl mx-auto mb-16 md:mb-24 flex flex-col items-center relative z-10">
-            {false && (
-            <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full text-[11px] font-black uppercase tracking-[0.18em] mb-7 border backdrop-blur-xl"
-                style={{
-                    backgroundColor: `${activeTheme.primary}10`,
-                    borderColor: `${activeTheme.primary}33`,
-                    color: activeTheme.primary
-                }}>
-                <Icons.Briefcase className="w-3.5 h-3.5" /> {config.businessName}
-            </div>
-            )}
-            <h1 className="text-4xl sm:text-6xl md:text-[88px] font-black tracking-tight leading-[1.02] mb-7">
+            <h1 className="text-4xl sm:text-6xl md:text-[88px] font-black tracking-tight leading-[1.02] mb-7 break-words w-full">
                 {config.slogan || ''}
             </h1>
             <div className="w-20 h-[3px] rounded-full mb-8" style={{ background: `linear-gradient(90deg, transparent, ${activeTheme.primary}, transparent)` }} />
-            <p className="text-[17px] sm:text-xl opacity-75 max-w-2xl leading-relaxed mb-11">
+            <p className="text-[17px] sm:text-xl opacity-75 max-w-2xl leading-relaxed mb-11 break-words">
                 {config.description}
             </p>
             {config.ctaText && (
                 <div className="flex flex-wrap items-center justify-center gap-4">
                     <a 
                         href={config.ctaLink || '#contact'} 
-                        className="group px-11 py-5 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border"
+                        className="group px-10 py-4.5 sm:px-11 sm:py-5 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border"
                         style={{
                             backgroundColor: activeTheme.primary,
-                            color: '#000',
+                            color: ctaInk,
                             borderColor: `${activeTheme.primary}cc`,
                             boxShadow: '0 4px 18px rgba(0,0,0,0.22)'
                         }}
                     >
                         <span>{config.ctaText}</span>
-                        <Icons.ArrowRight className="w-4.5 h-4.5 transition-transform duration-300 group-hover:translate-x-1" />
+                        <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </a>
                 </div>
             )}
@@ -274,7 +257,7 @@ export const AgencyTemplate = ({ config, activeTheme, setZoomImage }) => (
                         className="p-6 md:p-7 rounded-[24px] text-center backdrop-blur-2xl border relative overflow-hidden group transition-all duration-500 hover:-translate-y-1"
                         style={{
                             backgroundColor: `${activeTheme.card}`,
-                            borderColor: 'rgba(255,255,255,0.08)',
+                            borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)',
                             boxShadow: '0 1px 0 rgba(255,255,255,0.05) inset, 0 8px 24px -10px rgba(0,0,0,0.4)'
                         }}
                     >
@@ -291,12 +274,12 @@ export const AgencyTemplate = ({ config, activeTheme, setZoomImage }) => (
         {config.coverImage && (
             <div className="w-full h-72 sm:h-96 md:h-[520px] rounded-[32px] overflow-hidden border shadow-2xl mb-20 md:mb-28 relative group cursor-pointer z-10"
                 onClick={() => setZoomImage && setZoomImage(config.coverImage)}
-                style={{ borderColor: 'rgba(255,255,255,0.1)' }}
+                style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}
             >
                 <div className="absolute inset-0 z-10 pointer-events-none"
                     style={{ backgroundImage: `linear-gradient(to top, ${activeTheme.bg}cc 0%, transparent 55%), radial-gradient(circle at 20% 20%, ${activeTheme.primary}1a 0%, transparent 60%)` }}
                 />
-                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" alt="Agency Hero" loading="lazy" decoding="async" />
+                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Agency Hero" loading="lazy" decoding="async" />
             </div>
         )}
 
@@ -306,37 +289,31 @@ export const AgencyTemplate = ({ config, activeTheme, setZoomImage }) => (
                     <h3 className="text-3xl sm:text-5xl md:text-6xl font-black text-center tracking-tight mb-5 leading-[1.05]">{config.featuresTitle}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
-                {renderFeatures(config.features, activeTheme, setZoomImage)}
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
             </div>
         )}
     </div>
-);
+    );
+};
 
 // ==========================================
-// 4. LUXURY VIP GOODS TEMPLATE (Gold Accents, Watches, High-End)
+// 4. LUXURY VIP GOODS TEMPLATE (Gold / Primary Accents, Editorial)
 // ==========================================
-export const LuxuryTemplate = ({ config, activeTheme, setZoomImage }) => {
-    const GOLD = '#D4AF37';
-    const GOLD_SOFT = 'rgba(212, 175, 55, 0.22)';
-    const GOLD_EDGE = 'rgba(212, 175, 55, 0.48)';
-    const GOLD_GLOW = 'rgba(212, 175, 55, 0.16)';
+export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const ACCENT = activeTheme.primary || '#D4AF37';
+    const ACCENT_SOFT = `${ACCENT}38`;
+    const ACCENT_EDGE = `${ACCENT}78`;
+    const ACCENT_GLOW = `${ACCENT}28`;
+    const titleFont = getTemplateFont(config, 'Cinzel, "Playfair Display", serif');
     return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-32 pb-14 md:pt-40 md:pb-28 relative overflow-hidden" style={{ fontFamily: 'Cinzel, "Playfair Display", serif' }}>
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-32 pb-14 md:pt-40 md:pb-28 relative overflow-hidden" style={{ fontFamily: titleFont }}>
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto mb-20 md:mb-28 relative z-10">
-            {false && (
-            <div className="flex flex-col items-center gap-3 mb-8">
-                <div className="flex items-center gap-4 opacity-80">
-                    <span className="w-16 md:w-24 h-[1px]" style={{ background: `linear-gradient(to right, transparent, ${GOLD})` }} />
-                    <span className="text-[11px] sm:text-xs tracking-[0.42em] uppercase font-black" style={{ color: GOLD }}>{config.businessName}</span>
-                    <span className="w-16 md:w-24 h-[1px]" style={{ background: `linear-gradient(to left, transparent, ${GOLD})` }} />
-                </div>
-            </div>
-            )}
-            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black uppercase tracking-[0.08em] mb-8 leading-[1.04]" style={{ color: isNaN ? '#000' : '#fff' }}>
+            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black uppercase tracking-[0.08em] mb-8 leading-[1.04] break-words w-full" style={{ color: isLight ? '#0f172a' : '#ffffff' }}>
                 {config.slogan || ''}
             </h1>
-            <div className="w-16 md:w-20 h-[1px] mb-8" style={{ backgroundColor: GOLD }} />
-            <p className="text-[17px] sm:text-xl max-w-2xl leading-[1.85] mb-11 font-sans font-light opacity-80 tracking-wide">
+            <div className="w-16 md:w-20 h-[1px] mb-8" style={{ backgroundColor: ACCENT }} />
+            <p className="text-[17px] sm:text-xl max-w-2xl leading-[1.85] mb-11 font-sans font-light opacity-80 tracking-wide break-words">
                 {config.description}
             </p>
             {config.ctaText && (
@@ -345,13 +322,13 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage }) => {
                     className="group relative px-11 py-5 uppercase tracking-[0.22em] text-[11px] sm:text-xs font-black transition-all duration-500 font-sans overflow-hidden"
                     style={{
                         backgroundColor: 'transparent',
-                        border: `1px solid ${GOLD_EDGE}`,
-                        color: GOLD,
+                        border: `1px solid ${ACCENT_EDGE}`,
+                        color: ACCENT,
                         clipPath: 'polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%)',
                         boxShadow: '0 4px 16px rgba(0,0,0,0.22)'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = GOLD; e.currentTarget.style.color = '#0a0a0a'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = GOLD; }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = ACCENT; e.currentTarget.style.color = getContrastInk(ACCENT); }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = ACCENT; }}
                 >
                     <span className="relative z-10 tracking-[0.24em]">{config.ctaText}</span>
                 </a>
@@ -362,7 +339,7 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage }) => {
             <div className="w-full h-80 sm:h-[520px] md:h-[620px] rounded-[2.5rem] overflow-hidden relative group cursor-pointer mb-24 md:mb-28 z-10"
                 onClick={() => setZoomImage && setZoomImage(config.coverImage)}
                 style={{
-                    border: `1px solid ${GOLD_EDGE}`,
+                    border: `1px solid ${ACCENT_EDGE}`,
                     boxShadow: '0 20px 60px -25px rgba(0,0,0,0.6)'
                 }}
             >
@@ -370,27 +347,24 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage }) => {
                     style={{
                         backgroundImage: `
                             linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 40%, transparent 65%),
-                            radial-gradient(circle at 80% 20%, ${GOLD_SOFT} 0%, transparent 55%),
-                            radial-gradient(circle at 10% 80%, ${GOLD_GLOW} 0%, transparent 55%)
+                            radial-gradient(circle at 80% 20%, ${ACCENT_SOFT} 0%, transparent 55%),
+                            radial-gradient(circle at 10% 80%, ${ACCENT_GLOW} 0%, transparent 55%)
                         `
                     }}
                 />
-                <div className="absolute inset-0 z-10 pointer-events-none rounded-[2.5rem]" style={{
-                    boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.04)'
-                }} />
-                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-[1400ms] group-hover:scale-105" alt="Luxury Showcase" loading="lazy" decoding="async" />
+                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Luxury Showcase" loading="lazy" decoding="async" />
             </div>
         )}
 
         {config.features?.length > 0 && (
-            <div id="services" className="py-16 relative z-10" style={{ borderTop: `1px solid ${GOLD_SOFT}` }}>
+            <div id="services" className="py-16 relative z-10" style={{ borderTop: `1px solid ${ACCENT_SOFT}` }}>
                 {config.featuresTitle && (
                     <div className="flex flex-col items-center gap-5 mb-14 md:mb-20">
-                        <h3 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-[0.18em] text-center" style={{ fontFamily: 'Cinzel, "Playfair Display", serif' }}>{config.featuresTitle}</h3>
-                        <div className="w-14 h-[1px]" style={{ backgroundColor: GOLD }} />
+                        <h3 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-[0.18em] text-center" style={{ fontFamily: titleFont }}>{config.featuresTitle}</h3>
+                        <div className="w-14 h-[1px]" style={{ backgroundColor: ACCENT }} />
                     </div>
                 )}
-                <div className="font-sans">{renderFeatures(config.features, activeTheme, setZoomImage)}</div>
+                <div className="font-sans">{renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}</div>
             </div>
         )}
     </div>
@@ -400,14 +374,17 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage }) => {
 // ==========================================
 // 5. SAAS & AI TECH TEMPLATE
 // ==========================================
-export const SaasTemplate = ({ config, activeTheme, setZoomImage }) => (
+export const SaasTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const ctaInk = getContrastInk(activeTheme.primary);
+    return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
         <div className="text-center max-w-4xl mx-auto mb-16 md:mb-24 flex flex-col items-center relative z-10">
             {config.businessName && (
-            <div className="inline-flex items-center gap-2.5 px-4.5 py-2 rounded-full text-[11px] font-black uppercase tracking-[0.16em] mb-7 border backdrop-blur-2xl"
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.16em] mb-7 border backdrop-blur-2xl"
                 style={{
-                    backgroundColor: `${activeTheme.primary}0f`,
-                    borderColor: `${activeTheme.primary}33`,
+                    backgroundColor: `${activeTheme.primary}12`,
+                    borderColor: `${activeTheme.primary}38`,
                     color: activeTheme.primary
                 }}
             >
@@ -415,9 +392,11 @@ export const SaasTemplate = ({ config, activeTheme, setZoomImage }) => (
                 {config.businessName}
             </div>
             )}
-            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight leading-[1.02] mb-7 max-w-5xl w-full"
+            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight leading-[1.02] mb-7 max-w-5xl w-full break-words"
                 style={{
-                    background: `linear-gradient(180deg, #fff 0%, #fff 55%, rgba(255,255,255,0.68) 100%)`,
+                    background: isLight
+                        ? `linear-gradient(180deg, #0f172a 0%, #334155 75%, ${activeTheme.primary} 100%)`
+                        : `linear-gradient(180deg, #fff 0%, #fff 55%, rgba(255,255,255,0.68) 100%)`,
                     WebkitBackgroundClip: 'text',
                     backgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
@@ -427,24 +406,24 @@ export const SaasTemplate = ({ config, activeTheme, setZoomImage }) => (
                 {config.slogan || ''}
             </h1>
             <div className="w-14 h-[3px] rounded-full mb-7" style={{ background: `linear-gradient(90deg, transparent, ${activeTheme.primary}, transparent)` }} />
-            <p className="text-[17px] sm:text-xl opacity-75 max-w-2xl leading-relaxed mb-10 px-2">
+            <p className="text-[17px] sm:text-xl opacity-75 max-w-2xl leading-relaxed mb-10 px-2 break-words">
                 {config.description}
             </p>
             {config.ctaText && (
                 <div className="flex flex-wrap items-center justify-center gap-4">
                     <a 
                         href={config.ctaLink || '#'} 
-                        className="group px-9 py-5 sm:px-11 sm:py-5 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border"
+                        className="group px-9 py-4 sm:px-11 sm:py-5 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border"
                         style={{
                             backgroundColor: activeTheme.primary,
-                            color: '#000',
+                            color: ctaInk,
                             borderColor: `${activeTheme.primary}c8`,
                             boxShadow: '0 4px 18px rgba(0,0,0,0.22)'
                         }}
                     >
-                        <Icons.Zap className="w-4.5 h-4.5" />
+                        <Icons.Zap className="w-4 h-4" />
                         <span>{config.ctaText}</span>
-                        <Icons.ArrowRight className="w-4.5 h-4.5 transition-transform duration-300 group-hover:translate-x-1" />
+                        <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </a>
                 </div>
             )}
@@ -453,7 +432,7 @@ export const SaasTemplate = ({ config, activeTheme, setZoomImage }) => (
         {config.coverImage && (
             <div className="w-full max-w-5xl mx-auto h-64 sm:h-96 md:h-[540px] rounded-[28px] sm:rounded-[36px] overflow-hidden relative group cursor-pointer mb-16 sm:mb-24 z-10 border shadow-2xl"
                 onClick={() => setZoomImage && setZoomImage(config.coverImage)}
-                style={{ borderColor: 'rgba(255,255,255,0.12)' }}
+                style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.12)' }}
             >
                 <div className="absolute top-4 left-4 z-20 flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.16em] border backdrop-blur-2xl"
                     style={{
@@ -468,7 +447,7 @@ export const SaasTemplate = ({ config, activeTheme, setZoomImage }) => (
                 <div className="absolute inset-0 z-10 pointer-events-none"
                     style={{ backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.18) 45%, transparent 65%), radial-gradient(circle at 20% 10%, ${activeTheme.primary}1a 0%, transparent 55%)` }}
                 />
-                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" alt="SaaS Dashboard" loading="lazy" decoding="async" />
+                <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="SaaS Dashboard" loading="lazy" decoding="async" />
             </div>
         )}
 
@@ -478,11 +457,12 @@ export const SaasTemplate = ({ config, activeTheme, setZoomImage }) => (
                     <h3 className="text-3xl sm:text-5xl md:text-6xl font-black text-center mb-5 tracking-tight leading-[1.05]">{config.featuresTitle}</h3>
                     <div className="w-14 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
-                {renderFeatures(config.features, activeTheme, setZoomImage)}
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
             </div>
         )}
     </div>
-);
+    );
+};
 
 // ==========================================
 // 6. NEWSPAPER TEMPLATE
@@ -512,7 +492,7 @@ export const NewspaperTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                     {config.businessName}
                 </div>
             )}
-            <h1 className="text-5xl sm:text-7xl md:text-[96px] font-black uppercase leading-none tracking-tighter w-full break-words hyphens-auto mt-4" style={{ fontFamily: '"Times New Roman", "Playfair Display", Georgia, serif' }}>{config.slogan || ''}</h1>
+            <h1 className="text-5xl sm:text-7xl md:text-[96px] font-black uppercase leading-none tracking-tighter w-full break-words hyphens-auto mt-4" style={{ fontFamily: getTemplateFont(config, '"Times New Roman", "Playfair Display", Georgia, serif') }}>{config.slogan || ''}</h1>
             <div className="mt-5 text-sm sm:text-lg font-bold uppercase tracking-[0.18em] py-2.5 w-full border-y" style={{ color: inkSoft, borderColor: lineColor }}>
                 <span className="break-words hyphens-auto">{config.description}</span>
             </div>
@@ -527,18 +507,21 @@ export const NewspaperTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                         <div className="absolute bottom-3 left-3 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] z-10" style={{ backgroundColor: lineColor, color: isLight ? '#fff' : '#0a0a0a' }}>Front Page</div>
                     </div>
                 )}
-                {config.features?.slice(0,1).map((feat, i) => (
+                {config.features?.slice(0,1).map((feat, i) => {
+                    const readMins = Math.max(2, Math.min(9, Math.round((feat.desc?.length || 120) / 45)));
+                    return (
                     <article key={i} className="mb-2">
                         <div className="text-[11px] uppercase tracking-[0.2em] font-black mb-2" style={{ color: activeTheme.primary }}>Exclusive</div>
-                        <h2 className="text-2xl sm:text-4xl md:text-5xl font-black mb-4 leading-[1.08] w-full break-words hyphens-auto tracking-tight" style={{ fontFamily: '"Times New Roman", Georgia, serif' }}>{feat.title}</h2>
+                        <h2 className="text-2xl sm:text-4xl md:text-5xl font-black mb-4 leading-[1.08] w-full break-words hyphens-auto tracking-tight" style={{ fontFamily: getTemplateFont(config, '"Times New Roman", Georgia, serif') }}>{feat.title}</h2>
                         <div className="flex items-center gap-3 mb-5 pb-5 border-b text-[11px] uppercase tracking-[0.18em] font-bold opacity-70" style={{ borderColor: lineSoft }}>
                             <span>By Staff Report</span>
                             <span>·</span>
-                            <span>{Math.floor(2 + Math.random()*8)} min read</span>
+                            <span>{readMins} min read</span>
                         </div>
                         <p className="text-[17px] leading-[1.95] text-justify w-full break-words hyphens-auto" style={{ color: inkSoft, fontFamily: 'Georgia, serif' }}>{feat.desc}</p>
                     </article>
-                ))}
+                    );
+                })}
             </div>
             <div className="flex-1 flex flex-col gap-6 md:gap-7">
                 {config.features?.slice(1).map((feat, i) => (
@@ -581,7 +564,7 @@ export const RestaurantTemplate = ({ config, activeTheme, setZoomImage, resolved
                     {false && <span className="text-[11px] sm:text-xs tracking-[0.42em] uppercase font-black" style={{ color: warmGold }}>{config.businessName}</span>}
                     <span className="w-12 md:w-20 h-[1px]" style={{ background: `linear-gradient(to left, transparent, ${warmGold})` }} />
                 </div>
-                <h1 className="text-4xl sm:text-6xl md:text-8xl font-light tracking-widest uppercase mb-6 text-white w-full break-words hyphens-auto leading-[1.06]" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>{config.slogan || ''}</h1>
+                <h1 className="text-4xl sm:text-6xl md:text-8xl font-light tracking-widest uppercase mb-6 text-white w-full break-words hyphens-auto leading-[1.06]" style={{ fontFamily: getTemplateFont(config, '"Playfair Display", Georgia, serif') }}>{config.slogan || ''}</h1>
                 <div className="w-20 h-1 mb-7" style={{ backgroundColor: warmGold }} />
                 <p className="text-base sm:text-xl md:text-[22px] text-white/85 max-w-2xl font-light italic w-full break-words hyphens-auto leading-relaxed" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>{config.description}</p>
                 {config.ctaText && (
@@ -605,7 +588,7 @@ export const RestaurantTemplate = ({ config, activeTheme, setZoomImage, resolved
                 <div className="absolute top-20 left-1/4 w-[20rem] h-[20rem] rounded-full opacity-[0.07] blur-[130px] pointer-events-none" style={{ backgroundColor: warmGold }} />
                 <div className="flex flex-col items-center gap-4 mb-14 md:mb-20 relative z-10">
                     <div className="text-[11px] uppercase tracking-[0.3em] font-black opacity-80" style={{ color: warmGold }}>Our Selection</div>
-                    <h3 className="text-3xl sm:text-5xl md:text-6xl tracking-widest uppercase w-full break-words hyphens-auto leading-[1.05]" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>{config.featuresTitle}</h3>
+                    <h3 className="text-3xl sm:text-5xl md:text-6xl tracking-widest uppercase w-full break-words hyphens-auto leading-[1.05]" style={{ fontFamily: getTemplateFont(config, '"Playfair Display", Georgia, serif') }}>{config.featuresTitle}</h3>
                     <div className="w-16 h-1" style={{ backgroundColor: warmGold }} />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 md:gap-y-10 relative z-10">
@@ -662,7 +645,7 @@ export const TechnologyTemplate = ({ config, activeTheme, setZoomImage, resolved
                 }}
             >
                 <span className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse" style={{ backgroundColor: activeTheme.primary }} />
-                {null || 'system://init'}
+                {config.businessName || 'system://init'}
             </div>
             <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tighter mb-7 uppercase leading-[1.02] w-full break-words hyphens-auto max-w-5xl"
                 style={{
@@ -689,13 +672,13 @@ export const TechnologyTemplate = ({ config, activeTheme, setZoomImage, resolved
                     className="group mt-10 px-10 py-5 font-black uppercase tracking-[0.18em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-3 border backdrop-blur-xl"
                     style={{
                         backgroundColor: activeTheme.primary,
-                        color: '#000',
+                        color: getContrastInk(activeTheme.primary),
                         borderColor: `${activeTheme.primary}cc`,
                         boxShadow: `0 24px 65px -20px ${activeTheme.primary}a8`,
                         clipPath: 'polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)'
                     }}
                 >
-                    <Icons.Terminal className="w-4.5 h-4.5 shrink-0" />
+                    <Icons.Terminal className="w-4 h-4 shrink-0" />
                     <span className="tracking-[0.18em]">[ {config.ctaText} ]</span>
                 </a>
             )}
@@ -802,7 +785,15 @@ export const FootballTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
                     <div>
                         <div className="text-[11px] font-black uppercase tracking-[0.2em] mb-2 opacity-90" style={{ color: '#fff' }}>Match Day</div>
                         <h1 className="text-4xl sm:text-6xl md:text-8xl font-black uppercase italic tracking-tighter text-white leading-[1.02] mb-2 w-full break-words hyphens-auto" style={{ textShadow: '0 4px 30px rgba(0,0,0,0.6)' }}>{config.slogan || ''}</h1>
-                        <p className="text-base sm:text-xl md:text-2xl font-bold text-white/92 uppercase tracking-wide w-full break-words hyphens-auto mt-3">{config.description}</p>
+                        <p className="text-base sm:text-xl md:text-2xl font-bold text-white/90 uppercase tracking-wide w-full break-words hyphens-auto mt-3">{config.description}</p>
+                        {config.ctaText && (
+                            <a href={config.ctaLink || '#services'}
+                                className="inline-flex items-center gap-2.5 mt-6 px-7 py-3.5 rounded-xl font-black uppercase tracking-[0.16em] text-xs sm:text-sm shadow-xl transition-transform hover:-translate-y-0.5"
+                                style={{ backgroundColor: activeTheme.primary, color: getContrastInk(activeTheme.primary) }}>
+                                <span>{config.ctaText}</span>
+                                <Icons.ArrowRight className="w-4 h-4" />
+                            </a>
+                        )}
                     </div>
                 </div>
             </div>
@@ -830,9 +821,9 @@ export const FootballTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
                             {feat.image && (
                                 <div className="relative overflow-hidden">
                                     <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded text-[10px] font-black uppercase tracking-[0.18em]"
-                                        style={{ backgroundColor: activeTheme.primary, color: '#000' }}
+                                        style={{ backgroundColor: activeTheme.primary, color: getContrastInk(activeTheme.primary) }}
                                     >#{String(i+1).padStart(2,'0')}</div>
-                                    <img src={feat.image} className="w-full h-52 sm:h-56 object-cover transition-transform duration-[900ms] group-hover:scale-108" alt="Player/News" loading="lazy" decoding="async" />
+                                    <img src={feat.image} className="w-full h-52 sm:h-56 object-cover transition-transform duration-[900ms] group-hover:scale-105" alt="Player/News" loading="lazy" decoding="async" />
                                 </div>
                             )}
                             <div className="p-5 md:p-6 relative z-10">
@@ -854,13 +845,15 @@ export const FootballTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
 // ==========================================
 export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = resolvedPalette === 'light';
+    const [selectedOdds, setSelectedOdds] = useState({});
     const cardBg = activeTheme.card;
     const headerBg = isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.04)';
     const borderColor = isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)';
     const divideColor = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)';
     const btnBg = isLight ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.07)';
+    const ctaInk = getContrastInk(activeTheme.primary);
     return (
-    <div className="w-full max-w-6xl mx-auto px-4 pt-24 pb-10 md:pt-32 md:pb-16 relative overflow-hidden" style={{ fontFamily: '"Inter", Roboto, system-ui, sans-serif' }}>
+    <div className="w-full max-w-6xl mx-auto px-4 pt-24 pb-10 md:pt-32 md:pb-16 relative overflow-hidden" style={{ fontFamily: getTemplateFont(config, '"Inter", Roboto, system-ui, sans-serif') }}>
         <div className="absolute top-10 left-1/4 w-[22rem] h-[22rem] rounded-full opacity-[0.13] blur-[130px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
 
         {/* Hero Promo Card */}
@@ -868,7 +861,7 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
             {/* Striped header accent */}
             <div className="h-1.5 w-full" style={{ background: `linear-gradient(90deg, ${activeTheme.primary} 0%, ${activeTheme.primary}cc 50%, ${activeTheme.primary} 100%)` }} />
             <div className="p-5 sm:p-7 border-b flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5" style={{ borderColor, backgroundColor: headerBg }}>
-                <div className="flex-1 flex flex-col gap-2">
+                <div className="flex-1 flex flex-col gap-2 min-w-0">
                     <h1 className="text-xl sm:text-3xl font-black uppercase flex items-center gap-3 w-full break-words hyphens-auto leading-tight tracking-tight">
                         <span className="relative flex items-center justify-center shrink-0">
                             <span className="absolute w-5 h-5 rounded-full animate-ping opacity-40" style={{ backgroundColor: activeTheme.primary }} />
@@ -876,17 +869,12 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                         </span>
                         <span>{config.slogan || ''}</span>
                     </h1>
-                    {false && (
-                        <span className="text-[11px] font-black uppercase tracking-[0.2em] opacity-65 flex items-center gap-2">
-                        <Icons.Coins className="w-3.5 h-3.5" style={{ color: activeTheme.primary }} /> {config.businessName}
-                        </span>
-                    )}
                 </div>
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'} className="w-full sm:w-auto px-8 py-3.5 text-center rounded-[14px] font-black uppercase text-[12px] tracking-[0.14em] shrink-0 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2.5 shadow-xl border"
                         style={{
                             backgroundColor: activeTheme.primary,
-                            color: '#000',
+                            color: ctaInk,
                             borderColor: `${activeTheme.primary}c0`,
                             boxShadow: `0 18px 45px -15px ${activeTheme.primary}90`
                         }}
@@ -916,7 +904,7 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                         style={{ borderColor, boxShadow: '0 16px 50px -20px rgba(0,0,0,0.6)' }}
                         onClick={() => setZoomImage && setZoomImage(config.coverImage)}
                     >
-                        <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-[1000ms] group-hover:scale-108" alt="Promo" loading="lazy" decoding="async" />
+                        <img src={config.coverImage} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Promo" loading="lazy" decoding="async" />
                     </div>
                 )}
             </div>
@@ -925,21 +913,19 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
         {/* Match Odds Grid */}
         {config.features?.length > 0 && (
             <div className="rounded-[28px] border overflow-hidden relative z-10 shadow-2xl backdrop-blur-xl" style={{ backgroundColor: cardBg, borderColor }}>
-                <div className="p-5 sm:p-7 border-b flex items-center justify-between" style={{ borderColor, backgroundColor: headerBg }}>
-                    <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.18em]"
+                <div className="p-5 sm:p-7 border-b flex flex-wrap items-center justify-between gap-3" style={{ borderColor, backgroundColor: headerBg }}>
+                    <div className="flex flex-wrap items-center gap-3 min-w-0">
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.18em] shrink-0"
                             style={{ backgroundColor: `${activeTheme.primary}1a`, color: activeTheme.primary }}>
                         <Icons.Swords className="w-3 h-3" /> Today's Matches
                     </span>
-                    <h3 className="font-black uppercase w-full break-words hyphens-auto tracking-wide text-lg sm:text-xl leading-tight">{config.featuresTitle}</h3>
+                    <h3 className="font-black uppercase break-words hyphens-auto tracking-wide text-lg sm:text-xl leading-tight">{config.featuresTitle}</h3>
                     </div>
                 </div>
                 <div>
                     {config.features.map((feat, i) => (
-                        <div key={i} className="p-4 sm:p-6 flex flex-col md:flex-row items-center md:items-center justify-between gap-5 border-t transition-colors hover:bg-white/[0.02]"
+                        <div key={i} className="p-4 sm:p-6 flex flex-col md:flex-row items-center md:items-center justify-between gap-5 border-t transition-colors"
                              style={{ borderColor: divideColor }}
-                             onMouseEnter={(e)=>{e.currentTarget.style.backgroundColor=isLight?'rgba(0,0,0,0.02)':'rgba(255,255,255,0.025)'}}
-                             onMouseLeave={(e)=>{e.currentTarget.style.backgroundColor='transparent'}}
                         >
                             <div className="flex-1 w-full flex flex-col gap-2">
                                 <div className="flex items-center gap-2 flex-wrap">
@@ -957,23 +943,18 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                                     {k: '1', label: 'Home' },
                                     {k: 'X', label: 'Draw' },
                                     {k: '2', label: 'Away' },
-                                ].map((o) => (
-                                    <button key={o.k}
-                                        className="group flex-1 md:w-20 py-3.5 rounded-[12px] font-black transition-all duration-200 border text-center relative overflow-hidden hover:-translate-y-0.5 hover:shadow-xl"
+                                ].map((o) => {
+                                    const isSelected = selectedOdds[i] === o.k;
+                                    return (
+                                    <button
+                                        key={o.k}
+                                        type="button"
+                                        onClick={() => setSelectedOdds(prev => ({ ...prev, [i]: prev[i] === o.k ? null : o.k }))}
+                                        className="group flex-1 md:w-20 py-3.5 rounded-[12px] font-black transition-all duration-200 border text-center relative overflow-hidden hover:-translate-y-0.5 cursor-pointer touch-manipulation"
                                         style={{
-                                            backgroundColor: btnBg,
-                                            borderColor: 'transparent',
-                                            border: `1px solid transparent`
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            e.currentTarget.style.backgroundColor = activeTheme.primary;
-                                            e.currentTarget.style.color = '#000';
-                                            e.currentTarget.style.borderColor = `${activeTheme.primary}90`;
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            e.currentTarget.style.backgroundColor = btnBg;
-                                            e.currentTarget.style.color = '';
-                                            e.currentTarget.style.borderColor = 'transparent';
+                                            backgroundColor: isSelected ? activeTheme.primary : btnBg,
+                                            color: isSelected ? ctaInk : undefined,
+                                            borderColor: isSelected ? activeTheme.primary : 'transparent'
                                         }}
                                     >
                                         <div className="flex flex-col items-center leading-tight">
@@ -981,7 +962,8 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                                             <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] opacity-70 mt-0.5">{o.label}</span>
                                         </div>
                                     </button>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </div>
                     ))}
@@ -1020,16 +1002,16 @@ export const CorporateTemplate = ({ config, activeTheme, setZoomImage, resolvedP
             <p className="relative z-10 text-[17px] sm:text-xl opacity-85 max-w-2xl mb-11 text-white/90 leading-relaxed">{config.description}</p>
             {config.ctaText && (
                 <a href={config.ctaLink || '#'}
-                    className="relative z-10 group px-9 py-4.5 rounded-[16px] text-sm font-black uppercase tracking-[0.14em] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border shadow-2xl"
+                    className="relative z-10 group px-9 py-4 rounded-[16px] text-sm font-black uppercase tracking-[0.14em] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border shadow-2xl"
                     style={{
                         backgroundColor: activeTheme.primary,
-                        color: isLight ? '#fff' : '#000',
+                        color: getContrastInk(activeTheme.primary),
                         borderColor: `${activeTheme.primary}cc`,
                         boxShadow: `0 22px 55px -18px ${activeTheme.primary}90`
                     }}
                 >
                     <span>{config.ctaText}</span>
-                    <Icons.ArrowRight className="w-4.5 h-4.5 transition-transform duration-300 group-hover:translate-x-1" />
+                    <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </a>
             )}
         </div>
@@ -1100,7 +1082,7 @@ export const CreativeTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
                         }}
                     >
                         <Icons.Sparkles className="w-3.5 h-3.5 shrink-0" />
-                        {null || 'Creative Studio'}
+                        {config.businessName || 'Creative Studio'}
                     </div>
                     <h1 className="text-4xl sm:text-6xl md:text-8xl font-black mb-7 md:mb-9 leading-[0.96] tracking-tighter" style={{ color: textColor }}>{config.slogan || ''}</h1>
                     <div className="w-14 h-1 rounded-full mb-7" style={{ backgroundColor: activeTheme.primary }} />
@@ -1148,10 +1130,14 @@ export const CreativeTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
                                 </div>
                                 <h4 className="text-2xl sm:text-4xl md:text-5xl font-black mb-4 leading-[1.06] tracking-tight" style={{ color: activeTheme.primary }}>{feat.title}</h4>
                                 <p className="text-base sm:text-lg opacity-75 max-w-xl leading-relaxed mb-6">{feat.desc}</p>
-                                <a className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] group/btn border-b pb-1 transition-colors"
+                                <a
+                                    href={feat.link ? (feat.link.startsWith('http') ? feat.link : `https://${feat.link}`) : '#contact'}
+                                    target={feat.link ? '_blank' : '_self'}
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] group/btn border-b pb-1 transition-colors"
                                     style={{ borderColor: activeTheme.primary, color: activeTheme.primary }}
                                 >
-                                    View Case
+                                    {feat.linkText || 'View Case'}
                                     <Icons.ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                                 </a>
                             </div>
@@ -1207,7 +1193,7 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                         className="group inline-block px-10 sm:px-14 py-5 sm:py-6 font-black text-base sm:text-2xl tracking-widest skew-x-[-10deg] transition-all duration-300 hover:scale-105 rounded-none border relative overflow-hidden"
                         style={{
                             backgroundColor: activeTheme.primary,
-                            color: '#000',
+                            color: getContrastInk(activeTheme.primary),
                             borderColor: `${activeTheme.primary}cc`,
                             boxShadow: `0 25px 70px -20px ${activeTheme.primary}b0`
                         }}
@@ -1239,7 +1225,7 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                             {feat.image && <img src={feat.image} className="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-25 transition-opacity duration-600" alt={feat.title} loading="lazy" decoding="async" />}
                             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent z-0"></div>
                             <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 px-3 py-1.5 rounded text-[10px] font-black uppercase tracking-[0.2em]"
-                                style={{ backgroundColor: activeTheme.primary, color: '#000' }}>
+                                style={{ backgroundColor: activeTheme.primary, color: getContrastInk(activeTheme.primary) }}>
                                 <span>{String(i+1).padStart(2,'0')}</span>
                             </div>
                             <div className="absolute inset-0 p-6 sm:p-8 flex flex-col justify-end z-10 transform group-hover:translate-y-0 translate-y-10 transition-transform duration-600">
@@ -1263,7 +1249,7 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
     const isLight = resolvedPalette === 'light';
     const textColor = isLight ? '#0a0a0a' : '#ffffff';
     return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-16 md:py-32 relative overflow-hidden" style={{ color: textColor }}>
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-28 pb-16 md:pt-36 md:pb-28 relative overflow-hidden" style={{ color: textColor }}>
         {/* Background orbs */}
         <div className="absolute -top-10 -left-10 w-[26rem] h-[26rem] rounded-full opacity-[0.14] blur-[130px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
         <div className="absolute bottom-0 right-0 w-[24rem] h-[24rem] rounded-full opacity-[0.1] blur-[120px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
@@ -1281,7 +1267,7 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
             </div>
             <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight mb-7 md:mb-9 max-w-4xl leading-[1.03]" style={{ color: textColor }}>{config.slogan || ''}</h1>
             <div className="w-16 h-1 rounded-full mb-7 md:mb-9" style={{ backgroundColor: activeTheme.primary }} />
-            <p className="text-lg sm:text-2xl font-light opacity-72 max-w-2xl mb-9 md:mb-11 leading-relaxed">{config.description}</p>
+            <p className="text-lg sm:text-2xl font-light opacity-75 max-w-2xl mb-9 md:mb-11 leading-relaxed">{config.description}</p>
             <div className="flex flex-wrap items-center gap-4 sm:gap-5">
                 {config.coverImage && (
                     <div className="relative">
@@ -1300,7 +1286,7 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                         className="group px-8 py-4 sm:px-10 sm:py-4.5 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border backdrop-blur-xl shadow-xl"
                         style={{
                             backgroundColor: activeTheme.primary,
-                            color: isLight ? '#fff' : '#000',
+                            color: getContrastInk(activeTheme.primary),
                             borderColor: `${activeTheme.primary}c0`,
                             boxShadow: `0 18px 45px -15px ${activeTheme.primary}a0`
                         }}
@@ -1348,7 +1334,7 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                                             textUnderlineOffset: '6px'
                                         }}
                                     >{feat.title}</h4>
-                                    <p className="opacity-72 text-sm sm:text-base leading-relaxed max-w-xl">{feat.desc}</p>
+                                    <p className="opacity-75 text-sm sm:text-base leading-relaxed max-w-xl">{feat.desc}</p>
                                 </div>
                                 <span className="shrink-0 mt-1 w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:shadow-xl backdrop-blur-xl"
                                     style={{
@@ -1406,22 +1392,22 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
                         {config.businessName}
                     </div>
                 )}
-                <h1 className="text-4xl sm:text-6xl md:text-8xl font-black mb-7 leading-[1.04] tracking-tight drop-shadow-lg text-white" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>{config.slogan || ''}</h1>
+                <h1 className="text-4xl sm:text-6xl md:text-8xl font-black mb-7 leading-[1.04] tracking-tight drop-shadow-lg text-white" style={{ fontFamily: getTemplateFont(config, '"Playfair Display", Georgia, serif') }}>{config.slogan || ''}</h1>
                 <div className="w-16 h-1 rounded-full mb-7" style={{ backgroundColor: activeTheme.primary }} />
                 <p className="text-base sm:text-xl md:text-2xl text-white/92 mb-10 md:mb-12 font-light leading-relaxed max-w-3xl drop-shadow">{config.description}</p>
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'}
-                        className="group inline-block px-9 sm:px-11 py-4.5 sm:py-5 font-black uppercase tracking-[0.16em] text-[12px] sm:text-sm hover:translate-y-0 transition-all duration-300 hover:-translate-y-0.5 shadow-2xl rounded-[18px] flex items-center gap-3 border backdrop-blur-xl"
+                        className="group inline-flex px-9 sm:px-11 py-4 sm:py-5 font-black uppercase tracking-[0.16em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 shadow-2xl rounded-[18px] items-center gap-3 border backdrop-blur-xl"
                         style={{
                             backgroundColor: activeTheme.primary,
-                            color: '#000',
+                            color: getContrastInk(activeTheme.primary),
                             borderColor: `${activeTheme.primary}cc`,
                             boxShadow: `0 22px 65px -20px ${activeTheme.primary}b0`
                         }}
                     >
-                        <Icons.MapPin className="w-4.5 h-4.5 shrink-0" />
+                        <Icons.MapPin className="w-4 h-4 shrink-0" />
                         <span>{config.ctaText}</span>
-                        <Icons.ArrowRight className="w-4.5 h-4.5 transition-transform duration-300 group-hover:translate-x-1" />
+                        <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </a>
                 )}
             </div>
@@ -1431,7 +1417,7 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
                 <div className="absolute top-20 right-1/4 w-[22rem] h-[22rem] rounded-full opacity-[0.1] blur-[130px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
                 <div className="text-center mb-14 md:mb-20 relative z-10">
                     <div className="text-[11px] font-black uppercase tracking-[0.24em] mb-4 opacity-70">Featured Listings</div>
-                    <h3 className="text-2xl sm:text-4xl md:text-6xl font-black mb-5 tracking-tight leading-[1.04]" style={{ color: isLight ? '#0f172a' : undefined, fontFamily: '"Playfair Display", Georgia, serif' }}>{config.featuresTitle}</h3>
+                    <h3 className="text-2xl sm:text-4xl md:text-6xl font-black mb-5 tracking-tight leading-[1.04]" style={{ color: isLight ? '#0f172a' : undefined, fontFamily: getTemplateFont(config, '"Playfair Display", Georgia, serif') }}>{config.featuresTitle}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: isLight ? '#0f172a' : activeTheme.primary }}></div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 relative z-10">
@@ -1446,7 +1432,7 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
                             {feat.image && (
                                 <div className="relative h-56 sm:h-64 md:h-72 overflow-hidden cursor-pointer" onClick={() => setZoomImage && setZoomImage(feat.image)}>
                                     <div className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.18em] rounded-full shadow-xl"
-                                        style={{ backgroundColor: activeTheme.primary, color: '#000' }}
+                                        style={{ backgroundColor: activeTheme.primary, color: getContrastInk(activeTheme.primary) }}
                                     >
                                         <Icons.Star className="w-3 h-3" />
                                         Featured
@@ -1465,10 +1451,14 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
                                 <div className="w-10 h-[2px] rounded-full mb-4" style={{ backgroundColor: activeTheme.primary }} />
                                 <h4 className="text-xl md:text-2xl font-black mb-3 tracking-tight leading-tight" style={{ color: isLight ? '#0f172a' : undefined }}>{feat.title}</h4>
                                 <p className="text-sm md:text-[15px] leading-relaxed mb-5 line-clamp-3" style={{ color: isLight ? '#475569' : undefined, opacity: isLight ? 1 : 0.75 }}>{feat.desc}</p>
-                                <a className="group/cta inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.16em] transition-colors"
+                                <a
+                                    href={feat.link ? (feat.link.startsWith('http') ? feat.link : `https://${feat.link}`) : '#contact'}
+                                    target={feat.link ? '_blank' : '_self'}
+                                    rel="noopener noreferrer"
+                                    className="group/cta inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.16em] transition-colors"
                                     style={{ color: activeTheme.primary }}
                                 >
-                                    View Details
+                                    {feat.linkText || 'View Details'}
                                     <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/cta:translate-x-1" />
                                 </a>
                             </div>
@@ -1528,13 +1518,13 @@ export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                     }}
                 >{config.slogan || ''}</h1>
                 <div className="w-16 h-[3px] rounded-full mb-7" style={{ background: `linear-gradient(90deg, transparent, ${activeTheme.primary}, transparent)` }} />
-                <p className="text-base sm:text-xl md:text-2xl max-w-2xl mb-10 md:mb-12 opacity-78 leading-relaxed">{config.description}</p>
+                <p className="text-base sm:text-xl md:text-2xl max-w-2xl mb-10 md:mb-12 opacity-80 leading-relaxed">{config.description}</p>
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'}
-                        className="group relative px-11 sm:px-14 py-5 sm:py-5.5 font-black uppercase tracking-[0.18em] overflow-hidden rounded-[16px] transition-all duration-300 hover:-translate-y-0.5 shadow-2xl flex items-center gap-3 border backdrop-blur-xl"
+                        className="group relative px-11 sm:px-14 py-5 font-black uppercase tracking-[0.18em] overflow-hidden rounded-[16px] transition-all duration-300 hover:-translate-y-0.5 shadow-2xl flex items-center gap-3 border backdrop-blur-xl"
                         style={{
                             backgroundColor: activeTheme.primary,
-                            color: '#000',
+                            color: getContrastInk(activeTheme.primary),
                             borderColor: `${activeTheme.primary}d0`,
                             boxShadow: `0 28px 70px -20px ${activeTheme.primary}b0`,
                             clipPath: 'polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)'
@@ -1574,7 +1564,7 @@ export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                             )}
                             <div className="w-10 h-[2px] rounded-full mb-4 relative z-10" style={{ backgroundColor: activeTheme.primary }} />
                             <h4 className="text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-[0.06em] mb-3 relative z-10 leading-tight" style={{ color: activeTheme.primary }}>{feat.title}</h4>
-                            <p className="leading-relaxed text-sm md:text-base opacity-72 relative z-10">{feat.desc}</p>
+                            <p className="leading-relaxed text-sm md:text-base opacity-75 relative z-10">{feat.desc}</p>
                         </div>
                     ))}
                 </div>
@@ -1626,7 +1616,7 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
 
                 <h1 className="text-5xl sm:text-7xl md:text-[128px] font-black uppercase leading-[0.9] tracking-tighter mb-7 break-words hyphens-auto max-w-6xl"
                     style={{
-                        fontFamily: "'Syne', 'Impact', 'Oswald', sans-serif",
+                        fontFamily: getTemplateFont(config, "'Syne', 'Impact', 'Oswald', sans-serif"),
                         textShadow: `6px 6px 0 rgba(0,0,0,0.7), 0 0 50px ${activeTheme.primary}66`,
                         color: textColor
                     }}>
@@ -1634,7 +1624,7 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
                 </h1>
                 <div className="w-20 h-[3px] rounded-full mb-8" style={{ background: `linear-gradient(90deg, transparent, ${activeTheme.primary}, transparent)` }} />
 
-                <p className="text-base sm:text-lg md:text-2xl max-w-3xl mb-11 leading-relaxed tracking-wide opacity-78">
+                <p className="text-base sm:text-lg md:text-2xl max-w-3xl mb-11 leading-relaxed tracking-wide opacity-80">
                     {config.description}
                 </p>
 
@@ -1645,13 +1635,13 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
                            style={{
                                borderColor: activeTheme.primary,
                                backgroundColor: activeTheme.primary,
-                               color: '#000',
+                               color: getContrastInk(activeTheme.primary),
                                clipPath: 'polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%)',
                                boxShadow: `0 28px 70px -22px ${activeTheme.primary}a0`
                            }}
                         >
                             <span className="relative z-10 flex items-center gap-2.5 tracking-[0.24em]">
-                                <Icons.Key className="w-4.5 h-4.5 shrink-0" />
+                                <Icons.Key className="w-4 h-4 shrink-0" />
                                 {config.ctaText}
                             </span>
                             <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
@@ -1667,7 +1657,7 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
                     <div className="h-[2px] w-16 sm:w-28 rounded-full" style={{ backgroundColor: activeTheme.primary }} />
                     <div className="flex flex-col gap-1.5 flex-1">
                         <span className="text-[11px] font-black uppercase tracking-[0.36em] opacity-60">Operations</span>
-                        <h3 className="text-lg sm:text-3xl md:text-4xl font-black tracking-tight leading-none" style={{ fontFamily: "'Syne', 'Impact', sans-serif" }}>
+                        <h3 className="text-lg sm:text-3xl md:text-4xl font-black tracking-tight leading-none" style={{ fontFamily: getTemplateFont(config, "'Syne', 'Impact', sans-serif") }}>
                             {config.featuresTitle}
                         </h3>
                     </div>
@@ -1689,7 +1679,7 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
                              }}
                         >
                             <div className="absolute top-4 right-5 text-6xl md:text-7xl font-black select-none opacity-[0.06]"
-                                 style={{ fontFamily: "'Syne', sans-serif" }}>
+                                 style={{ fontFamily: getTemplateFont(config, "'Syne', sans-serif") }}>
                                 {String(i + 1).padStart(2, '0')}
                             </div>
                             <div className="absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-[0.15] blur-3xl pointer-events-none group-hover:opacity-[0.3] transition-opacity duration-500" style={{ backgroundColor: activeTheme.primary }} />
@@ -1709,10 +1699,10 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
                             )}
                             <div className="mb-4 w-11 h-[2.5px] rounded-full relative z-10" style={{ backgroundColor: activeTheme.primary }} />
                             <h4 className="text-xl sm:text-2xl md:text-3xl font-black uppercase tracking-[0.08em] mb-3 relative z-10 leading-tight"
-                                style={{ fontFamily: "'Syne', 'Impact', sans-serif" }}>
+                                style={{ fontFamily: getTemplateFont(config, "'Syne', 'Impact', sans-serif") }}>
                                 {feat.title}
                             </h4>
-                            <p className="leading-relaxed text-sm sm:text-[15px] opacity-74 relative z-10">
+                            <p className="leading-relaxed text-sm sm:text-[15px] opacity-75 relative z-10">
                                 {feat.desc}
                             </p>
                         </div>
@@ -1724,6 +1714,478 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
         <div className="w-full h-1" style={{ background: `linear-gradient(to right, transparent, ${activeTheme.primary}88, transparent)` }} />
     </div>
     );
+};
+
+// ==========================================
+// 18. GOTHAM NOIR TEMPLATE (Dark Cathedral & Searchlight)
+// ==========================================
+export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const textColor = isLight ? '#0a0a0a' : '#f8fafc';
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const displayFont = getTemplateFont(config, "'Bebas Neue', 'Cinzel', Impact, sans-serif");
+    return (
+    <div className="w-full relative overflow-hidden" style={{ backgroundColor: activeTheme.bg, color: textColor }}>
+        {/* Architectural Vertical Pillars & Searchlight Beam */}
+        <div className="relative min-h-[78vh] md:min-h-[92vh] flex items-center justify-center pt-28 pb-20 px-4 sm:px-8 overflow-hidden">
+            {config.coverImage && (
+                <>
+                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-25 grayscale contrast-125" alt="" loading="lazy" decoding="async" />
+                    <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${activeTheme.bg}dd 0%, ${activeTheme.bg}88 45%, ${activeTheme.bg} 100%)` }} />
+                </>
+            )}
+            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[560px] rounded-full opacity-20 blur-[140px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
+            <div className="absolute inset-0 pointer-events-none opacity-40" style={{
+                backgroundImage: `repeating-linear-gradient(90deg, transparent 0px, transparent 118px, ${activeTheme.primary}12 118px, ${activeTheme.primary}12 120px)`
+            }} />
+
+            <div className="relative z-10 max-w-5xl w-full flex flex-col items-center text-center">
+                <div className="inline-flex items-center gap-3 px-4 py-1.5 border mb-8 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.34em]"
+                    style={{ borderColor: `${activeTheme.primary}60`, backgroundColor: `${activeTheme.primary}12`, color: activeTheme.primary }}>
+                    <Icons.Moon className="w-3.5 h-3.5" />
+                    <span>{config.businessName || 'GOTHAM ARCHIVE'}</span>
+                </div>
+
+                <h1 className="text-5xl sm:text-7xl md:text-[116px] font-black uppercase leading-[0.92] tracking-[0.04em] mb-7 break-words w-full"
+                    style={{ fontFamily: displayFont, textShadow: `0 12px 45px rgba(0,0,0,0.85)` }}>
+                    {config.slogan || ''}
+                </h1>
+
+                <div className="flex items-center justify-center gap-3 mb-7 w-full max-w-xs">
+                    <span className="flex-1 h-[1px]" style={{ background: `linear-gradient(90deg, transparent, ${activeTheme.primary})` }} />
+                    <span className="w-2 h-2 rotate-45" style={{ backgroundColor: activeTheme.primary }} />
+                    <span className="flex-1 h-[1px]" style={{ background: `linear-gradient(90deg, ${activeTheme.primary}, transparent)` }} />
+                </div>
+
+                <p className="text-base sm:text-xl max-w-2xl leading-relaxed opacity-80 mb-10 break-words">
+                    {config.description}
+                </p>
+
+                {config.ctaText && (
+                    <a href={config.ctaLink || '#'}
+                        className="group px-10 py-4.5 font-black uppercase tracking-[0.22em] text-xs sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-3 border shadow-2xl"
+                        style={{
+                            backgroundColor: activeTheme.primary,
+                            color: ctaInk,
+                            borderColor: activeTheme.primary,
+                            boxShadow: `0 20px 55px -18px ${activeTheme.primary}90`
+                        }}
+                    >
+                        <span>{config.ctaText}</span>
+                        <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    </a>
+                )}
+            </div>
+        </div>
+
+        {config.features?.length > 0 && (
+            <div id="services" className="max-w-7xl mx-auto px-4 sm:px-8 py-16 md:py-24 border-t" style={{ borderColor: `${activeTheme.primary}22` }}>
+                <div className="flex items-end justify-between gap-4 mb-12 pb-4 border-b" style={{ borderColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)' }}>
+                    <div>
+                        <div className="text-[10px] font-black uppercase tracking-[0.34em] mb-2" style={{ color: activeTheme.primary }}>NOIR DOSSIER</div>
+                        <h3 className="text-3xl sm:text-5xl font-black uppercase tracking-wide" style={{ fontFamily: displayFont }}>{config.featuresTitle || 'Key Chapters'}</h3>
+                    </div>
+                    <span className="text-xs font-mono opacity-50">{String(config.features.length).padStart(2, '0')} FILES</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {config.features.map((feat, i) => (
+                        <div key={i} className="group border p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 relative overflow-hidden"
+                            style={{ backgroundColor: activeTheme.card, borderColor: `${activeTheme.primary}30` }}>
+                            <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ backgroundColor: activeTheme.primary }} />
+                            <div>
+                                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.24em] mb-4 opacity-60">
+                                    <span>FILE #{String(i + 1).padStart(2, '0')}</span>
+                                    {feat.badge && <span style={{ color: activeTheme.primary }}>{feat.badge}</span>}
+                                </div>
+                                {feat.image && (
+                                    <div className="mb-5 overflow-hidden border cursor-pointer aspect-[16/10]" style={{ borderColor: `${activeTheme.primary}22` }}
+                                        onClick={() => setZoomImage && setZoomImage(feat.image)}>
+                                        <img src={feat.image} alt={feat.title} className="w-full h-full object-cover grayscale-[35%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" loading="lazy" />
+                                    </div>
+                                )}
+                                <h4 className="text-2xl font-black uppercase tracking-wider mb-2.5" style={{ fontFamily: displayFont, color: activeTheme.primary }}>{feat.title}</h4>
+                                <p className="text-sm opacity-75 leading-relaxed">{feat.desc}</p>
+                            </div>
+                            {feat.link && (
+                                <a href={feat.link.startsWith('http') ? feat.link : `https://${feat.link}`} target="_blank" rel="noopener noreferrer"
+                                    className="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em]" style={{ color: activeTheme.primary }}>
+                                    <span>{feat.linkText || 'Inspect'}</span>
+                                    <Icons.ArrowUpRight className="w-3.5 h-3.5" />
+                                </a>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 19. STREETWEAR / DRIP LOOKBOOK TEMPLATE
+// ==========================================
+export const StreetwearTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const displayFont = getTemplateFont(config, "'Anton', 'Bebas Neue', Impact, sans-serif");
+    return (
+    <div className="w-full relative overflow-hidden pt-20">
+        {/* Drop Ticker Strip */}
+        <div className="w-full py-2.5 px-4 border-y flex items-center justify-center gap-6 overflow-hidden text-[11px] font-black uppercase tracking-[0.28em]"
+            style={{ backgroundColor: activeTheme.primary, color: ctaInk, borderColor: activeTheme.primary }}>
+            <span>NEW SEASON DROP</span>
+            <span>✦</span>
+            <span>{config.businessName || 'LIMITED EDITION'}</span>
+            <span className="hidden sm:inline">✦</span>
+            <span className="hidden sm:inline">WORLDWIDE SHIPPING</span>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 flex flex-col items-start text-left">
+                <span className="text-[11px] font-black uppercase tracking-[0.3em] mb-4 px-3 py-1 rounded border"
+                    style={{ borderColor: `${activeTheme.primary}50`, color: activeTheme.primary }}>
+                    ARCHIVE // COLLECTION
+                </span>
+                <h1 className="text-5xl sm:text-7xl md:text-[102px] font-black uppercase leading-[0.9] tracking-tight mb-6 break-words w-full"
+                    style={{ fontFamily: displayFont }}>
+                    {config.slogan || ''}
+                </h1>
+                <p className="text-base sm:text-lg opacity-80 max-w-xl leading-relaxed mb-8">{config.description}</p>
+                {config.ctaText && (
+                    <a href={config.ctaLink || '#shop'}
+                        className="px-9 py-4 font-black uppercase tracking-[0.2em] text-xs sm:text-sm inline-flex items-center gap-3 transition-transform hover:-translate-y-0.5 shadow-xl"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <span>{config.ctaText}</span>
+                        <Icons.ArrowUpRight className="w-4 h-4" />
+                    </a>
+                )}
+            </div>
+            {config.coverImage && (
+                <div className="lg:col-span-5 relative cursor-pointer group" onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <div className="aspect-[4/5] w-full overflow-hidden border-2 relative shadow-2xl" style={{ borderColor: activeTheme.primary }}>
+                        <img src={config.coverImage} alt="Lookbook" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
+                        <div className="absolute bottom-3 left-3 px-3 py-1 text-[10px] font-black uppercase tracking-widest"
+                            style={{ backgroundColor: activeTheme.bg, color: activeTheme.primary }}>
+                            LOOK 01
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+
+        {config.features?.length > 0 && (
+            <div id="services" className="max-w-7xl mx-auto px-4 sm:px-8 py-14 border-t" style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+                <h3 className="text-3xl sm:text-5xl font-black uppercase tracking-tight mb-10" style={{ fontFamily: displayFont }}>{config.featuresTitle || 'Lookbook Highlights'}</h3>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 20. BARBERSHOP / GENTLEMAN'S CLUB TEMPLATE
+// ==========================================
+export const BarberTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const serifFont = getTemplateFont(config, "'Cinzel', 'Playfair Display', serif");
+    return (
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-28 pb-16 relative">
+        <div className="border-2 p-6 sm:p-12 md:p-16 text-center relative" style={{ borderColor: `${activeTheme.primary}65`, backgroundColor: activeTheme.card }}>
+            <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.35em] mb-5" style={{ color: activeTheme.primary }}>
+                <Icons.Scissors className="w-4 h-4" />
+                <span>{config.businessName || 'MASTER GROOMING'}</span>
+            </div>
+            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black uppercase tracking-wider mb-6 leading-[1.02]" style={{ fontFamily: serifFont }}>
+                {config.slogan || ''}
+            </h1>
+            <p className="text-base sm:text-lg opacity-80 max-w-2xl mx-auto leading-relaxed mb-8">{config.description}</p>
+            {config.ctaText && (
+                <a href={config.ctaLink || '#contact'}
+                    className="inline-flex items-center gap-2.5 px-9 py-4 font-black uppercase tracking-[0.22em] text-xs transition-all hover:opacity-90"
+                    style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                    <Icons.Calendar className="w-4 h-4" />
+                    <span>{config.ctaText}</span>
+                </a>
+            )}
+            {config.coverImage && (
+                <div className="mt-10 aspect-[16/9] w-full overflow-hidden border cursor-pointer" style={{ borderColor: `${activeTheme.primary}40` }}
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <img src={config.coverImage} alt="Barber Atelier" className="w-full h-full object-cover" loading="lazy" />
+                </div>
+            )}
+        </div>
+
+        {config.features?.length > 0 && (
+            <div id="services" className="mt-16">
+                <div className="text-center mb-10">
+                    <h3 className="text-3xl sm:text-4xl font-black uppercase tracking-[0.14em]" style={{ fontFamily: serifFont }}>{config.featuresTitle || 'Service Menu'}</h3>
+                    <div className="w-16 h-[2px] mx-auto mt-3" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {config.features.map((feat, i) => (
+                        <div key={i} className="p-6 border flex items-start justify-between gap-4 transition-colors"
+                            style={{ backgroundColor: activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+                            <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-1">
+                                    <span className="text-xs font-mono opacity-50">{String(i + 1).padStart(2, '0')}</span>
+                                    <h4 className="text-lg sm:text-xl font-black uppercase tracking-wide" style={{ fontFamily: serifFont }}>{feat.title}</h4>
+                                </div>
+                                <p className="text-sm opacity-75 leading-relaxed">{feat.desc}</p>
+                            </div>
+                            {feat.badge && (
+                                <span className="px-3 py-1 text-xs font-black shrink-0 border" style={{ borderColor: activeTheme.primary, color: activeTheme.primary }}>
+                                    {feat.badge}
+                                </span>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 21. MUSIC / ARTIST / RECORD LABEL TEMPLATE
+// ==========================================
+export const MusicTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const displayFont = getTemplateFont(config, "'Syne', 'Montserrat', sans-serif");
+    return (
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-28 pb-16 relative">
+        <div className="flex flex-col md:flex-row items-center gap-10 md:gap-14 mb-16">
+            {config.coverImage && (
+                <div className="w-64 h-64 sm:w-80 sm:h-80 shrink-0 relative cursor-pointer group" onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <div className="absolute -right-6 top-1/2 -translate-y-1/2 w-52 h-52 sm:w-64 sm:h-64 rounded-full bg-black border-4 border-white/10 hidden sm:flex items-center justify-center shadow-2xl group-hover:rotate-45 transition-transform duration-700">
+                        <div className="w-16 h-16 rounded-full border-4" style={{ backgroundColor: activeTheme.primary, borderColor: '#000' }} />
+                    </div>
+                    <img src={config.coverImage} alt="Album Artwork" className="relative z-10 w-full h-full object-cover rounded-2xl shadow-2xl border border-white/15" loading="lazy" />
+                </div>
+            )}
+            <div className="flex-1 text-center md:text-left">
+                <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.26em] mb-4" style={{ color: activeTheme.primary }}>
+                    <Icons.Disc className="w-4 h-4 animate-spin" style={{ animationDuration: '6s' }} />
+                    <span>{config.businessName || 'LATEST RELEASE'}</span>
+                </div>
+                <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-5 leading-[1.02]" style={{ fontFamily: displayFont }}>
+                    {config.slogan || ''}
+                </h1>
+                <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-7 max-w-xl">{config.description}</p>
+                {config.ctaText && (
+                    <a href={config.ctaLink || '#'}
+                        className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full font-black uppercase tracking-[0.16em] text-xs shadow-xl transition-transform hover:scale-105"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <Icons.Play className="w-4 h-4 fill-current" />
+                        <span>{config.ctaText}</span>
+                    </a>
+                )}
+            </div>
+        </div>
+
+        {config.features?.length > 0 && (
+            <div id="services" className="pt-10 border-t" style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+                <h3 className="text-2xl sm:text-4xl font-black mb-8" style={{ fontFamily: displayFont }}>{config.featuresTitle || 'Tracklist & Tour'}</h3>
+                <div className="space-y-3">
+                    {config.features.map((feat, i) => (
+                        <div key={i} className="p-4 sm:p-5 rounded-2xl border flex items-center justify-between gap-4 hover:translate-x-1 transition-all"
+                            style={{ backgroundColor: activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+                            <div className="flex items-center gap-4 min-w-0">
+                                <span className="w-9 h-9 rounded-full flex items-center justify-center font-black text-xs shrink-0"
+                                    style={{ backgroundColor: `${activeTheme.primary}20`, color: activeTheme.primary }}>
+                                    {String(i + 1).padStart(2, '0')}
+                                </span>
+                                <div className="min-w-0">
+                                    <h4 className="font-bold text-base sm:text-lg truncate">{feat.title}</h4>
+                                    <p className="text-xs sm:text-sm opacity-65 truncate">{feat.desc}</p>
+                                </div>
+                            </div>
+                            {feat.link && (
+                                <a href={feat.link.startsWith('http') ? feat.link : `https://${feat.link}`} target="_blank" rel="noopener noreferrer"
+                                    className="px-4 py-2 rounded-full text-xs font-black uppercase shrink-0"
+                                    style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                                    {feat.linkText || 'Listen'}
+                                </a>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 22. CRYPTO / WEB3 PROTOCOL TEMPLATE
+// ==========================================
+export const CryptoTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const techFont = getTemplateFont(config, "'Space Grotesk', 'Rajdhani', sans-serif");
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 pt-28 pb-16 relative overflow-hidden" style={{ fontFamily: techFont }}>
+        <div className="text-center max-w-4xl mx-auto mb-14">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-[11px] font-mono uppercase tracking-widest mb-6"
+                style={{ borderColor: `${activeTheme.primary}45`, backgroundColor: `${activeTheme.primary}12`, color: activeTheme.primary }}>
+                <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: activeTheme.primary }} />
+                <span>MAINNET LIVE · {config.businessName || 'PROTOCOL'}</span>
+            </div>
+            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight leading-[1.02] mb-6">{config.slogan || ''}</h1>
+            <p className="text-base sm:text-xl opacity-75 max-w-2xl mx-auto leading-relaxed mb-9">{config.description}</p>
+            {config.ctaText && (
+                <a href={config.ctaLink || '#'}
+                    className="inline-flex items-center gap-2.5 px-9 py-4 rounded-2xl font-black uppercase tracking-[0.16em] text-xs sm:text-sm shadow-2xl transition-transform hover:-translate-y-0.5"
+                    style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                    <Icons.Cpu className="w-4 h-4" />
+                    <span>{config.ctaText}</span>
+                </a>
+            )}
+        </div>
+
+        {config.coverImage && (
+            <div className="max-w-5xl mx-auto rounded-3xl overflow-hidden border mb-14 cursor-pointer shadow-2xl"
+                style={{ borderColor: `${activeTheme.primary}35` }}
+                onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                <img src={config.coverImage} alt="Protocol" className="w-full max-h-[480px] object-cover" loading="lazy" />
+            </div>
+        )}
+
+        {config.features?.length > 0 && (
+            <div id="services" className="pt-8">
+                <h3 className="text-2xl sm:text-4xl font-black text-center mb-10">{config.featuresTitle || 'Protocol Architecture'}</h3>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 23. NIGHTLIFE / VIP EVENTS TEMPLATE
+// ==========================================
+export const NightlifeTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const displayFont = getTemplateFont(config, "'Bebas Neue', 'Oswald', sans-serif");
+    return (
+    <div className="w-full relative overflow-hidden">
+        <div className="relative min-h-[75vh] flex flex-col items-center justify-center text-center px-4 sm:px-8 pt-28 pb-16">
+            {config.coverImage && (
+                <>
+                    <img src={config.coverImage} alt="Event" className="absolute inset-0 w-full h-full object-cover opacity-35" loading="lazy" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/45 to-[var(--bg)]" style={{ '--bg': activeTheme.bg }} />
+                </>
+            )}
+            <div className="relative z-10 max-w-4xl" style={{ color: config.coverImage ? '#ffffff' : undefined }}>
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.28em] mb-6 border"
+                    style={{ borderColor: `${activeTheme.primary}60`, color: activeTheme.primary, backgroundColor: `${activeTheme.primary}18` }}>
+                    <Icons.Sparkles className="w-3.5 h-3.5" /> VIP ACCESS
+                </div>
+                <h1 className="text-5xl sm:text-7xl md:text-[110px] font-black uppercase leading-[0.94] tracking-wider mb-6" style={{ fontFamily: displayFont }}>
+                    {config.slogan || ''}
+                </h1>
+                <p className="text-base sm:text-xl opacity-80 max-w-2xl mx-auto mb-9 leading-relaxed">{config.description}</p>
+                {config.ctaText && (
+                    <a href={config.ctaLink || '#'}
+                        className="inline-flex items-center gap-2.5 px-10 py-4 rounded-full font-black uppercase tracking-[0.22em] text-xs sm:text-sm shadow-2xl"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <span>{config.ctaText}</span>
+                        <Icons.ArrowRight className="w-4 h-4" />
+                    </a>
+                )}
+            </div>
+        </div>
+        {config.features?.length > 0 && (
+            <div id="services" className="max-w-7xl mx-auto px-4 sm:px-8 py-14">
+                <h3 className="text-3xl sm:text-5xl font-black uppercase tracking-wider text-center mb-10" style={{ fontFamily: displayFont }}>{config.featuresTitle || 'Upcoming Nights & Tables'}</h3>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 24. MEDICAL / AESTHETICS CLINIC TEMPLATE
+// ==========================================
+export const MedicalTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = resolvedPalette === 'light';
+    const ctaInk = getContrastInk(activeTheme.primary);
+    return (
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-28 pb-16 relative">
+        <div className="rounded-[2rem] border p-8 sm:p-14 flex flex-col md:flex-row items-center gap-10 mb-14"
+            style={{ backgroundColor: activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+            <div className="flex-1 text-left">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider mb-5"
+                    style={{ backgroundColor: `${activeTheme.primary}18`, color: activeTheme.primary }}>
+                    <Icons.HeartPulse className="w-3.5 h-3.5" />
+                    <span>{config.businessName || 'CLINIC & WELLNESS'}</span>
+                </div>
+                <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] mb-5">{config.slogan || ''}</h1>
+                <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-8">{config.description}</p>
+                {config.ctaText && (
+                    <a href={config.ctaLink || '#contact'}
+                        className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold text-xs sm:text-sm uppercase tracking-wider shadow-lg"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <Icons.Calendar className="w-4 h-4" />
+                        <span>{config.ctaText}</span>
+                    </a>
+                )}
+            </div>
+            {config.coverImage && (
+                <div className="w-full md:w-[44%] aspect-[4/3] rounded-2xl overflow-hidden cursor-pointer border"
+                    style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
+                    <img src={config.coverImage} alt="Clinic" className="w-full h-full object-cover" loading="lazy" />
+                </div>
+            )}
+        </div>
+        {config.features?.length > 0 && (
+            <div id="services">
+                <h3 className="text-2xl sm:text-4xl font-black text-center mb-10">{config.featuresTitle || 'Treatments & Care'}</h3>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// UNIFIED TEMPLATE RENDERER (Preview + Live Site)
+// ==========================================
+export const WebsiteTemplateRenderer = (tmplProps) => {
+    switch (tmplProps?.config?.template) {
+        case 'gotham': return <GothamTemplate {...tmplProps} />;
+        case 'ecommerce': return <EcommerceTemplate {...tmplProps} />;
+        case 'streetwear': return <StreetwearTemplate {...tmplProps} />;
+        case 'agency': return <AgencyTemplate {...tmplProps} />;
+        case 'luxury': return <LuxuryTemplate {...tmplProps} />;
+        case 'saas': return <SaasTemplate {...tmplProps} />;
+        case 'crypto': return <CryptoTemplate {...tmplProps} />;
+        case 'newspaper': return <NewspaperTemplate {...tmplProps} />;
+        case 'restaurant': return <RestaurantTemplate {...tmplProps} />;
+        case 'barber': return <BarberTemplate {...tmplProps} />;
+        case 'nightlife': return <NightlifeTemplate {...tmplProps} />;
+        case 'music': return <MusicTemplate {...tmplProps} />;
+        case 'medical': return <MedicalTemplate {...tmplProps} />;
+        case 'technology': return <TechnologyTemplate {...tmplProps} />;
+        case 'football': return <FootballTemplate {...tmplProps} />;
+        case 'betting': return <BettingTemplate {...tmplProps} />;
+        case 'corporate': return <CorporateTemplate {...tmplProps} />;
+        case 'creative': return <CreativeTemplate {...tmplProps} />;
+        case 'fitness': return <FitnessTemplate {...tmplProps} />;
+        case 'portfolio': return <PortfolioTemplate {...tmplProps} />;
+        case 'realestate': return <RealEstateTemplate {...tmplProps} />;
+        case 'gaming': return <GamingTemplate {...tmplProps} />;
+        case 'mafia': return <MafiaTemplate {...tmplProps} />;
+        case 'classic':
+        default:
+            return <ClassicTemplate {...tmplProps} />;
+    }
 };
 
 
