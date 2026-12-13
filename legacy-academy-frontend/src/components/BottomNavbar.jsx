@@ -135,9 +135,9 @@ const BottomNavbar = memo(({
         };
     }, []);
 
-    const navItemBaseClass = 'relative h-[40px] sm:h-[42px] w-full max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation active:scale-90 transition-all duration-150';
+    const navItemBaseClass = 'relative h-[48px] sm:h-[44px] w-full max-w-[74px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation active:scale-90 transition-all duration-150';
     const navItemClass = (isActive) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)] bg-white/[0.08] threads-nav-active' : 'text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)] hover:bg-white/[0.04] active:bg-white/[0.12] active:text-white'}`;
-    const iconClass = (isActive) => `relative z-10 transition-transform duration-150 w-[22px] h-[22px] sm:w-[23px] sm:h-[23px] ${isActive ? 'scale-105 text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text,#ffffff)] group-active:text-white'}`;
+    const iconClass = (isActive) => `relative z-10 transition-transform duration-150 w-[27px] h-[27px] sm:w-[24px] sm:h-[24px] ${isActive ? 'scale-105 text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text,#ffffff)] group-active:text-white'}`;
 
     return (
         <nav 
@@ -183,8 +183,8 @@ const BottomNavbar = memo(({
                     aria-label="Create post"
                     className="flex items-center justify-center relative z-20 flex-1 min-w-0 group cursor-pointer"
                 >
-                    <div className="threads-create-pill w-[46px] h-[32px] sm:w-[50px] sm:h-[34px] flex items-center justify-center rounded-[11px] active:scale-90 transition-all duration-150">
-                        <Icons.Plus className="w-[20px] h-[20px] stroke-[2.3]" stroke="currentColor" shapeRendering="geometricPrecision" />
+                    <div className="threads-create-pill w-[56px] h-[40px] sm:w-[50px] sm:h-[34px] flex items-center justify-center rounded-[13px] sm:rounded-[11px] active:scale-90 transition-all duration-150">
+                        <Icons.Plus className="w-[24px] h-[24px] sm:w-[21px] sm:h-[21px] stroke-[2.4]" stroke="currentColor" shapeRendering="geometricPrecision" />
                     </div>
                 </button>
 
@@ -215,7 +215,7 @@ const BottomNavbar = memo(({
                     className="flex items-center justify-center flex-1 min-w-0 group"
                 >
                     <div className={navItemClass(isProfileActive)}>
-                        <div className={`relative z-10 overflow-hidden bg-neutral-900 transition-all duration-150 w-[27px] h-[27px] sm:w-[28px] sm:h-[28px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
+                        <div className={`relative z-10 overflow-hidden bg-neutral-900 transition-all duration-150 w-[31px] h-[31px] sm:w-[28px] sm:h-[28px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
                             {ProfileAvatar ? (
                                 <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
                             ) : (
