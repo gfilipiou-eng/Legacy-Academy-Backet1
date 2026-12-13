@@ -9211,12 +9211,6 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 </div>
             )}
 
-            {/* Ambient Red Fire halo */}
-            <div
-                className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full blur-[110px] opacity-22 z-0"
-                style={{ background: 'radial-gradient(circle, #ff2a00 0%, #ff5500 38%, transparent 72%)' }}
-            />
-
             <div className="profile-page-inner relative z-10 w-full max-w-lg flex flex-col items-center px-4 pt-[max(72px,calc(56px+env(safe-area-inset-top,0px)))] pb-24">
                 {/* TOP FLOATING ACTION BAR */}
                 <button 
@@ -9486,9 +9480,8 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 })()}
 
                 {/* MEMBERSHIP INVITATION CARD — RED FIRE */}
-                <div className="w-full mt-6 rounded-[1.45rem] p-[1px] bg-gradient-to-br from-[#ff2a00]/65 via-[#ff5500]/20 to-transparent shadow-[0_14px_36px_rgba(255,42,0,0.16)]">
+                <div className="w-full mt-6 rounded-[1.45rem] p-[1px] bg-gradient-to-br from-[#ff2a00]/65 via-[#ff5500]/20 to-transparent">
                     <div className="w-full h-full p-5 rounded-[1.4rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10 overflow-hidden">
-                        <div className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full blur-2xl opacity-25" style={{ background: 'radial-gradient(circle, #ff2a00, #ff5500)' }} />
                         <div className="space-y-1.5 text-center sm:text-left min-w-0 flex-1 w-full relative z-10">
                             <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3b14]">
                                 <span className="w-1.5 h-1.5 rounded-full bg-[#ff3b14]" />
