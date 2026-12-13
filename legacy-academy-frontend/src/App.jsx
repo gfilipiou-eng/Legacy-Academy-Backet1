@@ -46,6 +46,7 @@ import { CartelsExplore } from './components/Cartels';
 import { CartelView } from './components/CartelView';
 import IosInstallModal from './components/IosInstallModal';
 import LaunchSplash from './components/LaunchSplash';
+import EmojiReactionTray from './components/EmojiReactionTray';
 // --- CONFIG ---
 const API_URL = axios.defaults.baseURL;
 const BASE_URL = API_URL.replace('/api', '');
@@ -1185,18 +1186,6 @@ const DropdownMenu = ({ post, user, onShare, onEdit, onDelete, onSave, t }) => {
                         }}
                         className="w-[200px] liquid-glass-video-panel rounded-2xl overflow-hidden flex flex-col gap-0.5 p-1.5 animate-fade-in border border-[var(--app-border)]"
                     >
-                        {onSave && user?._id && (
-                            <button
-                                type="button"
-                                onClick={(e) => { e.stopPropagation(); onSave(post._id); setShowMenu(false); }}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] active:scale-95 cursor-pointer"
-                            >
-                                <Icons.Bookmark className={`w-4 h-4 ${isSaved ? 'text-red-500 fill-current' : 'text-[var(--app-text)]'}`} />
-                                <span className={`text-xs font-bold ${isSaved ? 'text-red-500' : 'text-[var(--app-text)]'}`}>
-                                    {isSaved ? t('UNSAVE_POST', 'Remove from Saved') : t('SAVE_POST', 'Save post')}
-                                </span>
-                            </button>
-                        )}
                         {post.desc && (
                             <button
                                 type="button"
@@ -1206,7 +1195,7 @@ const DropdownMenu = ({ post, user, onShare, onEdit, onDelete, onSave, t }) => {
                                     setCopiedType('text');
                                     setTimeout(() => { setCopiedType(null); setShowMenu(false); }, 550);
                                 }}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] active:scale-95 cursor-pointer"
+                                className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors sm:hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] cursor-pointer"
                             >
                                 <Icons.Copy className="w-4 h-4 text-[var(--app-secondary)]" />
                                 <span className="text-xs font-bold text-[var(--app-text)]">
@@ -1223,23 +1212,13 @@ const DropdownMenu = ({ post, user, onShare, onEdit, onDelete, onSave, t }) => {
                                 setCopiedType('link');
                                 setTimeout(() => { setCopiedType(null); setShowMenu(false); }, 550);
                             }}
-                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] active:scale-95 cursor-pointer"
+                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors sm:hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] cursor-pointer"
                         >
                             <Icons.Link className="w-4 h-4 text-[var(--app-secondary)]" />
                             <span className="text-xs font-bold text-[var(--app-text)]">
                                 {copiedType === 'link' ? t('COPIED', 'Copied') : t('COPY_LINK', 'Copy link')}
                             </span>
                         </button>
-                        {onShare && (
-                            <button
-                                type="button"
-                                onClick={(e) => { e.stopPropagation(); onShare(post); setShowMenu(false); }}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] active:scale-95 cursor-pointer"
-                            >
-                                <Icons.Share className="w-4 h-4 text-[var(--app-secondary)]" />
-                                <span className="text-xs font-bold text-[var(--app-text)]">{t('SHARE', 'Share')}</span>
-                            </button>
-                        )}
                         {isOwner && (
                             <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(post); setShowMenu(false); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] active:scale-95 cursor-pointer border-t border-[var(--app-border)]/50">
                                 <Icons.Edit className="w-4 h-4 text-[#1D9BF0]" />
@@ -1343,7 +1322,7 @@ const CommentItem = memo(({
     const [translatedText, setTranslatedText] = useState(null);
     const [isTranslating, setIsTranslating] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
-    const [reactPickerOpen, setReactPickerOpen] = useState(false);
+    const [reactAnchorEl, setReactAnchorEl] = useState(null);
     const [isExpanded, setIsExpanded] = useState(false);
 
     const currentCommentAuthorId = comment.authorId || comment.user?._id || comment.userId;
@@ -1575,36 +1554,23 @@ const CommentItem = memo(({
                                         type="button"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            setReactPickerOpen(v => !v);
+                                            const el = e.currentTarget;
+                                            setReactAnchorEl(prev => (prev ? null : el));
                                         }}
                                         className={`text-[12px] font-semibold px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                                            myReaction ? 'text-red-500 bg-red-600/10' : 'hover:text-[var(--app-text)] hover:bg-[var(--app-hover)]'
+                                            myReaction ? 'text-red-500 bg-red-600/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                                         }`}
                                     >
                                         {myReaction || '🔥+'}
                                     </button>
-                                    {reactPickerOpen && (
-                                        <div
-                                            className="absolute left-0 bottom-7 z-50 flex items-center gap-1 px-2 py-1 rounded-full bg-neutral-900 border border-[var(--app-border)]"
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            {SOCIAL_REACTION_EMOJIS.map(emoji => (
-                                                <button
-                                                    key={emoji}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setReactPickerOpen(false);
-                                                        onReactComment(post._id, comment._id, emoji);
-                                                    }}
-                                                    className={`w-7 h-7 rounded-full flex items-center justify-center text-[15px] hover:scale-125 transition-transform cursor-pointer ${
-                                                        myReaction === emoji ? 'bg-red-600/25' : 'hover:bg-white/10'
-                                                    }`}
-                                                >
-                                                    {emoji}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
+                                    <EmojiReactionTray
+                                        isOpen={Boolean(reactAnchorEl)}
+                                        anchorEl={reactAnchorEl}
+                                        onClose={() => setReactAnchorEl(null)}
+                                        emojis={SOCIAL_REACTION_EMOJIS}
+                                        activeEmoji={myReaction}
+                                        onSelect={(emoji) => onReactComment(post._id, comment._id, emoji)}
+                                    />
                                 </div>
                             )}
 
@@ -1781,7 +1747,7 @@ const PostDetailModal = ({
     const [commentSort, setCommentSort] = useState('top');
     const [replyTarget, setReplyTarget] = useState(null);
     const [expandedThreads, setExpandedThreads] = useState({});
-    const [postReactPickerOpen, setPostReactPickerOpen] = useState(false);
+    const [postReactAnchorEl, setPostReactAnchorEl] = useState(null);
 
     // Fixed overlay doesn't resize when the mobile software keyboard opens, so the
     // bottom comment composer would sit behind the keyboard. Bind the overlay to the
@@ -2138,26 +2104,24 @@ const PostDetailModal = ({
                                                 <div className="relative">
                                                     <button
                                                         type="button"
-                                                        onClick={(e) => { e.stopPropagation(); setPostReactPickerOpen(v => !v); }}
-                                                        className={`px-2 py-1 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${myPostReaction ? 'text-red-500 bg-red-600/10' : 'hover:text-[var(--app-text)] hover:bg-[var(--app-hover)]'}`}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            const el = e.currentTarget;
+                                                            setPostReactAnchorEl(prev => (prev ? null : el));
+                                                        }}
+                                                        className={`px-2 py-1 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${myPostReaction ? 'text-red-500 bg-red-600/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'}`}
                                                         title={t('REACT', 'React')}
                                                     >
                                                         {myPostReaction || '🔥+'}
                                                     </button>
-                                                    {postReactPickerOpen && (
-                                                        <div className="absolute left-0 bottom-9 z-50 flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-neutral-900 border border-[var(--app-border)]" onClick={(e) => e.stopPropagation()}>
-                                                            {SOCIAL_REACTION_EMOJIS.map(emoji => (
-                                                                <button
-                                                                    key={emoji}
-                                                                    type="button"
-                                                                    onClick={() => { setPostReactPickerOpen(false); onReact(post._id, emoji); }}
-                                                                    className={`w-7 h-7 rounded-full flex items-center justify-center text-[16px] hover:scale-125 transition-transform cursor-pointer ${myPostReaction === emoji ? 'bg-red-600/25' : 'hover:bg-white/10'}`}
-                                                                >
-                                                                    {emoji}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    )}
+                                                    <EmojiReactionTray
+                                                        isOpen={Boolean(postReactAnchorEl)}
+                                                        anchorEl={postReactAnchorEl}
+                                                        onClose={() => setPostReactAnchorEl(null)}
+                                                        emojis={SOCIAL_REACTION_EMOJIS}
+                                                        activeEmoji={myPostReaction}
+                                                        onSelect={(emoji) => onReact(post._id, emoji)}
+                                                    />
                                                 </div>
                                             )}
 
@@ -2168,38 +2132,14 @@ const PostDetailModal = ({
                                                     setDetailDislikePop(v => v + 1);
                                                     onDislike?.(post._id);
                                                 }}
-                                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#F97316]' : 'text-[var(--app-secondary)] hover:text-[#F97316]'}`}
+                                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#F97316]' : 'text-[var(--app-secondary)] sm:hover:text-[#F97316]'}`}
                                                 title="Dislike"
                                             >
-                                                <div className="p-2 rounded-full group-hover:bg-[#F97316]/10 transition-colors">
-                                                    <Icons.ThumbsDown key={`ddk-${detailDislikePop}`} className={`w-[18px] h-[18px] transition-transform duration-200 active:scale-125 ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
+                                                <div className="p-2 rounded-full sm:group-hover:bg-[#F97316]/10 transition-colors">
+                                                    <Icons.ThumbsDown key={`ddk-${detailDislikePop}`} className={`w-[18px] h-[18px] transition-transform duration-200 ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                                 </div>
                                                 <span className="tabular-nums pr-1">{post.dislikes?.length || 0}</span>
                                             </button>
-                                        </div>
-
-                                        <div className="flex items-center gap-1">
-                                            {onShare && (
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => { e.stopPropagation(); onShare(post); }}
-                                                    className="p-2 rounded-full hover:bg-[var(--app-hover)] text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
-                                                    title={t('SHARE', 'Share')}
-                                                >
-                                                    <Icons.Share className="w-[17px] h-[17px]" />
-                                                </button>
-                                            )}
-                                            {onSave && (
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => { e.stopPropagation(); onSave(post._id); }}
-                                                    className={`p-2 rounded-full hover:bg-[var(--app-hover)] transition-colors cursor-pointer flex items-center gap-1 ${isSaved ? 'text-red-500' : 'text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
-                                                    title={t('SAVE', 'Save')}
-                                                >
-                                                    <Icons.Bookmark className={`w-[18px] h-[18px] ${isSaved ? 'fill-current' : ''}`} />
-                                                    {(post.saves?.length || 0) > 0 && <span className="text-[12px] font-semibold tabular-nums">{post.saves.length}</span>}
-                                                </button>
-                                            )}
                                         </div>
                                     </div>
                                 </>
@@ -2385,7 +2325,7 @@ const PostDetailModal = ({
                             </div>
                         )}
                         {!isRecordingComment && !commentAudio && (
-                            <div className="flex items-center justify-between gap-1 px-1 overflow-x-auto no-scrollbar">
+                            <div className="grid grid-cols-8 items-center gap-0.5 w-full">
                                 {QUICK_COMMENT_EMOJIS.map(emoji => (
                                     <button
                                         key={emoji}
@@ -2394,7 +2334,7 @@ const PostDetailModal = ({
                                             setCommentText(prev => `${prev}${emoji}`);
                                             document.getElementById(`comment-input-${post._id}`)?.focus();
                                         }}
-                                        className="text-[18px] leading-none p-1 rounded-full hover:bg-[var(--app-hover)] active:scale-125 transition-transform cursor-pointer shrink-0"
+                                        className="h-9 rounded-full flex items-center justify-center text-[18px] leading-none sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                                     >
                                         {emoji}
                                     </button>
@@ -3431,7 +3371,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
 
     const [showComments, setShowComments] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
-    const [cardReactPickerOpen, setCardReactPickerOpen] = useState(false);
+    const [cardReactAnchorEl, setCardReactAnchorEl] = useState(null);
 
     const handleCardClick = (e) => {
         const selection = window.getSelection();
@@ -3712,28 +3652,26 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                 <div className="relative" onClick={(e) => e.stopPropagation()}>
                                                     <button
                                                         type="button"
-                                                        onClick={() => setCardReactPickerOpen(v => !v)}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            const el = e.currentTarget;
+                                                            setCardReactAnchorEl(prev => (prev ? null : el));
+                                                        }}
                                                         className={`px-1.5 py-0.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                                                            myReaction ? 'text-red-500 bg-red-600/10' : 'text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)]'
+                                                            myReaction ? 'text-red-500 bg-red-600/10' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                                                         }`}
                                                         title={t('REACT', 'React')}
                                                     >
                                                         {myReaction || '🔥+'}
                                                     </button>
-                                                    {cardReactPickerOpen && (
-                                                        <div className="absolute left-0 bottom-8 z-50 flex items-center gap-1 px-2 py-1 rounded-full bg-neutral-900 border border-[var(--app-border)]">
-                                                            {SOCIAL_REACTION_EMOJIS.map(emoji => (
-                                                                <button
-                                                                    key={emoji}
-                                                                    type="button"
-                                                                    onClick={() => { setCardReactPickerOpen(false); onReact(post._id, emoji); }}
-                                                                    className={`w-7 h-7 rounded-full flex items-center justify-center text-[15px] hover:scale-125 transition-transform cursor-pointer ${myReaction === emoji ? 'bg-red-600/25' : 'hover:bg-white/10'}`}
-                                                                >
-                                                                    {emoji}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    )}
+                                                    <EmojiReactionTray
+                                                        isOpen={Boolean(cardReactAnchorEl)}
+                                                        anchorEl={cardReactAnchorEl}
+                                                        onClose={() => setCardReactAnchorEl(null)}
+                                                        emojis={SOCIAL_REACTION_EMOJIS}
+                                                        activeEmoji={myReaction}
+                                                        onSelect={(emoji) => onReact(post._id, emoji)}
+                                                    />
                                                 </div>
                                             )}
 
@@ -3745,7 +3683,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     onDislike && onDislike(post._id);
                                                 }}
                                                 className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
-                                                    post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#F97316]' : 'text-[var(--app-secondary)] hover:text-[#F97316]'
+                                                    post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#F97316]' : 'text-[var(--app-secondary)] sm:hover:text-[#F97316]'
                                                 }`}
                                                 title="Dislike"
                                             >
@@ -3754,33 +3692,6 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                 </div>
                                                 <span className="tabular-nums">{post.dislikes?.length || 0}</span>
                                             </button>
-                                        </div>
-
-                                        {/* Right-aligned IG / Threads Share + Bookmark */}
-                                        <div className="flex items-center gap-1 shrink-0">
-                                            {onShare && (
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => { e.stopPropagation(); onShare(post); }}
-                                                    className="p-1.5 rounded-full text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors cursor-pointer"
-                                                    title={t('SHARE', 'Share')}
-                                                >
-                                                    <Icons.Share className="w-[16px] h-[16px]" />
-                                                </button>
-                                            )}
-                                            {onSave && (
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => { e.stopPropagation(); onSave(post._id); }}
-                                                    className={`p-1.5 rounded-full transition-colors cursor-pointer flex items-center gap-1 ${
-                                                        isSaved ? 'text-red-500' : 'text-[var(--app-secondary)] hover:text-[var(--app-text)]'
-                                                    }`}
-                                                    title={t('SAVE', 'Save')}
-                                                >
-                                                    <Icons.Bookmark className={`w-[17px] h-[17px] ${isSaved ? 'fill-current' : ''}`} />
-                                                    {(post.saves?.length || 0) > 0 && <span className="text-[12px] tabular-nums">{post.saves.length}</span>}
-                                                </button>
-                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -11586,12 +11497,6 @@ const App = () => {
             const sorted = [...filteredPosts].sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0));
             return [{ key: t('POPULAR', 'Popular'), posts: sorted, dateVal: Date.now() }];
         }
-
-        if (feedSortOrder === 'saved') {
-            const savedList = filteredPosts.filter(p => (p.saves || []).some(id => isSameId(id, user?._id)));
-            const sorted = [...savedList].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-            return [{ key: t('SAVED', 'Saved'), posts: sorted, dateVal: Date.now() }];
-        }
         
         let sortedFilteredPosts = [...filteredPosts];
         if (feedSortOrder === 'oldest') {
@@ -13654,7 +13559,6 @@ const App = () => {
                                                     {feedSortOrder === 'hashtags' && <><Icons.Hash className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2.5} /> {t('HASHTAGS', 'Hashtags')}</>}
                                                     {feedSortOrder === 'nsfw18plus' && <><Icons.AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-500" /> <span className="text-red-500">{t('NSFW_18_PLUS', '18+ NSFW')}</span></>}
                                                     {feedSortOrder === 'popular' && <><Icons.TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> {t('POPULAR', 'Popular')}</>}
-                                                    {feedSortOrder === 'saved' && <><Icons.Bookmark className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-500" /> {t('SAVED', 'Saved')}</>}
                                                     {feedSortOrder === 'images' && <><Icons.Image className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> {t('IMAGES', 'Images')}</>}
                                                     {feedSortOrder === 'videos' && <><Icons.Video className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> {t('VIDEOS', 'Videos')}</>}
                                                     {feedSortOrder === 'text' && <><Icons.FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> {t('TEXT', 'Text')}</>}
@@ -13677,7 +13581,6 @@ const App = () => {
                                                                 { id: 'hashtags', label: t('HASHTAGS', 'Hashtags'), Icon: Icons.Hash },
                                                                 { id: 'nsfw18plus', label: t('NSFW_18_PLUS', '18+ NSFW'), Icon: Icons.AlertCircle, colorClass: 'text-red-500', activeClass: 'bg-red-500/20 text-red-500' },
                                                                 { id: 'popular', label: t('POPULAR', 'Popular'), Icon: Icons.TrendingUp },
-                                                                { id: 'saved', label: t('SAVED', 'Saved'), Icon: Icons.Bookmark, colorClass: 'text-red-500', activeClass: 'bg-red-600/20 text-red-500' },
                                                                 { id: 'oldest', label: t('OLDEST', 'Oldest'), Icon: Icons.Clock }
                                                             ].map(opt => {
                                                                 const isActive = feedSortOrder === opt.id && opt.id !== 'bubbles';

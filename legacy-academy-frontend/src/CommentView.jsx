@@ -7,6 +7,7 @@ import { VoiceNotePlayer } from './components/VoiceNotePlayer';
 import { useTranslation } from './translations';
 import ImageLightbox from './components/ImageLightbox';
 import VerifiedBadge from './components/VerifiedBadge';
+import EmojiReactionTray from './components/EmojiReactionTray';
 import { playCyberSFX } from './utils/sounds';
 
 const BASE_URL = axios.defaults.baseURL.replace('/api', '');
@@ -208,7 +209,7 @@ const CommentView = ({
   const [sortMode, setSortMode] = useState('top'); // 'top' | 'newest' | 'oldest' | 'author' | 'voice'
   const [replyTarget, setReplyTarget] = useState(null); // { rootId, commentId, username }
   const [expandedThreads, setExpandedThreads] = useState({});
-  const [reactPickerId, setReactPickerId] = useState(null); // 'post' | commentId | null
+  const [reactPicker, setReactPicker] = useState({ id: null, anchorEl: null }); // { id: 'post' | commentId, anchorEl }
   const [translatedMap, setTranslatedMap] = useState({});
   const [translatingMap, setTranslatingMap] = useState({});
   const [heartBurstId, setHeartBurstId] = useState(null);
@@ -377,7 +378,7 @@ const CommentView = ({
 
   const handleTogglePostReaction = async (emoji) => {
     if (readOnly || !currentUser?._id || !post) return;
-    setReactPickerId(null);
+    setReactPicker({ id: null, anchorEl: null });
     playCyberSFX?.('cyber_comment');
     const uid = String(currentUser._id);
 
@@ -494,7 +495,7 @@ const CommentView = ({
 
   const handleToggleCommentReaction = async (commentId, emoji) => {
     if (readOnly || !currentUser?._id) return;
-    setReactPickerId(null);
+    setReactPicker({ id: null, anchorEl: null });
     const uid = String(currentUser._id);
     playCyberSFX?.('click');
 
@@ -1086,35 +1087,25 @@ const CommentView = ({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setReactPickerId(reactPickerId === c._id ? null : c._id);
+                        const targetEl = e.currentTarget;
+                        setReactPicker(prev => (prev.id === c._id ? { id: null, anchorEl: null } : { id: c._id, anchorEl: targetEl }));
                       }}
                       className={`text-[12px] font-semibold px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                        myReaction ? 'text-red-500 bg-red-600/10' : 'hover:text-[var(--app-text)] hover:bg-[var(--app-hover)]'
+                        myReaction ? 'text-red-500 bg-red-600/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                       }`}
                       title={t('REACT', 'React')}
                     >
                       {myReaction || '🔥+'}
                     </button>
 
-                    {reactPickerId === c._id && (
-                      <div
-                        className="absolute left-0 bottom-7 z-50 flex items-center gap-1 px-2 py-1.5 rounded-full bg-neutral-900 border border-[var(--app-border)]"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {REACTION_EMOJIS.map(emoji => (
-                          <button
-                            key={emoji}
-                            type="button"
-                            onClick={() => handleToggleCommentReaction(c._id, emoji)}
-                            className={`w-7 h-7 rounded-full flex items-center justify-center text-[15px] hover:scale-125 transition-transform cursor-pointer ${
-                              myReaction === emoji ? 'bg-red-600/25' : 'hover:bg-white/10'
-                            }`}
-                          >
-                            {emoji}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                    <EmojiReactionTray
+                      isOpen={reactPicker.id === c._id}
+                      anchorEl={reactPicker.anchorEl}
+                      onClose={() => setReactPicker({ id: null, anchorEl: null })}
+                      emojis={REACTION_EMOJIS}
+                      activeEmoji={myReaction}
+                      onSelect={(emoji) => handleToggleCommentReaction(c._id, emoji)}
+                    />
                   </div>
                 )}
 
@@ -1234,14 +1225,7 @@ const CommentView = ({
               {post.comments?.length || 0} {t('REPLIES_LABEL', 'replies')}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleSharePost}
-            className="w-9 h-9 -mr-1 rounded-full hover:bg-[var(--app-hover)] flex items-center justify-center text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
-            aria-label={t('SHARE', 'Share')}
-          >
-            <Icons.Share className="w-4 h-4" />
-          </button>
+          <div className="w-9 h-9 -mr-1" aria-hidden="true" />
         </div>
       </header>
 
@@ -1377,35 +1361,25 @@ const CommentView = ({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setReactPickerId(reactPickerId === 'post' ? null : 'post');
+                            const targetEl = e.currentTarget;
+                            setReactPicker(prev => (prev.id === 'post' ? { id: null, anchorEl: null } : { id: 'post', anchorEl: targetEl }));
                           }}
                           className={`flex items-center gap-1 text-[13px] font-semibold px-2 py-0.5 rounded-full transition-colors cursor-pointer ${
-                            userPostReaction ? 'text-red-500 bg-red-600/10' : 'hover:text-[var(--app-text)] hover:bg-[var(--app-hover)]'
+                            userPostReaction ? 'text-red-500 bg-red-600/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                           }`}
                         >
                           <span>{userPostReaction || '🔥'}</span>
                           <span className="text-[11px]">{t('REACT', 'React')}</span>
                         </button>
 
-                        {reactPickerId === 'post' && (
-                          <div
-                            className="absolute left-0 bottom-8 z-50 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-neutral-900 border border-[var(--app-border)]"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {REACTION_EMOJIS.map(emoji => (
-                              <button
-                                key={emoji}
-                                type="button"
-                                onClick={() => handleTogglePostReaction(emoji)}
-                                className={`w-8 h-8 rounded-full flex items-center justify-center text-[17px] hover:scale-125 transition-transform cursor-pointer ${
-                                  userPostReaction === emoji ? 'bg-red-600/25' : 'hover:bg-white/10'
-                                }`}
-                              >
-                                {emoji}
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        <EmojiReactionTray
+                          isOpen={reactPicker.id === 'post'}
+                          anchorEl={reactPicker.anchorEl}
+                          onClose={() => setReactPicker({ id: null, anchorEl: null })}
+                          emojis={REACTION_EMOJIS}
+                          activeEmoji={userPostReaction}
+                          onSelect={(emoji) => handleTogglePostReaction(emoji)}
+                        />
                       </div>
 
                       {/* Repost */}
@@ -1413,26 +1387,13 @@ const CommentView = ({
                         type="button"
                         onClick={handleTogglePostRepost}
                         className={`flex items-center gap-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
-                          hasRepostedPost ? 'text-[#00BA7C]' : 'hover:text-[#00BA7C]'
+                          hasRepostedPost ? 'text-[#00BA7C]' : 'sm:hover:text-[#00BA7C]'
                         }`}
                       >
                         <Icons.Repost className="w-[18px] h-[18px]" />
                         <span className="tabular-nums">{post.reposts?.length || 0}</span>
                       </button>
                     </div>
-
-                    {/* Bookmark / Save (Instagram / Threads right side) */}
-                    <button
-                      type="button"
-                      onClick={handleTogglePostSave}
-                      className={`flex items-center gap-1 text-[13px] font-semibold transition-colors cursor-pointer ${
-                        hasSavedPost ? 'text-red-500' : 'hover:text-[var(--app-text)]'
-                      }`}
-                      title={t('SAVE', 'Save')}
-                    >
-                      <Icons.Bookmark className={`w-[18px] h-[18px] ${hasSavedPost ? 'fill-current' : ''}`} />
-                      {(post.saves?.length || 0) > 0 && <span className="tabular-nums text-[12px]">{post.saves.length}</span>}
-                    </button>
                   </div>
                 )}
               </div>
@@ -1561,7 +1522,7 @@ const CommentView = ({
 
             {/* Instagram-style Quick Emoji Strip */}
             {showEmojiBar && !isRecordingComment && !commentAudio && (
-              <div className="flex items-center justify-between gap-1 px-1 overflow-x-auto no-scrollbar">
+              <div className="grid grid-cols-8 items-center gap-0.5 w-full">
                 {QUICK_EMOJIS.map(emoji => (
                   <button
                     key={emoji}
@@ -1570,7 +1531,7 @@ const CommentView = ({
                       setCommentText(prev => `${prev}${emoji}`);
                       document.getElementById(`comment-input-${postId}`)?.focus();
                     }}
-                    className="text-[19px] leading-none p-1.5 rounded-full hover:bg-[var(--app-hover)] active:scale-125 transition-transform cursor-pointer shrink-0"
+                    className="h-9 rounded-full flex items-center justify-center text-[19px] leading-none sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                   >
                     {emoji}
                   </button>
