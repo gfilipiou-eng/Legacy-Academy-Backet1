@@ -3118,15 +3118,15 @@ textarea:focus {
 /* Full-bleed Threads tab bar on mobile — flush pure black bottom, lower position */
 @media (max-width: 639px) {
   .bottom-nav-glass {
-    background: rgba(0, 0, 0, 0.98) !important;
+    background: #000000 !important;
     border-left: none !important;
     border-right: none !important;
     border-bottom: none !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    padding-top: 4px !important;
-    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-top: 2px !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   }
   .bottom-nav-glass::after {
     content: '';

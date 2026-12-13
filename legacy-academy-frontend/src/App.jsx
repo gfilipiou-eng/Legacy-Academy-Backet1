@@ -6080,23 +6080,34 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
 
             <div className={`
                 nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(88vw,340px)] sm:w-[335px]
-                flex flex-col pointer-events-auto z-[101] overflow-hidden shadow-2xl
+                flex flex-col pointer-events-auto z-[101] overflow-hidden shadow-2xl border-r border-white/[0.08]
                 ${isClosing ? 'drawer-panel closing' : 'drawer-panel'}
             `}
             style={{
-                color: 'var(--app-text, #ffffff)'
+                color: '#ffffff',
+                backgroundColor: '#050507',
+                backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px)',
+                backgroundSize: '20px 20px'
             }}>
-                {/* 1. USER IDENTITY CARD */}
-                <div className="relative z-10 flex-none px-5 pt-[max(22px,calc(16px+env(safe-area-inset-top,0px)))] pb-4 select-none">
+                {/* 1. USER IDENTITY CARD — STREET STUDIO STYLE */}
+                <div className="relative z-10 flex-none px-5 pt-[max(22px,calc(16px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-white/[0.07]">
                     <div className="flex items-center justify-between mb-3.5">
-                        <div 
-                            onClick={() => handleModalOpen(() => onViewProfile(user))}
-                            className="relative group/avatar cursor-pointer"
-                            title={t('VIEW_PROFILE') || 'View profile'}
-                        >
-                            <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 shadow-sm bg-neutral-900">
-                                <ProfileAvatar user={user} priority={true} cacheKey={user?.updatedAt || user?._id} className="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform duration-200" />
+                        <div className="flex items-center gap-3">
+                            <div 
+                                onClick={() => handleModalOpen(() => onViewProfile(user))}
+                                className="relative group/avatar cursor-pointer"
+                                title={t('VIEW_PROFILE') || 'View profile'}
+                            >
+                                <div className="w-12 h-12 rounded-2xl overflow-hidden shrink-0 border border-white/15 bg-neutral-900 rotate-[-2deg] group-hover/avatar:rotate-0 transition-transform duration-200">
+                                    <ProfileAvatar user={user} priority={true} cacheKey={user?.updatedAt || user?._id} className="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform duration-200" />
+                                </div>
                             </div>
+                            <span
+                                className="text-[11px] tracking-[0.14em] uppercase text-white/35 -skew-x-6 select-none"
+                                style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                            >
+                                LEGACY
+                            </span>
                         </div>
 
                         <button
@@ -6108,7 +6119,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             }}
                             aria-label="Close menu"
                             style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                            className="w-10 h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.14] active:bg-white/[0.22] active:scale-95 flex items-center justify-center text-white/70 hover:text-white transition-all cursor-pointer touch-manipulation select-none shadow-sm"
+                            className="w-10 h-10 rounded-2xl bg-white/[0.05] hover:bg-white/[0.14] active:bg-white/[0.22] active:scale-95 flex items-center justify-center text-white/75 hover:text-white border border-white/[0.08] transition-all cursor-pointer touch-manipulation select-none"
                         >
                             <Icons.X className="w-5 h-5 stroke-[2.2]" />
                         </button>
@@ -6118,37 +6129,42 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         onClick={() => handleModalOpen(() => onViewProfile(user))}
                         className="cursor-pointer group block"
                     >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-black text-[17px] sm:text-[18px] text-white group-hover:text-white transition-colors leading-snug truncate tracking-tight">{user?.username}</span>
+                        <div className="flex items-center gap-2 min-w-0">
+                            <span
+                                className="text-[20px] sm:text-[21px] text-white group-hover:text-white transition-colors leading-snug truncate tracking-[0.02em] -skew-x-3"
+                                style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                            >
+                                {user?.username}
+                            </span>
                             <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={user} />
                             {getActiveStreak(user) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-orange-500/15 text-orange-400 font-bold text-[11px] shrink-0 flex items-center gap-0.5">
+                                <span className="px-2 py-0.5 rounded-full bg-white/10 text-white font-bold text-[11px] shrink-0 flex items-center gap-0.5 border border-white/15">
                                     <Icons.Streak className="w-3 h-3 shrink-0" />
                                     {getActiveStreak(user)}
                                 </span>
                             )}
                         </div>
-                        <span className="text-[13px] text-[var(--app-secondary,#71767b)] font-medium leading-none truncate block mt-1 tracking-wide">@{user?.username?.toLowerCase().split(' ').join('')}</span>
+                        <span className="text-[12.5px] text-white/45 font-mono leading-none truncate block mt-1 tracking-wide">@{user?.username?.toLowerCase().split(' ').join('')}</span>
                     </div>
 
                     <div 
                         onClick={() => handleModalOpen(() => onViewProfile(user))}
-                        className="flex items-center gap-2.5 mt-3.5 pt-3 cursor-pointer"
+                        className="flex items-center gap-2.5 mt-3.5 pt-2.5 cursor-pointer"
                     >
-                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.14] transition-all">
-                            <span className="font-black text-white text-[13px] tabular-nums">{getUniqueCount(user?.followers)}</span>
-                            <span className="text-[11px] text-[var(--app-secondary,#71767b)] uppercase tracking-wider font-semibold">{t('FOLLOWERS') || 'Followers'}</span>
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] active:bg-white/[0.18] border border-white/[0.07] transition-all">
+                            <span className="font-bold text-white text-[13px] tabular-nums">{getUniqueCount(user?.followers)}</span>
+                            <span className="text-[10px] text-white/50 uppercase tracking-wider font-semibold">{t('FOLLOWERS') || 'Followers'}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.14] transition-all">
-                            <span className="font-black text-white text-[13px] tabular-nums">{getUniqueCount(user?.following)}</span>
-                            <span className="text-[11px] text-[var(--app-secondary,#71767b)] uppercase tracking-wider font-semibold">{t('FOLLOWING')}</span>
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] active:bg-white/[0.18] border border-white/[0.07] transition-all">
+                            <span className="font-bold text-white text-[13px] tabular-nums">{getUniqueCount(user?.following)}</span>
+                            <span className="text-[10px] text-white/50 uppercase tracking-wider font-semibold">{t('FOLLOWING')}</span>
                         </div>
                     </div>
                 </div>
 
-                {/* 2. NAV ITEMS — CLEAN SOLID STYLING WITHOUT STICKY TRANSPARENT TOUCH HIGHLIGHT */}
+                {/* 2. NAV ITEMS — STREET GRAFFITI STUDIO NAVIGATION */}
                 <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-3 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex flex-col gap-1 px-3">
+                    <div className="flex flex-col gap-1.5 px-3">
                         {[
                             { id: 'home', icon: Icons.Home, label: t('HOME') || 'Home', action: () => handleLink('home') },
                             { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Cartels'), action: () => handleLink('cartels') },
@@ -6161,7 +6177,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         ].map((item, idx) => {
                             if (item.divider) {
                                 return (
-                                    <div key={`div-${idx}`} className="my-2 mx-2" />
+                                    <div key={`div-${idx}`} className="my-1.5 mx-3 h-[1px] bg-white/[0.07]" />
                                 );
                             }
                             const isActive = activeTab === item.id;
@@ -6180,33 +6196,36 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                         WebkitTapHighlightColor: 'transparent',
                                         touchAction: 'manipulation'
                                     }}
-                                    className={`w-full px-4 py-3 flex items-center gap-4 rounded-2xl group select-none cursor-pointer transition-all duration-150 active:scale-[0.98] ${
+                                    className={`w-full px-4 py-3 flex items-center gap-3.5 rounded-2xl group select-none cursor-pointer transition-all duration-150 active:scale-[0.98] ${
                                         isActive
-                                            ? 'bg-white/[0.09] text-white font-bold'
-                                            : 'text-white/60 hover:bg-white/[0.06] hover:text-white active:bg-white/[0.14] active:text-white'
+                                            ? 'bg-white/[0.11] text-white border-l-[3px] border-white'
+                                            : 'text-white/65 hover:bg-white/[0.06] hover:text-white active:bg-white/[0.18] active:text-white border-l-[3px] border-transparent'
                                     }`}
                                 >
                                     <IconComponent
-                                        className={`w-[24px] h-[24px] sm:w-6 sm:h-6 shrink-0 transition-transform duration-200 ${
+                                        className={`w-[22px] h-[22px] sm:w-[23px] sm:h-[23px] shrink-0 transition-transform duration-200 ${
                                             isActive
                                                 ? 'scale-105 text-white'
                                                 : 'text-white/60 group-hover:text-white group-active:text-white'
                                         }`}
                                         fill={isActive ? 'currentColor' : 'none'}
                                         stroke="currentColor"
-                                        strokeWidth={isActive ? '2.4' : '2.1'}
+                                        strokeWidth={isActive ? '2.2' : '1.9'}
                                         shapeRendering="geometricPrecision"
                                     />
 
-                                    <span className={`text-[16px] sm:text-[17px] tracking-tight text-left flex-1 truncate transition-colors ${
-                                        isActive ? 'text-white font-bold' : 'text-white/90 font-semibold group-hover:text-white group-active:text-white'
-                                    }`}>
+                                    <span
+                                        className={`text-[16px] sm:text-[17px] tracking-[0.02em] -skew-x-3 text-left flex-1 truncate transition-colors ${
+                                            isActive ? 'text-white' : 'text-white/85 group-hover:text-white group-active:text-white'
+                                        }`}
+                                        style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                                    >
                                         {item.label}
                                     </span>
 
                                     {item.badge > 0 && (
-                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-[#F91880] rounded-full flex items-center justify-center shrink-0 shadow-sm">
-                                            <span className="text-[10px] font-black text-white leading-none">
+                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-white text-black rounded-full flex items-center justify-center shrink-0 shadow-sm">
+                                            <span className="text-[10px] font-black leading-none tabular-nums">
                                                 {item.badge > 9 ? '9+' : item.badge}
                                             </span>
                                         </div>
@@ -6217,7 +6236,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                     </div>
 
                     {/* 3. LOGOUT & COMPACT FOOTER */}
-                    <div className="px-3 pt-3 pb-[max(18px,calc(14px+env(safe-area-inset-bottom,0px)))] flex flex-col gap-2">
+                    <div className="px-3 pt-3 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-white/[0.07] mt-2 flex flex-col gap-2">
                         <button
                             type="button"
                             onClick={() => { onLogout(); onClose(); }}
@@ -6226,19 +6245,29 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                 WebkitTapHighlightColor: 'transparent',
                                 touchAction: 'manipulation'
                             }}
-                            className="w-full px-4 py-3 flex items-center gap-4 rounded-2xl text-red-500 hover:bg-red-500/10 active:bg-red-500/20 active:scale-[0.98] transition-all duration-150 cursor-pointer touch-manipulation select-none"
+                            className="w-full px-4 py-2.5 flex items-center gap-3.5 rounded-2xl text-red-400 hover:bg-white/[0.06] active:bg-white/[0.15] active:text-white active:scale-[0.98] transition-all duration-150 cursor-pointer touch-manipulation select-none"
                         >
-                            <Icons.Logout className="w-[22px] h-[22px] sm:w-6 sm:h-6 shrink-0 text-red-500" strokeWidth="2.2" stroke="currentColor" shapeRendering="geometricPrecision" />
-                            <span className="text-[15px] font-bold">{t('LOGOUT')}</span>
+                            <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2.1" stroke="currentColor" shapeRendering="geometricPrecision" />
+                            <span
+                                className="text-[15px] tracking-[0.02em] -skew-x-3"
+                                style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                            >
+                                {t('LOGOUT')}
+                            </span>
                         </button>
 
-                        <div className="flex items-center justify-between px-3.5 pt-1 text-[11px] text-[var(--app-secondary,#71767b)]">
+                        <div className="flex items-center justify-between px-3.5 pt-1 text-[11px] text-white/45">
                             <div className="flex items-center gap-2.5">
                                 <button onClick={() => { onOpenTerms(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('TERMS_OF_SERVICE')}</button>
                                 <span>·</span>
                                 <button onClick={() => { onOpenPrivacy(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
                             </div>
-                            <span className="tracking-widest font-mono text-[9px] text-white/25 uppercase font-bold">LEGACY</span>
+                            <span
+                                className="tracking-[0.12em] text-[10px] text-white/30 uppercase -skew-x-6"
+                                style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                            >
+                                LEGACY
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -8355,7 +8384,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
         >
             <div className="absolute inset-0 bg-black/80 backdrop-blur-xl" onClick={onClose} />
             <div 
-                className={`relative w-full max-w-full sm:max-w-[560px] bg-[#0d0d0f] border-t sm:border border-white/[0.12] shadow-2xl px-4 pt-3 sm:p-6 rounded-t-[26px] sm:rounded-[26px] flex flex-col overflow-hidden box-border transition-[height] duration-150 ${
+                className={`relative w-full max-w-full sm:max-w-[560px] bg-[#070709] border-t sm:border border-white/[0.11] shadow-[0_24px_80px_rgba(0,0,0,0.88)] px-4 pt-3 sm:p-6 rounded-t-[28px] sm:rounded-[28px] flex flex-col overflow-hidden box-border transition-[height] duration-150 ${
                     viewportBounds?.isKeyboardOpen
                         ? 'h-full pb-2.5 sm:h-auto sm:max-h-[88vh]'
                         : 'h-[90%] pb-[max(14px,env(safe-area-inset-bottom,14px))] sm:h-auto sm:min-h-[360px] sm:max-h-[85vh]'
@@ -8372,27 +8401,43 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                     '--glass-border': 'rgba(255, 255, 255, 0.085)',
                 }}
             >
+                <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
                 {/* Mobile Drag Indicator */}
                 <div className="w-10 h-1 bg-white/25 rounded-full mx-auto mb-2.5 sm:hidden shrink-0" />
 
-                {/* Threads Header — Centered title & balanced controls */}
-                <div className="flex-none grid grid-cols-[1fr_auto_1fr] items-center pb-3 border-b border-white/[0.08] mb-3.5 gap-2">
-                    <div className="flex justify-start">
-                        <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/75 hover:text-white transition-colors duration-150 cursor-pointer py-1.5 px-2 -ml-2 rounded-lg hover:bg-white/[0.06] shrink-0 touch-manipulation">
-                            {formatCancelLabel(t('CANCEL', 'Cancel'))}
-                        </button>
-                    </div>
-                    <h2 className="text-[16px] font-bold text-white tracking-tight text-center truncate px-1">{t('UPLOAD_TITLE', 'New post')}</h2>
-                    <div className="flex justify-end">
-                        <button 
+                {/* Studio Composer Header — Balanced controls & mode switch */}
+                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/[0.08] mb-3 gap-2">
+                    <button type="button" onClick={onClose} className="text-[13.5px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer py-1.5 px-2.5 -ml-2 rounded-xl hover:bg-white/[0.06] shrink-0 touch-manipulation">
+                        {formatCancelLabel(t('CANCEL', 'Cancel'))}
+                    </button>
+
+                    {/* Segmented Post / Storyline Switcher */}
+                    <div className="inline-flex items-center p-1 rounded-full bg-white/[0.05] border border-white/[0.09]">
+                        <button
                             type="button"
-                            disabled={isSubmitting || (!desc.trim() && !preview)} 
-                            onClick={handleSubmit} 
-                            className="sm:hidden px-4 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-bold text-[13.5px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-sm"
+                            onClick={() => setIsStory(false)}
+                            className={`px-3.5 py-1 rounded-full text-[12px] font-bold transition-all cursor-pointer touch-manipulation ${!isStory ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
                         >
-                            {isSubmitting ? '...' : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
+                            {t('POST', 'Post')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setIsStory(true)}
+                            className={`px-3.5 py-1 rounded-full text-[12px] font-bold transition-all cursor-pointer touch-manipulation ${isStory ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
+                        >
+                            Storyline
                         </button>
                     </div>
+
+                    <button 
+                        type="button"
+                        disabled={isSubmitting || (!desc.trim() && !preview)} 
+                        onClick={handleSubmit} 
+                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-bold text-[12.5px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-sm"
+                    >
+                        {isSubmitting ? '...' : (isStory ? t('POST_STORY', 'Post a Storyline') : t('POST', 'Post'))}
+                    </button>
+                    <div className="hidden sm:block w-14" />
                 </div>
 
                 {/* Threads Composer Body — Spacious on mobile, zero horizontal scroll */}
@@ -8531,9 +8576,10 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                         type="button"
                         disabled={isSubmitting || (!desc.trim() && !preview)}
                         onClick={handleSubmit}
-                        className="px-5 py-2 bg-white hover:opacity-90 rounded-full text-black font-semibold text-[14px] disabled:opacity-35 transition-all duration-150 cursor-pointer"
+                        className="px-5 py-2 bg-white hover:opacity-90 active:scale-[0.97] rounded-full text-black font-bold text-[13.5px] disabled:opacity-35 transition-all duration-150 cursor-pointer inline-flex items-center gap-2"
                     >
-                        {isSubmitting ? (isStory ? t('UPLOADING') || '...' : '...') : (isStory ? t('POST_STORY') : t('POST', 'Post'))}
+                        {isStory && !isSubmitting && <Icons.Sparkles className="w-3.5 h-3.5" />}
+                        <span>{isSubmitting ? (isStory ? t('UPLOADING') || '...' : '...') : (isStory ? t('POST_STORY', 'Post a Storyline') : t('POST', 'Post'))}</span>
                     </button>
                 </div>
             </div>
