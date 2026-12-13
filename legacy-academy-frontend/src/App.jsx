@@ -45,6 +45,7 @@ import BubbleSpace from './components/Bubbles/BubbleSpace';
 import { CartelsExplore } from './components/Cartels';
 import { CartelView } from './components/CartelView';
 import IosInstallModal from './components/IosInstallModal';
+import LaunchSplash from './components/LaunchSplash';
 // --- CONFIG ---
 const API_URL = axios.defaults.baseURL;
 const BASE_URL = API_URL.replace('/api', '');
@@ -6772,23 +6773,27 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
             />
 
             <div className={`
-                nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(86vw,336px)] sm:w-[336px]
+                nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(84vw,332px)] sm:w-[332px]
                 flex flex-col pointer-events-auto z-[101] overflow-hidden border-r border-white/[0.08]
                 ${isClosing ? 'drawer-panel closing' : 'drawer-panel'}
             `}
+            data-dark-surface="true"
             style={{
                 color: '#ffffff',
-                backgroundColor: '#0a0a0a'
+                backgroundColor: '#080808'
             }}>
-                {/* 1. THREADS-STYLE HEADER + GRAFFITI SIGNATURE */}
+                {/* 1. THREADS-STYLE HEADER + MIXED-CASE GRAFFITI TAG */}
                 <div className="relative z-10 flex-none px-5 pt-[max(20px,calc(14px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-white/[0.08]">
                     <div className="flex items-center justify-between mb-4">
-                        <span
-                            className="text-[22px] tracking-[0.06em] bg-gradient-to-r from-white via-white to-red-500 bg-clip-text text-transparent select-none leading-none -rotate-1"
-                            style={{ fontFamily: "'Permanent Marker', cursive" }}
-                        >
-                            Legacy
-                        </span>
+                        <div className="inline-flex flex-col items-start select-none -rotate-1">
+                            <span
+                                className="menu-graffiti-text text-[27px] tracking-[0.02em] leading-none text-white"
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive" }}
+                            >
+                                Legacy<span className="text-red-600">.</span>
+                            </span>
+                            <span className="mt-1 h-[2px] w-11 rounded-full bg-red-600" />
+                        </div>
 
                         <button
                             type="button"
@@ -6799,7 +6804,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             }}
                             aria-label={t('CLOSE', 'Close')}
                             style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                            className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 flex items-center justify-center text-white/75 hover:text-white border border-white/[0.08] transition-all cursor-pointer touch-manipulation select-none"
+                            className="w-9 h-9 rounded-full bg-white/[0.05] sm:hover:bg-white/[0.11] flex items-center justify-center text-white/75 sm:hover:text-white border border-white/[0.08] transition-colors cursor-pointer touch-manipulation select-none"
                         >
                             <Icons.X className="w-4 h-4 stroke-[2.2]" />
                         </button>
@@ -6807,7 +6812,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
 
                     <div 
                         onClick={() => handleModalOpen(() => onViewProfile(user))}
-                        className="cursor-pointer group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2 hover:bg-white/[0.05] active:scale-[0.99] transition-all"
+                        className="cursor-pointer group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2 sm:hover:bg-white/[0.04] transition-colors select-none"
                     >
                         <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-white/15 bg-neutral-900">
                             <ProfileAvatar user={user} priority={true} cacheKey={user?.updatedAt || user?._id} className="w-full h-full object-cover" />
@@ -6837,9 +6842,9 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                     </div>
                 </div>
 
-                {/* 2. THREADS-STYLE NAV ITEMS */}
-                <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-2.5 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex flex-col gap-0.5 px-3">
+                {/* 2. THREADS + MIXED-CASE GRAFFITI NAV ITEMS */}
+                <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-3 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
+                    <div className="flex flex-col gap-1 px-3">
                         {[
                             { id: 'home', icon: Icons.Home, label: t('HOME') || 'Home', action: () => handleLink('home') },
                             { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Cartels'), action: () => handleLink('cartels') },
@@ -6871,20 +6876,20 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                         WebkitTapHighlightColor: 'transparent',
                                         touchAction: 'manipulation'
                                     }}
-                                    className={`w-full px-3.5 py-3 flex items-center gap-3.5 rounded-2xl group select-none cursor-pointer transition-all duration-150 active:scale-[0.98] relative ${
+                                    className={`nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-2xl group select-none cursor-pointer transition-colors duration-150 relative ${
                                         isActive
-                                            ? 'bg-white/[0.08] text-white'
-                                            : 'text-white/70 hover:bg-white/[0.05] hover:text-white active:bg-white/[0.12]'
+                                            ? 'bg-white/[0.07] text-white'
+                                            : 'text-white/75 sm:hover:bg-white/[0.04] sm:hover:text-white'
                                     }`}
                                 >
                                     {isActive && (
                                         <span className="w-[3px] h-5 rounded-full bg-red-600 shrink-0 -ml-1.5" />
                                     )}
                                     <IconComponent
-                                        className={`w-[22px] h-[22px] shrink-0 transition-transform duration-150 ${
+                                        className={`w-[21px] h-[21px] shrink-0 transition-colors duration-150 ${
                                             isActive
-                                                ? 'text-white'
-                                                : 'text-white/60 group-hover:text-white'
+                                                ? 'text-red-500'
+                                                : 'text-white/55 sm:group-hover:text-white'
                                         }`}
                                         fill={isActive && item.id !== 'bubbles' ? 'currentColor' : 'none'}
                                         stroke="currentColor"
@@ -6893,9 +6898,10 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                     />
 
                                     <span
-                                        className={`text-[15px] tracking-tight text-left flex-1 truncate transition-colors ${
-                                            isActive ? 'text-white font-bold' : 'text-white/85 font-medium group-hover:text-white'
+                                        className={`menu-graffiti-text text-[20px] sm:text-[21px] tracking-[0.015em] leading-snug text-left flex-1 truncate transition-colors ${
+                                            isActive ? 'text-white' : 'text-white/85 sm:group-hover:text-white'
                                         }`}
+                                        style={{ fontFamily: "'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive", textTransform: 'none' }}
                                     >
                                         {item.label}
                                     </span>
@@ -6922,23 +6928,26 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                 WebkitTapHighlightColor: 'transparent',
                                 touchAction: 'manipulation'
                             }}
-                            className="w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-2xl text-red-500 hover:bg-red-500/10 active:scale-[0.98] transition-all duration-150 cursor-pointer touch-manipulation select-none"
+                            className="nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-2xl text-red-500 sm:hover:bg-red-500/10 transition-colors duration-150 cursor-pointer touch-manipulation select-none"
                         >
                             <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2" stroke="currentColor" shapeRendering="geometricPrecision" />
-                            <span className="text-[15px] font-semibold tracking-tight">
+                            <span
+                                className="menu-graffiti-text text-[19px] sm:text-[20px] tracking-[0.015em] leading-snug"
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive", textTransform: 'none' }}
+                            >
                                 {t('LOGOUT')}
                             </span>
                         </button>
 
                         <div className="flex items-center justify-between px-3.5 pt-1 text-[11px] text-white/45">
                             <div className="flex items-center gap-2.5">
-                                <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('TERMS_OF_SERVICE')}</button>
+                                <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer">{t('TERMS_OF_SERVICE')}</button>
                                 <span>·</span>
-                                <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
+                                <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
                             </div>
                             <span
-                                className="text-[11px] text-red-500/75 select-none -rotate-2"
-                                style={{ fontFamily: "'Permanent Marker', cursive" }}
+                                className="menu-graffiti-text text-[14px] text-red-500/80 select-none -rotate-2"
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive", textTransform: 'none' }}
                             >
                                 Legacy
                             </span>
@@ -12938,6 +12947,7 @@ const App = () => {
 
     return (
         <div className={`app-container ${batterySaver ? 'battery-saver-mode' : ''}`}>
+            <LaunchSplash logoSrc={ASSET_PATHS.logo} />
             {!user ? (
                 <>
                     <div
@@ -13400,12 +13410,12 @@ const App = () => {
                                 <div className="w-10 flex items-center justify-start">
                                     <EnhancedButton
                                         onClick={() => { playCyberSFX('cyber_open'); setIsDrawerOpen(true); }}
-                                        className="relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-transparent hover:bg-[var(--app-hover)] transition-colors duration-150 z-50 p-2 -ml-1.5 group touch-manipulation cursor-pointer select-none"
+                                        className="relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-transparent sm:hover:bg-[var(--app-hover)] transition-colors duration-150 z-50 p-2 -ml-1.5 group touch-manipulation cursor-pointer select-none"
                                         aria-label="Open menu"
-                                        scaleDown={0.95}
+                                        scaleDown={1}
                                         duration={120}
                                     >
-                                        <svg fill="none" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" className="text-[var(--app-text,#ffffff)] opacity-85 group-hover:opacity-100 transition-opacity pointer-events-none">
+                                        <svg fill="none" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" className="text-[var(--app-text,#ffffff)] opacity-85 sm:group-hover:opacity-100 transition-opacity pointer-events-none">
                                             <line x1="3" y1="8.5" x2="21" y2="8.5" />
                                             <line x1="3" y1="15.5" x2="15" y2="15.5" />
                                         </svg>
@@ -13419,7 +13429,7 @@ const App = () => {
                                             mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                                         }}
                                         aria-label="Legacy Home"
-                                        className="relative h-[34px] sm:h-[38px] w-[108px] sm:w-[120px] overflow-hidden flex items-center justify-center cursor-pointer active:scale-95 transition-transform duration-150 select-none"
+                                        className="relative h-[34px] sm:h-[38px] w-[108px] sm:w-[120px] overflow-hidden flex items-center justify-center cursor-pointer select-none"
                                     >
                                         <img
                                             src={ASSET_PATHS.logo}

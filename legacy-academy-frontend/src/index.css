@@ -1832,21 +1832,33 @@ html, body {
 }
 
 /* === NO HOVER EFFECTS ON MOBILE === */
-/* This completely fixes the "sticky hover" issue when scrolling or tapping */
+/* This completely fixes the "sticky hover" and ugly touch flash when scrolling or tapping */
 @media (hover: none) {
-  button:hover:not(.profile-descriptor-btn):not(.profile-descriptor-badge):not(.sturdy-active),
-  a:hover:not(.profile-descriptor-badge):not(.sturdy-active),
-  .cursor-pointer:hover:not(.profile-descriptor-btn):not(.profile-descriptor-badge):not(.sturdy-active) {
+  button:hover:not(.profile-descriptor-btn):not(.profile-descriptor-badge),
+  a:hover:not(.profile-descriptor-badge),
+  .cursor-pointer:hover:not(.profile-descriptor-btn):not(.profile-descriptor-badge),
+  [class*="hover:bg-"]:hover,
+  [class*="hover:border-"]:hover {
+    transform: none !important;
+    box-shadow: none !important;
+    background-color: inherit !important;
+  }
+
+  /* Zero visible touch flash / bounce across nav items, cards & interactive targets */
+  button:active:not(.profile-descriptor-btn):not(.profile-descriptor-badge),
+  a:active,
+  [role="button"]:active,
+  .cursor-pointer:active:not(.profile-descriptor-btn):not(.profile-descriptor-badge),
+  .sturdy-active:active,
+  .nav-drawer-item:active {
     transform: none !important;
     box-shadow: none !important;
   }
 
-  /* X/Bluesky style: only active state (while pressed) */
-  button:active:not(.profile-descriptor-btn):not(.profile-descriptor-badge):not(.post-card-root),
-  .cursor-pointer:active:not(.profile-descriptor-btn):not(.profile-descriptor-badge):not(.post-card-root),
-  .sturdy-active:active:not(.post-card-root) {
-    transform: scale(0.96) !important;
-    transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  nav button:active,
+  .nav-drawer-item:active:not(.bg-white\/\[0\.07\]),
+  [class*="active:bg-white"]:active {
+    background-color: transparent !important;
   }
 
   /* Keep descriptor buttons working as intended */
@@ -1858,6 +1870,12 @@ html, body {
   .profile-descriptor-btn-selected:active {
     opacity: 1;
   }
+}
+
+/* Global invisible touch-callout & tap highlight across every touch target */
+button, a, [role="button"], .cursor-pointer, .nav-drawer-item, .bottom-nav-item, summary, label {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
 }
 
 /* === DESKTOP: normal hover effects work === */
@@ -2068,10 +2086,9 @@ input, textarea {
   -webkit-tap-highlight-color: transparent !important;
 }
 
-/* Sturdy button feel */
+/* Subtle button hygiene (zero jarring jump on tap) */
 .sturdy-active:active {
-  transform: scale(0.97) !important;
-  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.12s ease;
 }
 
 /* Twitter/X Style Drawer Animations */
@@ -2143,10 +2160,9 @@ input, textarea {
   backface-visibility: hidden;
 }
 
-/* Sturdy button feel */
+/* Subtle button hygiene (zero jarring jump on tap) */
 .sturdy-active:active {
-  transform: scale(0.97) !important;
-  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.12s ease;
 }
 
 /* Smooth menu item animations */
@@ -3805,6 +3821,107 @@ body.bg-light .cyber-link-card:hover {
   background: rgba(15, 20, 25, 0.05) !important;
   border-color: rgba(230, 36, 0, 0.45) !important;
   box-shadow: none !important;
+}
+
+/* === Threads-Inspired Legacy PWA Launch Splash Animation === */
+@keyframes legacy-orbit-stroke {
+  0% {
+    stroke-dashoffset: 380;
+    opacity: 0;
+    transform: rotate(-110deg) scale(0.84);
+  }
+  22% {
+    opacity: 1;
+  }
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+    transform: rotate(12deg) scale(1);
+  }
+  100% {
+    stroke-dashoffset: -120;
+    opacity: 0;
+    transform: rotate(36deg) scale(1.08);
+  }
+}
+
+@keyframes legacy-logo-emerge {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translateY(6px);
+    clip-path: inset(0 50% 0 50%);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(1.05) translateY(0);
+    clip-path: inset(0 0% 0 0%);
+  }
+  62% {
+    transform: scale(0.99) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    clip-path: inset(0 0% 0 0%);
+  }
+}
+
+@keyframes legacy-slash-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  65% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes legacy-brand-footer {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  45% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.legacy-splash-orbit {
+  transform-origin: center;
+  animation: legacy-orbit-stroke 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.legacy-splash-logo {
+  animation: legacy-logo-emerge 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.legacy-splash-line {
+  transform-origin: center;
+  animation: legacy-slash-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.legacy-splash-footer {
+  animation: legacy-brand-footer 0.85s ease-out both;
+}
+
+/* Graffiti Menu Typography Helper (Mixed-Case Urban Script, NO All-Caps) */
+.menu-graffiti-text {
+  font-family: 'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive;
+  text-transform: none !important;
+  font-style: normal;
 }
 
 

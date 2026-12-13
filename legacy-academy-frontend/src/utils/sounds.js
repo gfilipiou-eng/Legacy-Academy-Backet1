@@ -1,4 +1,4 @@
-// 3D Realistic Cyber-Acoustics Web Audio Engine (Desktop + iOS Safari + Android Chrome + PWA)
+// Spatial Silk-Acoustic Web Audio Engine (Desktop + iOS Safari + Android Chrome + PWA)
 
 let audioCtx = null;
 let audioGraph = null;
@@ -47,30 +47,18 @@ function ensureContext() {
     return audioCtx;
 }
 
-function createSoftClipCurve(drive = 1.55) {
-    const samples = 512;
-    const curve = new Float32Array(samples);
-    for (let i = 0; i < samples; i++) {
-        const x = (i * 2) / samples - 1;
-        curve[i] = Math.tanh(x * drive) / Math.tanh(drive);
-    }
-    return curve;
-}
-
-function createCyberChamberIR(ctx, durationSec = 0.068) {
-    const length = Math.max(256, Math.floor(ctx.sampleRate * durationSec));
+function createWarmChamberIR(ctx, durationSec = 0.145) {
+    const length = Math.max(512, Math.floor(ctx.sampleRate * durationSec));
     const ir = ctx.createBuffer(2, length, ctx.sampleRate);
     const L = ir.getChannelData(0);
     const R = ir.getChannelData(1);
 
-    // Distinct physical early reflections (titanium/glass micro-chamber)
     const taps = [
-        { t: 0.0042, l: 0.55, r: 0.18 },
-        { t: 0.0087, l: 0.20, r: 0.52 },
-        { t: 0.0145, l: 0.36, r: 0.22 },
-        { t: 0.0218, l: 0.16, r: 0.33 },
-        { t: 0.0310, l: 0.22, r: 0.14 },
-        { t: 0.0445, l: 0.11, r: 0.15 },
+        { t: 0.0065, l: 0.42, r: 0.16 },
+        { t: 0.014, l: 0.18, r: 0.40 },
+        { t: 0.024, l: 0.28, r: 0.18 },
+        { t: 0.038, l: 0.14, r: 0.26 },
+        { t: 0.056, l: 0.12, r: 0.10 },
     ];
     taps.forEach(({ t, l, r }) => {
         const idx = Math.min(length - 1, Math.floor(t * ctx.sampleRate));
@@ -78,16 +66,15 @@ function createCyberChamberIR(ctx, durationSec = 0.068) {
         R[idx] += r;
     });
 
-    // Smoothly damped stereo diffuse air tail
     let lpL = 0;
     let lpR = 0;
     for (let i = 0; i < length; i++) {
         const progress = i / length;
-        const env = Math.pow(1 - progress, 2.8) * 0.18;
+        const env = Math.pow(1 - progress, 3.2) * 0.13;
         const nL = (Math.random() * 2 - 1) * env;
         const nR = (Math.random() * 2 - 1) * env;
-        lpL = lpL * 0.62 + nL * 0.38;
-        lpR = lpR * 0.62 + nR * 0.38;
+        lpL = lpL * 0.78 + nL * 0.22;
+        lpR = lpR * 0.78 + nR * 0.22;
         L[i] += lpL;
         R[i] += lpR;
     }
@@ -99,43 +86,43 @@ function getAudioGraph(ctx) {
     if (audioGraph && audioGraph.context === ctx) return audioGraph;
 
     const dryBus = ctx.createGain();
-    dryBus.gain.setValueAtTime(0.88, ctx.currentTime);
+    dryBus.gain.setValueAtTime(0.86, ctx.currentTime);
 
     const wetBus = ctx.createGain();
-    wetBus.gain.setValueAtTime(0.28, ctx.currentTime);
+    wetBus.gain.setValueAtTime(0.30, ctx.currentTime);
 
     const convolver = ctx.createConvolver();
-    convolver.buffer = createCyberChamberIR(ctx, 0.072);
+    convolver.buffer = createWarmChamberIR(ctx, 0.145);
 
     const wetFilter = ctx.createBiquadFilter();
     wetFilter.type = 'lowpass';
-    wetFilter.frequency.setValueAtTime(5400, ctx.currentTime);
+    wetFilter.frequency.setValueAtTime(4200, ctx.currentTime);
+
+    const airCeiling = ctx.createBiquadFilter();
+    airCeiling.type = 'lowpass';
+    airCeiling.frequency.setValueAtTime(10200, ctx.currentTime);
 
     const subGuard = ctx.createBiquadFilter();
     subGuard.type = 'highpass';
-    subGuard.frequency.setValueAtTime(34, ctx.currentTime);
-
-    const shaper = ctx.createWaveShaper();
-    shaper.curve = createSoftClipCurve(1.45);
-    shaper.oversample = '2x';
+    subGuard.frequency.setValueAtTime(42, ctx.currentTime);
 
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-15, ctx.currentTime);
-    comp.knee.setValueAtTime(16, ctx.currentTime);
-    comp.ratio.setValueAtTime(3.6, ctx.currentTime);
-    comp.attack.setValueAtTime(0.0018, ctx.currentTime);
-    comp.release.setValueAtTime(0.11, ctx.currentTime);
+    comp.threshold.setValueAtTime(-16, ctx.currentTime);
+    comp.knee.setValueAtTime(20, ctx.currentTime);
+    comp.ratio.setValueAtTime(2.6, ctx.currentTime);
+    comp.attack.setValueAtTime(0.003, ctx.currentTime);
+    comp.release.setValueAtTime(0.14, ctx.currentTime);
 
     const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.92, ctx.currentTime);
+    masterGain.gain.setValueAtTime(0.9, ctx.currentTime);
 
     dryBus.connect(subGuard);
     wetBus.connect(convolver);
     convolver.connect(wetFilter);
     wetFilter.connect(subGuard);
 
-    subGuard.connect(shaper);
-    shaper.connect(comp);
+    subGuard.connect(airCeiling);
+    airCeiling.connect(comp);
     comp.connect(masterGain);
     masterGain.connect(ctx.destination);
 
@@ -143,9 +130,9 @@ function getAudioGraph(ctx) {
     return audioGraph;
 }
 
-function routeToSpatialBus(ctx, sourceNode, { pan = 0, wetSend = 0.25, t0 = ctx.currentTime }) {
+function routeToSpatialBus(ctx, sourceNode, { pan = 0, wetSend = 0.28, t0 = ctx.currentTime }) {
     const graph = getAudioGraph(ctx);
-    const clampedPan = Math.max(-0.85, Math.min(0.85, pan));
+    const clampedPan = Math.max(-0.75, Math.min(0.75, pan));
 
     let outNode = sourceNode;
     if (typeof ctx.createStereoPanner === 'function' && Math.abs(clampedPan) > 0.005) {
@@ -172,7 +159,6 @@ export const unlockAudio = () => {
         if (ctx.state === 'suspended') {
             ctx.resume().catch(() => {});
         }
-        // Silent 1-sample buffer unlocks iOS WebKit audio hardware immediately on first gesture
         if (!iosUnlocked && ctx.state === 'running') {
             const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
             const src = ctx.createBufferSource();
@@ -200,10 +186,10 @@ if (typeof window !== 'undefined' && !listenersAttached) {
 }
 
 function clampFreq(f) {
-    return Math.max(24, Math.min(18000, f));
+    return Math.max(32, Math.min(14000, f));
 }
 
-function jitter(val, pct = 0.03) {
+function jitter(val, pct = 0.022) {
     return val * (1 + (Math.random() * 2 - 1) * pct);
 }
 
@@ -212,18 +198,16 @@ function playTone(ctx, {
     startFreq,
     endFreq,
     delay = 0,
-    duration = 0.06,
-    peakGain = 0.05,
-    attack = 0.002,
-    filterType = 'lowpass',
+    duration = 0.08,
+    peakGain = 0.045,
+    attack = 0.003,
     filterFreq = null,
     filterEndFreq = null,
-    filterQ = 1,
     pan = 0,
-    wetSend = 0.22,
+    wetSend = 0.28,
 }) {
     const t0 = ctx.currentTime + Math.max(0, delay);
-    const dur = Math.max(0.01, duration);
+    const dur = Math.max(0.015, duration);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -232,10 +216,10 @@ function playTone(ctx, {
     const f1 = clampFreq(endFreq ?? startFreq);
     osc.frequency.setValueAtTime(f0, t0);
     if (Math.abs(f1 - f0) > 1) {
-        osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.9);
+        osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.85);
     }
 
-    const atk = Math.min(attack, dur * 0.25);
+    const atk = Math.min(attack, dur * 0.3);
     const vol = Math.max(0.0005, peakGain);
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.linearRampToValueAtTime(vol, t0 + atk);
@@ -243,8 +227,8 @@ function playTone(ctx, {
 
     if (filterFreq) {
         const filter = ctx.createBiquadFilter();
-        filter.type = filterType;
-        filter.Q.setValueAtTime(filterQ, t0);
+        filter.type = 'lowpass';
+        filter.Q.setValueAtTime(0.7, t0);
         filter.frequency.setValueAtTime(clampFreq(filterFreq), t0);
         if (filterEndFreq) {
             filter.frequency.exponentialRampToValueAtTime(clampFreq(filterEndFreq), t0 + dur);
@@ -257,82 +241,71 @@ function playTone(ctx, {
 
     routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
     osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
+    osc.stop(t0 + dur + 0.03);
 }
 
-function playFM(ctx, {
-    carrierStart,
-    carrierEnd,
-    modFreq,
-    modDepth = 220,
+// Silky marimba-celesta note: pure fundamental + octave harmonic bloom (zero harsh fizz)
+function playBellNote(ctx, {
+    freq,
+    endFreq = null,
     delay = 0,
-    duration = 0.045,
-    peakGain = 0.04,
-    attack = 0.0018,
-    filterFreq = 5200,
+    duration = 0.14,
+    peakGain = 0.042,
+    overtoneRatio = 2.0,
+    overtoneMix = 0.24,
     pan = 0,
     wetSend = 0.42,
 }) {
-    const t0 = ctx.currentTime + Math.max(0, delay);
-    const dur = Math.max(0.014, duration);
+    const f0 = clampFreq(freq);
+    const f1 = clampFreq(endFreq ?? freq);
 
-    const carrier = ctx.createOscillator();
-    const mod = ctx.createOscillator();
-    const modGain = ctx.createGain();
-    const outGain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
+    playTone(ctx, {
+        type: 'sine',
+        startFreq: f0,
+        endFreq: f1,
+        delay,
+        duration,
+        peakGain,
+        attack: 0.0025,
+        filterFreq: Math.min(8200, f0 * 5),
+        pan,
+        wetSend,
+    });
 
-    carrier.type = 'sine';
-    const c0 = clampFreq(carrierStart);
-    const c1 = clampFreq(carrierEnd ?? carrierStart);
-    carrier.frequency.setValueAtTime(c0, t0);
-    if (Math.abs(c1 - c0) > 1) {
-        carrier.frequency.exponentialRampToValueAtTime(c1, t0 + dur * 0.9);
+    if (overtoneMix > 0.01) {
+        playTone(ctx, {
+            type: 'sine',
+            startFreq: f0 * overtoneRatio,
+            endFreq: f1 * overtoneRatio,
+            delay: delay + 0.001,
+            duration: duration * 0.52,
+            peakGain: peakGain * overtoneMix,
+            attack: 0.002,
+            filterFreq: 7600,
+            pan: pan * 0.7,
+            wetSend: Math.min(0.65, wetSend + 0.14),
+        });
     }
-
-    mod.type = 'sine';
-    mod.frequency.setValueAtTime(clampFreq(modFreq), t0);
-    modGain.gain.setValueAtTime(Math.max(1, modDepth), t0);
-    modGain.gain.exponentialRampToValueAtTime(1, t0 + dur * 0.72);
-
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(clampFreq(filterFreq), t0);
-
-    const atk = Math.min(attack, dur * 0.25);
-    outGain.gain.setValueAtTime(0.0001, t0);
-    outGain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + atk);
-    outGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-
-    mod.connect(modGain);
-    modGain.connect(carrier.frequency);
-    carrier.connect(filter);
-    filter.connect(outGain);
-    routeToSpatialBus(ctx, outGain, { pan, wetSend, t0 });
-
-    mod.start(t0);
-    carrier.start(t0);
-    mod.stop(t0 + dur + 0.02);
-    carrier.stop(t0 + dur + 0.02);
 }
 
-function playFilteredNoise(ctx, {
-    duration = 0.05,
-    filterType = 'bandpass',
-    startFreq = 2600,
-    endFreq = 1200,
-    q = 1.8,
-    peakGain = 0.04,
+// Soft airy breath (ultra-smooth low-Q bandpass velvet air without grit)
+function playSilkAir(ctx, {
+    duration = 0.095,
+    startFreq = 700,
+    endFreq = 1900,
+    peakGain = 0.016,
     delay = 0,
-    decayPower = 2.6,
     pan = 0,
-    wetSend = 0.25,
+    wetSend = 0.48,
 }) {
-    const dur = Math.max(0.006, duration);
-    const len = Math.max(64, Math.floor(ctx.sampleRate * dur));
+    const dur = Math.max(0.015, duration);
+    const len = Math.max(128, Math.floor(ctx.sampleRate * dur));
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decayPower);
+        const p = i / len;
+        const win = Math.sin(p * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * win * win;
     }
 
     const t0 = ctx.currentTime + Math.max(0, delay);
@@ -340,8 +313,8 @@ function playFilteredNoise(ctx, {
     src.buffer = buf;
 
     const filter = ctx.createBiquadFilter();
-    filter.type = filterType;
-    filter.Q.setValueAtTime(q, t0);
+    filter.type = 'bandpass';
+    filter.Q.setValueAtTime(0.85, t0);
     filter.frequency.setValueAtTime(clampFreq(startFreq), t0);
     if (Math.abs(endFreq - startFreq) > 1) {
         filter.frequency.exponentialRampToValueAtTime(clampFreq(endFreq), t0 + dur);
@@ -349,84 +322,43 @@ function playFilteredNoise(ctx, {
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + Math.min(0.0014, dur * 0.22));
+    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + dur * 0.3);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     src.connect(filter);
     filter.connect(gain);
     routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
     src.start(t0);
-    src.stop(t0 + dur + 0.015);
+    src.stop(t0 + dur + 0.02);
 }
 
-function playCyberTap3D(ctx, { accent = false } = {}) {
-    // 3-layer realistic anodized-titanium & sapphire-glass cyber tap in 3D stereo space
-    const microPan = (Math.random() * 2 - 1) * 0.14;
-    const fBody = jitter(accent ? 176 : 162, 0.035);
-    const fCrystal = jitter(accent ? 2040 : 1860, 0.035);
+// Satin water-drop tactile tap (Apple/Threads-like wooden-glass micro drop)
+function playVelvetDrop(ctx, { pitch = 680, accent = false } = {}) {
+    const p = jitter(pitch, 0.025);
+    const pan = (Math.random() * 2 - 1) * 0.08;
 
-    // 1. Crisp micro-switch mechanical contact transient (tight center)
-    playFilteredNoise(ctx, {
-        duration: 0.0085,
-        filterType: 'bandpass',
-        startFreq: jitter(4350, 0.045),
-        endFreq: 2150,
-        q: 2.35,
-        peakGain: accent ? 0.082 : 0.072,
-        decayPower: 3.6,
-        pan: microPan * 0.35,
-        wetSend: 0.18,
-    });
-    playTone(ctx, {
-        type: 'triangle',
-        startFreq: jitter(390, 0.04),
-        endFreq: 112,
-        duration: 0.011,
-        peakGain: 0.038,
-        attack: 0.0008,
-        filterFreq: 2400,
-        pan: 0,
-        wetSend: 0.1,
-    });
-
-    // 2. Physical damped chassis "thock" body (weight & realism)
+    // Gentle tactile warm body
     playTone(ctx, {
         type: 'sine',
-        startFreq: fBody,
-        endFreq: 56,
-        duration: 0.025,
-        peakGain: accent ? 0.064 : 0.056,
-        attack: 0.001,
+        startFreq: p * 0.48,
+        endFreq: p * 0.24,
+        duration: accent ? 0.036 : 0.028,
+        peakGain: accent ? 0.042 : 0.032,
+        attack: 0.0018,
         pan: 0,
         wetSend: 0.16,
     });
 
-    // 3. Binaural sapphire-glass cyber overtone bloom (3D spatial width)
-    playFM(ctx, {
-        carrierStart: fCrystal,
-        carrierEnd: fCrystal * 0.72,
-        modFreq: fCrystal * 2.41, // Inharmonic glass-crystal ratio
-        modDepth: 260,
-        delay: 0.0015,
-        duration: 0.028,
-        peakGain: accent ? 0.024 : 0.019,
-        attack: 0.0012,
-        filterFreq: 5600,
-        pan: microPan,
-        wetSend: 0.62,
-    });
-    playFM(ctx, {
-        carrierStart: fCrystal * 1.008,
-        carrierEnd: fCrystal * 0.73,
-        modFreq: fCrystal * 2.41,
-        modDepth: 210,
-        delay: 0.0025,
-        duration: 0.026,
-        peakGain: 0.012,
-        attack: 0.0012,
-        filterFreq: 5200,
-        pan: -microPan - 0.12,
-        wetSend: 0.68,
+    // Clean satin droplet pitch bloom
+    playBellNote(ctx, {
+        freq: p,
+        endFreq: p * 1.18,
+        duration: accent ? 0.048 : 0.038,
+        peakGain: accent ? 0.032 : 0.024,
+        overtoneRatio: 2,
+        overtoneMix: 0.18,
+        pan,
+        wetSend: 0.34,
     });
 }
 
@@ -438,98 +370,82 @@ function dispatchCyberPreset(ctx, type) {
         case 'cyber_click':
         case 'premium_tap':
         case 'soft_tap': {
-            playCyberTap3D(ctx, { accent: type === 'premium_tap' });
+            playVelvetDrop(ctx, {
+                pitch: type === 'premium_tap' ? 760 : 660,
+                accent: type === 'premium_tap',
+            });
             break;
         }
 
         case 'menu':
         case 'nav_click':
         case 'cyber_nav': {
-            // 3D magnetic rail detent + stereo harmonic lock shimmer
-            const root = jitter(740, 0.02);
-            playCyberTap3D(ctx, { accent: true });
-            playFM(ctx, {
-                carrierStart: root,
-                carrierEnd: root * 1.12,
-                modFreq: root * 1.5,
-                modDepth: 150,
-                delay: 0.004,
-                duration: 0.052,
-                peakGain: 0.032,
-                attack: 0.002,
-                filterFreq: 4200,
-                pan: -0.18,
-                wetSend: 0.52,
-            });
-            playTone(ctx, {
-                type: 'sine',
-                startFreq: root * 1.5,
-                endFreq: root * 1.5,
-                delay: 0.011,
-                duration: 0.058,
-                peakGain: 0.021,
-                filterFreq: 3800,
-                pan: 0.22,
-                wetSend: 0.6,
+            // Subtle warm satin glass tap
+            const root = jitter(740, 0.018);
+            playVelvetDrop(ctx, { pitch: root, accent: false });
+            playBellNote(ctx, {
+                freq: root * 1.5,
+                delay: 0.006,
+                duration: 0.065,
+                peakGain: 0.016,
+                overtoneMix: 0.15,
+                pan: 0.12,
+                wetSend: 0.44,
             });
             break;
         }
 
         case 'cyber_toggle_on': {
-            // Physical detent + ascending 3D pneumatic servo lock
-            playCyberTap3D(ctx, { accent: true });
-            playFM(ctx, { carrierStart: 620, carrierEnd: 880, modFreq: 1240, modDepth: 150, delay: 0.006, duration: 0.048, peakGain: 0.036, pan: -0.22, wetSend: 0.5 });
-            playFM(ctx, { carrierStart: 930, carrierEnd: 1318, modFreq: 1860, modDepth: 130, delay: 0.038, duration: 0.072, peakGain: 0.04, pan: 0.24, wetSend: 0.6 });
+            playVelvetDrop(ctx, { pitch: 740, accent: false });
+            playBellNote(ctx, { freq: 880, delay: 0.018, duration: 0.085, peakGain: 0.028, pan: -0.14, wetSend: 0.42 });
+            playBellNote(ctx, { freq: 1318.51, delay: 0.05, duration: 0.12, peakGain: 0.03, pan: 0.14, wetSend: 0.52 });
             break;
         }
 
         case 'cyber_toggle_off': {
-            // Tactile unlatch + descending magnetic disarm
-            playFilteredNoise(ctx, { duration: 0.01, startFreq: 2500, endFreq: 1100, q: 2.0, peakGain: 0.046, pan: 0.14, wetSend: 0.25 });
-            playTone(ctx, { type: 'sine', startFreq: 145, endFreq: 54, duration: 0.026, peakGain: 0.048, pan: 0, wetSend: 0.16 });
-            playFM(ctx, { carrierStart: 860, carrierEnd: 460, modFreq: 1020, modDepth: 115, delay: 0.004, duration: 0.06, peakGain: 0.034, filterFreq: 2600, pan: -0.2, wetSend: 0.48 });
+            playBellNote(ctx, { freq: 880, endFreq: 740, duration: 0.075, peakGain: 0.026, pan: 0.12, wetSend: 0.38 });
+            playBellNote(ctx, { freq: 587.33, endFreq: 493.88, delay: 0.032, duration: 0.095, peakGain: 0.024, pan: -0.12, wetSend: 0.42 });
             break;
         }
 
         case 'cyber_like':
         case 'like': {
-            // Tactile haptic sub-pulse + 3D stereo crystalline fifth bloom
-            playCyberTap3D(ctx, { accent: true });
-            playTone(ctx, { type: 'sine', startFreq: 175, endFreq: 310, duration: 0.075, peakGain: 0.052, pan: 0, wetSend: 0.2 });
-            playFM(ctx, { carrierStart: 587.33, carrierEnd: 880, modFreq: 1174.66, modDepth: 200, duration: 0.092, peakGain: 0.046, filterFreq: 5000, pan: -0.26, wetSend: 0.56 });
-            playFM(ctx, { carrierStart: 1174.66, carrierEnd: 1480, modFreq: 2349.32, modDepth: 150, delay: 0.028, duration: 0.125, peakGain: 0.034, filterFreq: 6200, pan: 0.28, wetSend: 0.65 });
+            // Lush warm harp-celesta major-ninth heart bloom (D5 -> A5 -> E6)
+            playTone(ctx, { type: 'sine', startFreq: 196, endFreq: 293.66, duration: 0.08, peakGain: 0.036, attack: 0.003, pan: 0, wetSend: 0.22 });
+            playBellNote(ctx, { freq: 587.33, endFreq: 622, duration: 0.12, peakGain: 0.038, overtoneMix: 0.25, pan: -0.2, wetSend: 0.48 });
+            playBellNote(ctx, { freq: 880, delay: 0.028, duration: 0.15, peakGain: 0.036, overtoneMix: 0.24, pan: 0.16, wetSend: 0.56 });
+            playBellNote(ctx, { freq: 1318.51, delay: 0.058, duration: 0.19, peakGain: 0.024, overtoneMix: 0.18, pan: 0.26, wetSend: 0.62 });
             break;
         }
 
         case 'cyber_unlike': {
-            playTone(ctx, { type: 'sine', startFreq: 140, endFreq: 58, duration: 0.024, peakGain: 0.04, pan: 0, wetSend: 0.18 });
-            playFM(ctx, { carrierStart: 720, carrierEnd: 340, modFreq: 960, modDepth: 95, duration: 0.078, peakGain: 0.036, filterFreq: 2300, pan: -0.15, wetSend: 0.45 });
+            playBellNote(ctx, { freq: 659.25, endFreq: 440, duration: 0.09, peakGain: 0.028, overtoneMix: 0.12, pan: -0.1, wetSend: 0.36 });
             break;
         }
 
         case 'cyber_dislike':
         case 'dislike': {
-            playTone(ctx, { type: 'triangle', startFreq: 220, endFreq: 78, duration: 0.09, peakGain: 0.064, filterFreq: 780, filterEndFreq: 250, pan: 0, wetSend: 0.22 });
-            playFilteredNoise(ctx, { duration: 0.026, filterType: 'bandpass', startFreq: 1150, endFreq: 400, q: 1.9, peakGain: 0.04, pan: 0.12, wetSend: 0.28 });
+            playTone(ctx, { type: 'sine', startFreq: 220, endFreq: 130, duration: 0.09, peakGain: 0.044, attack: 0.003, pan: 0, wetSend: 0.26 });
+            playBellNote(ctx, { freq: 329.63, endFreq: 246.94, delay: 0.016, duration: 0.095, peakGain: 0.024, overtoneMix: 0.1, pan: 0.1, wetSend: 0.32 });
             break;
         }
 
         case 'cyber_repost':
         case 'repost': {
-            // Stereo L -> R telemetry relay bounce
-            playCyberTap3D(ctx, { accent: false });
-            playFM(ctx, { carrierStart: 698.46, carrierEnd: 1046.5, modFreq: 1396.9, modDepth: 175, duration: 0.06, peakGain: 0.044, pan: -0.34, wetSend: 0.52 });
-            playFM(ctx, { carrierStart: 932.33, carrierEnd: 1396.9, modFreq: 1864.6, modDepth: 175, delay: 0.056, duration: 0.084, peakGain: 0.046, pan: 0.34, wetSend: 0.6 });
+            // Smooth L -> R stereo harmonic relay (G5 -> D6)
+            playVelvetDrop(ctx, { pitch: 640, accent: false });
+            playBellNote(ctx, { freq: 783.99, delay: 0.01, duration: 0.11, peakGain: 0.034, overtoneMix: 0.22, pan: -0.28, wetSend: 0.48 });
+            playBellNote(ctx, { freq: 1174.66, delay: 0.068, duration: 0.15, peakGain: 0.036, overtoneMix: 0.22, pan: 0.28, wetSend: 0.58 });
             break;
         }
 
         case 'cyber_comment':
         case 'comment':
         case 'send': {
-            // Physical keycap snap + encrypted 3D packet uplink
-            playCyberTap3D(ctx, { accent: true });
-            playFM(ctx, { carrierStart: 820, carrierEnd: 1640, modFreq: 1640, modDepth: 210, delay: 0.006, duration: 0.072, peakGain: 0.044, filterFreq: 5600, pan: -0.2, wetSend: 0.54 });
-            playTone(ctx, { type: 'sine', startFreq: 1960, endFreq: 2460, delay: 0.026, duration: 0.082, peakGain: 0.022, pan: 0.24, wetSend: 0.64 });
+            // Silky upward two-note marimba send swoosh (E5 -> B5)
+            playSilkAir(ctx, { duration: 0.075, startFreq: 750, endFreq: 2200, peakGain: 0.014, pan: 0 });
+            playBellNote(ctx, { freq: 659.25, duration: 0.1, peakGain: 0.034, overtoneMix: 0.22, pan: -0.16, wetSend: 0.44 });
+            playBellNote(ctx, { freq: 987.77, delay: 0.038, duration: 0.145, peakGain: 0.036, overtoneMix: 0.24, pan: 0.18, wetSend: 0.56 });
             break;
         }
 
@@ -537,57 +453,33 @@ function dispatchCyberPreset(ctx, type) {
         case 'swipe':
         case 'cyber_open':
         case 'open': {
-            // 3D binaural holographic air-lock panel slide in
-            playFilteredNoise(ctx, {
-                duration: 0.115,
-                filterType: 'bandpass',
-                startFreq: 480,
-                endFreq: 2900,
-                q: 1.35,
-                peakGain: 0.044,
-                decayPower: 1.65,
-                pan: -0.28,
-                wetSend: 0.55,
-            });
-            playFM(ctx, {
-                carrierStart: 310,
-                carrierEnd: 760,
-                modFreq: 620,
-                modDepth: 115,
-                duration: 0.1,
-                peakGain: 0.034,
-                filterFreq: 3000,
-                pan: 0.24,
-                wetSend: 0.52,
-            });
+            playSilkAir(ctx, { duration: 0.105, startFreq: 520, endFreq: 1850, peakGain: 0.016, pan: -0.18, wetSend: 0.5 });
+            playBellNote(ctx, { freq: 523.25, endFreq: 783.99, duration: 0.11, peakGain: 0.026, overtoneMix: 0.16, pan: 0.16, wetSend: 0.52 });
             break;
         }
 
         case 'cyber_back':
         case 'cyber_close':
         case 'close': {
-            // Smooth 3D reverse panel retract
-            playFilteredNoise(ctx, {
-                duration: 0.088,
-                filterType: 'bandpass',
-                startFreq: 2200,
-                endFreq: 440,
-                q: 1.45,
-                peakGain: 0.034,
-                decayPower: 2.0,
-                pan: 0.24,
-                wetSend: 0.48,
-            });
-            playTone(ctx, {
-                type: 'sine',
-                startFreq: 520,
-                endFreq: 215,
-                duration: 0.082,
-                peakGain: 0.036,
-                filterFreq: 1800,
-                filterEndFreq: 560,
-                pan: -0.2,
-                wetSend: 0.44,
+            playSilkAir(ctx, { duration: 0.085, startFreq: 1650, endFreq: 480, peakGain: 0.013, pan: 0.16, wetSend: 0.44 });
+            playBellNote(ctx, { freq: 659.25, endFreq: 440, duration: 0.095, peakGain: 0.024, overtoneMix: 0.14, pan: -0.14, wetSend: 0.42 });
+            break;
+        }
+
+        case 'logo_intro':
+        case 'splash': {
+            // Signature Legacy launch shimmer chord
+            playTone(ctx, { type: 'sine', startFreq: 146.83, endFreq: 146.83, duration: 0.34, peakGain: 0.034, attack: 0.02, pan: 0, wetSend: 0.36 });
+            [587.33, 880, 1174.66, 1318.51].forEach((freq, i) => {
+                playBellNote(ctx, {
+                    freq,
+                    delay: 0.04 + i * 0.065,
+                    duration: 0.32,
+                    peakGain: 0.028,
+                    overtoneMix: 0.22,
+                    pan: (i - 1.5) * 0.2,
+                    wetSend: 0.62,
+                });
             });
             break;
         }
@@ -596,20 +488,16 @@ function dispatchCyberPreset(ctx, type) {
         case 'cyber_success':
         case 'magic':
         case 'post': {
-            // Warm sub-anchor + 4-note stereo 3D neural vault lock-in chord
-            playTone(ctx, { type: 'sine', startFreq: 146.83, endFreq: 110, duration: 0.14, peakGain: 0.048, pan: 0, wetSend: 0.2 });
-            [587.33, 880, 1174.66, 1479.98].forEach((freq, i) => {
-                const pan = (i - 1.5) * 0.22;
-                playFM(ctx, {
-                    carrierStart: freq,
-                    carrierEnd: freq * 1.014,
-                    modFreq: freq * 2,
-                    modDepth: 140 - i * 18,
-                    delay: i * 0.042,
-                    duration: 0.15,
-                    peakGain: 0.042,
-                    filterFreq: 5600,
-                    pan,
+            // Warm euphoric Dmaj9 celesta cascade (D5 - F#5 - A5 - E6)
+            playTone(ctx, { type: 'sine', startFreq: 146.83, endFreq: 110, duration: 0.2, peakGain: 0.038, attack: 0.008, pan: 0, wetSend: 0.24 });
+            [587.33, 739.99, 880, 1318.51].forEach((freq, i) => {
+                playBellNote(ctx, {
+                    freq,
+                    delay: i * 0.048,
+                    duration: 0.24,
+                    peakGain: 0.036,
+                    overtoneMix: 0.24,
+                    pan: (i - 1.5) * 0.22,
                     wetSend: 0.58,
                 });
             });
@@ -619,10 +507,9 @@ function dispatchCyberPreset(ctx, type) {
         case 'cyber_notification':
         case 'notification':
         case 'notification_arrive': {
-            // Spatial 3D HUD sonar ping
-            playFM(ctx, { carrierStart: 1174.66, carrierEnd: 1174.66, modFreq: 2349.32, modDepth: 120, duration: 0.21, peakGain: 0.052, filterFreq: 5400, pan: -0.28, wetSend: 0.62 });
-            playFM(ctx, { carrierStart: 1567.98, carrierEnd: 1567.98, modFreq: 3135.96, modDepth: 95, delay: 0.072, duration: 0.29, peakGain: 0.05, filterFreq: 6200, pan: 0.28, wetSend: 0.68 });
-            playTone(ctx, { type: 'sine', startFreq: 392, endFreq: 587.33, duration: 0.26, peakGain: 0.025, filterFreq: 1100, pan: 0, wetSend: 0.3 });
+            // Warm crystalline B5 -> F#6 dual chime
+            playBellNote(ctx, { freq: 987.77, duration: 0.24, peakGain: 0.04, overtoneMix: 0.22, pan: -0.22, wetSend: 0.58 });
+            playBellNote(ctx, { freq: 1479.98, delay: 0.085, duration: 0.32, peakGain: 0.038, overtoneMix: 0.20, pan: 0.22, wetSend: 0.64 });
             break;
         }
 
@@ -630,46 +517,44 @@ function dispatchCyberPreset(ctx, type) {
         case 'strike':
         case 'cyber_delete':
         case 'premium_delete': {
-            // 3D holographic de-rez shutter drop
-            playTone(ctx, { type: 'sine', startFreq: 180, endFreq: 52, duration: 0.07, peakGain: 0.055, pan: 0, wetSend: 0.22 });
-            playFM(ctx, { carrierStart: 520, carrierEnd: 88, modFreq: 310, modDepth: 260, duration: 0.145, peakGain: 0.048, filterFreq: 2600, pan: -0.22, wetSend: 0.5 });
-            playFilteredNoise(ctx, { duration: 0.095, filterType: 'highpass', startFreq: 2200, endFreq: 420, q: 1.5, peakGain: 0.036, pan: 0.24, wetSend: 0.48 });
+            playTone(ctx, { type: 'sine', startFreq: 260, endFreq: 98, duration: 0.12, peakGain: 0.042, attack: 0.003, pan: 0, wetSend: 0.28 });
+            playBellNote(ctx, { freq: 440, endFreq: 220, duration: 0.13, peakGain: 0.028, overtoneMix: 0.12, pan: -0.14, wetSend: 0.42 });
             break;
         }
 
         case 'error':
         case 'cyber_error': {
-            // Clean dual low-end tactile cyber reject pulse
-            playTone(ctx, { type: 'triangle', startFreq: 210, endFreq: 150, duration: 0.085, peakGain: 0.054, filterFreq: 760, filterEndFreq: 360, pan: -0.14, wetSend: 0.28 });
-            playTone(ctx, { type: 'triangle', startFreq: 170, endFreq: 108, delay: 0.088, duration: 0.12, peakGain: 0.054, filterFreq: 660, filterEndFreq: 260, pan: 0.14, wetSend: 0.3 });
+            // Gentle muted dual low marimba bump
+            playTone(ctx, { type: 'sine', startFreq: 196, endFreq: 155, duration: 0.095, peakGain: 0.046, attack: 0.003, filterFreq: 700, pan: -0.12, wetSend: 0.24 });
+            playTone(ctx, { type: 'sine', startFreq: 164, endFreq: 120, delay: 0.095, duration: 0.13, peakGain: 0.046, attack: 0.003, filterFreq: 600, pan: 0.12, wetSend: 0.28 });
             break;
         }
 
         case 'mic_start': {
-            playCyberTap3D(ctx, { accent: true });
-            playFM(ctx, { carrierStart: 660, carrierEnd: 1240, modFreq: 1320, modDepth: 160, delay: 0.005, duration: 0.08, peakGain: 0.045, pan: 0.18, wetSend: 0.52 });
+            playBellNote(ctx, { freq: 880, duration: 0.09, peakGain: 0.032, overtoneMix: 0.2, pan: -0.12, wetSend: 0.46 });
+            playBellNote(ctx, { freq: 1318.51, delay: 0.045, duration: 0.13, peakGain: 0.034, overtoneMix: 0.2, pan: 0.14, wetSend: 0.54 });
             break;
         }
 
         case 'mic_stop': {
-            playFM(ctx, { carrierStart: 1020, carrierEnd: 460, modFreq: 900, modDepth: 120, duration: 0.078, peakGain: 0.044, pan: -0.18, wetSend: 0.48 });
-            playTone(ctx, { type: 'sine', startFreq: 140, endFreq: 56, delay: 0.01, duration: 0.025, peakGain: 0.038, pan: 0, wetSend: 0.16 });
+            playBellNote(ctx, { freq: 1046.5, duration: 0.085, peakGain: 0.03, overtoneMix: 0.18, pan: 0.12, wetSend: 0.44 });
+            playBellNote(ctx, { freq: 659.25, delay: 0.045, duration: 0.12, peakGain: 0.028, overtoneMix: 0.16, pan: -0.12, wetSend: 0.48 });
             break;
         }
 
         case 'cyber_scroll': {
-            playFilteredNoise(ctx, { duration: 0.007, startFreq: 3400, endFreq: 2100, q: 2.3, peakGain: 0.017, decayPower: 3.6, pan: (Math.random() * 2 - 1) * 0.2, wetSend: 0.32 });
+            playBellNote(ctx, { freq: 1240, duration: 0.022, peakGain: 0.01, overtoneMix: 0, pan: (Math.random() * 2 - 1) * 0.16, wetSend: 0.25 });
             break;
         }
 
         case 'premium_logout': {
-            playFM(ctx, { carrierStart: 540, carrierEnd: 110, modFreq: 270, modDepth: 150, duration: 0.25, peakGain: 0.05, filterFreq: 2200, pan: -0.2, wetSend: 0.56 });
-            playFilteredNoise(ctx, { duration: 0.16, filterType: 'bandpass', startFreq: 1400, endFreq: 280, q: 1.2, peakGain: 0.025, pan: 0.2, wetSend: 0.5 });
+            playBellNote(ctx, { freq: 523.25, endFreq: 261.63, duration: 0.26, peakGain: 0.034, overtoneMix: 0.18, pan: -0.14, wetSend: 0.56 });
+            playSilkAir(ctx, { duration: 0.18, startFreq: 950, endFreq: 320, peakGain: 0.014, pan: 0.16, wetSend: 0.5 });
             break;
         }
 
         default: {
-            playCyberTap3D(ctx, { accent: false });
+            playVelvetDrop(ctx, { pitch: 660, accent: false });
             break;
         }
     }
@@ -682,7 +567,7 @@ export const playSound = (type = 'click') => {
         const now = performance.now();
         const key = String(type || 'click');
         const prev = typeCooldowns.get(key) || 0;
-        if (now - prev < 26) return;
+        if (now - prev < 28) return;
         typeCooldowns.set(key, now);
         lastSfxAt = Date.now();
 

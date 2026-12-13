@@ -12,8 +12,11 @@ const EnhancedButton = ({
 }) => {
     const [isPressed, setIsPressed] = useState(false);
 
-    const handlePressStart = () => {
-        if (!disabled) setIsPressed(true);
+    const handlePressStart = (e) => {
+        if (disabled) return;
+        // Skip visible touch flash/shrink on touch pointers; keep subtle feedback on desktop mouse only
+        if (e?.type === 'touchstart') return;
+        setIsPressed(true);
     };
 
     const handlePressEnd = () => {

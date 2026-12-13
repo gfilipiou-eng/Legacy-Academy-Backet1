@@ -134,9 +134,9 @@ const BottomNavbar = memo(({
         };
     }, []);
 
-    const navItemBaseClass = 'relative h-[48px] sm:h-[44px] w-full max-w-[74px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation active:scale-90 transition-all duration-150';
-    const navItemClass = (isActive) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)] bg-white/[0.08] threads-nav-active' : 'text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)] hover:bg-white/[0.04] active:bg-white/[0.12] active:text-white'}`;
-    const iconClass = (isActive) => `relative z-10 transition-transform duration-150 w-[27px] h-[27px] sm:w-[24px] sm:h-[24px] ${isActive ? 'scale-105 text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text,#ffffff)] group-active:text-white'}`;
+    const navItemBaseClass = 'relative h-[48px] sm:h-[44px] w-full max-w-[74px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation transition-opacity duration-150';
+    const navItemClass = (isActive) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:hover:text-[var(--app-text,#ffffff)]'}`;
+    const iconClass = (isActive) => `relative z-10 transition-colors duration-150 w-[27px] h-[27px] sm:w-[24px] sm:h-[24px] ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:group-hover:text-[var(--app-text,#ffffff)]'}`;
 
     return (
         <nav 
@@ -182,7 +182,7 @@ const BottomNavbar = memo(({
                     aria-label="Create post"
                     className="flex items-center justify-center relative z-20 flex-1 min-w-0 group cursor-pointer"
                 >
-                    <div className="threads-create-pill w-[56px] h-[40px] sm:w-[50px] sm:h-[34px] flex items-center justify-center rounded-[13px] sm:rounded-[11px] active:scale-90 transition-all duration-150">
+                    <div className="threads-create-pill w-[56px] h-[40px] sm:w-[50px] sm:h-[34px] flex items-center justify-center rounded-[13px] sm:rounded-[11px] transition-opacity duration-150">
                         <Icons.Plus className="w-[24px] h-[24px] sm:w-[21px] sm:h-[21px] stroke-[2.4]" stroke="currentColor" shapeRendering="geometricPrecision" />
                     </div>
                 </button>
