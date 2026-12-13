@@ -31,7 +31,7 @@ import { useGoogleLogin } from '@react-oauth/google';
 import { Icons } from './components/Icons';
 import { VoiceNotePlayer } from './components/VoiceNotePlayer';
 import { useTranslation } from './translations';
-import { playSound, explodeEffect, cyberDeleteEffect } from './utils/sounds';
+import { playSound, playCyberSFX, setCyberAudioEnabled, getLastSfxAt, explodeEffect, cyberDeleteEffect } from './utils/sounds';
 import CommentView from './CommentView';
 import ImageLightbox from './components/ImageLightbox';
 import VerifiedBadge, { AvatarFounderBadge } from './components/VerifiedBadge';
@@ -1199,9 +1199,7 @@ const AlertTriangle = p => <svg viewBox="0 0 24 24" fill="none" stroke="currentC
 // VerifiedBadge is imported from ./components/VerifiedBadge.jsx
 
 
-let globalAudioCtx = null;
-
-const playCyberSFX = () => {}; // Sound effects disabled
+// Cyber SFX engine imported from ./utils/sounds
 
 const NeuralNarratorButton = ({ text }) => {
     const [speaking, setSpeaking] = useState(false);
@@ -3524,6 +3522,8 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
 
         if (!inputText.trim() && !audioBlob && !imageFile) return;
 
+        playCyberSFX('cyber_comment');
+
         const fd = new FormData();
         fd.append('recipient', targetId);
         if (inputText.trim()) {
@@ -4102,7 +4102,9 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
             setProfileDescriptor(user.profileDescriptor || '');
             setFounderAffiliation(user.founderAffiliation || '');
             setBatterySaver(user.settings?.batterySaver ?? localStorage.getItem('batterySaver') !== 'false');
-            setCyberSFX(user.settings?.cyberSFX !== false && localStorage.getItem('cyberSFX') !== 'false');
+            const sfxOn = user.settings?.cyberSFX !== false && localStorage.getItem('cyberSFX') !== 'false';
+            setCyberSFX(sfxOn);
+            setCyberAudioEnabled(sfxOn);
             setNeuralNarrator(user.settings?.neuralNarrator === true || localStorage.getItem('neuralNarrator') === 'true');
             setEnableProfileZoom(user.settings?.enableProfileZoom === true);
             setHideOfficialWebsites(user.settings?.hideOfficialWebsites === true);
@@ -4142,8 +4144,8 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                 payload = { settings: { batterySaver: Boolean(val) } };
             }
             if (key === 'cyberSFX') {
-                localStorage.setItem('cyberSFX', String(val));
-                setCyberSFX(val);
+                setCyberAudioEnabled(Boolean(val));
+                setCyberSFX(Boolean(val));
                 payload = { settings: { cyberSFX: Boolean(val) } };
             }
             if (key === 'neuralNarrator') {
@@ -4224,7 +4226,10 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
             if (key === 'blur18Plus') setBlur18Plus(Boolean(val));
             if (key === 'is18PlusProfile') setIs18PlusProfile(Boolean(val));
             if (key === 'batterySaver') setBatterySaver(Boolean(val));
-            if (key === 'cyberSFX') setCyberSFX(Boolean(val));
+            if (key === 'cyberSFX') {
+                setCyberSFX(Boolean(val));
+                setCyberAudioEnabled(Boolean(val));
+            }
             if (key === 'neuralNarrator') setNeuralNarrator(Boolean(val));
         } catch (e) {
             console.error("Settings update failed", e);
@@ -4235,7 +4240,11 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
             if (key === 'blur18Plus') setBlur18Plus(!Boolean(val));
             if (key === 'is18PlusProfile') setIs18PlusProfile(!Boolean(val));
             if (key === 'batterySaver') setBatterySaver(!Boolean(val));
-            if (key === 'cyberSFX') setCyberSFX(!Boolean(val));
+            if (key === 'cyberSFX') {
+                const reverted = !Boolean(val);
+                setCyberSFX(reverted);
+                setCyberAudioEnabled(reverted);
+            }
             if (key === 'neuralNarrator') setNeuralNarrator(!Boolean(val));
         } finally {
             if (key === 'showProfileShareButton') pendingShareToggleRef.current = null;
@@ -9486,6 +9495,25 @@ const App = () => {
     const urlLang = searchParams.get('lang');
     const urlTheme = searchParams.get('theme');
     
+    // Global cross-platform Cyber SFX fallback for buttons & interactive UI controls (Desktop + Mobile)
+    useEffect(() => {
+        const handleGlobalButtonSfx = (e) => {
+            try {
+                const target = e.target;
+                if (!target || typeof target.closest !== 'function') return;
+                if (target.closest('.bubble-space-overlay')) return;
+                const interactive = target.closest('button, [role="button"], .nav-drawer-item, .founder-affiliation-badge');
+                if (!interactive || interactive.disabled) return;
+                if (Date.now() - getLastSfxAt() < 75) return;
+                playCyberSFX('cyber_click');
+            } catch {
+                // Never block UI clicks
+            }
+        };
+        document.addEventListener('click', handleGlobalButtonSfx, { capture: true, passive: true });
+        return () => document.removeEventListener('click', handleGlobalButtonSfx, { capture: true });
+    }, []);
+
     // Lock screen orientation to portrait
     useEffect(() => {
         const lockOrientation = async () => {
@@ -11072,6 +11100,7 @@ const App = () => {
         const userId = String(user._id).trim();
         const safeId = sanitizeObjectId(postId);
         if (!isValidObjectId(safeId)) return;
+        playCyberSFX('cyber_comment');
 
         // 1. OPTIMISTIC UPDATE
         const updateFn = (p) => {
@@ -11140,6 +11169,7 @@ const App = () => {
         if (!userId) return;
         const safeId = sanitizeObjectId(postId);
         if (!isValidObjectId(safeId)) return;
+        playCyberSFX('cyber_comment');
 
         // 1. OPTIMISTIC UPDATE (Instant Feedback)
         const updateFn = (p) => {
@@ -11201,6 +11231,7 @@ const App = () => {
         if (!userId) return;
         const safeId = sanitizeObjectId(postId);
         if (!isValidObjectId(safeId)) return;
+        playCyberSFX('cyber_comment');
 
         // 1. OPTIMISTIC UPDATE
         const updateFn = (p) => {
@@ -11209,7 +11240,7 @@ const App = () => {
             const likes = Array.isArray(p.likes) ? p.likes.filter(id => String(id) !== String(userId)) : [];
             const hasDisliked = dislikes.some(id => String(id) === String(userId));
             const newDislikes = hasDisliked ? dislikes.filter(id => String(id) !== String(userId)) : [...dislikes, userId];
-            playSound(hasDisliked ? 'cyber_unlike' : 'cyber_like');
+            playSound(hasDisliked ? 'cyber_unlike' : 'cyber_dislike');
             return { ...p, likes, dislikes: newDislikes };
         };
         setPosts(prev => prev.map(updateFn));
@@ -11250,6 +11281,7 @@ const App = () => {
     const handleComment = async (postId, input) => {
         const safeId = sanitizeObjectId(postId);
         if (!isValidObjectId(safeId)) return;
+        playCyberSFX('cyber_comment');
         setLoadingActions(prev => ({ ...prev, [safeId]: true }));
 
         const textValue = (input instanceof FormData) ? null : (typeof input === 'string' ? input : (input?.text || ""));
@@ -11303,6 +11335,7 @@ const App = () => {
     };
 
     const handleCreatePost = async (formData, previewUrl, isStory) => {
+        playCyberSFX('success');
         const currentCartelId = createCartelId;
         if (currentCartelId) formData.append('cartelId', currentCartelId);
         setIsCreateOpen(false); setCreateCartelId(null); // Close immediately for zero-latency feel
@@ -11377,6 +11410,7 @@ const App = () => {
         const isPrivate = inputIsPrivate || listUserIsPrivate;
 
         const isCurrentlyFollowing = user.following?.some(id => String(id) === String(targetId));
+        playCyberSFX(isCurrentlyFollowing ? 'cyber_unlike' : 'cyber_repost');
 
         // Optimistic UI Update Logic
         if (isCurrentlyFollowing) {

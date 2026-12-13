@@ -1,7 +1,6 @@
 import React, { memo, useMemo, useRef, useEffect, useState } from 'react';
 import { Icons } from './Icons';
-
-const playCyberSFX = () => {}; // Sound effects disabled
+import { playCyberSFX } from '../utils/sounds';
 
 const BottomNavbar = memo(({
     activeTab,
