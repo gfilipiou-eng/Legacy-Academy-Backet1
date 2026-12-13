@@ -6878,14 +6878,26 @@ const ProfileModal = ({
     const [activeList, setActiveList] = useState(null);
     const optimisticProfileEditRef = useRef(null);
     const profileSaveInFlightRef = useRef(false);
+    const fetchSpecificUserRef = useRef(fetchSpecificUser);
+    fetchSpecificUserRef.current = fetchSpecificUser;
+    const lastOpenedProfileKeyRef = useRef(null);
+    const fetchedPostsTargetRef = useRef(null);
     const { viewportBounds: profileViewportBounds } = useVisualViewportBounds(isOpen);
 
-    // INSTANT STATUS REFRESH: Fetch latest data for profile user on mount (by id or username)
+    // INSTANT STATUS REFRESH: Reset tab & fetch latest data ONLY when opening or switching to a different profile
     useEffect(() => {
-        if (!isOpen) return;
+        if (!isOpen) {
+            lastOpenedProfileKeyRef.current = null;
+            return;
+        }
+        const profileKey = safeId(profileUser) || (profileUser?.username || '').trim().replace(/^@+/, '').toLowerCase();
+        if (!profileKey || lastOpenedProfileKeyRef.current === profileKey) return;
+        lastOpenedProfileKeyRef.current = profileKey;
+
         setActiveTab('ALL');
-        if (profileUser?._id && fetchSpecificUser) {
-            fetchSpecificUser(profileUser._id);
+        const refreshFn = fetchSpecificUserRef.current;
+        if (profileUser?._id && refreshFn) {
+            refreshFn(profileUser._id);
         } else if (profileUser?.username) {
             axios.get(`/users/username/${encodeURIComponent(profileUser.username)}?t=${Date.now()}`)
                 .then(res => {
@@ -6895,7 +6907,7 @@ const ProfileModal = ({
                 })
                 .catch(() => {});
         }
-    }, [isOpen, profileUser?._id, profileUser?.username, fetchSpecificUser]);
+    }, [isOpen, profileUser?._id, profileUser?.username]);
 
     // SYNC PROFILE DATA: Keep userData perfectly aligned with global database changes
     useEffect(() => {
@@ -7125,6 +7137,7 @@ const ProfileModal = ({
             || (matchesUser(displayUser) ? safeId(displayUser) : null);
 
         if (!isOpen) {
+            fetchedPostsTargetRef.current = null;
             setLoadingPosts(false);
             return;
         }
@@ -7136,6 +7149,11 @@ const ProfileModal = ({
             }
             return;
         }
+
+        if (fetchedPostsTargetRef.current === targetUserId) {
+            return;
+        }
+        fetchedPostsTargetRef.current = targetUserId;
 
         let cancelled = false;
 
@@ -7242,10 +7260,17 @@ const ProfileModal = ({
                 if (isOriginalAuthor) return false;
             }
 
-            const isVideo = isYouTubeUrl(p.videoUrl) || (p.videoUrl && p.videoUrl.match(/\.(mp4|mov|webm|avi|m4v)$/i)) || (p.image && p.image.match(/\.(mp4|mov|webm)$/i));
-            const hasPhoto = p.image && !p.image.match(/\.(mp4|mov|webm)$/i);
-            const hasMedia = p.image || p.videoUrl;
-            const isRepost = uid && Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid);
+            const isVideo = isYouTubeUrl(p.videoUrl)
+                || (typeof p.videoUrl === 'string' && p.videoUrl.trim().length > 0)
+                || (typeof p.image === 'string' && /\.(mp4|mov|webm|avi|m4v)(\?.*)?$/i.test(p.image));
+            const hasPhoto = Boolean(p.image && !/\.(mp4|mov|webm|avi|m4v)(\?.*)?$/i.test(p.image));
+            const hasMedia = Boolean(p.image || p.videoUrl || p.audioUrl);
+            const isRepost = Boolean(
+                uid && (
+                    (p.isRepost && isSameId(p.repostedBy, uid)) ||
+                    (Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid))
+                )
+            );
 
             if (activeTab === 'VIDEO') return isVideo;
             if (activeTab === 'PHOTOS') return hasPhoto;
@@ -7254,20 +7279,6 @@ const ProfileModal = ({
             return true;
         });
     }, [userSpecificPosts, activeTab, profileUser, displayUser, userData]);
-
-    // AUTO-EXPAND ALL FOLDERS IN PROFILE BY DEFAULT
-    useEffect(() => {
-        if (isOpen && userPosts.length > 0) {
-            const groups = {};
-            userPosts.forEach(p => {
-                const date = new Date(p.createdAt);
-                const locale = lang === 'el' ? 'el-GR' : lang === 'de' ? 'de-DE' : 'en-US';
-                const key = date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
-                groups[key] = true;
-            });
-            setExpandedDates(groups);
-        }
-    }, [isOpen, userPosts.length, lang]);
 
     const groupedUserPosts = React.useMemo(() => {
         const groups = {};
@@ -7279,7 +7290,7 @@ const ProfileModal = ({
             groups[key].push(p);
         });
         return groups;
-    }, [userPosts, currentUser, lang]);
+    }, [userPosts, lang]);
 
     // Prevent immediate clicks on list items to avoid ghost-touch from the count button
     useEffect(() => {
@@ -7748,13 +7759,21 @@ const ProfileModal = ({
                                     </div>
                                 )}
 
-                                {/* STATS GRID — Clean Threads 4-column bar */}
-                                <div className="grid grid-cols-4 w-full rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] divide-x divide-[var(--app-border)] overflow-hidden">
+                                {/* STATS GRID — Sleek Glassmorphic 4-column bar */}
+                                <div className="grid grid-cols-4 w-full rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl divide-x divide-[var(--app-border)] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
 
                                     {/* POSTS */}
-                                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
-                                        <span className="font-bold text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">{(userPosts || []).length}</span>
-                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('POSTS', 'Posts')}</span>
+                                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
+                                        <span className="font-black text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">
+                                            {(() => {
+                                                const uid = safeId(displayUser);
+                                                return (userSpecificPosts || []).filter(p => {
+                                                    if (p.isStory === true || String(p.isStory) === 'true') return false;
+                                                    return !p.isRepost && (!uid || isSameId(p.author, uid));
+                                                }).length;
+                                            })()}
+                                        </span>
+                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">{t('POSTS', 'Posts')}</span>
                                     </div>
 
                                     {/* REPOSTS */}
@@ -7944,50 +7963,52 @@ const ProfileModal = ({
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {visibleSites.map((site) => {
                                                 const siteUrl = `${window.location.origin}/?site=${encodeURIComponent(displayUser?.username || '')}&index=${site.originalIndex}`;
+                                                const iconTone = site.palette === 'gold'
+                                                    ? 'bg-amber-500/15 border-amber-400/35 text-amber-300 shadow-[0_0_18px_rgba(245,158,11,0.18)]'
+                                                    : (site.palette === 'red' || site.palette === 'ranger')
+                                                        ? 'bg-red-500/15 border-red-500/35 text-red-400 shadow-[0_0_18px_rgba(239,68,68,0.18)]'
+                                                        : 'bg-[var(--gold-primary,#1D9BF0)]/15 border-[var(--gold-primary,#1D9BF0)]/35 text-[var(--gold-primary,#1D9BF0)] shadow-[0_0_18px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_22%,transparent)]';
                                                 return (
                                                     <a
                                                         key={site.originalIndex}
                                                         href={siteUrl}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="group relative block rounded-[1.35rem] p-[1px] bg-gradient-to-br from-white/[0.14] via-white/[0.05] to-transparent hover:from-[var(--gold-primary,#1D9BF0)]/50 hover:via-[var(--gold-primary,#1D9BF0)]/10 hover:to-transparent active:scale-[0.99] transition-all duration-300 select-none cursor-pointer"
+                                                        className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.18] via-white/[0.06] to-white/[0.02] hover:from-[var(--gold-primary,#1D9BF0)]/65 hover:via-[var(--gold-primary,#1D9BF0)]/20 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer shadow-[0_8px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_12px_34px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_18%,rgba(0,0,0,0.45))]"
                                                     >
-                                                        <div className="relative flex items-center justify-between gap-3 p-4 rounded-[1.3rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl overflow-hidden">
-                                                            <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                                                <div
-                                                                    className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
-                                                                        site.palette === 'gold' 
-                                                                            ? 'bg-amber-500/15 border-amber-500/30 text-amber-300' 
-                                                                            : (site.palette === 'red' || site.palette === 'ranger')
-                                                                                ? 'bg-red-500/15 border-red-500/30 text-red-400'
-                                                                                : 'bg-[var(--gold-primary,#1D9BF0)]/15 border-[var(--gold-primary,#1D9BF0)]/30 text-[var(--gold-primary,#1D9BF0)]'
-                                                                    }`}
-                                                                >
+                                                        <div className="cyber-link-card-inner relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
+                                                            <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
+                                                            <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent translate-x-[-120%] group-hover:translate-x-[360%] transition-transform duration-700 ease-out" />
+                                                            <div className="flex items-center gap-3.5 min-w-0 flex-1 relative z-10">
+                                                                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-300 group-hover:scale-105 ${iconTone}`}>
                                                                     <Icons.Globe className="w-5 h-5" />
                                                                 </div>
                                                                 <div className="min-w-0 flex-1">
                                                                     <div className="flex items-center gap-2">
-                                                                        <h4 className="text-[14px] sm:text-[15px] font-black text-white group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors truncate leading-tight">
+                                                                        <h4 className="text-[14px] sm:text-[15px] font-black text-[var(--app-text,#ffffff)] group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors truncate leading-tight">
                                                                             {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
                                                                         </h4>
                                                                         {site.isDraft ? (
-                                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/50">
+                                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 border border-[var(--app-border,rgba(255,255,255,0.12))] text-[var(--app-secondary)]">
                                                                                 {t('DRAFT', 'Draft')}
                                                                             </span>
                                                                         ) : (
-                                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center gap-1.5">
-                                                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
+                                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5 shadow-[0_0_12px_rgba(16,185,129,0.16)]">
+                                                                                <span className="relative flex h-1.5 w-1.5 shrink-0">
+                                                                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                                                                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                                                                                </span>
                                                                                 {t('LIVE', 'Live')}
                                                                             </span>
                                                                         )}
                                                                     </div>
-                                                                    <p className="text-[11px] font-mono text-[var(--app-secondary,#71767b)] group-hover:text-white/80 transition-colors truncate mt-1">
+                                                                    <p className="text-[11px] font-mono text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-1">
                                                                         {site.slogan || `site/${displayUser?.username || ''}`}
                                                                     </p>
                                                                 </div>
                                                             </div>
-                                                            <div className="w-10 h-10 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-[var(--app-text)] group-hover:bg-[var(--gold-primary,#1D9BF0)] group-hover:text-black group-hover:border-[var(--gold-primary,#1D9BF0)] transition-all shrink-0 group-hover:scale-105">
-                                                                <Icons.ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                                                            <div className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border,rgba(255,255,255,0.12))] flex items-center justify-center text-[var(--app-text)] group-hover:bg-[var(--gold-primary,#1D9BF0)] group-hover:text-black group-hover:border-[var(--gold-primary,#1D9BF0)] group-hover:shadow-[0_0_16px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_40%,transparent)] transition-all duration-300 shrink-0 group-hover:scale-105">
+                                                                <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                                                             </div>
                                                         </div>
                                                     </a>
@@ -7999,24 +8020,26 @@ const ProfileModal = ({
                                                     href={externalUrl.startsWith('http') ? externalUrl : `https://${externalUrl}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="group relative block rounded-[1.35rem] p-[1px] bg-gradient-to-br from-white/[0.14] via-white/[0.05] to-transparent hover:from-[var(--gold-primary,#1D9BF0)]/50 hover:via-[var(--gold-primary,#1D9BF0)]/10 hover:to-transparent active:scale-[0.99] transition-all duration-300 select-none cursor-pointer"
+                                                    className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.18] via-white/[0.06] to-white/[0.02] hover:from-[var(--gold-primary,#1D9BF0)]/65 hover:via-[var(--gold-primary,#1D9BF0)]/20 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer shadow-[0_8px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_12px_34px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_18%,rgba(0,0,0,0.45))]"
                                                 >
-                                                    <div className="relative flex items-center justify-between gap-3 p-4 rounded-[1.3rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl overflow-hidden">
-                                                        <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                                            <div className="w-11 h-11 rounded-2xl bg-white/[0.08] border border-white/15 flex items-center justify-center font-black text-xs text-[var(--gold-primary,#1D9BF0)] shrink-0">
+                                                    <div className="cyber-link-card-inner relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
+                                                        <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
+                                                        <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent translate-x-[-120%] group-hover:translate-x-[360%] transition-transform duration-700 ease-out" />
+                                                        <div className="flex items-center gap-3.5 min-w-0 flex-1 relative z-10">
+                                                            <div className="w-11 h-11 rounded-2xl bg-[var(--gold-primary,#1D9BF0)]/12 border border-[var(--gold-primary,#1D9BF0)]/30 flex items-center justify-center text-[var(--gold-primary,#1D9BF0)] shrink-0 shadow-[0_0_18px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_18%,transparent)] transition-transform duration-300 group-hover:scale-105">
                                                                 <Icons.Link className="w-5 h-5" />
                                                             </div>
                                                             <div className="min-w-0 flex-1">
-                                                                <h4 className="text-[14px] sm:text-[15px] font-black text-white truncate leading-tight group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors">
+                                                                <h4 className="text-[14px] sm:text-[15px] font-black text-[var(--app-text,#ffffff)] truncate leading-tight group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors">
                                                                     {t('OFFICIAL_LINK', 'Official Link')}
                                                                 </h4>
-                                                                <p className="text-[11px] font-mono text-[var(--app-secondary,#71767b)] group-hover:text-white/80 transition-colors truncate mt-1">
+                                                                <p className="text-[11px] font-mono text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-1">
                                                                     {externalUrl}
                                                                 </p>
                                                             </div>
                                                         </div>
-                                                        <div className="w-10 h-10 rounded-2xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-[var(--app-text)] group-hover:bg-[var(--gold-primary,#1D9BF0)] group-hover:text-black group-hover:border-[var(--gold-primary,#1D9BF0)] transition-all shrink-0 group-hover:scale-105">
-                                                            <Icons.ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                                                        <div className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border,rgba(255,255,255,0.12))] flex items-center justify-center text-[var(--app-text)] group-hover:bg-[var(--gold-primary,#1D9BF0)] group-hover:text-black group-hover:border-[var(--gold-primary,#1D9BF0)] group-hover:shadow-[0_0_16px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_40%,transparent)] transition-all duration-300 shrink-0 group-hover:scale-105">
+                                                            <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                                                         </div>
                                                     </div>
                                                 </a>
@@ -8026,48 +8049,54 @@ const ProfileModal = ({
                                 );
                             })()}
 
-                            <div className="flex border-b border-[var(--app-border,#eff3f4)] w-full mb-6 mt-4 relative">
-                                {(isMe ? ['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS', 'MISSIONS'] : ['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS']).map((tab, index) => {
+                            <div className="profile-tabs-dock flex items-stretch gap-1 p-1.5 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl w-full mb-6 mt-4 relative shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.22)]">
+                                {(isMe ? ['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS', 'MISSIONS'] : ['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS']).map((tab) => {
                                     const isActive = activeTab === tab;
                                     const renderIcon = (isActive) => {
-                                        const iconClass = `w-5 h-5 sm:w-6 sm:h-6 shrink-0 transition-all duration-200 ${isActive ? 'text-[var(--app-text,#ffffff)] scale-105' : 'text-[var(--app-secondary,#71767b)]'}`;
-                                        if (tab === 'ALL') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg>;
-                                        if (tab === 'POSTS') return <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" className={iconClass}><path d="M 20 9 L 20 16 C 20 18.209 18.209 20 16 20 L 8 20 C 5.791 20 4 18.209 4 16 L 4 8 C 4 5.791 5.791 4 8 4 L 15 4" strokeWidth="1.5" /><line strokeLinecap="round" x1="10" y1="14" x2="18.5" y2="5.5" strokeWidth="2.25" /><line strokeLinecap="round" x1="20.5" y1="3.5" x2="21" y2="3" strokeWidth="2.25" /></svg>;
-                                        if (tab === 'PHOTOS') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>;
-                                        if (tab === 'VIDEO') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${iconClass} fill-current`}><polygon points="5 3 19 12 5 21 5 3" /></svg>;
-                                        if (tab === 'REPOSTS') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><path d="M21 2v6h-6" /><path d="M3 12a9 9 0 0 1 15-6.7L21 8" /><path d="M3 22v-6h6" /><path d="M21 12a9 9 0 0 1-15 6.7L3 16" /></svg>;
-                                        if (tab === 'MISSIONS') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>;
+                                        const iconClass = `w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0 transition-all duration-200 ${isActive ? 'text-[var(--gold-primary,#ffffff)] scale-110 drop-shadow-[0_0_8px_color-mix(in_srgb,var(--gold-primary,#ffffff)_45%,transparent)]' : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'}`;
+                                        if (tab === 'ALL') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><rect width="7" height="7" x="3" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="14" rx="1.5" /><rect width="7" height="7" x="3" y="14" rx="1.5" /></svg>;
+                                        if (tab === 'POSTS') return <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" className={iconClass}><path d="M 20 9 L 20 16 C 20 18.209 18.209 20 16 20 L 8 20 C 5.791 20 4 18.209 4 16 L 4 8 C 4 5.791 5.791 4 8 4 L 15 4" strokeWidth="1.6" /><line strokeLinecap="round" x1="10" y1="14" x2="18.5" y2="5.5" strokeWidth="2.1" /><line strokeLinecap="round" x1="20.5" y1="3.5" x2="21" y2="3" strokeWidth="2.1" /></svg>;
+                                        if (tab === 'PHOTOS') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><rect x="3" y="3" width="18" height="18" rx="3" ry="3" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>;
+                                        if (tab === 'VIDEO') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${iconClass} fill-current`}><polygon points="6 4 20 12 6 20 6 4" /></svg>;
+                                        if (tab === 'REPOSTS') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><path d="M21 2v6h-6" /><path d="M3 12a9 9 0 0 1 15-6.7L21 8" /><path d="M3 22v-6h6" /><path d="M21 12a9 9 0 0 1-15 6.7L3 16" /></svg>;
+                                        if (tab === 'MISSIONS') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>;
                                         return null;
                                     };
-                                    
+
                                     const tabLabel = t('TAB_' + tab, tab);
                                     const isLongTabLabel = tabLabel.length >= 10;
                                     return (
-                                        <EnhancedButton
+                                        <button
                                             key={tab}
-                                            onClick={() => setActiveTab(tab)}
-                                            scaleDown={0.94}
-                                            duration={120}
-                                            className={`profile-tab-btn flex-1 min-w-0 min-h-[48px] sm:min-h-[52px] px-1 py-2 font-black uppercase flex flex-col items-center justify-center gap-1.5 transition-all duration-200 relative select-none appearance-none focus:outline-none cursor-pointer overflow-hidden group touch-manipulation bg-transparent ${isActive
-                                                ? 'text-[var(--app-text,#ffffff)] font-extrabold z-10'
-                                                : 'text-[var(--app-secondary,#71767b)] hover:text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover,rgba(255,255,255,0.04))]'
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={isActive}
+                                            onClick={() => {
+                                                if (activeTab !== tab) {
+                                                    playCyberSFX('cyber_nav');
+                                                    setActiveTab(tab);
+                                                }
+                                            }}
+                                            className={`profile-tab-btn ${isActive ? 'profile-tab-btn-active' : ''} flex-1 min-w-0 min-h-[46px] sm:min-h-[50px] px-1 py-1.5 rounded-xl font-black uppercase flex flex-col items-center justify-center gap-1 transition-all duration-150 relative select-none appearance-none focus:outline-none cursor-pointer overflow-hidden group touch-manipulation active:scale-[0.94] ${isActive
+                                                ? 'bg-[var(--app-text,#ffffff)]/[0.11] text-[var(--app-text,#ffffff)] font-extrabold z-10 shadow-[0_4px_14px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] border border-white/[0.12]'
+                                                : 'bg-transparent text-[var(--app-secondary,#71767b)] border border-transparent hover:text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover,rgba(255,255,255,0.05))]'
                                                 }`}
                                         >
-                                            <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-full pb-1">
+                                            <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-full pb-0.5">
                                                 {renderIcon(isActive)}
                                                 <span
-                                                    className={`max-w-full text-center leading-none transition-all duration-200 whitespace-nowrap ${isLongTabLabel
-                                                        ? 'text-[7px] sm:text-[8px] tracking-[0.03em]'
-                                                        : 'text-[8px] sm:text-[9px] tracking-[0.08em]'
-                                                        } ${isActive ? 'text-[var(--app-text,#ffffff)] font-extrabold' : 'text-[var(--app-secondary,#71767b)]'} font-black`}
+                                                    className={`max-w-full text-center leading-none transition-all duration-150 whitespace-nowrap ${isLongTabLabel
+                                                        ? 'text-[6.5px] sm:text-[7.5px] tracking-[0.02em]'
+                                                        : 'text-[7.5px] sm:text-[8.5px] tracking-[0.06em]'
+                                                        } ${isActive ? 'text-[var(--app-text,#ffffff)] font-extrabold' : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'} font-black`}
                                                 >
                                                     {tabLabel}
                                                 </span>
                                             </div>
                                             {isActive && (
-                                                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-10 sm:w-12 h-[3px] bg-[var(--gold-primary)] rounded-full animate-fade-in" />
+                                                <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-7 sm:w-9 h-[2.5px] bg-[var(--gold-primary)] rounded-full shadow-[0_0_10px_var(--gold-primary)]" />
                                             )}
-                                        </EnhancedButton>
+                                        </button>
                                     );
                                 })}
                             </div>
@@ -9033,7 +9062,13 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
     const themeColor = effectiveSettings?.theme || urlThemeParam || localStorage.getItem('themeColor') || '#e80000';
     const [zoomImage, setZoomImage] = useState(null);
     const [confirmed18Plus, setConfirmed18Plus] = useState(false);
+    const [activeTab, setActiveTab] = useState('ALL');
+    const [copiedLink, setCopiedLink] = useState(false);
     const profileScrollRef = useRef(null);
+
+    useEffect(() => {
+        setActiveTab('ALL');
+    }, [username]);
 
     useEffect(() => {
         const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -9153,27 +9188,35 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
         >
 
             {resolvedPublicCoverPic && (
-                <div className="absolute top-0 left-0 right-0 h-[220px] z-0 overflow-hidden pointer-events-none">
+                <div className="absolute top-0 left-0 right-0 h-[240px] z-0 overflow-hidden pointer-events-none">
                     {String(resolvedPublicCoverPic).match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
-                        <video src={resolvedPublicCoverPic} autoPlay loop muted playsInline preload="metadata" className="w-full h-full object-cover opacity-60" />
+                        <video src={resolvedPublicCoverPic} autoPlay loop muted playsInline preload="metadata" className="w-full h-full object-cover opacity-65" />
                     ) : (
                         <img 
                             src={resolvedPublicCoverPic} 
-                            className="w-full h-full object-cover opacity-60" 
+                            className="w-full h-full object-cover opacity-65" 
                             alt="" 
                             loading="eager" 
                             decoding="async" 
                         />
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--app-bg,#000000)] via-[var(--app-bg,#000000)]/45 to-transparent" />
                 </div>
             )}
 
+            {/* Ambient cyber halo */}
+            <div
+                className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full blur-[110px] opacity-20 z-0"
+                style={{ background: 'radial-gradient(circle, var(--gold-primary, #e80000) 0%, transparent 70%)' }}
+            />
+
             <div className="profile-page-inner relative z-10 w-full max-w-lg flex flex-col items-center px-4 pt-[max(72px,calc(56px+env(safe-area-inset-top,0px)))] pb-24">
-                {/* LOGOUT / BACK TO PORTAL FIXED BUTTON */}
+                {/* TOP FLOATING ACTION BAR */}
                 <button 
+                    type="button"
                     onClick={(e) => {
                         e.stopPropagation();
+                        playCyberSFX('cyber_close');
                         if (window.history.length > 1) {
                             window.history.back();
                         } else {
@@ -9181,35 +9224,70 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                         }
                     }} 
                     aria-label="Back"
-                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] min-w-[46px] min-h-[46px] p-2.5 bg-[var(--app-bg,#000000)]/90 backdrop-blur-xl border border-[var(--app-border,#2f3336)] rounded-full text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover)] active:scale-95 transition-all duration-200 flex items-center justify-center shadow-2xl cursor-pointer touch-manipulation"
+                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] min-w-[44px] min-h-[44px] p-2.5 bg-[var(--app-bg,#000000)]/75 backdrop-blur-2xl border border-[var(--app-border,#2f3336)] rounded-full text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover)] hover:border-[var(--gold-primary)]/40 active:scale-95 transition-all duration-200 flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.45)] cursor-pointer touch-manipulation"
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-5 h-5"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
                 </button>
 
-                {/* SIGN UP CALL TO ACTION (Removed floating button) */}
+                <button
+                    type="button"
+                    onClick={async (e) => {
+                        e.stopPropagation();
+                        const shareUrl = window.location.href;
+                        try {
+                            if (navigator.share) {
+                                await navigator.share({ title: `@${publicUser?.username || username}`, url: shareUrl });
+                                playCyberSFX('cyber_success');
+                                return;
+                            }
+                        } catch {}
+                        try {
+                            await navigator.clipboard?.writeText(shareUrl);
+                            setCopiedLink(true);
+                            playCyberSFX('cyber_success');
+                            setTimeout(() => setCopiedLink(false), 1800);
+                        } catch {}
+                    }}
+                    aria-label="Copy profile link"
+                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] h-[44px] px-3.5 bg-[var(--app-bg,#000000)]/75 backdrop-blur-2xl border border-[var(--app-border,#2f3336)] rounded-full text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover)] hover:border-[var(--gold-primary)]/40 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(0,0,0,0.45)] cursor-pointer touch-manipulation"
+                >
+                    {copiedLink ? (
+                        <>
+                            <Icons.Check className="w-4 h-4 text-emerald-400" />
+                            <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400">{t('COPIED', 'Copied')}</span>
+                        </>
+                    ) : (
+                        <>
+                            <Icons.Link className="w-4 h-4 text-[var(--gold-primary)]" />
+                            <span className="text-[11px] font-black uppercase tracking-wider hidden sm:inline">{t('SHARE', 'Share')}</span>
+                        </>
+                    )}
+                </button>
 
                 {/* AVATAR & IDENTITY */}
-                <div className="relative mt-8 mb-4">
-                    <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full relative group transition-all duration-500 shadow-md">
-                        {resolvedPublicProfilePic ? (
-                            <img 
-                                src={resolvedPublicProfilePic} 
-                                className="w-full h-full object-cover rounded-full" 
-                                alt="" 
-                                loading="eager" 
-                                decoding="async" 
-                            />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-neutral-800 rounded-full text-4xl font-bold uppercase text-white/60">
-                                {publicUser.username?.[0]}
-                            </div>
-                        )}
+                <div className="relative mt-6 mb-4">
+                    <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full relative group transition-all duration-500 p-[3px] bg-gradient-to-br from-[var(--gold-primary)]/70 via-white/20 to-transparent shadow-[0_16px_45px_color-mix(in_srgb,var(--gold-primary)_22%,rgba(0,0,0,0.65))]">
+                        <div className="w-full h-full rounded-full overflow-hidden bg-[var(--app-bg,#000000)] p-[2px]">
+                            {resolvedPublicProfilePic ? (
+                                <img 
+                                    src={resolvedPublicProfilePic} 
+                                    className="w-full h-full object-cover rounded-full" 
+                                    alt="" 
+                                    loading="eager" 
+                                    decoding="async" 
+                                />
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center bg-neutral-800 rounded-full text-4xl font-bold uppercase text-white/60">
+                                    {publicUser.username?.[0]}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 
                     <div className="text-center space-y-1 w-full">
                     <div className="flex items-center justify-center gap-2 flex-wrap">
-                        <h1 className="profile-headline text-[22px] sm:text-2xl font-bold text-[var(--app-text)] tracking-tight">{publicUser.username}</h1>
+                        <h1 className="profile-headline text-[22px] sm:text-2xl font-black text-[var(--app-text)] tracking-tight">{publicUser.username}</h1>
                         <VerifiedBadge isFounder={isFounder} isUser={!isFounder} className="w-5 h-5 shrink-0" user={publicUser} />
                         {getActiveStreak(publicUser) > 0 && <span className="text-orange-500 font-bold text-base sm:text-lg shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em]" />{getActiveStreak(publicUser)}</span>}
                         {publicUser.profileDescriptor && PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor] && (
@@ -9219,7 +9297,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             </div>
                         )}
                     </div>
-                    <span className="profile-headline text-xs text-[var(--app-secondary,#71767b)] font-bold tracking-widest mt-1">@{publicUser.username?.toLowerCase().replace(/\s+/g, '')}</span>
+                    <span className="profile-headline inline-block text-xs text-[var(--app-secondary,#71767b)] font-bold tracking-widest mt-1">@{publicUser.username?.toLowerCase().replace(/\s+/g, '')}</span>
                     {publicFounderAffiliation && (
                         <div className="mt-2 flex justify-center">
                             <FounderAffiliationBadge 
@@ -9235,17 +9313,18 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
  
                 {/* BIO CARD */}
                 {publicUser.bio && (
-                    <div className="mt-5 w-full rounded-2xl bg-[var(--app-hover,rgba(255,255,255,0.03))] border border-[var(--app-border)] p-4 sm:p-5 text-left transition-colors" style={{ textAlign: "left" }}>
-                        <p className="text-[14.5px] sm:text-[15px] text-[var(--app-text,#ffffff)] font-normal select-text whitespace-pre-wrap break-words leading-[1.45]">
+                    <div className="mt-5 w-full rounded-2xl bg-[var(--app-hover,rgba(255,255,255,0.03))] border border-[var(--app-border)] backdrop-blur-2xl p-4 sm:p-5 text-left transition-colors relative overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_10px_30px_rgba(0,0,0,0.18)]" style={{ textAlign: "left" }}>
+                        <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                        <p className="text-[14.5px] sm:text-[15px] text-[var(--app-text,#ffffff)] font-normal select-text whitespace-pre-wrap break-words leading-[1.48]">
                             {parseText(publicUser.bio, null, (mention) => onNavigateProfile?.(mention))}
                         </p>
                     </div>
                 )}
-                {/* STATS GRID — Clean Threads 4-column bar */}
-                <div className="grid grid-cols-4 w-full mt-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] divide-x divide-[var(--app-border)] overflow-hidden">
+                {/* STATS GRID — Sleek Glassmorphic 4-column bar */}
+                <div className="grid grid-cols-4 w-full mt-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl divide-x divide-[var(--app-border)] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
                     {/* POSTS */}
-                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
-                        <span className="font-bold text-[var(--app-text)] text-[15px] leading-none tabular-nums">
+                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
+                        <span className="font-black text-[var(--app-text)] text-[15px] leading-none tabular-nums">
                             {(() => {
                                 const uid = safeId(publicUser);
                                 return (publicPosts || []).filter(p =>
@@ -9253,38 +9332,39 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 ).length;
                             })()}
                         </span>
-                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('POSTS', 'Posts')}</span>
+                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">{t('POSTS', 'Posts')}</span>
                     </div>
  
                     {/* REPOSTS */}
-                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
-                        <span className="font-bold text-[var(--app-text)] text-[15px] leading-none tabular-nums">
+                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
+                        <span className="font-black text-[var(--app-text)] text-[15px] leading-none tabular-nums">
                             {(() => {
                                 const uid = safeId(publicUser);
                                 return (publicPosts || []).filter(p =>
-                                    p.isRepost && isSameId(p.repostedBy, uid)
+                                    (p.isRepost && isSameId(p.repostedBy, uid)) ||
+                                    (Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid))
                                 ).length;
                             })()}
                         </span>
-                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('REPOSTS', 'Reposts')}</span>
+                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">{t('REPOSTS', 'Reposts')}</span>
                     </div>
  
                     {/* FOLLOWERS */}
-                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
-                        <span className="font-bold text-[var(--app-text)] text-[15px] leading-none tabular-nums">
+                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
+                        <span className="font-black text-[var(--app-text)] text-[15px] leading-none tabular-nums">
                             {getUniqueCount(publicUser.followers)}
                         </span>
-                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">
+                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">
                             {t('FOLLOWERS') || 'Followers'}
                         </span>
                     </div>
  
                     {/* FOLLOWING */}
-                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
-                        <span className="font-bold text-[var(--app-text)] text-[15px] leading-none tabular-nums">
+                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
+                        <span className="font-black text-[var(--app-text)] text-[15px] leading-none tabular-nums">
                             {getUniqueCount(publicUser.following)}
                         </span>
-                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('FOLLOWING')}</span>
+                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">{t('FOLLOWING')}</span>
                     </div>
                 </div>
  
@@ -9320,34 +9400,46 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             <div className="flex flex-col gap-3">
                                 {visibleSites.map((site) => {
                                     const siteUrl = `${window.location.origin}/?site=${encodeURIComponent(publicUser?.username || '')}&index=${site.originalIndex}`;
+                                    const iconTone = site.palette === 'gold'
+                                        ? 'bg-amber-500/15 border-amber-400/35 text-amber-300 shadow-[0_0_18px_rgba(245,158,11,0.18)]'
+                                        : (site.palette === 'red' || site.palette === 'ranger')
+                                            ? 'bg-red-500/15 border-red-500/35 text-red-400 shadow-[0_0_18px_rgba(239,68,68,0.18)]'
+                                            : 'bg-[var(--gold-primary,#1D9BF0)]/15 border-[var(--gold-primary,#1D9BF0)]/35 text-[var(--gold-primary,#1D9BF0)] shadow-[0_0_18px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_22%,transparent)]';
                                     return (
                                         <a
                                             key={site.originalIndex}
                                             href={siteUrl}
                                             style={{ WebkitTapHighlightColor: 'transparent' }}
-                                            className="relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] select-none cursor-pointer touch-manipulation"
+                                            className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.18] via-white/[0.06] to-white/[0.02] hover:from-[var(--gold-primary,#1D9BF0)]/65 hover:via-[var(--gold-primary,#1D9BF0)]/20 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer touch-manipulation shadow-[0_8px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_12px_34px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_18%,rgba(0,0,0,0.45))]"
                                         >
-                                            <div className="flex items-center gap-3.5 min-w-0">
-                                                <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)]">
-                                                    <Icons.Globe className="w-5 h-5" />
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <div className="flex items-center gap-2">
-                                                        <h4 className="text-[15px] font-semibold text-[var(--app-text)] truncate leading-tight">
-                                                            {site.businessName || 'Personal Website'}
-                                                        </h4>
-                                                        <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center gap-1">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
-                                                            {t('LIVE', 'Live')}
-                                                        </span>
+                                            <div className="cyber-link-card-inner relative flex items-center justify-between gap-4 p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
+                                                <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
+                                                <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent translate-x-[-120%] group-hover:translate-x-[360%] transition-transform duration-700 ease-out" />
+                                                <div className="flex items-center gap-3.5 min-w-0 relative z-10">
+                                                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-300 group-hover:scale-105 ${iconTone}`}>
+                                                        <Icons.Globe className="w-5 h-5" />
                                                     </div>
-                                                    <p className="text-[13px] text-[var(--app-secondary,#777777)] truncate mt-0.5">
-                                                        {site.slogan || `site/${publicUser?.username || ''}`}
-                                                    </p>
+                                                    <div className="min-w-0">
+                                                        <div className="flex items-center gap-2">
+                                                            <h4 className="text-[15px] font-black text-[var(--app-text)] group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors truncate leading-tight">
+                                                                {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
+                                                            </h4>
+                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5 shadow-[0_0_12px_rgba(16,185,129,0.16)]">
+                                                                <span className="relative flex h-1.5 w-1.5 shrink-0">
+                                                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                                                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                                                                </span>
+                                                                {t('LIVE', 'Live')}
+                                                            </span>
+                                                        </div>
+                                                        <p className="text-[12px] font-mono text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-0.5">
+                                                            {site.slogan || `site/${publicUser?.username || ''}`}
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className="w-9 h-9 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-secondary)] shrink-0">
-                                                <Icons.ArrowRight className="w-4 h-4" />
+                                                <div className="relative z-10 w-10 h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] group-hover:bg-[var(--gold-primary,#1D9BF0)] group-hover:text-black group-hover:border-[var(--gold-primary,#1D9BF0)] group-hover:shadow-[0_0_16px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_40%,transparent)] transition-all duration-300 shrink-0 group-hover:scale-105">
+                                                    <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                                                </div>
                                             </div>
                                         </a>
                                     );
@@ -9359,23 +9451,27 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         style={{ WebkitTapHighlightColor: 'transparent' }}
-                                        className="relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] select-none cursor-pointer touch-manipulation"
+                                        className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.18] via-white/[0.06] to-white/[0.02] hover:from-[var(--gold-primary,#1D9BF0)]/65 hover:via-[var(--gold-primary,#1D9BF0)]/20 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer touch-manipulation shadow-[0_8px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_12px_34px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_18%,rgba(0,0,0,0.45))]"
                                     >
-                                        <div className="flex items-center gap-3.5 min-w-0">
-                                            <div className="w-11 h-11 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] flex items-center justify-center text-[var(--app-text)] shrink-0">
-                                                <Icons.Link className="w-5 h-5" />
+                                        <div className="cyber-link-card-inner relative flex items-center justify-between gap-4 p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
+                                            <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
+                                            <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent translate-x-[-120%] group-hover:translate-x-[360%] transition-transform duration-700 ease-out" />
+                                            <div className="flex items-center gap-3.5 min-w-0 relative z-10">
+                                                <div className="w-11 h-11 rounded-2xl border border-[var(--gold-primary,#1D9BF0)]/30 bg-[var(--gold-primary,#1D9BF0)]/12 flex items-center justify-center text-[var(--gold-primary,#1D9BF0)] shrink-0 shadow-[0_0_18px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_18%,transparent)] transition-transform duration-300 group-hover:scale-105">
+                                                    <Icons.Link className="w-5 h-5" />
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <h4 className="text-[15px] font-black text-[var(--app-text)] group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors truncate leading-tight">
+                                                        {t('OFFICIAL_LINK', 'Official Link')}
+                                                    </h4>
+                                                    <p className="text-[12px] font-mono text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-0.5">
+                                                        {externalUrl}
+                                                    </p>
+                                                </div>
                                             </div>
-                                            <div className="min-w-0">
-                                                <h4 className="text-[15px] font-semibold text-[var(--app-text)] truncate leading-tight">
-                                                    {t('OFFICIAL_LINK', 'Official Link')}
-                                                </h4>
-                                                <p className="text-[13px] text-[var(--app-secondary,#777777)] truncate mt-0.5">
-                                                    {externalUrl}
-                                                </p>
+                                            <div className="relative z-10 w-10 h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] group-hover:bg-[var(--gold-primary,#1D9BF0)] group-hover:text-black group-hover:border-[var(--gold-primary,#1D9BF0)] group-hover:shadow-[0_0_16px_color-mix(in_srgb,var(--gold-primary,#1D9BF0)_40%,transparent)] transition-all duration-300 shrink-0 group-hover:scale-105">
+                                                <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                                             </div>
-                                        </div>
-                                        <div className="w-9 h-9 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-secondary)] group-hover:text-[var(--app-text)] transition-colors shrink-0">
-                                            <Icons.ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                                         </div>
                                     </a>
                                 )}
@@ -9385,31 +9481,85 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 })()}
 
                 {/* MEMBERSHIP INVITATION CARD */}
-                <div className="w-full mt-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] overflow-hidden">
-                    <div className="w-full h-full p-5 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10 overflow-hidden">
-                        <div className="space-y-1.5 text-center sm:text-left min-w-0 flex-1 w-full">
-                            <span className="inline-block text-[11px] font-semibold text-[var(--app-secondary)]">
+                <div className="w-full mt-6 rounded-[1.45rem] p-[1px] bg-gradient-to-br from-[var(--gold-primary)]/45 via-white/[0.12] to-transparent shadow-[0_14px_36px_rgba(0,0,0,0.3)]">
+                    <div className="w-full h-full p-5 rounded-[1.4rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10 overflow-hidden">
+                        <div className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full blur-2xl opacity-20" style={{ background: 'var(--gold-primary)' }} />
+                        <div className="space-y-1.5 text-center sm:text-left min-w-0 flex-1 w-full relative z-10">
+                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--gold-primary)]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold-primary)]" />
                                 {t('MEMBERSHIP', 'Membership')}
                             </span>
-                            <h3 className="text-[18px] sm:text-xl font-bold tracking-tight text-[var(--app-text)] leading-tight">
+                            <h3 className="text-[18px] sm:text-xl font-black tracking-tight text-[var(--app-text)] leading-tight">
                                 {t('JOIN_ELITE', 'Enter Legacy')}
                             </h3>
                             <p className="text-[12.5px] text-[var(--app-secondary,#777777)] font-medium">
                                 {t('JOIN_ELITE_MEMBERSHIP', 'Membership • 49€ / month')}
                             </p>
                         </div>
-                        <div onClick={(e) => { e.stopPropagation(); window.location.href = '/?paywall=true'; }} className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)] hover:opacity-90 active:scale-95 font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer shrink-0">
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                playCyberSFX('cyber_open');
+                                window.location.href = '/?paywall=true';
+                            }}
+                            className="relative z-10 w-full sm:w-auto px-6 py-3 rounded-xl bg-[var(--gold-primary)] text-black hover:brightness-110 active:scale-95 font-black text-[12px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer shrink-0 shadow-[0_8px_22px_color-mix(in_srgb,var(--gold-primary)_35%,transparent)]"
+                        >
                             {t('UNLOCK_ACCESS', 'Unlock access')}
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-                        </div>
+                        </button>
                     </div>
                 </div>
 
-                {/* POST SHOWCASE SECTION TITLE */}
-                <div className="w-full flex items-center gap-3 mt-10 mb-6">
-                    <div className="w-1 h-5 bg-[var(--gold-primary)] rounded-full shrink-0" />
-                    <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--app-text)]">{t('POSTS', 'POSTS')}</span>
-                    <div className="h-[1px] flex-1 bg-[var(--app-border)]" />
+                {/* PROFILE TABS DOCK FOR PUBLIC LINKPROFILE */}
+                <div className="profile-tabs-dock flex items-stretch gap-1 p-1.5 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl w-full mt-8 mb-6 relative shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.22)]">
+                    {['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS'].map((tab) => {
+                        const isActive = activeTab === tab;
+                        const iconClass = `w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0 transition-all duration-200 ${isActive ? 'text-[var(--gold-primary,#ffffff)] scale-110 drop-shadow-[0_0_8px_color-mix(in_srgb,var(--gold-primary,#ffffff)_45%,transparent)]' : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'}`;
+                        const renderIcon = () => {
+                            if (tab === 'ALL') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><rect width="7" height="7" x="3" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="14" rx="1.5" /><rect width="7" height="7" x="3" y="14" rx="1.5" /></svg>;
+                            if (tab === 'POSTS') return <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" className={iconClass}><path d="M 20 9 L 20 16 C 20 18.209 18.209 20 16 20 L 8 20 C 5.791 20 4 18.209 4 16 L 4 8 C 4 5.791 5.791 4 8 4 L 15 4" strokeWidth="1.6" /><line strokeLinecap="round" x1="10" y1="14" x2="18.5" y2="5.5" strokeWidth="2.1" /><line strokeLinecap="round" x1="20.5" y1="3.5" x2="21" y2="3" strokeWidth="2.1" /></svg>;
+                            if (tab === 'PHOTOS') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><rect x="3" y="3" width="18" height="18" rx="3" ry="3" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>;
+                            if (tab === 'VIDEO') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${iconClass} fill-current`}><polygon points="6 4 20 12 6 20 6 4" /></svg>;
+                            if (tab === 'REPOSTS') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><path d="M21 2v6h-6" /><path d="M3 12a9 9 0 0 1 15-6.7L21 8" /><path d="M3 22v-6h6" /><path d="M21 12a9 9 0 0 1-15 6.7L3 16" /></svg>;
+                            return null;
+                        };
+                        const tabLabel = t('TAB_' + tab, tab);
+                        const isLongTabLabel = tabLabel.length >= 10;
+                        return (
+                            <button
+                                key={tab}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => {
+                                    if (activeTab !== tab) {
+                                        playCyberSFX('cyber_nav');
+                                        setActiveTab(tab);
+                                    }
+                                }}
+                                className={`profile-tab-btn ${isActive ? 'profile-tab-btn-active' : ''} flex-1 min-w-0 min-h-[46px] sm:min-h-[50px] px-1 py-1.5 rounded-xl font-black uppercase flex flex-col items-center justify-center gap-1 transition-all duration-150 relative select-none appearance-none focus:outline-none cursor-pointer overflow-hidden group touch-manipulation active:scale-[0.94] ${isActive
+                                    ? 'bg-[var(--app-text,#ffffff)]/[0.11] text-[var(--app-text,#ffffff)] font-extrabold z-10 shadow-[0_4px_14px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.16)] border border-white/[0.12]'
+                                    : 'bg-transparent text-[var(--app-secondary,#71767b)] border border-transparent hover:text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover,rgba(255,255,255,0.05))]'
+                                    }`}
+                            >
+                                <div className="relative z-10 flex flex-col items-center justify-center gap-1 w-full pb-0.5">
+                                    {renderIcon()}
+                                    <span
+                                        className={`max-w-full text-center leading-none transition-all duration-150 whitespace-nowrap ${isLongTabLabel
+                                            ? 'text-[6.5px] sm:text-[7.5px] tracking-[0.02em]'
+                                            : 'text-[7.5px] sm:text-[8.5px] tracking-[0.06em]'
+                                            } ${isActive ? 'text-[var(--app-text,#ffffff)] font-extrabold' : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'} font-black`}
+                                    >
+                                        {tabLabel}
+                                    </span>
+                                </div>
+                                {isActive && (
+                                    <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-7 sm:w-9 h-[2.5px] bg-[var(--gold-primary)] rounded-full shadow-[0_0_10px_var(--gold-primary)]" />
+                                )}
+                            </button>
+                        );
+                    })}
                 </div>
 
                 {/* Posts with same style as regular profile */}
@@ -9422,7 +9572,22 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                         const uid = safeId(publicUser);
                         const displayPosts = publicPosts.filter(p => {
                             if (p.isStory === true || String(p.isStory) === 'true') return false;
-                            return isSameId(p.author, uid) || (p.isRepost && isSameId(p.repostedBy, uid));
+                            const isUsersPost = isSameId(p.author, uid) || (p.isRepost && isSameId(p.repostedBy, uid));
+                            if (!isUsersPost) return false;
+                            const isVideo = isYouTubeUrl(p.videoUrl)
+                                || (typeof p.videoUrl === 'string' && p.videoUrl.trim().length > 0)
+                                || (typeof p.image === 'string' && /\.(mp4|mov|webm|avi|m4v)(\?.*)?$/i.test(p.image));
+                            const hasPhoto = Boolean(p.image && !/\.(mp4|mov|webm|avi|m4v)(\?.*)?$/i.test(p.image));
+                            const hasMedia = Boolean(p.image || p.videoUrl || p.audioUrl);
+                            const isRepost = Boolean(
+                                (p.isRepost && isSameId(p.repostedBy, uid)) ||
+                                (Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid))
+                            );
+                            if (activeTab === 'VIDEO') return isVideo;
+                            if (activeTab === 'PHOTOS') return hasPhoto;
+                            if (activeTab === 'POSTS') return !hasMedia;
+                            if (activeTab === 'REPOSTS') return isRepost;
+                            return true;
                         });
                         return displayPosts.length === 0 ? (
                             <div className="p-12 text-center text-xs text-[var(--app-secondary)] font-bold uppercase tracking-widest border border-dashed border-[var(--app-border)] rounded-2xl bg-[var(--app-hover)]">

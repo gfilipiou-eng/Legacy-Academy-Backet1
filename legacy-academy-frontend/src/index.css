@@ -3773,13 +3773,39 @@ body.bg-light .nav-drawer-panel {
   box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08) !important;
 }
 
+body.bg-light .profile-tabs-dock {
+  background: rgba(15, 20, 25, 0.04) !important;
+  border-color: rgba(15, 20, 25, 0.09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 18px rgba(15, 20, 25, 0.05) !important;
+}
+
 body.bg-light .profile-tab-btn {
   color: #536471;
 }
 
-body.bg-light .profile-tab-btn:hover {
-  background-color: rgba(15, 20, 25, 0.04) !important;
+body.bg-light .profile-tab-btn-active {
+  background: #ffffff !important;
   color: #0f1419 !important;
+  border-color: rgba(15, 20, 25, 0.08) !important;
+  box-shadow: 0 3px 10px rgba(15, 20, 25, 0.08) !important;
+}
+
+body.bg-light .profile-tab-btn:hover {
+  background-color: rgba(15, 20, 25, 0.05) !important;
+  color: #0f1419 !important;
+}
+
+body.bg-light .cyber-link-card {
+  background: linear-gradient(135deg, rgba(15, 20, 25, 0.12), rgba(15, 20, 25, 0.04)) !important;
+  box-shadow: 0 6px 20px rgba(15, 20, 25, 0.06) !important;
+}
+
+body.bg-light .cyber-link-card:hover {
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--gold-primary, #1D9BF0) 20%, rgba(15, 20, 25, 0.08)) !important;
+}
+
+body.bg-light .cyber-link-card-inner {
+  background: rgba(255, 255, 255, 0.92) !important;
 }
 
 
