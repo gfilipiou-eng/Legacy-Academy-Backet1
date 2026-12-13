@@ -8415,39 +8415,45 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                 {/* Mobile Drag Indicator */}
                 <div className="w-10 h-1 bg-white/25 rounded-full mx-auto mb-2.5 sm:hidden shrink-0" />
 
-                {/* Studio Composer Header — Balanced controls & mode switch */}
-                <div className="flex-none flex items-center justify-between pb-3 border-b border-white/[0.08] mb-3 gap-2">
-                    <button type="button" onClick={onClose} className="text-[13.5px] font-medium text-white/70 hover:text-white transition-colors duration-150 cursor-pointer py-1.5 px-2.5 -ml-2 rounded-xl hover:bg-white/[0.06] shrink-0 touch-manipulation">
+                {/* Studio Composer Header — Clean grid so Submit button never clips in any language */}
+                <div className="flex-none flex items-center justify-between pb-2.5 border-b border-white/[0.08] mb-2.5 gap-2 min-w-0">
+                    <button type="button" onClick={onClose} className="text-[13px] font-medium text-white/75 hover:text-white transition-colors duration-150 cursor-pointer py-1.5 px-2 -ml-1.5 rounded-xl hover:bg-white/[0.06] shrink-0 touch-manipulation">
                         {formatCancelLabel(t('CANCEL', 'Cancel'))}
                     </button>
 
-                    {/* Segmented Post / Storyline Switcher */}
+                    <h2 className="text-[14px] sm:text-[15px] font-bold text-white tracking-tight text-center truncate min-w-0 flex-1 px-1">
+                        {isStory ? 'New Storyline' : t('UPLOAD_TITLE', 'New post')}
+                    </h2>
+
+                    <button 
+                        type="button"
+                        disabled={isSubmitting || (!desc.trim() && !preview)} 
+                        onClick={handleSubmit} 
+                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-bold text-[12px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-sm"
+                    >
+                        {isSubmitting ? '...' : (isStory ? t('POST_STORY', 'Post a Storyline') : t('POST', 'Post'))}
+                    </button>
+                    <div className="hidden sm:block w-14 shrink-0" />
+                </div>
+
+                {/* Dedicated Segmented Post / Storyline Switcher */}
+                <div className="flex-none flex justify-center mb-3">
                     <div className="inline-flex items-center p-1 rounded-full bg-white/[0.05] border border-white/[0.09]">
                         <button
                             type="button"
                             onClick={() => setIsStory(false)}
-                            className={`px-3.5 py-1 rounded-full text-[12px] font-bold transition-all cursor-pointer touch-manipulation ${!isStory ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
+                            className={`px-4 py-1 rounded-full text-[12px] font-bold transition-all cursor-pointer touch-manipulation ${!isStory ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
                         >
                             {t('POST', 'Post')}
                         </button>
                         <button
                             type="button"
                             onClick={() => setIsStory(true)}
-                            className={`px-3.5 py-1 rounded-full text-[12px] font-bold transition-all cursor-pointer touch-manipulation ${isStory ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
+                            className={`px-4 py-1 rounded-full text-[12px] font-bold transition-all cursor-pointer touch-manipulation ${isStory ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
                         >
                             Storyline
                         </button>
                     </div>
-
-                    <button 
-                        type="button"
-                        disabled={isSubmitting || (!desc.trim() && !preview)} 
-                        onClick={handleSubmit} 
-                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-bold text-[12.5px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-sm"
-                    >
-                        {isSubmitting ? '...' : (isStory ? t('POST_STORY', 'Post a Storyline') : t('POST', 'Post'))}
-                    </button>
-                    <div className="hidden sm:block w-14" />
                 </div>
 
                 {/* Threads Composer Body — Spacious on mobile, zero horizontal scroll */}
