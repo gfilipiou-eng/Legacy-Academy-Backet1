@@ -35,11 +35,11 @@ button:focus, a:focus, div:focus, input:focus, textarea:focus, select:focus {
   --c-white: 255 255 255;
   --c-dark-bg: 5 5 5;
   background-color: rgb(var(--c-black));
-  --gold-primary: #e80000;
-  --gold-secondary: #b30000;
-  --gold-glow: rgba(232, 0, 0, 0.4);
-  --gold-glow-soft: rgba(232, 0, 0, 0.15);
-  --gold-primary-rgb: 232, 0, 0;
+  --gold-primary: #ff2a00;
+  --gold-secondary: #cc2200;
+  --gold-glow: rgba(255, 42, 0, 0.4);
+  --gold-glow-soft: rgba(255, 42, 0, 0.15);
+  --gold-primary-rgb: 255, 42, 0;
   --ai-cyan: #00f2ff;
   --ai-glow: rgba(0, 242, 255, 0);
   --carbon-black: #050505;
@@ -3801,7 +3801,7 @@ body.bg-light .cyber-link-card {
 }
 
 body.bg-light .cyber-link-card:hover {
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--gold-primary, #1D9BF0) 20%, rgba(15, 20, 25, 0.08)) !important;
+  box-shadow: 0 10px 28px rgba(255, 42, 0, 0.18) !important;
 }
 
 body.bg-light .cyber-link-card-inner {
