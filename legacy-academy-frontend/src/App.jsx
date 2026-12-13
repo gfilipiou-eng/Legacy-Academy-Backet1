@@ -6084,7 +6084,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
     };
 
     const handleLink = (tab) => {
-        playCyberSFX('cyber_nav');
+        playCyberSFX('menu');
         if (tab === 'chat') {
             if (onOpenChat) onOpenChat();
         } else {
@@ -6094,131 +6094,116 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
     };
 
     const handleModalOpen = (fn) => {
-        playCyberSFX('cyber_nav');
+        playCyberSFX('menu');
         onClose();
         setTimeout(() => {
             if (fn) fn();
-        }, 260);
+        }, 300);
     };
-
-    const unreadCount = alerts?.filter(n => !n.read).length || 0;
 
     return (
         <div className="fixed inset-0 z-[2000] flex pointer-events-none overscroll-contain">
             <div
-                className={`absolute inset-0 bg-black/75 pointer-events-auto z-[100] backdrop-blur-md ${isClosing ? 'drawer-backdrop closing' : 'drawer-backdrop'}`}
+                className={`absolute inset-0 bg-black/75 pointer-events-auto z-[100] backdrop-blur-sm ${isClosing ? 'drawer-backdrop closing' : 'drawer-backdrop'}`}
                 onClick={handleClose}
                 onTouchMove={(e) => e.preventDefault()}
                 style={{ touchAction: 'none' }}
             />
 
-            <div
-                className={`
-                    nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(88vw,344px)] sm:w-[344px]
-                    flex flex-col pointer-events-auto z-[101] overflow-hidden shadow-2xl border-r border-[var(--app-border,rgba(255,255,255,0.09))]
-                    ${isClosing ? 'drawer-panel closing' : 'drawer-panel'}
-                `}
-                style={{
-                    color: 'var(--app-text, #ffffff)',
-                    backgroundColor: 'var(--app-bg, #07070b)'
-                }}
-            >
-                {/* Ambient Red Fire glow & top hairline */}
-                <div
-                    className="pointer-events-none absolute -top-16 -left-12 w-64 h-64 rounded-full blur-[90px] opacity-25"
-                    style={{ background: 'radial-gradient(circle, #ff2a00 0%, #ff5500 40%, transparent 72%)' }}
-                />
-                <div className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-white/15 via-white/5 to-transparent" />
-
-                {/* 1. HEADER & USER IDENTITY CARD */}
-                <div className="relative z-10 flex-none px-5 pt-[max(20px,calc(14px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-[var(--app-border,rgba(255,255,255,0.08))]">
-                    <div className="flex items-center justify-between mb-4">
+            <div className={`
+                nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(88vw,340px)] sm:w-[335px]
+                flex flex-col pointer-events-auto z-[101] overflow-hidden shadow-2xl border-r border-white/[0.08]
+                ${isClosing ? 'drawer-panel closing' : 'drawer-panel'}
+            `}
+            style={{
+                color: '#ffffff',
+                backgroundColor: '#050507',
+                backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px)',
+                backgroundSize: '20px 20px'
+            }}>
+                {/* 1. USER IDENTITY CARD */}
+                <div className="relative z-10 flex-none px-5 pt-[max(22px,calc(16px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-white/[0.07]">
+                    <div className="flex items-center justify-between mb-3.5">
                         <div className="flex items-center gap-3">
-                            <div
+                            <div 
                                 onClick={() => handleModalOpen(() => onViewProfile(user))}
                                 className="relative group/avatar cursor-pointer"
-                                title={t('VIEW_PROFILE', 'View Profile')}
+                                title={t('VIEW_PROFILE') || 'View profile'}
                             >
-                                <div className="w-12 h-12 rounded-2xl p-[2px] bg-gradient-to-br from-[#ff2a00] via-[#ff5500] to-transparent shadow-[0_6px_18px_rgba(255,42,0,0.28)]">
-                                    <div className="w-full h-full rounded-[14px] overflow-hidden bg-[var(--app-bg,#0a0a0f)]">
-                                        <ProfileAvatar user={user} priority={true} cacheKey={user?.updatedAt || user?._id} className="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform duration-200" />
-                                    </div>
+                                <div className="w-12 h-12 rounded-2xl overflow-hidden shrink-0 border border-white/15 bg-neutral-900 rotate-[-2deg] group-hover/avatar:rotate-0 transition-transform duration-200">
+                                    <ProfileAvatar user={user} priority={true} cacheKey={user?.updatedAt || user?._id} className="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform duration-200" />
                                 </div>
                             </div>
-                            <div className="flex flex-col">
-                                <span className="text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#ff3b14] leading-none">
-                                    Legacy
-                                </span>
-                                <span className="text-[10px] font-medium text-[var(--app-secondary,#8e9299)] mt-1">
-                                    {t('MENU_WORKSPACE', 'Navigation')}
-                                </span>
-                            </div>
+                            <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-white/40 select-none">
+                                Legacy
+                            </span>
                         </div>
 
                         <button
                             type="button"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                handleClose();
+                            onClick={(e) => { 
+                                e.preventDefault(); 
+                                e.stopPropagation(); 
+                                onClose(); 
                             }}
                             aria-label={t('CLOSE', 'Close')}
                             style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                            className="w-9 h-9 rounded-xl bg-[var(--app-hover,rgba(255,255,255,0.05))] hover:bg-white/[0.12] active:scale-95 flex items-center justify-center text-[var(--app-secondary,#a1a1aa)] hover:text-[var(--app-text,#ffffff)] border border-[var(--app-border,rgba(255,255,255,0.08))] transition-all cursor-pointer touch-manipulation select-none"
+                            className="w-10 h-10 rounded-2xl bg-white/[0.05] hover:bg-white/[0.14] active:bg-white/[0.22] active:scale-95 flex items-center justify-center text-white/75 hover:text-white border border-white/[0.08] transition-all cursor-pointer touch-manipulation select-none"
                         >
-                            <Icons.X className="w-4 h-4 stroke-[2.2]" />
+                            <Icons.X className="w-5 h-5 stroke-[2.2]" />
                         </button>
                     </div>
 
-                    <div
+                    <div 
                         onClick={() => handleModalOpen(() => onViewProfile(user))}
-                        className="cursor-pointer group block rounded-2xl p-3 -mx-1 bg-[var(--app-hover,rgba(255,255,255,0.03))] hover:bg-white/[0.06] border border-[var(--app-border,rgba(255,255,255,0.07))] transition-all duration-200"
+                        className="cursor-pointer group block"
                     >
                         <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-[17px] sm:text-[18px] font-extrabold text-[var(--app-text,#ffffff)] leading-snug truncate tracking-tight">
+                            <span className="text-[19px] sm:text-[20px] font-bold text-white group-hover:text-white transition-colors leading-snug truncate tracking-tight">
                                 {user?.username}
                             </span>
                             <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={user} />
                             {getActiveStreak(user) > 0 && (
-                                <span className="ml-auto px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-400 font-bold text-[11px] shrink-0 flex items-center gap-1 border border-orange-500/25">
+                                <span className="px-2 py-0.5 rounded-full bg-white/10 text-white font-bold text-[11px] shrink-0 flex items-center gap-0.5 border border-white/15">
                                     <Icons.Streak className="w-3 h-3 shrink-0" />
                                     {getActiveStreak(user)}
                                 </span>
                             )}
                         </div>
-                        <span className="text-[12px] text-[var(--app-secondary,#8e9299)] font-mono leading-none truncate block mt-1">
-                            @{user?.username?.toLowerCase().split(' ').join('')}
-                        </span>
+                        <span className="text-[12.5px] text-white/45 font-mono leading-none truncate block mt-1 tracking-wide">@{user?.username?.toLowerCase().split(' ').join('')}</span>
+                    </div>
 
-                        <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-[var(--app-border,rgba(255,255,255,0.07))]">
-                            <div className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--app-bg,rgba(0,0,0,0.25))]/40 border border-[var(--app-border,rgba(255,255,255,0.06))]">
-                                <span className="font-extrabold text-[var(--app-text,#ffffff)] text-[13px] tabular-nums">{getUniqueCount(user?.followers)}</span>
-                                <span className="text-[11px] text-[var(--app-secondary,#8e9299)] font-medium truncate">{t('FOLLOWERS', 'Followers')}</span>
-                            </div>
-                            <div className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--app-bg,rgba(0,0,0,0.25))]/40 border border-[var(--app-border,rgba(255,255,255,0.06))]">
-                                <span className="font-extrabold text-[var(--app-text,#ffffff)] text-[13px] tabular-nums">{getUniqueCount(user?.following)}</span>
-                                <span className="text-[11px] text-[var(--app-secondary,#8e9299)] font-medium truncate">{t('FOLLOWING', 'Following')}</span>
-                            </div>
+                    <div 
+                        onClick={() => handleModalOpen(() => onViewProfile(user))}
+                        className="flex items-center gap-2.5 mt-3.5 pt-2.5 cursor-pointer"
+                    >
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] active:bg-white/[0.18] border border-white/[0.07] transition-all">
+                            <span className="font-bold text-white text-[13px] tabular-nums">{getUniqueCount(user?.followers)}</span>
+                            <span className="text-[10.5px] text-white/55 font-medium">{t('FOLLOWERS') || 'Followers'}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] active:bg-white/[0.18] border border-white/[0.07] transition-all">
+                            <span className="font-bold text-white text-[13px] tabular-nums">{getUniqueCount(user?.following)}</span>
+                            <span className="text-[10.5px] text-white/55 font-medium">{t('FOLLOWING')}</span>
                         </div>
                     </div>
                 </div>
 
-                {/* 2. NAVIGATION ITEMS */}
+                {/* 2. NAV ITEMS */}
                 <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-3 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex flex-col gap-1 px-3">
+                    <div className="flex flex-col gap-1.5 px-3">
                         {[
-                            { id: 'home', icon: Icons.Home, label: t('HOME', 'Home'), action: () => handleLink('home') },
+                            { id: 'home', icon: Icons.Home, label: t('HOME') || 'Home', action: () => handleLink('home') },
                             { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Cartels'), action: () => handleLink('cartels') },
-                            { id: 'chat', icon: Icons.MessageSquare, label: t('WHISPERS', 'Whispers'), action: () => handleModalOpen(onOpenChat) },
+                            { id: 'chat', icon: Icons.MessageSquare, label: t('WHISPERS') || 'Whispers', action: () => handleModalOpen(onOpenChat) },
                             { id: 'bubbles', icon: Icons.ThoughtBubble, label: t('BUBBLES', 'Thought Bubbles'), action: () => handleModalOpen(onOpenBubbles) },
                             { id: 'website_builder', icon: Icons.LayoutTemplate, label: t('WEBSITE_BUILDER', 'Website Builder'), action: () => handleModalOpen(onOpenWebsiteBuilder) },
-                            { id: 'alerts', icon: Icons.Bell, label: t('NOTIFICATIONS_TITLE', 'Notifications'), badge: unreadCount, action: () => handleLink('alerts') },
+                            { id: 'alerts', icon: Icons.Bell, label: t('NOTIFICATIONS_TITLE') || 'Notifications', badge: alerts?.filter(n => !n.read).length, action: () => handleLink('alerts') },
                             { divider: true },
                             { id: 'settings', icon: Icons.Settings, label: t('SETTINGS_PRIVACY', 'Settings and privacy'), action: () => handleModalOpen(onOpenSettings) }
                         ].map((item, idx) => {
                             if (item.divider) {
                                 return (
-                                    <div key={`div-${idx}`} className="my-2 mx-2 h-px bg-[var(--app-border,rgba(255,255,255,0.08))]" />
+                                    <div key={`div-${idx}`} className="my-1.5 mx-3 h-[1px] bg-white/[0.07]" />
                                 );
                             }
                             const isActive = activeTab === item.id;
@@ -6237,44 +6222,38 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                         WebkitTapHighlightColor: 'transparent',
                                         touchAction: 'manipulation'
                                     }}
-                                    className={`nav-drawer-item w-full px-3 py-2.5 flex items-center gap-3 rounded-2xl group select-none cursor-pointer transition-all duration-150 active:scale-[0.98] relative border ${
+                                    className={`w-full px-4 py-3 flex items-center gap-3.5 rounded-2xl group select-none cursor-pointer transition-all duration-150 active:scale-[0.98] ${
                                         isActive
-                                            ? 'bg-[#ff2a00]/[0.14] text-[var(--app-text,#ffffff)] border-[#ff2a00]/45 shadow-[0_4px_18px_rgba(255,42,0,0.16)]'
-                                            : 'border-transparent text-[var(--app-secondary,#a1a1aa)] hover:bg-[var(--app-hover,rgba(255,255,255,0.06))] hover:text-[var(--app-text,#ffffff)]'
+                                            ? 'bg-white/[0.11] text-white border-l-[3px] border-white'
+                                            : 'text-white/65 hover:bg-white/[0.06] hover:text-white active:bg-white/[0.18] active:text-white border-l-[3px] border-transparent'
                                     }`}
                                 >
-                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-200 ${
-                                        isActive
-                                            ? 'bg-gradient-to-br from-[#ff2a00] to-[#ff5500] text-white border-[#ff4500] shadow-[0_0_14px_rgba(255,42,0,0.45)]'
-                                            : 'bg-[var(--app-hover,rgba(255,255,255,0.04))] border-[var(--app-border,rgba(255,255,255,0.08))] text-[var(--app-secondary,#a1a1aa)] group-hover:text-[var(--app-text,#ffffff)] group-hover:border-[#ff2a00]/40'
-                                    }`}>
-                                        <IconComponent
-                                            className="w-[18px] h-[18px] shrink-0"
-                                            fill={isActive && item.id !== 'bubbles' ? 'currentColor' : 'none'}
-                                            stroke="currentColor"
-                                            strokeWidth={isActive ? '2.2' : '1.9'}
-                                            shapeRendering="geometricPrecision"
-                                        />
-                                    </div>
+                                    <IconComponent
+                                        className={`w-[22px] h-[22px] sm:w-[23px] sm:h-[23px] shrink-0 transition-transform duration-200 ${
+                                            isActive
+                                                ? 'scale-105 text-white'
+                                                : 'text-white/60 group-hover:text-white group-active:text-white'
+                                        }`}
+                                        fill={isActive ? 'currentColor' : 'none'}
+                                        stroke="currentColor"
+                                        strokeWidth={isActive ? '2.2' : '1.9'}
+                                        shapeRendering="geometricPrecision"
+                                    />
 
-                                    <span className={`text-[14.5px] font-semibold tracking-tight text-left flex-1 truncate transition-colors ${
-                                        isActive ? 'text-[var(--app-text,#ffffff)] font-bold' : 'text-[var(--app-text,#ffffff)]/85 group-hover:text-[var(--app-text,#ffffff)]'
-                                    }`}>
+                                    <span
+                                        className={`text-[15.5px] sm:text-[16px] font-semibold tracking-tight text-left flex-1 truncate transition-colors ${
+                                            isActive ? 'text-white font-bold' : 'text-white/85 group-hover:text-white group-active:text-white'
+                                        }`}
+                                    >
                                         {item.label}
                                     </span>
 
-                                    {item.badge > 0 ? (
-                                        <div className="min-w-[22px] h-[22px] px-1.5 bg-gradient-to-r from-[#ff2a00] to-[#ff5500] text-white rounded-full flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(255,42,0,0.4)]">
-                                            <span className="text-[10.5px] font-black leading-none tabular-nums">
+                                    {item.badge > 0 && (
+                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-white text-black rounded-full flex items-center justify-center shrink-0 shadow-sm">
+                                            <span className="text-[10px] font-black leading-none tabular-nums">
                                                 {item.badge > 9 ? '9+' : item.badge}
                                             </span>
                                         </div>
-                                    ) : (
-                                        <Icons.ChevronRight className={`w-4 h-4 shrink-0 transition-all duration-200 ${
-                                            isActive
-                                                ? 'text-[#ff3b14] opacity-100 translate-x-0'
-                                                : 'text-[var(--app-secondary,#71767b)] opacity-0 -translate-x-1 group-hover:opacity-70 group-hover:translate-x-0'
-                                        }`} />
                                     )}
                                 </button>
                             );
@@ -6282,32 +6261,30 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                     </div>
 
                     {/* 3. LOGOUT & COMPACT FOOTER */}
-                    <div className="px-3 pt-3 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-[var(--app-border,rgba(255,255,255,0.08))] mt-2 flex flex-col gap-2">
+                    <div className="px-3 pt-3 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-white/[0.07] mt-2 flex flex-col gap-2">
                         <button
                             type="button"
-                            onClick={() => { playCyberSFX('premium_logout'); onLogout(); onClose(); }}
+                            onClick={() => { onLogout(); onClose(); }}
                             style={{
                                 outline: 'none',
                                 WebkitTapHighlightColor: 'transparent',
                                 touchAction: 'manipulation'
                             }}
-                            className="w-full px-3 py-2.5 flex items-center gap-3 rounded-2xl text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 active:scale-[0.98] transition-all duration-150 cursor-pointer touch-manipulation select-none group"
+                            className="w-full px-4 py-2.5 flex items-center gap-3.5 rounded-2xl text-red-400 hover:bg-white/[0.06] active:bg-white/[0.15] active:text-white active:scale-[0.98] transition-all duration-150 cursor-pointer touch-manipulation select-none"
                         >
-                            <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center shrink-0 group-hover:bg-red-500/20 transition-colors">
-                                <Icons.Logout className="w-[18px] h-[18px] shrink-0" strokeWidth="2.1" stroke="currentColor" shapeRendering="geometricPrecision" />
-                            </div>
-                            <span className="text-[14.5px] font-semibold tracking-tight text-left flex-1 truncate">
-                                {t('LOGOUT', 'Log out')}
+                            <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2.1" stroke="currentColor" shapeRendering="geometricPrecision" />
+                            <span className="text-[15.5px] font-semibold tracking-tight">
+                                {t('LOGOUT')}
                             </span>
                         </button>
 
-                        <div className="flex items-center justify-between px-3 pt-1 text-[11px] text-[var(--app-secondary,#8e9299)]">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                                <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="hover:text-[var(--app-text,#ffffff)] transition-colors cursor-pointer truncate">{t('TERMS_OF_SERVICE', 'Terms')}</button>
+                        <div className="flex items-center justify-between px-3.5 pt-1 text-[11px] text-white/45">
+                            <div className="flex items-center gap-2.5">
+                                <button onClick={() => { onOpenTerms(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('TERMS_OF_SERVICE')}</button>
                                 <span>·</span>
-                                <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="hover:text-[var(--app-text,#ffffff)] transition-colors cursor-pointer truncate">{t('PRIVACY_POLICY', 'Privacy')}</button>
+                                <button onClick={() => { onOpenPrivacy(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
                             </div>
-                            <span className="tracking-[0.16em] text-[10px] font-bold text-[var(--app-secondary,#8e9299)]/60 uppercase shrink-0">
+                            <span className="tracking-[0.14em] text-[10px] font-bold text-white/30 uppercase">
                                 Legacy
                             </span>
                         </div>
