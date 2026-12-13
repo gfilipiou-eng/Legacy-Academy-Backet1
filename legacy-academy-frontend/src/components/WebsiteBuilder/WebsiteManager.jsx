@@ -170,7 +170,7 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
                             </div>
                             <div className="flex-1 flex flex-col items-start gap-2 min-w-0 mb-6">
                                 <div className="flex items-center gap-2 min-w-0 w-full">
-                                    <h3 className="text-xl font-black text-[var(--app-text)] truncate">{site.businessName || t('UNTITLED', 'Untitled')}</h3>
+                                    <h3 className="text-xl font-black text-[var(--app-text)] truncate">{site.businessName || t('UNTITLED_SITE', 'Personal Website')}</h3>
                                     {site.isDraft && <span className="shrink-0 px-2 py-0.5 bg-[var(--app-hover)] text-[var(--app-secondary)] text-[10px] font-black uppercase rounded border border-[var(--app-border)]">DRAFT</span>}
                                 </div>
                                 <p className="text-sm text-[var(--app-secondary)] truncate w-full text-left">{site.slogan || t('NO_SLOGAN', 'No slogan yet')}</p>

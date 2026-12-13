@@ -687,16 +687,19 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
         <div 
             onClick={(e) => {
                 e.stopPropagation();
+                const targetProfilePayload = resolvedLinkedUser?._id
+                    ? resolvedLinkedUser
+                    : { username: normalizedUsername };
                 if (onClick) {
                     onClick(e);
                     return;
                 }
                 if (onViewProfile) {
-                    onViewProfile({ username: normalizedUsername });
+                    onViewProfile(targetProfilePayload);
                     return;
                 }
                 if (window.__legacyViewProfile) {
-                    window.__legacyViewProfile({ username: normalizedUsername });
+                    window.__legacyViewProfile(targetProfilePayload);
                     return;
                 }
                 window.location.href = founderAffiliationHref(normalizedUsername);
@@ -846,11 +849,16 @@ const isSameId = (id1, id2) => {
 const resolveFullUser = (partial, database) => {
     if (!partial) return null;
     const uid = safeId(partial);
+    const partialUsername = typeof partial === 'string'
+        ? partial
+        : (typeof partial === 'object' && partial !== null ? partial.username : null);
+    const cleanUsername = partialUsername
+        ? String(partialUsername).trim().replace(/^@+/, '').replace(/\+/g, ' ').toLowerCase()
+        : '';
 
     const dbUser = (database || []).find(u => {
         if (uid && isSameId(u._id, uid)) return true;
-        if (typeof partial === 'string') {
-            const cleanUsername = partial.trim().replace(/^@+/, '').replace(/\+/g, ' ').toLowerCase();
+        if (cleanUsername) {
             const cleanDbUsername = (u.username || '').trim().replace(/^@+/, '').toLowerCase();
             if (cleanUsername === cleanDbUsername) return true;
             if (cleanUsername.replace(/\s+/g, '') === cleanDbUsername.replace(/\s+/g, '')) return true;
@@ -6875,6 +6883,7 @@ const ProfileModal = ({
     // INSTANT STATUS REFRESH: Fetch latest data for profile user on mount (by id or username)
     useEffect(() => {
         if (!isOpen) return;
+        setActiveTab('ALL');
         if (profileUser?._id && fetchSpecificUser) {
             fetchSpecificUser(profileUser._id);
         } else if (profileUser?.username) {
@@ -7101,9 +7110,30 @@ const ProfileModal = ({
 
 
     useEffect(() => {
-        const targetUserId = profileUser?._id || userData?._id || displayUser?._id;
-        if (!isOpen || !targetUserId) {
-            if (!isOpen) setLoadingPosts(false);
+        const expectedUsername = (profileUser?.username || '').trim().replace(/^@+/, '').toLowerCase();
+        const matchesUser = (candidate) => {
+            const cid = safeId(candidate);
+            if (!cid) return false;
+            if (profileUser?._id) return isSameId(cid, profileUser._id);
+            if (!expectedUsername) return true;
+            const cu = (candidate?.username || '').trim().replace(/^@+/, '').toLowerCase();
+            return cu === expectedUsername || cu.replace(/\s+/g, '') === expectedUsername.replace(/\s+/g, '');
+        };
+
+        const targetUserId = safeId(profileUser)
+            || (matchesUser(userData) ? safeId(userData) : null)
+            || (matchesUser(displayUser) ? safeId(displayUser) : null);
+
+        if (!isOpen) {
+            setLoadingPosts(false);
+            return;
+        }
+
+        if (!targetUserId) {
+            if (profileUser?.username) {
+                setUserSpecificPosts(preloadedPosts?.length > 0 ? preloadedPosts : []);
+                setLoadingPosts(!(preloadedPosts?.length > 0));
+            }
             return;
         }
 
@@ -7136,7 +7166,7 @@ const ProfileModal = ({
         })();
 
         return () => { cancelled = true; };
-    }, [isOpen, profileUser?._id, userData?._id, displayUser?._id]);
+    }, [isOpen, profileUser?._id, profileUser?.username, userData?._id, userData?.username, displayUser?._id, displayUser?.username]);
 
     // LIVE SYNC: React to global deletions if the profile is open
     useEffect(() => {
@@ -7173,26 +7203,21 @@ const ProfileModal = ({
         return () => socket.off('post.reposted', handleReposted);
     }, [isOpen, profileUser?._id]);
 
-    // <Icons.Streak className="w-[1.2em] h-[1.2em] shrink-0" /> PERFORMANCE FIX: Efficiently sync and update local profile posts with any global changes
+    // <Icons.Streak className="w-[1.2em] h-[1.2em] shrink-0" /> PERFORMANCE FIX: Sync engagement counts from global feed WITHOUT wiping out older/archived profile posts not in the latest feed slice
     useEffect(() => {
-        if (!isOpen || !posts || !userSpecificPosts) return;
+        if (!isOpen || !posts || posts.length === 0 || !userSpecificPosts || userSpecificPosts.length === 0) return;
 
-        // Use a Map for O(1) lookups during sync
         const globalPostMap = new Map(posts.map(p => [String(p._id), p]));
 
         let hasChanges = false;
-        
-        // First filter out posts that no longer exist globally (deleted)
-        const validLocalPosts = userSpecificPosts.filter(localPost => globalPostMap.has(String(localPost._id)));
-        if (validLocalPosts.length !== userSpecificPosts.length) hasChanges = true;
-
-        const synced = validLocalPosts.map(localPost => {
+        const synced = userSpecificPosts.map(localPost => {
             const globalPost = globalPostMap.get(String(localPost._id));
+            if (!globalPost) return localPost;
 
-            // Deep array reference check is sufficient because App.jsx uses immutable state updates
             if (localPost.likes !== globalPost.likes ||
-                localPost.comments !== globalPost.comments ||
-                localPost.reposts !== globalPost.reposts) {
+                localPost.dislikes !== globalPost.dislikes ||
+                localPost.reposts !== globalPost.reposts ||
+                localPost.comments !== globalPost.comments) {
                 hasChanges = true;
                 return {
                     ...localPost,
@@ -7208,25 +7233,27 @@ const ProfileModal = ({
         if (hasChanges) setUserSpecificPosts(synced);
     }, [posts, isOpen]);
 
-    const userPosts = React.useMemo(() => (userSpecificPosts || []).filter(p => {
-        // Strict exclusion of stories from the main grid, UNLESS it's a repost from someone else
-        if (p.isStory === true || String(p.isStory) === 'true') {
-            const isOriginalAuthor = String(p.author?._id || p.author) === String(profileUser?._id);
-            if (isOriginalAuthor) return false;
-        }
+    const userPosts = React.useMemo(() => {
+        const uid = safeId(displayUser) || safeId(profileUser) || safeId(userData);
+        return (userSpecificPosts || []).filter(p => {
+            // Strict exclusion of stories from the main grid, UNLESS it's a repost from someone else
+            if (p.isStory === true || String(p.isStory) === 'true') {
+                const isOriginalAuthor = uid && String(p.author?._id || p.author) === String(uid);
+                if (isOriginalAuthor) return false;
+            }
 
-        const isVideo = isYouTubeUrl(p.videoUrl) || (p.videoUrl && p.videoUrl.match(/\.(mp4|mov|webm|avi|m4v)$/i)) || (p.image && p.image.match(/\.(mp4|mov|webm)$/i));
-        const hasPhoto = p.image && !p.image.match(/\.(mp4|mov|webm)$/i);
-        const hasMedia = p.image || p.videoUrl;
-        const uid = safeId(profileUser);
-        const isRepost = Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid);
+            const isVideo = isYouTubeUrl(p.videoUrl) || (p.videoUrl && p.videoUrl.match(/\.(mp4|mov|webm|avi|m4v)$/i)) || (p.image && p.image.match(/\.(mp4|mov|webm)$/i));
+            const hasPhoto = p.image && !p.image.match(/\.(mp4|mov|webm)$/i);
+            const hasMedia = p.image || p.videoUrl;
+            const isRepost = uid && Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid);
 
-        if (activeTab === 'VIDEO') return isVideo;
-        if (activeTab === 'PHOTOS') return hasPhoto;
-        if (activeTab === 'POSTS') return !hasMedia;
-        if (activeTab === 'REPOSTS') return isRepost;
-        return true;
-    }), [userSpecificPosts, activeTab, profileUser]);
+            if (activeTab === 'VIDEO') return isVideo;
+            if (activeTab === 'PHOTOS') return hasPhoto;
+            if (activeTab === 'POSTS') return !hasMedia;
+            if (activeTab === 'REPOSTS') return isRepost;
+            return true;
+        });
+    }, [userSpecificPosts, activeTab, profileUser, displayUser, userData]);
 
     // AUTO-EXPAND ALL FOLDERS IN PROFILE BY DEFAULT
     useEffect(() => {
@@ -11826,15 +11853,23 @@ const App = () => {
 
     // Optimization: memoize feed calculation to avoid flickering & re-running heavy filters
     const preloadedProfilePosts = useMemo(() => {
-        if (!profileUser?._id) return [];
-        const targetId = String(profileUser._id);
+        if (!profileUser) return [];
+        const targetId = profileUser._id ? String(profileUser._id) : null;
+        const targetUsername = (profileUser.username || '').trim().replace(/^@+/, '').toLowerCase();
+        if (!targetId && !targetUsername) return [];
         return posts.filter(p => {
             if (p.isStory === true || String(p.isStory) === 'true') return false;
             const authorId = String(p.author?._id || p.author || '');
             const reposterId = String(p.repostedBy?._id || p.repostedBy || '');
-            return authorId === targetId || (p.isRepost && reposterId === targetId);
+            if (targetId) {
+                return authorId === targetId || (p.isRepost && reposterId === targetId);
+            }
+            const authorName = (p.author?.username || p.username || '').trim().replace(/^@+/, '').toLowerCase();
+            const reposterName = (p.repostedBy?.username || '').trim().replace(/^@+/, '').toLowerCase();
+            return (authorName && (authorName === targetUsername || authorName.replace(/\s+/g, '') === targetUsername.replace(/\s+/g, '')))
+                || (p.isRepost && reposterName && (reposterName === targetUsername || reposterName.replace(/\s+/g, '') === targetUsername.replace(/\s+/g, '')));
         });
-    }, [posts, profileUser?._id]);
+    }, [posts, profileUser?._id, profileUser?.username]);
 
     // IF DIRECT LINK TO PUBLIC WEBSITE VIEWER
     if (publicSiteUsername) {
