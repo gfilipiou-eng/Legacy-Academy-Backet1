@@ -6699,7 +6699,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         <div className="inline-flex flex-col items-start select-none -rotate-1">
                             <span
                                 className="menu-graffiti-text text-[27px] tracking-[0.02em] leading-none text-white"
-                                style={{ fontFamily: "'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive" }}
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif" }}
                             >
                                 Legacy<span className="text-red-600">.</span>
                             </span>
@@ -6809,10 +6809,10 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                     />
 
                                     <span
-                                        className={`menu-graffiti-text text-[20px] sm:text-[21px] tracking-[0.015em] leading-snug text-left flex-1 truncate transition-colors ${
+                                        className={`menu-graffiti-text text-[18px] sm:text-[19px] tracking-[0.01em] leading-snug text-left flex-1 truncate transition-colors ${
                                             isActive ? 'text-white' : 'text-white/85 sm:group-hover:text-white'
                                         }`}
-                                        style={{ fontFamily: "'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive", textTransform: 'none' }}
+                                        style={{ fontFamily: "'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif", fontWeight: 700, textTransform: 'none' }}
                                     >
                                         {item.label}
                                     </span>
@@ -6843,8 +6843,8 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         >
                             <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2" stroke="currentColor" shapeRendering="geometricPrecision" />
                             <span
-                                className="menu-graffiti-text text-[19px] sm:text-[20px] tracking-[0.015em] leading-snug"
-                                style={{ fontFamily: "'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive", textTransform: 'none' }}
+                                className="menu-graffiti-text text-[18px] sm:text-[19px] tracking-[0.01em] leading-snug"
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif", fontWeight: 700, textTransform: 'none' }}
                             >
                                 {t('LOGOUT')}
                             </span>
@@ -6858,7 +6858,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             </div>
                             <span
                                 className="menu-graffiti-text text-[14px] text-red-500/80 select-none -rotate-2"
-                                style={{ fontFamily: "'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive", textTransform: 'none' }}
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif", textTransform: 'none' }}
                             >
                                 Legacy
                             </span>

@@ -3823,103 +3823,35 @@ body.bg-light .cyber-link-card:hover {
   box-shadow: none !important;
 }
 
-/* === Threads-Inspired Legacy PWA Launch Splash Animation === */
-@keyframes legacy-orbit-stroke {
-  0% {
-    stroke-dashoffset: 380;
-    opacity: 0;
-    transform: rotate(-110deg) scale(0.84);
-  }
-  22% {
-    opacity: 1;
-  }
-  70% {
-    stroke-dashoffset: 0;
-    opacity: 0.95;
-    transform: rotate(12deg) scale(1);
-  }
-  100% {
-    stroke-dashoffset: -120;
-    opacity: 0;
-    transform: rotate(36deg) scale(1.08);
-  }
-}
-
+/* === Threads-Inspired Legacy PWA Launch Splash Animation (Logo Only) === */
 @keyframes legacy-logo-emerge {
   0% {
     opacity: 0;
-    transform: scale(0.76) translateY(6px);
-    clip-path: inset(0 50% 0 50%);
+    transform: scale(0.84);
   }
-  38% {
+  42% {
     opacity: 1;
-    transform: scale(1.05) translateY(0);
-    clip-path: inset(0 0% 0 0%);
+    transform: scale(1.035);
   }
-  62% {
-    transform: scale(0.99) translateY(0);
+  72% {
+    opacity: 1;
+    transform: scale(0.995);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
-    clip-path: inset(0 0% 0 0%);
+    transform: scale(1);
   }
-}
-
-@keyframes legacy-slash-sweep {
-  0% {
-    transform: scaleX(0);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  65% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scaleX(0.35);
-    opacity: 0;
-  }
-}
-
-@keyframes legacy-brand-footer {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  45% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.legacy-splash-orbit {
-  transform-origin: center;
-  animation: legacy-orbit-stroke 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .legacy-splash-logo {
-  animation: legacy-logo-emerge 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  animation: legacy-logo-emerge 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.legacy-splash-line {
-  transform-origin: center;
-  animation: legacy-slash-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
-}
-
-.legacy-splash-footer {
-  animation: legacy-brand-footer 0.85s ease-out both;
-}
-
-/* Graffiti Menu Typography Helper (Mixed-Case Urban Script, NO All-Caps) */
+/* Graffiti Menu Typography Helper (Mixed-Case Urban Marker, Latin + Greek bold strokes, NO All-Caps or Cursive Calligraphy) */
 .menu-graffiti-text {
-  font-family: 'Sedgwick Ave Display', 'Caveat', 'Marck Script', cursive;
+  font-family: 'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif;
+  font-weight: 700;
+  font-synthesis: none;
   text-transform: none !important;
   font-style: normal;
 }
