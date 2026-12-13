@@ -20,8 +20,8 @@ self.addEventListener('push', function(event) {
         const data = event.data.json();
         const options = {
             body: data.body,
-            icon: '/logo.png',
-            badge: '/favicon.png',
+            icon: '/logo.png?v=20261213a',
+            badge: '/favicon.png?v=20261213a',
             vibrate: [200, 100, 200],
             data: {
                 url: data.url || '/'

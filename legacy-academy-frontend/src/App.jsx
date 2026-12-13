@@ -47,7 +47,7 @@ import IosInstallModal from './components/IosInstallModal';
 // --- CONFIG ---
 const API_URL = axios.defaults.baseURL;
 const BASE_URL = API_URL.replace('/api', '');
-const APP_ASSET_VERSION = '20260906a';
+const APP_ASSET_VERSION = '20261213a';
 const ASSET_PATHS = {
     favicon: `/favicon.png?v=${APP_ASSET_VERSION}`,
     applogo: `/Applogo.png?v=${APP_ASSET_VERSION}`,
@@ -10497,7 +10497,7 @@ const App = () => {
                     try {
                         new Notification("Legacy Alert", {
                             body: toastMsg,
-                            icon: '/favicon.ico'
+                            icon: ASSET_PATHS.applogo
                         });
                     } catch (e) {
                         console.error("Browser notification fail", e);
@@ -10521,7 +10521,7 @@ const App = () => {
                     try {
                         new Notification("Legacy Chat", {
                             body: msg.text || messageText,
-                            icon: '/favicon.ico'
+                            icon: ASSET_PATHS.applogo
                         });
                     } catch (e) {
                         console.error("Browser chat notification fail", e);
@@ -12346,7 +12346,7 @@ const App = () => {
                                         <img
                                             src={ASSET_PATHS.logo}
                                             alt="Legacy"
-                                            className="h-[106px] sm:h-[118px] w-[106px] sm:w-[118px] max-w-none object-contain -translate-y-[3.5%] -translate-x-[1%]"
+                                            className="h-[106px] sm:h-[118px] w-[106px] sm:w-[118px] max-w-none object-contain"
                                             decoding="sync"
                                             loading="eager"
                                             fetchPriority="high"
