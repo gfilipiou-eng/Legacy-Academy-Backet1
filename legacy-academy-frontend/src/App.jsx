@@ -700,7 +700,8 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                 }
                 window.location.href = founderAffiliationHref(normalizedUsername);
             }}
-            className={`founder-affiliation-badge group inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--app-border,#2f3336)] bg-[var(--app-hover,rgba(255,255,255,0.04))] hover:border-[var(--gold-primary,#1D9BF0)]/50 active:scale-95 transition-all duration-200 cursor-pointer select-none max-w-full shadow-sm ${className}`}
+            style={{ WebkitTapHighlightColor: 'transparent' }}
+            className={`founder-affiliation-badge inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--app-border,#2f3336)] bg-[var(--app-hover,rgba(255,255,255,0.04))] cursor-pointer select-none max-w-full shadow-sm touch-manipulation ${className}`}
             title={`Affiliated with @${normalizedUsername}`}
         >
             <div className="relative w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 overflow-hidden border border-[var(--app-border,rgba(255,255,255,0.15))] bg-neutral-900 shadow-sm">
@@ -719,15 +720,15 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                         draggable={false}
                     />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-[var(--gold-primary,#1D9BF0)]/15">
-                        <span className="text-[11px] sm:text-xs font-bold text-[var(--gold-primary,#1D9BF0)]">
+                    <div className="w-full h-full flex items-center justify-center bg-white/10">
+                        <span className="text-[11px] sm:text-xs font-bold text-[var(--app-text,#ffffff)]">
                             {(resolvedLinkedUser?.username || normalizedUsername)[0]?.toUpperCase() || '@'}
                         </span>
                     </div>
                 )}
             </div>
             
-            <span className="min-w-0 text-xs sm:text-[13px] font-bold text-[var(--app-text)] group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors duration-150 truncate leading-normal py-0.5">
+            <span className="min-w-0 text-xs sm:text-[13px] font-bold text-[var(--app-text)] truncate leading-normal py-0.5">
                 @{normalizedUsername}
             </span>
         </div>
@@ -9160,7 +9161,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                         <VerifiedBadge isFounder={isFounder} isUser={!isFounder} className="w-5 h-5 shrink-0" user={publicUser} />
                         {getActiveStreak(publicUser) > 0 && <span className="text-orange-500 font-bold text-base sm:text-lg shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em]" />{getActiveStreak(publicUser)}</span>}
                         {publicUser.profileDescriptor && PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor] && (
-                            <div className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-[40px] transition-all duration-300 hover:scale-105 -translate-z-0 ${getDescriptorAccentClass(publicUser.profileDescriptor, publicUser?.role).replace(/rounded-none/g, "")}`}>
+                            <div className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-[40px] select-none -translate-z-0 ${getDescriptorAccentClass(publicUser.profileDescriptor, publicUser?.role).replace(/rounded-none/g, "")}`}>
                                 {React.createElement(PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor].Icon, { className: "w-3.5 h-3.5" })}
                                 <span className="text-[10px] font-black uppercase tracking-[0.18em]">{t(`DESC_${publicUser.profileDescriptor.toUpperCase()}`, PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor].label)}</span>
                             </div>
@@ -9271,7 +9272,8 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         <a
                                             key={site.originalIndex}
                                             href={siteUrl}
-                                            className="group relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] hover:border-[var(--app-border-hover)] active:scale-[0.99] transition-all duration-200 select-none cursor-pointer"
+                                            style={{ WebkitTapHighlightColor: 'transparent' }}
+                                            className="relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] select-none cursor-pointer touch-manipulation"
                                         >
                                             <div className="flex items-center gap-3.5 min-w-0">
                                                 <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)]">
@@ -9292,8 +9294,8 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="w-9 h-9 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-secondary)] group-hover:text-[var(--app-text)] transition-colors shrink-0">
-                                                <Icons.ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                                            <div className="w-9 h-9 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-secondary)] shrink-0">
+                                                <Icons.ArrowRight className="w-4 h-4" />
                                             </div>
                                         </a>
                                     );
@@ -9304,7 +9306,8 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         href={externalUrl.startsWith('http') ? externalUrl : `https://${externalUrl}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="group relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] hover:border-[var(--app-border-hover)] active:scale-[0.99] transition-all duration-200 select-none cursor-pointer"
+                                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                                        className="relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] select-none cursor-pointer touch-manipulation"
                                     >
                                         <div className="flex items-center gap-3.5 min-w-0">
                                             <div className="w-11 h-11 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] flex items-center justify-center text-[var(--app-text)] shrink-0">

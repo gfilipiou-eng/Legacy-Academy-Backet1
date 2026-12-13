@@ -2713,6 +2713,8 @@ button:active,
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transform: translateZ(0);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .founder-affiliation-badge img {
