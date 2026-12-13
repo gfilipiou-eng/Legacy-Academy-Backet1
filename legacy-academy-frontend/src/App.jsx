@@ -47,6 +47,7 @@ import { CartelView } from './components/CartelView';
 import IosInstallModal from './components/IosInstallModal';
 import LaunchSplash from './components/LaunchSplash';
 import EmojiReactionTray from './components/EmojiReactionTray';
+import HashtagHubModal from './components/HashtagHubModal';
 // --- CONFIG ---
 const API_URL = axios.defaults.baseURL;
 const BASE_URL = API_URL.replace('/api', '');
@@ -460,7 +461,7 @@ const parseText = (text, onHashtagClick, onMentionClick) => {
                             e.stopPropagation(); 
                             if (onHashtagClick) onHashtagClick(subPart);
                         }} 
-                        className="text-[#1D9BF0] hover:underline cursor-pointer font-normal"
+                        className="text-red-500 sm:hover:underline cursor-pointer font-semibold"
                     >
                         {subPart}
                     </span>
@@ -3470,6 +3471,33 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     if (u && onViewProfile) onViewProfile(u);
                                                 })}
                                             </p>
+                                            {!isReadOnly && (() => {
+                                                const rawTags = (post.desc || '').match(/#[\p{L}\p{N}_]+/gu) || [];
+                                                const uniqueMap = new Map();
+                                                rawTags.forEach((raw) => {
+                                                    const k = raw.toLowerCase();
+                                                    if (!uniqueMap.has(k)) uniqueMap.set(k, raw);
+                                                });
+                                                const uniqueTags = Array.from(uniqueMap.values()).slice(0, 5);
+                                                if (uniqueTags.length === 0) return null;
+                                                return (
+                                                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                                                        {uniqueTags.map((tag) => (
+                                                            <button
+                                                                key={tag.toLowerCase()}
+                                                                type="button"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    onHashtagClick?.(tag);
+                                                                }}
+                                                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-600/10 border border-red-600/25 text-red-500 text-[12px] font-semibold sm:hover:bg-red-600/20 transition-colors cursor-pointer"
+                                                            >
+                                                                <span>{tag}</span>
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                );
+                                            })()}
                                             {!isReadOnly && (
                                                 <div className="flex flex-wrap items-center gap-4 mt-1 pb-1">
                                                     <button
@@ -8905,7 +8933,7 @@ const ProfileModal = ({
 
 
 
-const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }) => {
+const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, initialDesc = '', trendingStats = [] }) => {
     const [desc, setDesc] = useState('');
     const [preview, setPreview] = useState(null);
     const [isVideo, setIsVideo] = useState(false);
@@ -8914,13 +8942,15 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
     const [isStory, setIsStory] = useState(forceStory);
     const [is18Plus, setIs18Plus] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showTagPicker, setShowTagPicker] = useState(false);
 
     useEffect(() => {
         if (isOpen) {
-            setDesc('');
+            setDesc(initialDesc || '');
             setIsStory(forceStory);
             setIs18Plus(false);
             setIsSubmitting(false);
+            setShowTagPicker(false);
             setPreview(null);
             setIsVideo(false);
             setIsAudio(false);
@@ -8928,7 +8958,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
             setAudioBlob(null);
             if (fileRef.current) fileRef.current.value = '';
         }
-    }, [isOpen, forceStory]);
+    }, [isOpen, forceStory, initialDesc]);
     const fileRef = useRef(null);
     const { t } = useTranslation(user);
     const [audioBlob, setAudioBlob] = useState(null);
@@ -8937,6 +8967,31 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
     const { viewportBounds, resyncViewportSoon } = useVisualViewportBounds(isOpen);
 
     if (!isOpen) return null;
+
+    // Live #hashtag autocomplete & quick picker
+    const activeHashMatch = desc.match(/(?:^|\s)(#[\p{L}\p{N}_]{0,30})$/u);
+    const activeHashPrefix = activeHashMatch ? activeHashMatch[1].toLowerCase() : null;
+    const suggestedHashtags = (trendingStats || [])
+        .filter((item) => {
+            if (activeHashPrefix !== null) {
+                return activeHashPrefix === '#' || item.key.startsWith(activeHashPrefix);
+            }
+            return showTagPicker;
+        })
+        .slice(0, 7);
+
+    const handlePickHashtag = (tagLabel) => {
+        const cleanTag = tagLabel.startsWith('#') ? tagLabel : `#${tagLabel}`;
+        if (activeHashMatch) {
+            const idx = desc.lastIndexOf(activeHashMatch[1]);
+            const next = `${desc.slice(0, idx)}${cleanTag} `;
+            setDesc(next.slice(0, 300));
+        } else {
+            const needsSpace = desc.length > 0 && !/\s$/.test(desc);
+            setDesc(`${desc}${needsSpace ? ' ' : ''}${cleanTag} `.slice(0, 300));
+        }
+        setShowTagPicker(false);
+    };
 
     const startRecording = async () => {
         try {
@@ -9154,21 +9209,49 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                                 </div>
                             )}
 
+                            {/* Live #Hashtag Autocomplete & Trending Quick Tags */}
+                            {suggestedHashtags.length > 0 && (
+                                <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                                    {suggestedHashtags.map((item) => (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            onClick={() => handlePickHashtag(item.label)}
+                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-600/15 border border-red-600/35 text-red-400 text-[12px] font-semibold shrink-0 cursor-pointer sm:hover:bg-red-600/25"
+                                        >
+                                            <span>{item.label}</span>
+                                            <span className="text-[10px] text-white/50 tabular-nums">{item.count}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
                             {/* Desktop Inline Toolbar */}
                             <div className="hidden sm:flex flex-wrap items-center gap-2 mt-3 pt-1 w-full max-w-full">
                                 <button
                                     type="button"
                                     onClick={() => fileRef.current.click()}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/85 hover:text-white text-[13px] font-medium transition-colors cursor-pointer shrink-0"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] sm:hover:bg-white/[0.11] border border-white/[0.08] text-white/85 sm:hover:text-white text-[13px] font-medium transition-colors cursor-pointer shrink-0"
                                 >
                                     <Icons.Image className="w-4 h-4" />
                                     <span>{t('ADD_MEDIA', 'Media')}</span>
                                 </button>
 
+                                {trendingStats?.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowTagPicker(v => !v)}
+                                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 ${showTagPicker ? 'bg-red-600/20 border-red-600/45 text-red-400' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/80'}`}
+                                    >
+                                        <Icons.Hash className="w-3.5 h-3.5" />
+                                        <span>{t('HASHTAGS', 'Hashtags')}</span>
+                                    </button>
+                                )}
+
                                 <button
                                     type="button"
                                     onClick={() => setIsStory(prev => !prev)}
-                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[13px] font-medium transition-colors cursor-pointer shrink-0 ${isStory ? 'bg-white text-black border-white' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/75'}`}
+                                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[13px] font-medium transition-colors cursor-pointer shrink-0 ${isStory ? 'bg-white text-black border-white' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/75'}`}
                                 >
                                     <Icons.Sparkles className="w-3.5 h-3.5" />
                                     <span>{t('ADD_STORY', 'Storyline')}</span>
@@ -9177,7 +9260,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                                 <button
                                     type="button"
                                     onClick={() => setIs18Plus(prev => !prev)}
-                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[12.5px] font-semibold transition-colors cursor-pointer shrink-0 ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/60'}`}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[12.5px] font-semibold transition-colors cursor-pointer shrink-0 ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/60'}`}
                                 >
                                     <span>18+</span>
                                 </button>
@@ -9199,6 +9282,16 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false }
                                 <Icons.Image className="w-4 h-4" />
                                 <span>{t('ADD_MEDIA', 'Media')}</span>
                             </button>
+                            {trendingStats?.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowTagPicker(v => !v)}
+                                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${showTagPicker ? 'bg-red-600/25 border-red-600/50 text-red-400' : 'bg-white/[0.08] border-white/[0.1] text-white/85'}`}
+                                >
+                                    <Icons.Hash className="w-3.5 h-3.5" />
+                                    <span>{t('HASHTAGS', 'Tags')}</span>
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={() => setIsStory(prev => !prev)}
@@ -10788,6 +10881,35 @@ const App = () => {
     const [is18PlusVerified, setIs18PlusVerified] = useState(false);
     const [showAgeModal, setShowAgeModal] = useState(false);
 
+    // Rich Hashtags Hub, Follow & Feed Filter State
+    const [activeHashtag, setActiveHashtag] = useState(null);
+    const [selectedFeedHashtag, setSelectedFeedHashtag] = useState(null);
+    const [createInitialDesc, setCreateInitialDesc] = useState('');
+    const [followedHashtags, setFollowedHashtags] = useState(() => {
+        try {
+            const raw = localStorage.getItem('legacy_followed_hashtags');
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed.map((t) => String(t).toLowerCase()) : [];
+        } catch {
+            return [];
+        }
+    });
+
+    const handleToggleFollowHashtag = useCallback((rawTag) => {
+        if (!rawTag) return;
+        const normalized = (String(rawTag).startsWith('#') ? String(rawTag) : `#${rawTag}`).toLowerCase();
+        setFollowedHashtags((prev) => {
+            const exists = prev.includes(normalized);
+            const next = exists ? prev.filter((item) => item !== normalized) : [...prev, normalized];
+            try {
+                localStorage.setItem('legacy_followed_hashtags', JSON.stringify(next));
+            } catch {
+                // ignore storage quota
+            }
+            return next;
+        });
+    }, []);
+
     const scrollToTop = () => {
         if (mainScrollRef.current) {
             mainScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
@@ -11474,7 +11596,18 @@ const App = () => {
 
     const groupedPosts = React.useMemo(() => {
         if (feedSortOrder === 'hashtags') {
-            const hashtagPosts = filteredPosts.filter(p => p.desc?.includes('#') || p.title?.includes('#'));
+            let hashtagPosts = filteredPosts.filter(p => p.desc?.includes('#') || p.title?.includes('#'));
+            if (selectedFeedHashtag === '__followed__') {
+                hashtagPosts = hashtagPosts.filter(p => {
+                    const tags = (p.desc || '').match(/#[\p{L}\p{N}_]+/gu) || [];
+                    return tags.some(raw => followedHashtags.includes(raw.toLowerCase()));
+                });
+            } else if (selectedFeedHashtag) {
+                hashtagPosts = hashtagPosts.filter(p => {
+                    const tags = (p.desc || '').match(/#[\p{L}\p{N}_]+/gu) || [];
+                    return tags.some(raw => raw.toLowerCase() === selectedFeedHashtag);
+                });
+            }
             const sorted = [...hashtagPosts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
             return [{ key: t('HASHTAGS', 'Hashtags'), posts: sorted, dateVal: Date.now() }];
         }
@@ -11509,7 +11642,7 @@ const App = () => {
             if (feedSortOrder === 'oldest') return a.dateVal - b.dateVal;
             return b.dateVal - a.dateVal;
         });
-    }, [filteredPosts, user, feedSortOrder, lang]);
+    }, [filteredPosts, user, feedSortOrder, lang, selectedFeedHashtag, followedHashtags]);
 
     // AUTO-EXPAND FEED FOLDERS (Open Latest Folder)
     useEffect(() => {
@@ -11530,23 +11663,67 @@ const App = () => {
         }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }, [posts]);
 
-    const trendingHashtags = React.useMemo(() => {
-        const counts = {};
-        posts.forEach(p => {
-            if (!p.desc) return;
+    const trendingHashtagStats = React.useMemo(() => {
+        const tagMap = new Map();
+        const now = Date.now();
+        (posts || []).forEach(p => {
+            const isStory = p.isStory === true || String(p.isStory) === 'true';
+            if (isStory || !p.desc) return;
             const tags = p.desc.match(/#[\p{L}\p{N}_]+/gu);
-            if (tags) {
-                tags.forEach(tag => {
-                    const normalized = tag.toLowerCase();
-                    counts[normalized] = (counts[normalized] || 0) + 1;
-                });
-            }
+            if (!tags || tags.length === 0) return;
+
+            const likes = Array.isArray(p.likes) ? p.likes.length : 0;
+            const reposts = Array.isArray(p.reposts) ? p.reposts.length : 0;
+            const comments = Array.isArray(p.comments) ? p.comments.length : 0;
+            const reactions = Object.values(p.reactions || {}).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
+            const postEng = likes + reactions + reposts * 2 + comments * 2;
+            const is24h = p.createdAt && (now - new Date(p.createdAt).getTime() <= 24 * 60 * 60 * 1000);
+
+            const authorObj = (p.author && typeof p.author === 'object' ? p.author : null) || users?.find(u => isSameId(u._id, p.author));
+            const seenInPost = new Set();
+
+            tags.forEach(rawTag => {
+                const lower = rawTag.toLowerCase();
+                if (seenInPost.has(lower)) return;
+                seenInPost.add(lower);
+
+                const entry = tagMap.get(lower) || {
+                    key: lower,
+                    casingCounts: {},
+                    count: 0,
+                    recent24h: 0,
+                    engagement: 0,
+                    contributorMap: new Map()
+                };
+                entry.count += 1;
+                if (is24h) entry.recent24h += 1;
+                entry.engagement += postEng;
+                entry.casingCounts[rawTag] = (entry.casingCounts[rawTag] || 0) + 1;
+                if (authorObj?._id) entry.contributorMap.set(String(authorObj._id), authorObj);
+                tagMap.set(lower, entry);
+            });
         });
-        return Object.entries(counts)
-            .sort(([, a], [, b]) => b - a)
-            .slice(0, 8)
-            .map(([tag]) => tag);
-    }, [posts]);
+
+        return Array.from(tagMap.values())
+            .map(entry => {
+                const label = Object.entries(entry.casingCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || entry.key;
+                const score = entry.recent24h * 5 + entry.count * 2 + entry.engagement * 0.35;
+                return {
+                    key: entry.key,
+                    label,
+                    count: entry.count,
+                    recent24h: entry.recent24h,
+                    engagement: entry.engagement,
+                    contributors: Array.from(entry.contributorMap.values()).slice(0, 3),
+                    score
+                };
+            })
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 12)
+            .map((item, idx) => ({ ...item, rank: idx + 1 }));
+    }, [posts, users]);
+
+    const trendingHashtags = React.useMemo(() => trendingHashtagStats.slice(0, 8).map(item => item.key), [trendingHashtagStats]);
 
     /**
      * SELF-HEALING RECONCILIATION:
@@ -12022,10 +12199,11 @@ const App = () => {
     };
 
     const handleHashtagClick = (tag) => {
-        setSearchQuery(tag);
-        setActiveTab('search');
-
-
+        if (!tag) return;
+        const clean = String(tag).trim();
+        const normalized = clean.startsWith('#') ? clean : `#${clean}`;
+        playCyberSFX('cyber_open');
+        setActiveHashtag(normalized);
     };
 
     const handleDislike = async (postId) => {
@@ -13606,9 +13784,43 @@ const App = () => {
                                     )}
 
                                     {activeTab !== 'search' && activeTab !== 'cartels' && <StoriesBar stories={stories} user={user} imgKey={imgKey} key={imgKey || 'stories'} onAddStory={() => { setCreateModeStory(true); setIsCreateOpen(true); }} onViewStory={(s) => setSelectedPost(s)} />}
+                                    {activeTab === 'home' && feedSortOrder === 'hashtags' && trendingHashtagStats.length > 0 && (
+                                        <div className="px-4 py-2.5 border-b border-[var(--app-border)] flex items-center gap-2 overflow-x-auto no-scrollbar">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedFeedHashtag(null)}
+                                                className={`px-3 py-1 rounded-full text-[12px] font-bold shrink-0 cursor-pointer border transition-colors ${!selectedFeedHashtag ? 'bg-red-600 border-red-600 text-white' : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)]'}`}
+                                            >
+                                                {t('ALL_TAGS', 'All #Tags')}
+                                            </button>
+                                            {followedHashtags.length > 0 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedFeedHashtag('__followed__')}
+                                                    className={`px-3 py-1 rounded-full text-[12px] font-bold shrink-0 cursor-pointer border transition-colors ${selectedFeedHashtag === '__followed__' ? 'bg-red-600 border-red-600 text-white' : 'bg-[var(--app-hover)] border-[var(--app-border)] text-red-500'}`}
+                                                >
+                                                    {t('FOLLOWING_TAGS', 'Following Tags')} ({followedHashtags.length})
+                                                </button>
+                                            )}
+                                            {trendingHashtagStats.slice(0, 8).map((item) => {
+                                                const active = selectedFeedHashtag === item.key;
+                                                return (
+                                                    <button
+                                                        key={item.key}
+                                                        type="button"
+                                                        onClick={() => setSelectedFeedHashtag(active ? null : item.key)}
+                                                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${active ? 'bg-red-600 border-red-600 text-white' : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-text)]'}`}
+                                                    >
+                                                        <span>{item.label}</span>
+                                                        <span className={`text-[10.5px] tabular-nums ${active ? 'text-white/80' : 'text-[var(--app-secondary)]'}`}>{item.count}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
                                     {activeTab === 'home' && (
                                         <div
-                                            onClick={() => { setCreateModeStory(false); setIsCreateOpen(true); }}
+                                            onClick={() => { setCreateInitialDesc(''); setCreateModeStory(false); setIsCreateOpen(true); }}
                                             className="flex items-center gap-3 px-4 sm:px-5 py-3.5 border-b border-[var(--app-border)] cursor-pointer hover:bg-[var(--app-hover)] active:bg-[var(--app-hover)] transition-colors select-none touch-manipulation"
                                         >
                                             <div className="w-9 h-9 rounded-full overflow-hidden bg-neutral-800 border border-[var(--app-border)] shrink-0">
@@ -13625,11 +13837,114 @@ const App = () => {
                                     )}
                                     <div className={activeTab === 'home' ? 'px-0 py-0' : 'px-3 py-4 sm:p-5'}>
                                         {activeTab === 'search' && (
-                                            <div className="mb-8 space-y-4 animate-fade-in">
+                                            <div className="mb-8 space-y-5 animate-fade-in">
                                                 <div className="relative">
                                                     <Icons.Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--app-secondary)] z-10 pointer-events-none" />
-                                                    <input id="main-search" name="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('SEARCH_PH')} className="w-full bg-[var(--app-card-bg,var(--app-hover))] backdrop-blur-xl border border-[var(--app-border)] hover:border-[var(--gold-primary)] rounded-2xl py-4 pl-12 pr-4 font-black tracking-wider outline-none focus:ring-2 focus:ring-[var(--gold-primary)] text-[var(--app-text)] placeholder:text-[var(--app-secondary)] shadow-sm transition-all duration-300 touch-manipulation" />
+                                                    <input id="main-search" name="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('SEARCH_PH')} className="w-full bg-[var(--app-card-bg,var(--app-hover))] backdrop-blur-xl border border-[var(--app-border)] hover:border-red-600/50 rounded-2xl py-4 pl-12 pr-4 font-bold tracking-wide outline-none focus:ring-2 focus:ring-red-600/60 text-[var(--app-text)] placeholder:text-[var(--app-secondary)] shadow-sm transition-all duration-300 touch-manipulation" />
                                                 </div>
+
+                                                {/* Followed Hashtags Quick Bar */}
+                                                {followedHashtags.length > 0 && (
+                                                    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                                                        <span className="text-[11px] font-bold uppercase tracking-wider text-red-500 shrink-0">
+                                                            {t('FOLLOWING_TAGS', 'Following Tags')}:
+                                                        </span>
+                                                        {followedHashtags.map((tagKey) => {
+                                                            const matched = trendingHashtagStats.find((s) => s.key === tagKey);
+                                                            const label = matched?.label || tagKey;
+                                                            return (
+                                                                <button
+                                                                    key={tagKey}
+                                                                    type="button"
+                                                                    onClick={() => handleHashtagClick(label)}
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/15 border border-red-600/35 text-red-500 text-[12px] font-bold shrink-0 cursor-pointer"
+                                                                >
+                                                                    <span>{label}</span>
+                                                                    {matched?.count > 0 && <span className="text-[10.5px] opacity-75 tabular-nums">{matched.count}</span>}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
+
+                                                {/* Trending Hashtags Leaderboard (Beats X Trends & Threads Tags) */}
+                                                {trendingHashtagStats.length > 0 && (() => {
+                                                    const qClean = searchQuery.trim().toLowerCase().replace(/^#/, '');
+                                                    const visibleTrends = qClean
+                                                        ? trendingHashtagStats.filter((item) => item.key.slice(1).includes(qClean)).slice(0, 6)
+                                                        : trendingHashtagStats.slice(0, 6);
+                                                    if (visibleTrends.length === 0) return null;
+                                                    return (
+                                                        <div className="flex flex-col gap-2.5">
+                                                            <div className="flex items-center justify-between px-1">
+                                                                <h3 className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[var(--app-text)] flex items-center gap-2">
+                                                                    <div className="w-1 h-3.5 bg-red-600 rounded-full" />
+                                                                    {qClean ? t('MATCHING_HASHTAGS', 'Matching Hashtags') : t('TRENDING_HASHTAGS', 'Trending Hashtags')}
+                                                                </h3>
+                                                                <span className="text-[11px] text-[var(--app-secondary)] font-semibold">
+                                                                    {trendingHashtagStats.length} {t('TOPICS_ACTIVE', 'topics')}
+                                                                </span>
+                                                            </div>
+                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                                {visibleTrends.map((item) => {
+                                                                    const isFollowed = followedHashtags.includes(item.key);
+                                                                    return (
+                                                                        <div
+                                                                            key={item.key}
+                                                                            onClick={() => handleHashtagClick(item.label)}
+                                                                            className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--app-hover)] border border-[var(--app-border)] sm:hover:border-red-600/45 transition-colors cursor-pointer"
+                                                                        >
+                                                                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                                                                                <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-[13px] shrink-0 ${item.rank <= 3 ? 'bg-red-600/15 text-red-500 border border-red-600/35' : 'bg-white/5 text-[var(--app-secondary)] border border-[var(--app-border)]'}`}>
+                                                                                    #{item.rank}
+                                                                                </div>
+                                                                                <div className="min-w-0 flex-1">
+                                                                                    <div className="flex items-center gap-1.5 min-w-0">
+                                                                                        <span className="font-bold text-[14px] text-[var(--app-text)] truncate">{item.label}</span>
+                                                                                        {item.recent24h > 0 && (
+                                                                                            <span className="px-1.5 py-0.5 rounded-full bg-red-600/15 text-red-500 text-[9.5px] font-bold shrink-0">
+                                                                                                {item.recent24h} / 24h
+                                                                                            </span>
+                                                                                        )}
+                                                                                    </div>
+                                                                                    <div className="flex items-center gap-2 mt-0.5 text-[11.5px] text-[var(--app-secondary)]">
+                                                                                        <span>{item.count} {t('POSTS_LABEL', 'posts')}</span>
+                                                                                        <span>·</span>
+                                                                                        <span>{item.engagement} {t('ENGAGEMENT_LABEL', 'interactions')}</span>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+
+                                                                            <div className="flex items-center gap-2 shrink-0">
+                                                                                {item.contributors.length > 0 && (
+                                                                                    <div className="hidden xs:flex -space-x-1.5">
+                                                                                        {item.contributors.slice(0, 2).map((cu) => (
+                                                                                            <div key={cu._id} className="w-5 h-5 rounded-full overflow-hidden border border-[var(--app-bg,#000000)] bg-neutral-900">
+                                                                                                <ProfileAvatar user={cu} />
+                                                                                            </div>
+                                                                                        ))}
+                                                                                    </div>
+                                                                                )}
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={(e) => {
+                                                                                        e.stopPropagation();
+                                                                                        playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
+                                                                                        handleToggleFollowHashtag(item.label);
+                                                                                    }}
+                                                                                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${isFollowed ? 'bg-red-600/15 border-red-600/40 text-red-500' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] sm:hover:text-[var(--app-text)]'}`}
+                                                                                >
+                                                                                    {isFollowed ? `${t('FOLLOWING_TAG', 'Following')} ✓` : t('FOLLOW_TAG', 'Follow')}
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })()}
+
                                                 <div className="flex flex-col gap-3">
                                                     <div className="flex items-center justify-between px-1">
                                                         <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--app-text)] flex items-center gap-2">
@@ -14012,7 +14327,68 @@ const App = () => {
                             onUpdateCartel={(updated) => setSelectedCartel(updated)}
                         />
                     )}
-                    <CreateModal isOpen={isCreateOpen} onClose={() => { setIsCreateOpen(false); setCreateModeStory(false); }} onCreatePost={handleCreatePost} user={user} forceStory={createModeStory} />
+                    <CreateModal
+                        isOpen={isCreateOpen}
+                        onClose={() => { setIsCreateOpen(false); setCreateModeStory(false); setCreateInitialDesc(''); }}
+                        onCreatePost={handleCreatePost}
+                        user={user}
+                        forceStory={createModeStory}
+                        initialDesc={createInitialDesc}
+                        trendingStats={trendingHashtagStats}
+                    />
+                    <HashtagHubModal
+                        tag={activeHashtag}
+                        onClose={() => setActiveHashtag(null)}
+                        posts={posts}
+                        users={users}
+                        user={user}
+                        trendingStats={trendingHashtagStats}
+                        followedHashtags={followedHashtags}
+                        onToggleFollowHashtag={handleToggleFollowHashtag}
+                        onComposeWithHashtag={(tagLabel) => {
+                            setActiveHashtag(null);
+                            setCreateInitialDesc(`${tagLabel} `);
+                            setCreateModeStory(false);
+                            setIsCreateOpen(true);
+                        }}
+                        onSelectHashtag={(nextTag) => setActiveHashtag(nextTag)}
+                        renderPostCard={(p) => (
+                            <PostCard
+                                post={p}
+                                user={user}
+                                allUsers={users}
+                                onLike={handleLike}
+                                onDislike={handleDislike}
+                                onRepost={handleRepost}
+                                onReact={handleReactPost}
+                                onComment={handleComment}
+                                onDelete={handleDeletePost}
+                                onViewProfile={(u) => { setActiveHashtag(null); viewProfile(u); }}
+                                onOpenDetail={setSelectedPost}
+                                onOpenChat={handleOpenChat}
+                                onEditComment={handleEditComment}
+                                onDeleteComment={handleDeleteComment}
+                                onLikeComment={handleLikeComment}
+                                onReactComment={handleReactComment}
+                                onPinComment={handlePinComment}
+                                onEditPost={(post) => { setPostToEdit(post); setIsEditOpen(true); }}
+                                onShare={handleShare}
+                                onHashtagClick={handleHashtagClick}
+                                onMediaClick={(post) => (post?.image && !post?.videoUrl && !post?.audioUrl) ? setLightboxPost(post) : setSelectedPost(post)}
+                                loadingActions={loadingActions}
+                                cacheKey={imgKey}
+                                onOpenSubscription={() => setIsSubscriptionOpen(true)}
+                                openCommentsInModal={true}
+                                onOpenComments={openCommentsWindow}
+                            />
+                        )}
+                        onOpenMedia={(post) => (post?.image && !post?.videoUrl && !post?.audioUrl) ? setLightboxPost(post) : setSelectedPost(post)}
+                        onViewProfile={(u) => { setActiveHashtag(null); viewProfile(u); }}
+                        ProfileAvatar={ProfileAvatar}
+                        VerifiedBadge={VerifiedBadge}
+                        resolveMediaUrl={resolveMediaUrl}
+                        t={t}
+                    />
                     <EditPostModal isOpen={isEditOpen} onClose={() => { setIsEditOpen(false); setPostToEdit(null); }} onSuccess={() => { setIsEditOpen(false); setPostToEdit(null); fetchPosts(); }} post={postToEdit} user={user} />
                     {commentsPostId && (
                         <CommentView

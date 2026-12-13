@@ -124,7 +124,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
               e.stopPropagation();
               onHashtagClick?.(sub);
             }}
-            className="text-[#1D9BF0] font-medium hover:underline cursor-pointer inline"
+            className="text-red-500 font-semibold sm:hover:underline cursor-pointer inline"
           >
             {sub}
           </button>

@@ -1,0 +1,455 @@
+import React, { useMemo, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { Icons } from './Icons';
+import { playCyberSFX } from '../utils/sounds';
+
+const extractHashtagsFromText = (text) => {
+    if (!text || typeof text !== 'string') return [];
+    const matches = text.match(/#[\p{L}\p{N}_]+/gu);
+    return matches ? matches : [];
+};
+
+const normalizeTagKey = (tag) => {
+    if (!tag) return '';
+    const clean = String(tag).trim();
+    return (clean.startsWith('#') ? clean : `#${clean}`).toLowerCase();
+};
+
+const postEngagementScore = (post) => {
+    if (!post) return 0;
+    const likes = Array.isArray(post.likes) ? post.likes.length : 0;
+    const reposts = Array.isArray(post.reposts) ? post.reposts.length : 0;
+    const comments = Array.isArray(post.comments) ? post.comments.length : 0;
+    const reactions = Object.values(post.reactions || {}).reduce(
+        (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+        0
+    );
+    return likes + reactions + reposts * 2 + comments * 2;
+};
+
+const HashtagHubModal = ({
+    tag,
+    onClose,
+    posts = [],
+    users = [],
+    user,
+    trendingStats = [],
+    followedHashtags = [],
+    onToggleFollowHashtag,
+    onComposeWithHashtag,
+    onSelectHashtag,
+    renderPostCard,
+    onOpenMedia,
+    onViewProfile,
+    ProfileAvatar,
+    VerifiedBadge,
+    resolveMediaUrl,
+    t = (k, d) => d || k,
+}) => {
+    const [activeSubTab, setActiveSubTab] = useState('top'); // 'top' | 'latest' | 'media' | 'people'
+
+    const tagKey = useMemo(() => normalizeTagKey(tag), [tag]);
+    const isFollowed = followedHashtags.includes(tagKey);
+
+    useEffect(() => {
+        if (tag) setActiveSubTab('top');
+    }, [tagKey]);
+
+    const {
+        matchingPosts,
+        mediaPosts,
+        relatedTags,
+        contributors,
+        totalEngagement,
+        recent24hCount,
+        displayTag,
+        trendingRank,
+    } = useMemo(() => {
+        if (!tagKey) {
+            return {
+                matchingPosts: [],
+                mediaPosts: [],
+                relatedTags: [],
+                contributors: [],
+                totalEngagement: 0,
+                recent24hCount: 0,
+                displayTag: '',
+                trendingRank: null,
+            };
+        }
+
+        const casingCounts = {};
+        const relatedCounts = {};
+        const contribMap = new Map();
+        const now = Date.now();
+        let engagementSum = 0;
+        let last24h = 0;
+
+        const filtered = (posts || []).filter((p) => {
+            const isStory = p.isStory === true || String(p.isStory) === 'true';
+            if (isStory) return false;
+            const tagsInPost = extractHashtagsFromText(p.desc || '');
+            const matched = tagsInPost.some((raw) => raw.toLowerCase() === tagKey);
+            if (!matched) return false;
+
+            // Count original casing frequency
+            tagsInPost.forEach((raw) => {
+                const lower = raw.toLowerCase();
+                if (lower === tagKey) {
+                    casingCounts[raw] = (casingCounts[raw] || 0) + 1;
+                } else {
+                    if (!relatedCounts[lower]) relatedCounts[lower] = { key: lower, label: raw, count: 0 };
+                    relatedCounts[lower].count += 1;
+                }
+            });
+
+            const eng = postEngagementScore(p);
+            engagementSum += eng;
+            if (p.createdAt && now - new Date(p.createdAt).getTime() <= 24 * 60 * 60 * 1000) {
+                last24h += 1;
+            }
+
+            const rawAuthor = p.author && typeof p.author === 'object' ? p.author : null;
+            const authorId = String(rawAuthor?._id || p.author || '');
+            if (authorId) {
+                const fullUser = users?.find((u) => String(u._id) === authorId) || rawAuthor || { _id: authorId, username: p.authorName || 'Agent' };
+                const prev = contribMap.get(authorId) || { user: fullUser, postsCount: 0, engagement: 0 };
+                prev.postsCount += 1;
+                prev.engagement += eng;
+                contribMap.set(authorId, prev);
+            }
+
+            return true;
+        });
+
+        const bestCasing = Object.entries(casingCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || (tag?.startsWith('#') ? tag : `#${tag}`);
+        const media = filtered.filter((p) => p.image || p.videoUrl || p.thumbnailUrl);
+        const related = Object.values(relatedCounts)
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 8);
+        const contribList = Array.from(contribMap.values()).sort(
+            (a, b) => b.postsCount * 3 + b.engagement - (a.postsCount * 3 + a.engagement)
+        );
+
+        const trendInfo = trendingStats?.find((item) => item.key === tagKey);
+
+        return {
+            matchingPosts: filtered,
+            mediaPosts: media,
+            relatedTags: related,
+            contributors: contribList,
+            totalEngagement: engagementSum,
+            recent24hCount: last24h,
+            displayTag: bestCasing,
+            trendingRank: trendInfo?.rank || null,
+        };
+    }, [posts, users, tag, tagKey, trendingStats]);
+
+    const sortedPosts = useMemo(() => {
+        if (activeSubTab === 'latest') {
+            return [...matchingPosts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        }
+        return [...matchingPosts].sort((a, b) => postEngagementScore(b) - postEngagementScore(a));
+    }, [matchingPosts, activeSubTab]);
+
+    if (!tag || typeof document === 'undefined') return null;
+
+    return createPortal(
+        <div
+            className="fixed inset-0 z-[2400] bg-[var(--app-bg,#000000)] text-[var(--app-text,#ffffff)] flex flex-col overflow-hidden"
+            style={{ WebkitTapHighlightColor: 'transparent' }}
+        >
+            {/* Top Navigation Header */}
+            <header className="shrink-0 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 backdrop-blur-xl pt-[env(safe-area-inset-top,0px)]">
+                <div className="max-w-[620px] mx-auto px-3 sm:px-4 h-[54px] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                playCyberSFX('cyber_close');
+                                onClose();
+                            }}
+                            aria-label={t('BACK_TO_HQ', 'Back')}
+                            className="w-9 h-9 -ml-1 rounded-full flex items-center justify-center text-[var(--app-text)] sm:hover:bg-[var(--app-hover)] cursor-pointer shrink-0"
+                        >
+                            <Icons.Back className="w-5 h-5" />
+                        </button>
+                        <div className="min-w-0 flex items-center gap-2">
+                            <h2 className="text-[17px] font-bold tracking-tight truncate text-[var(--app-text)]">
+                                {displayTag}
+                            </h2>
+                            {trendingRank && trendingRank <= 5 && (
+                                <span className="px-2 py-0.5 rounded-full bg-red-600/15 border border-red-600/35 text-red-500 text-[10.5px] font-bold shrink-0">
+                                    #{trendingRank} {t('TRENDING', 'Trending')}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            playCyberSFX('cyber_open');
+                            onComposeWithHashtag?.(displayTag);
+                        }}
+                        className="px-3.5 py-1.5 rounded-full bg-red-600 sm:hover:bg-red-500 text-white font-bold text-[12px] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    >
+                        <Icons.Plus className="w-3.5 h-3.5 stroke-[2.6]" />
+                        <span>{t('POST_WITH_TAG', 'Post')}</span>
+                    </button>
+                </div>
+            </header>
+
+            {/* Scrollable Body */}
+            <div
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar"
+                style={{ WebkitOverflowScrolling: 'touch', paddingBottom: 'max(2rem, env(safe-area-inset-bottom, 0px))' }}
+            >
+                <div className="max-w-[620px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full">
+                    {/* Topic Hero Header */}
+                    <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-[var(--app-border)] space-y-3.5">
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-12 h-12 rounded-2xl bg-red-600/15 border border-red-600/35 flex items-center justify-center text-red-500 shrink-0">
+                                    <Icons.Hash className="w-6 h-6" strokeWidth={2.5} />
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-[var(--app-text)] truncate">
+                                            {displayTag}
+                                        </h1>
+                                        {recent24hCount > 0 && (
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600/12 border border-red-600/25 text-red-400 text-[10.5px] font-semibold">
+                                                <Icons.TrendingUp className="w-3 h-3" />
+                                                {recent24hCount} {t('IN_24H', 'in 24h')}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-[12.5px] text-[var(--app-secondary)] mt-0.5">
+                                        {matchingPosts.length} {t('POSTS_LABEL', 'posts')} · {contributors.length} {t('VOICES_LABEL', 'voices')} · {totalEngagement} {t('ENGAGEMENT_LABEL', 'interactions')}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
+                                    onToggleFollowHashtag?.(displayTag);
+                                }}
+                                className={`px-4 py-1.5 rounded-full font-bold text-[12.5px] transition-colors cursor-pointer shrink-0 border ${
+                                    isFollowed
+                                        ? 'bg-red-600/15 border-red-600/45 text-red-500'
+                                        : 'bg-[var(--app-text)] border-transparent text-[var(--app-bg)]'
+                                }`}
+                            >
+                                {isFollowed ? `${t('FOLLOWING_TAG', 'Following')} ✓` : t('FOLLOW_TAG', 'Follow')}
+                            </button>
+                        </div>
+
+                        {/* Top Contributors Avatar Stack */}
+                        {contributors.length > 0 && (
+                            <div className="flex items-center justify-between gap-3 pt-1">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="flex -space-x-2 shrink-0">
+                                        {contributors.slice(0, 4).map((entry) => (
+                                            <div
+                                                key={entry.user?._id}
+                                                onClick={() => {
+                                                    onClose();
+                                                    onViewProfile?.(entry.user);
+                                                }}
+                                                className="w-7 h-7 rounded-full overflow-hidden border-2 border-[var(--app-bg,#000000)] bg-neutral-900 cursor-pointer"
+                                            >
+                                                {ProfileAvatar && <ProfileAvatar user={entry.user} />}
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <span className="text-[12px] text-[var(--app-secondary)] truncate">
+                                        {t('TOP_VOICES_IN_TOPIC', 'Active voices')}:{' '}
+                                        <span className="text-[var(--app-text)] font-medium">
+                                            {contributors
+                                                .slice(0, 2)
+                                                .map((c) => c.user?.username)
+                                                .filter(Boolean)
+                                                .join(', ')}
+                                            {contributors.length > 2 ? ` +${contributors.length - 2}` : ''}
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Co-occurring Related Hashtags */}
+                        {relatedTags.length > 0 && (
+                            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                                <span className="text-[11px] font-semibold text-[var(--app-secondary)] shrink-0 mr-1">
+                                    {t('RELATED_TAGS', 'Related')}:
+                                </span>
+                                {relatedTags.map((rel) => (
+                                    <button
+                                        key={rel.key}
+                                        type="button"
+                                        onClick={() => {
+                                            playCyberSFX('menu');
+                                            onSelectHashtag?.(rel.label);
+                                        }}
+                                        className="px-2.5 py-1 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[12px] font-semibold text-red-500 sm:hover:border-red-600/40 shrink-0 cursor-pointer flex items-center gap-1"
+                                    >
+                                        <span>{rel.label}</span>
+                                        <span className="text-[10.5px] text-[var(--app-secondary)] tabular-nums">{rel.count}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* 4-Way Sub-Tabs: Top | Latest | Media | People */}
+                    <div className="grid grid-cols-4 border-b border-[var(--app-border)] bg-[var(--app-bg)] sticky top-0 z-20">
+                        {[
+                            { id: 'top', label: t('SORT_TOP', 'Top') },
+                            { id: 'latest', label: t('NEWEST', 'Latest') },
+                            { id: 'media', label: `${t('MEDIA_TAB', 'Media')}${mediaPosts.length > 0 ? ` (${mediaPosts.length})` : ''}` },
+                            { id: 'people', label: t('PEOPLE_TAB', 'People') },
+                        ].map((tab) => {
+                            const active = activeSubTab === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => {
+                                        playCyberSFX('menu');
+                                        setActiveSubTab(tab.id);
+                                    }}
+                                    className={`relative py-3 text-[13px] font-bold transition-colors cursor-pointer truncate px-1 ${
+                                        active ? 'text-[var(--app-text)]' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)]'
+                                    }`}
+                                >
+                                    {tab.label}
+                                    {active && (
+                                        <span className="absolute bottom-0 left-1/4 right-1/4 h-[2.5px] bg-red-600 rounded-full" />
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Sub-Tab Content */}
+                    {activeSubTab === 'people' ? (
+                        <div className="divide-y divide-[var(--app-border)]">
+                            {contributors.length === 0 ? (
+                                <div className="py-16 text-center text-[var(--app-secondary)] text-sm">
+                                    {t('NO_POSTS_IN_TOPIC', 'No posts in this hashtag yet.')}
+                                </div>
+                            ) : (
+                                contributors.map((entry, idx) => (
+                                    <div
+                                        key={entry.user?._id || idx}
+                                        onClick={() => {
+                                            onClose();
+                                            onViewProfile?.(entry.user);
+                                        }}
+                                        className="flex items-center gap-3 px-4 py-3.5 sm:hover:bg-[var(--app-hover)] cursor-pointer transition-colors"
+                                    >
+                                        <span className={`w-5 text-center font-extrabold text-[13px] tabular-nums ${idx < 3 ? 'text-red-500' : 'text-[var(--app-secondary)]'}`}>
+                                            {idx + 1}
+                                        </span>
+                                        <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900 shrink-0">
+                                            {ProfileAvatar && <ProfileAvatar user={entry.user} />}
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-1.5 min-w-0">
+                                                <span className="font-bold text-[14.5px] text-[var(--app-text)] truncate">
+                                                    {entry.user?.username || 'Agent'}
+                                                </span>
+                                                {VerifiedBadge && (
+                                                    <VerifiedBadge
+                                                        isFounder={entry.user?.role === 'Founder'}
+                                                        isUser={entry.user?.role !== 'Founder'}
+                                                        className="w-3.5 h-3.5 shrink-0"
+                                                        user={entry.user}
+                                                    />
+                                                )}
+                                            </div>
+                                            <p className="text-[12px] text-[var(--app-secondary)]">
+                                                {entry.postsCount} {t('POSTS_LABEL', 'posts')} · {entry.engagement} {t('ENGAGEMENT_LABEL', 'interactions')}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    ) : activeSubTab === 'media' ? (
+                        mediaPosts.length === 0 ? (
+                            <div className="py-16 text-center text-[var(--app-secondary)] text-sm">
+                                {t('NO_MEDIA_IN_TOPIC', 'No photos or videos under this hashtag yet.')}
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1">
+                                {mediaPosts.map((p) => {
+                                    const thumb = p.thumbnailUrl || p.image || p.videoUrl;
+                                    const isVid = Boolean(p.videoUrl) || (p.image && /\.(mp4|mov|webm)$/i.test(p.image));
+                                    return (
+                                        <button
+                                            key={p._id}
+                                            type="button"
+                                            onClick={() => onOpenMedia?.(p)}
+                                            className="relative aspect-square bg-neutral-950 overflow-hidden cursor-pointer group"
+                                        >
+                                            {isVid && !p.thumbnailUrl && !p.image ? (
+                                                <video
+                                                    src={resolveMediaUrl?.(p.videoUrl)}
+                                                    className="w-full h-full object-cover"
+                                                    muted
+                                                    playsInline
+                                                />
+                                            ) : (
+                                                <img
+                                                    src={resolveMediaUrl?.(thumb, 600)}
+                                                    alt=""
+                                                    className="w-full h-full object-cover"
+                                                    loading="lazy"
+                                                />
+                                            )}
+                                            {isVid && (
+                                                <div className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 flex items-center justify-center text-white">
+                                                    <Icons.Play className="w-3.5 h-3.5 ml-0.5 fill-current" />
+                                                </div>
+                                            )}
+                                            <div className="absolute bottom-1 left-1.5 flex items-center gap-1 text-white text-[10.5px] font-bold drop-shadow">
+                                                <Icons.Heart className="w-3 h-3 fill-current text-red-500" />
+                                                <span className="tabular-nums">{p.likes?.length || 0}</span>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )
+                    ) : sortedPosts.length === 0 ? (
+                        <div className="py-16 px-4 text-center space-y-3">
+                            <p className="text-[var(--app-secondary)] text-sm">
+                                {t('NO_POSTS_IN_TOPIC', 'No posts in this hashtag yet.')}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => onComposeWithHashtag?.(displayTag)}
+                                className="px-4 py-2 rounded-full bg-red-600 text-white text-[13px] font-bold cursor-pointer"
+                            >
+                                {t('BE_FIRST_TO_POST_TAG', 'Start the conversation')} {displayTag}
+                            </button>
+                        </div>
+                    ) : (
+                        <div>
+                            {sortedPosts.map((p) => (
+                                <div key={p._id}>{renderPostCard?.(p)}</div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>,
+        document.body
+    );
+};
+
+export default HashtagHubModal;
