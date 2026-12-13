@@ -7979,38 +7979,36 @@ const ProfileModal = ({
                                                         href={siteUrl}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/75 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer"
+                                                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                                                        className="cyber-link-card group relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] hover:border-[#ff2a00]/55 hover:bg-white/[0.06] active:scale-[0.985] transition-all duration-150 select-none cursor-pointer touch-manipulation"
                                                     >
-                                                        <div className="cyber-link-card-inner relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
-                                                            <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
-                                                            <div className="flex items-center gap-3.5 min-w-0 flex-1 relative z-10">
-                                                                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-300 group-hover:scale-105 ${iconTone}`}>
-                                                                    <Icons.Globe className="w-5 h-5" />
-                                                                </div>
-                                                                <div className="min-w-0 flex-1">
-                                                                    <div className="flex items-center gap-2">
-                                                                        <h4 className="text-[14px] sm:text-[15px] font-black text-[var(--app-text,#ffffff)] group-hover:text-[#ff3b14] transition-colors truncate leading-tight">
-                                                                            {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
-                                                                        </h4>
-                                                                        {site.isDraft ? (
-                                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 border border-[var(--app-border,rgba(255,255,255,0.12))] text-[var(--app-secondary)]">
-                                                                                {t('DRAFT', 'Draft')}
-                                                                            </span>
-                                                                        ) : (
-                                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5">
-                                                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
-                                                                                {t('LIVE', 'Live')}
-                                                                            </span>
-                                                                        )}
-                                                                    </div>
-                                                                    <p className="text-[11px] font-mono text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-1">
-                                                                        {site.slogan || `site/${displayUser?.username || ''}`}
-                                                                    </p>
-                                                                </div>
+                                                        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                                                            <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${iconTone}`}>
+                                                                <Icons.Globe className="w-5 h-5" />
                                                             </div>
-                                                            <div className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border,rgba(255,255,255,0.12))] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] transition-all duration-300 shrink-0 group-hover:scale-105">
-                                                                <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex items-center gap-2">
+                                                                    <h4 className="text-[14px] sm:text-[15px] font-bold text-[var(--app-text,#ffffff)] group-hover:text-[#ff3b14] transition-colors truncate leading-tight">
+                                                                        {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
+                                                                    </h4>
+                                                                    {site.isDraft ? (
+                                                                        <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 border border-[var(--app-border,rgba(255,255,255,0.12))] text-[var(--app-secondary)]">
+                                                                            {t('DRAFT', 'Draft')}
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5">
+                                                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
+                                                                            {t('LIVE', 'Live')}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                <p className="text-[11.5px] font-mono text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-1">
+                                                                    {site.slogan || `site/${displayUser?.username || ''}`}
+                                                                </p>
                                                             </div>
+                                                        </div>
+                                                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.05] border border-[var(--app-border,rgba(255,255,255,0.1))] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-[#ff2a00] group-hover:text-white group-hover:border-[#ff2a00] transition-all duration-150 shrink-0">
+                                                            <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                                                         </div>
                                                     </a>
                                                 );
@@ -8021,26 +8019,24 @@ const ProfileModal = ({
                                                     href={externalUrl.startsWith('http') ? externalUrl : `https://${externalUrl}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/75 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer"
+                                                    style={{ WebkitTapHighlightColor: 'transparent' }}
+                                                    className="cyber-link-card group relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] hover:border-[#ff2a00]/55 hover:bg-white/[0.06] active:scale-[0.985] transition-all duration-150 select-none cursor-pointer touch-manipulation"
                                                 >
-                                                    <div className="cyber-link-card-inner relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
-                                                        <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
-                                                        <div className="flex items-center gap-3.5 min-w-0 flex-1 relative z-10">
-                                                            <div className="w-11 h-11 rounded-2xl bg-[#ff2a00]/15 border border-[#ff2a00]/40 flex items-center justify-center text-[#ff3b14] shrink-0 transition-transform duration-300 group-hover:scale-105">
-                                                                <Icons.Link className="w-5 h-5" />
-                                                            </div>
-                                                            <div className="min-w-0 flex-1">
-                                                                <h4 className="text-[14px] sm:text-[15px] font-black text-[var(--app-text,#ffffff)] truncate leading-tight group-hover:text-[#ff3b14] transition-colors">
-                                                                    {t('OFFICIAL_LINK', 'Official Link')}
-                                                                </h4>
-                                                                <p className="text-[11px] font-mono text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-1">
-                                                                    {externalUrl}
-                                                                </p>
-                                                            </div>
+                                                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                                                        <div className="w-11 h-11 rounded-xl bg-[#ff2a00]/15 border border-[#ff2a00]/40 flex items-center justify-center text-[#ff3b14] shrink-0 transition-transform duration-200 group-hover:scale-105">
+                                                            <Icons.Link className="w-5 h-5" />
                                                         </div>
-                                                        <div className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border,rgba(255,255,255,0.12))] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] transition-all duration-300 shrink-0 group-hover:scale-105">
-                                                            <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                                                        <div className="min-w-0 flex-1">
+                                                            <h4 className="text-[14px] sm:text-[15px] font-bold text-[var(--app-text,#ffffff)] truncate leading-tight group-hover:text-[#ff3b14] transition-colors">
+                                                                {t('OFFICIAL_LINK', 'Official Link')}
+                                                            </h4>
+                                                            <p className="text-[11.5px] font-mono text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-1">
+                                                                {externalUrl}
+                                                            </p>
                                                         </div>
+                                                    </div>
+                                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.05] border border-[var(--app-border,rgba(255,255,255,0.1))] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-[#ff2a00] group-hover:text-white group-hover:border-[#ff2a00] transition-all duration-150 shrink-0">
+                                                        <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                                                     </div>
                                                 </a>
                                             )}
@@ -9404,32 +9400,29 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                             key={site.originalIndex}
                                             href={siteUrl}
                                             style={{ WebkitTapHighlightColor: 'transparent' }}
-                                            className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/75 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer touch-manipulation"
+                                            className="cyber-link-card group relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] hover:border-[#ff2a00]/55 hover:bg-white/[0.06] active:scale-[0.985] transition-all duration-150 select-none cursor-pointer touch-manipulation"
                                         >
-                                            <div className="cyber-link-card-inner relative flex items-center justify-between gap-4 p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
-                                                <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
-                                                <div className="flex items-center gap-3.5 min-w-0 relative z-10">
-                                                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-300 group-hover:scale-105 ${iconTone}`}>
-                                                        <Icons.Globe className="w-5 h-5" />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <div className="flex items-center gap-2">
-                                                            <h4 className="text-[15px] font-black text-[var(--app-text)] group-hover:text-[#ff3b14] transition-colors truncate leading-tight">
-                                                                {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
-                                                            </h4>
-                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5">
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
-                                                                {t('LIVE', 'Live')}
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-[12px] font-mono text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-0.5">
-                                                            {site.slogan || `site/${publicUser?.username || ''}`}
-                                                        </p>
-                                                    </div>
+                                            <div className="flex items-center gap-3.5 min-w-0">
+                                                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${iconTone}`}>
+                                                    <Icons.Globe className="w-5 h-5" />
                                                 </div>
-                                                <div className="relative z-10 w-10 h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] transition-all duration-300 shrink-0 group-hover:scale-105">
-                                                    <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                                                <div className="min-w-0">
+                                                    <div className="flex items-center gap-2">
+                                                        <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff3b14] transition-colors truncate leading-tight">
+                                                            {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
+                                                        </h4>
+                                                        <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5">
+                                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
+                                                            {t('LIVE', 'Live')}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-[12.5px] font-mono text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-0.5">
+                                                        {site.slogan || `site/${publicUser?.username || ''}`}
+                                                    </p>
                                                 </div>
+                                            </div>
+                                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.05] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-[#ff2a00] group-hover:text-white group-hover:border-[#ff2a00] transition-all duration-150 shrink-0">
+                                                <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                                             </div>
                                         </a>
                                     );
@@ -9441,26 +9434,23 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         style={{ WebkitTapHighlightColor: 'transparent' }}
-                                        className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/75 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer touch-manipulation"
+                                        className="cyber-link-card group relative flex items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] hover:border-[#ff2a00]/55 hover:bg-white/[0.06] active:scale-[0.985] transition-all duration-150 select-none cursor-pointer touch-manipulation"
                                     >
-                                        <div className="cyber-link-card-inner relative flex items-center justify-between gap-4 p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
-                                            <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
-                                            <div className="flex items-center gap-3.5 min-w-0 relative z-10">
-                                                <div className="w-11 h-11 rounded-2xl border border-[#ff2a00]/40 bg-[#ff2a00]/15 flex items-center justify-center text-[#ff3b14] shrink-0 transition-transform duration-300 group-hover:scale-105">
-                                                    <Icons.Link className="w-5 h-5" />
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <h4 className="text-[15px] font-black text-[var(--app-text)] group-hover:text-[#ff3b14] transition-colors truncate leading-tight">
-                                                        {t('OFFICIAL_LINK', 'Official Link')}
-                                                    </h4>
-                                                    <p className="text-[12px] font-mono text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-0.5">
-                                                        {externalUrl}
-                                                    </p>
-                                                </div>
+                                        <div className="flex items-center gap-3.5 min-w-0">
+                                            <div className="w-11 h-11 rounded-xl border border-[#ff2a00]/40 bg-[#ff2a00]/15 flex items-center justify-center text-[#ff3b14] shrink-0 transition-transform duration-200 group-hover:scale-105">
+                                                <Icons.Link className="w-5 h-5" />
                                             </div>
-                                            <div className="relative z-10 w-10 h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] transition-all duration-300 shrink-0 group-hover:scale-105">
-                                                <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                                            <div className="min-w-0">
+                                                <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff3b14] transition-colors truncate leading-tight">
+                                                    {t('OFFICIAL_LINK', 'Official Link')}
+                                                </h4>
+                                                <p className="text-[12.5px] font-mono text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text)]/80 transition-colors truncate mt-0.5">
+                                                    {externalUrl}
+                                                </p>
                                             </div>
+                                        </div>
+                                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.05] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-[#ff2a00] group-hover:text-white group-hover:border-[#ff2a00] transition-all duration-150 shrink-0">
+                                            <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                                         </div>
                                     </a>
                                 )}
@@ -9469,34 +9459,40 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     );
                 })()}
 
-                {/* MEMBERSHIP INVITATION CARD — RED FIRE */}
-                <div className="w-full mt-6 rounded-[1.45rem] p-[1px] bg-gradient-to-br from-[#ff2a00]/65 via-[#ff5500]/20 to-transparent">
-                    <div className="w-full h-full p-5 rounded-[1.4rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10 overflow-hidden">
-                        <div className="space-y-1.5 text-center sm:text-left min-w-0 flex-1 w-full relative z-10">
-                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3b14]">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#ff3b14]" />
+                {/* MEMBERSHIP INVITATION CARD — CLEAN RED FIRE */}
+                <div className="w-full mt-6 p-5 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1 w-full">
+                        <div className="w-11 h-11 rounded-xl bg-[#ff2a00]/15 border border-[#ff2a00]/35 flex items-center justify-center text-[#ff3b14] shrink-0">
+                            <Icons.Crown className="w-5 h-5" />
+                        </div>
+                        <div className="space-y-0.5 min-w-0 flex-1 text-left">
+                            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#ff3b14]">
                                 {t('MEMBERSHIP', 'Membership')}
                             </span>
-                            <h3 className="text-[18px] sm:text-xl font-black tracking-tight text-[var(--app-text)] leading-tight">
-                                {t('JOIN_ELITE', 'Enter Legacy')}
+                            <h3 className="text-[15.5px] sm:text-[17px] font-bold tracking-tight text-[var(--app-text)] leading-snug">
+                                {(() => {
+                                    const raw = t('JOIN_ELITE', 'Unlock Platform Access');
+                                    return raw === raw.toUpperCase() ? raw.charAt(0) + raw.slice(1).toLowerCase() : raw;
+                                })()}
                             </h3>
                             <p className="text-[12.5px] text-[var(--app-secondary,#777777)] font-medium">
-                                {t('JOIN_ELITE_MEMBERSHIP', 'Membership • 49€ / month')}
+                                {t('JOIN_ELITE_MEMBERSHIP', 'Join Membership')} · 49€ / {t('MONTH', 'month')}
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                playCyberSFX('cyber_open');
-                                window.location.href = '/?paywall=true';
-                            }}
-                            className="relative z-10 w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[#ff2a00] to-[#ff5500] text-white hover:brightness-110 active:scale-95 font-black text-[12px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer shrink-0"
-                        >
-                            {t('UNLOCK_ACCESS', 'Unlock access')}
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-                        </button>
                     </div>
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            playCyberSFX('cyber_open');
+                            window.location.href = '/?paywall=true';
+                        }}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#e62400] hover:bg-[#ff2a00] active:scale-[0.98] text-white font-bold text-[13px] tracking-tight flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer shrink-0 touch-manipulation select-none"
+                    >
+                        {t('UNLOCK_ACCESS', 'Unlock access')}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                    </button>
                 </div>
 
                 {/* PROFILE TABS DOCK FOR PUBLIC LINKPROFILE */}

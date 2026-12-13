@@ -3796,16 +3796,15 @@ body.bg-light .profile-tab-btn:hover {
 }
 
 body.bg-light .cyber-link-card {
-  background: linear-gradient(135deg, rgba(15, 20, 25, 0.12), rgba(15, 20, 25, 0.04)) !important;
+  background: rgba(15, 20, 25, 0.03) !important;
+  border-color: rgba(15, 20, 25, 0.1) !important;
   box-shadow: none !important;
 }
 
 body.bg-light .cyber-link-card:hover {
+  background: rgba(15, 20, 25, 0.05) !important;
+  border-color: rgba(230, 36, 0, 0.45) !important;
   box-shadow: none !important;
-}
-
-body.bg-light .cyber-link-card-inner {
-  background: rgba(255, 255, 255, 0.92) !important;
 }
 
 
