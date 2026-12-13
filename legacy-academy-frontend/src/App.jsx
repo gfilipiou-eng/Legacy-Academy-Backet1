@@ -10997,6 +10997,7 @@ const App = () => {
                 });
 
                 await axios.post('/users/push/subscribe', subscription);
+                if (forcePrompt) addToast(t('PUSH_ENABLED', 'Notifications enabled!'), 'success');
                 console.log('Push subscription successful');
             } catch (error) {
                 console.error('Error subscribing to web push:', error);
@@ -12427,22 +12428,13 @@ const App = () => {
                                 </div>
                             ) : activeTab === 'alerts' ? (
                                 <div className="animate-fade-in p-4 sm:p-8">
-                                    <div className="flex items-center justify-between mb-6 px-2">
-                                        <div className="flex flex-col">
-                                            <h2 className="text-xl font-black text-white uppercase tracking-widest">{t('NOTIFICATIONS_TITLE')}</h2>
-                                            <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">{t('INTELLIGENCE_ALERTS', 'Intelligence Alerts')}</div>
-                                        </div>
-                                        <div className="flex flex-col gap-2 items-end">
-                                            {typeof Notification !== 'undefined' && Notification.permission !== 'granted' && Notification.permission !== 'denied' && (
-                                                <button 
-                                                    onClick={() => subscribeToWebPush(true)}
-                                                    className="px-3 py-1.5 bg-[var(--gold-primary)]/10 text-[var(--gold-primary)] border border-[var(--gold-primary)]/30 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-[var(--gold-primary)]/20 transition-all shadow-[0_0_15px_rgba(212,175,55,0.15)] flex items-center justify-center gap-1.5"
-                                                >
-                                                    <Icons.Bell className="w-3 h-3" />
-                                                    {t('ENABLE_PUSH', 'Enable Push')}
-                                                </button>
-                                            )}
-                                            <div className="flex gap-2">
+                                    <div className="mb-6 px-2">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="flex flex-col min-w-0">
+                                                <h2 className="text-xl font-black text-white uppercase tracking-widest">{t('NOTIFICATIONS_TITLE')}</h2>
+                                                <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">{t('INTELLIGENCE_ALERTS', 'Intelligence Alerts')}</div>
+                                            </div>
+                                            <div className="flex gap-2 shrink-0">
                                                 {alerts.length > 0 && (
                                                     <>
                                                         {selectedNotifs.length > 0 && (
@@ -12474,6 +12466,19 @@ const App = () => {
                                                 )}
                                             </div>
                                         </div>
+
+                                        {typeof Notification !== 'undefined' && Notification.permission !== 'granted' && Notification.permission !== 'denied' && (
+                                            <button
+                                                type="button"
+                                                onClick={() => subscribeToWebPush(true)}
+                                                className="mt-4 w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-white text-black hover:bg-white/90 active:scale-[0.98] font-bold text-[13px] tracking-tight flex items-center justify-center gap-2.5 transition-all duration-150 cursor-pointer touch-manipulation select-none"
+                                            >
+                                                <span className="w-6 h-6 rounded-full bg-black/10 flex items-center justify-center shrink-0">
+                                                    <Icons.Bell className="w-3.5 h-3.5 text-black" strokeWidth={2.2} />
+                                                </span>
+                                                <span>{t('ENABLE_PUSH', 'Enable Push')}</span>
+                                            </button>
+                                        )}
                                     </div>
                                     {alerts.length === 0 ? (
                                         <div className="text-center text-gray-500 py-10 font-bold uppercase tracking-widest text-xs">{t('NO_NOTIFS')}</div>
