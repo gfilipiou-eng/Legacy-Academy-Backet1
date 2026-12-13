@@ -31,6 +31,7 @@ import { useGoogleLogin } from '@react-oauth/google';
 import { Icons } from './components/Icons';
 import { VoiceNotePlayer } from './components/VoiceNotePlayer';
 import { useTranslation } from './translations';
+import { applyAppLanguage, getRecentManualLanguageSwitch, normalizeLanguageCode as normalizeAppLanguageCode, SUPPORTED_LANGUAGES } from './i18n';
 import { playSound, playCyberSFX, setCyberAudioEnabled, getLastSfxAt, explodeEffect, cyberDeleteEffect } from './utils/sounds';
 import CommentView from './CommentView';
 import ImageLightbox from './components/ImageLightbox';
@@ -4060,9 +4061,10 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
     const { viewportBounds: settingsViewportBounds } = useVisualViewportBounds(isOpen);
     const [hideOfficialWebsites, setHideOfficialWebsites] = useState(user?.settings?.hideOfficialWebsites === true);
     const pendingShareToggleRef = useRef(null);
+    const pendingTargetLangRef = useRef(null);
     const latestUserRef = useRef(user);
-    const normalizeLanguageCode = (value) => String(value || '').toLowerCase().split('-')[0];
-    const activeLanguage = normalizeLanguageCode(lang || i18n.resolvedLanguage || i18n.language || user?.settings?.language || localStorage.getItem('language') || 'en');
+    const normalizeLanguageCode = (value) => normalizeAppLanguageCode(value) || '';
+    const activeLanguage = normalizeAppLanguageCode(lang || i18n.resolvedLanguage || i18n.language || user?.settings?.language || localStorage.getItem('language')) || 'en';
     const [pendingLanguage, setPendingLanguage] = useState(activeLanguage);
     const [zoomLevel, setZoomLevel] = useState(
         Math.min(
@@ -4112,6 +4114,10 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
     }, [user, isOpen]);
 
     useEffect(() => {
+        if (pendingTargetLangRef.current && pendingTargetLangRef.current !== activeLanguage) {
+            return;
+        }
+        pendingTargetLangRef.current = null;
         setPendingLanguage(activeLanguage);
     }, [activeLanguage]);
 
@@ -4196,7 +4202,8 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
             }
 
             const extraSettings = key === 'background' ? { displayMode: val } : (key === 'displayMode' ? { background: val } : {});
-            const payloadFinal = { settings: { ...(user?.settings || {}), [key]: val, ...extraSettings } };
+            const baseSettingsForSave = latestUserRef.current?.settings || user?.settings || {};
+            const payloadFinal = { settings: { ...baseSettingsForSave, [key]: val, ...extraSettings } };
             if (key === 'background') {
                 localStorage.setItem('backgroundMode', String(val));
             }
@@ -4252,16 +4259,18 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
         }
     };
 
-    const handleLanguageSelect = (nextLanguage) => {
+    const handleLanguageSelect = async (nextLanguage) => {
         const normalizedLanguage = normalizeLanguageCode(nextLanguage);
         if (!normalizedLanguage) return;
 
-        localStorage.setItem('language', normalizedLanguage);
+        pendingTargetLangRef.current = normalizedLanguage;
         setPendingLanguage(normalizedLanguage);
         playCyberSFX('success');
 
-        if (normalizeLanguageCode(i18n.resolvedLanguage || i18n.language) !== normalizedLanguage) {
-            i18n.changeLanguage(normalizedLanguage);
+        try {
+            await applyAppLanguage(normalizedLanguage, { persist: true, markManual: true });
+        } catch (err) {
+            console.error("i18n changeLanguage error:", err);
         }
 
         handleSave('language', normalizedLanguage).catch(err => {
@@ -9537,10 +9546,9 @@ const App = () => {
     
     // Check and set language from URL if present before any rendering
     useEffect(() => {
-        if (urlLang && ['en', 'el', 'de', 'ru', 'es', 'tr', 'fr', 'cy'].includes(urlLang)) {
-            localStorage.setItem('language', urlLang);
-            // i18n instance will pick it up on mount, or we can manually change it here
-            // It will be applied by useTranslation hook inside App component
+        const normalizedUrlLang = normalizeAppLanguageCode(urlLang);
+        if (normalizedUrlLang && !getRecentManualLanguageSwitch()) {
+            applyAppLanguage(normalizedUrlLang, { persist: true, markManual: false });
         }
     }, [urlLang]);
     useEffect(() => {
@@ -9796,8 +9804,9 @@ const App = () => {
     }, [publicProfileUsername, publicSiteUsername, publicSiteIndex, publicUser?.username, publicUser?.settings, viewPostId]);
 
     useEffect(() => {
-        if (urlLang && ['en', 'el', 'de', 'ru', 'es', 'tr', 'fr', 'cy'].includes(urlLang)) {
-            i18n.changeLanguage(urlLang);
+        const normalizedUrlLang = normalizeAppLanguageCode(urlLang);
+        if (normalizedUrlLang && !getRecentManualLanguageSwitch()) {
+            applyAppLanguage(normalizedUrlLang, { persist: true, markManual: false });
         }
     }, [urlLang, i18n]);
 
@@ -9843,7 +9852,10 @@ const App = () => {
         playCyberSFX('cyber_success');
         try {
             localStorage.setItem('user', JSON.stringify(userData));
-            localStorage.setItem('language', userData.settings?.language || 'en');
+            const userLang = normalizeAppLanguageCode(userData.settings?.language);
+            if (userLang) {
+                applyAppLanguage(userLang, { persist: true, markManual: false });
+            }
             localStorage.setItem('themeColor', userData.settings?.theme || '#ffd700');
         } catch (e) {
             if (e.name === 'QuotaExceededError' || e.message?.toLowerCase()?.includes('quota')) {
@@ -10216,25 +10228,34 @@ const App = () => {
                 : [...list, updatedUser];
         });
 
-        // Update current user
+        // Update current user atomically via functional state update (prevents stale closure clobbering settings.language)
         if (user && safeId(user) === uid) {
-            const merged = {
-                ...user,
-                ...updatedUser,
-                settings: {
-                    ...(user?.settings || {}),
-                    ...(updatedUser?.settings || {})
+            const recentLangSwitch = getRecentManualLanguageSwitch();
+            setUser(prev => {
+                if (!prev || safeId(prev) !== uid) return prev;
+                const incomingLang = normalizeAppLanguageCode(updatedUser?.settings?.language);
+                const preservedLang = (recentLangSwitch && incomingLang !== recentLangSwitch.lang)
+                    ? recentLangSwitch.lang
+                    : (updatedUser?.settings?.language ?? prev?.settings?.language);
+                const merged = {
+                    ...prev,
+                    ...updatedUser,
+                    settings: {
+                        ...(prev?.settings || {}),
+                        ...(updatedUser?.settings || {}),
+                        ...(preservedLang ? { language: preservedLang } : {})
+                    }
+                };
+                const storageMerged = { ...merged };
+                if (storageMerged.profilePic && storageMerged.profilePic.startsWith('blob:')) {
+                    storageMerged.profilePic = prev?.profilePic && !prev.profilePic.startsWith('blob:') ? prev.profilePic : "";
                 }
-            };
-            setUser(merged);
-            const storageMerged = { ...merged };
-            if (storageMerged.profilePic && storageMerged.profilePic.startsWith('blob:')) {
-                storageMerged.profilePic = user?.profilePic && !user.profilePic.startsWith('blob:') ? user.profilePic : "";
-            }
-            if (storageMerged.coverPic && storageMerged.coverPic.startsWith('blob:')) {
-                storageMerged.coverPic = user?.coverPic && !user.coverPic.startsWith('blob:') ? user.coverPic : "";
-            }
-            safeSetItem('user', JSON.stringify(storageMerged));
+                if (storageMerged.coverPic && storageMerged.coverPic.startsWith('blob:')) {
+                    storageMerged.coverPic = prev?.coverPic && !prev.coverPic.startsWith('blob:') ? prev.coverPic : "";
+                }
+                safeSetItem('user', JSON.stringify(storageMerged));
+                return merged;
+            });
 
             try {
                 Object.keys(window.sessionStorage).forEach((k) => {
@@ -10711,8 +10732,8 @@ const App = () => {
         }
         
         const groups = {};
-        const lang = user?.settings?.language || 'en';
-        const locale = getLocaleForLang(lang);
+        const activeFeedLang = lang || normalizeAppLanguageCode(user?.settings?.language) || 'en';
+        const locale = getLocaleForLang(activeFeedLang);
         sortedFilteredPosts.forEach(p => {
             const date = new Date(p.createdAt);
             const key = date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -10724,7 +10745,7 @@ const App = () => {
             if (feedSortOrder === 'oldest') return a.dateVal - b.dateVal;
             return b.dateVal - a.dateVal;
         });
-    }, [filteredPosts, user, feedSortOrder]);
+    }, [filteredPosts, user, feedSortOrder, lang]);
 
     // AUTO-EXPAND FEED FOLDERS (Open Latest Folder)
     useEffect(() => {
@@ -10891,6 +10912,7 @@ const App = () => {
                             prev.profileDescriptor !== me.profileDescriptor ||
                             sanitizeAffiliation(prev.founderAffiliation) !== sanitizeAffiliation(me.founderAffiliation) ||
                             prev.settings?.showProfileShareButton !== me.settings?.showProfileShareButton ||
+                            prev.settings?.language !== me.settings?.language ||
                             prev.missionsStreak !== me.missionsStreak ||
                             prev.lastMissionCompleted !== me.lastMissionCompleted ||
                             prev.missionsCompletedCount !== me.missionsCompletedCount;
@@ -10911,13 +10933,20 @@ const App = () => {
                                 nextPic = prev.profilePic;
                             }
 
+                            const recentLangSwitch = getRecentManualLanguageSwitch();
+                            const incomingLang = normalizeAppLanguageCode(me?.settings?.language);
+                            const safeLang = (recentLangSwitch && incomingLang !== recentLangSwitch.lang)
+                                ? recentLangSwitch.lang
+                                : (me?.settings?.language ?? prev?.settings?.language);
+
                             const updated = {
                                 ...prev,
                                 ...me,
                                 profilePic: nextPic,
                                 settings: {
                                     ...(prev?.settings || {}),
-                                    ...(me?.settings || {})
+                                    ...(me?.settings || {}),
+                                    ...(safeLang ? { language: safeLang } : {})
                                 }
                             };
                             safeSetItem('user', JSON.stringify(updated));
@@ -11703,28 +11732,33 @@ const App = () => {
 
     // AUTO-LANGUAGE DETECTION
     useEffect(() => {
-        const savedLang = localStorage.getItem('language');
-        
-        if (user?.settings?.language) {
-            if (i18n.language !== user.settings.language) {
-                console.log(`Setting language to user preference: ${user.settings.language}`);
-                i18n.changeLanguage(user.settings.language);
+        const recentLangSwitch = getRecentManualLanguageSwitch();
+        if (recentLangSwitch) {
+            if (normalizeAppLanguageCode(i18n.resolvedLanguage || i18n.language) !== recentLangSwitch.lang) {
+                applyAppLanguage(recentLangSwitch.lang, { persist: true, markManual: false });
+            }
+            return;
+        }
+
+        const userLang = normalizeAppLanguageCode(user?.settings?.language);
+        const savedLang = normalizeAppLanguageCode(localStorage.getItem('language'));
+        const currentLang = normalizeAppLanguageCode(i18n.resolvedLanguage || i18n.language);
+
+        if (userLang) {
+            if (currentLang !== userLang || i18n.language !== userLang) {
+                applyAppLanguage(userLang, { persist: true, markManual: false });
             }
         } else if (savedLang) {
-            // Use saved language from localStorage if user setting is missing
-            if (i18n.language !== savedLang) {
-                console.log(`Setting language to saved preference: ${savedLang}`);
-                i18n.changeLanguage(savedLang);
+            if (currentLang !== savedLang || i18n.language !== savedLang) {
+                applyAppLanguage(savedLang, { persist: true, markManual: false });
             }
         } else {
-            // Detect browser language if no user setting or saved preference
-            const browserLang = navigator.language.split('-')[0];
-            const supported = ['en', 'el', 'de', 'fr', 'ru', 'es', 'tr'];
-            if (supported.includes(browserLang) && i18n.language !== browserLang) {
-                i18n.changeLanguage(browserLang);
+            const browserLang = normalizeAppLanguageCode(typeof navigator !== 'undefined' ? navigator.language : '');
+            if (browserLang && SUPPORTED_LANGUAGES.includes(browserLang) && currentLang !== browserLang) {
+                applyAppLanguage(browserLang, { persist: true, markManual: false });
             }
         }
-    }, [user?.settings?.language]);
+    }, [user?.settings?.language, i18n]);
 
     // AUTO-REQUEST NOTIFICATIONS ON FIRST CLICK REMOVED (User request: too spammy)
     
@@ -12064,7 +12098,10 @@ const App = () => {
                                                             key={lang.code}
                                                             type="button"
                                                             title={lang.full}
-                                                            onClick={() => setFormData(prev => ({ ...prev, language: lang.code }))}
+                                                            onClick={() => {
+                                                                setFormData(prev => ({ ...prev, language: lang.code }));
+                                                                applyAppLanguage(lang.code, { persist: true, markManual: true });
+                                                            }}
                                                             className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-colors duration-150 cursor-pointer ${formData.language === lang.code ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/[0.06] hover:text-white'}`}
                                                         >
                                                             <span className="text-[11px] font-bold tracking-wider">{lang.label}</span>
