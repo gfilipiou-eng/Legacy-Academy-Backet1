@@ -6,7 +6,7 @@
   "SETTINGS": "Настройки",
   "SETTINGS_PRIVACY": "Настройки и конфиденциальность",
   "CHAT": "Шёпот",
-  "LOGOUT": "ОТКЛЮЧИТЬСЯ",
+  "LOGOUT": "Выйти",
   "FOUNDER_PANEL": "ПАНЕЛЬ ОСНОВАТЕЛЯ",
   "LOGIN": "ВОЙТИ В СИСТЕМУ",
   "REGISTER": "СОЗДАТЬ АККАУНТ",
@@ -796,5 +796,12 @@
   "NO_SLOGAN": "Без слогана",
   "COPY_LINK": "Копировать ссылку",
   "CREATE_NEW_WEBSITE": "Создать новый сайт",
-  "CREATE_LIMIT_MSG": "Можно создать ещё до {{count}}"
+  "CREATE_LIMIT_MSG": "Можно создать ещё до {{count}}",
+  "MENU_WORKSPACE": "Навигация",
+  "TAB_REPOSTS": "РЕПОСТЫ",
+  "TAB_MISSIONS": "МИССИИ",
+  "SHARE": "Поделиться",
+  "COPIED": "Скопировано",
+  "PUSH_ENABLED": "Push-уведомления включены",
+  "SEND_MESSAGE_PH": "Напишите сообщение..."
 }

@@ -6,7 +6,7 @@
   "SETTINGS": "Ayarlar",
   "SETTINGS_PRIVACY": "Ayarlar ve gizlilik",
   "CHAT": "Fısıltılar",
-  "LOGOUT": "BAĞLANTIYI KES",
+  "LOGOUT": "Çıkış yap",
   "FOUNDER_PANEL": "KURUCU PANELİ",
   "LOGIN": "SİSTEME GİR",
   "REGISTER": "HESAP OLUŞTUR",
@@ -796,5 +796,12 @@
   "NO_SLOGAN": "Slogan yok",
   "COPY_LINK": "Bağlantıyı Kopyala",
   "CREATE_NEW_WEBSITE": "Yeni Web Sitesi Oluştur",
-  "CREATE_LIMIT_MSG": "En fazla {{count}} tane daha oluşturabilirsin"
+  "CREATE_LIMIT_MSG": "En fazla {{count}} tane daha oluşturabilirsin",
+  "MENU_WORKSPACE": "Gezinme",
+  "TAB_REPOSTS": "YENİDEN",
+  "TAB_MISSIONS": "GÖREVLER",
+  "SHARE": "Paylaş",
+  "COPIED": "Kopyalandı",
+  "PUSH_ENABLED": "Anlık bildirimler etkin",
+  "SEND_MESSAGE_PH": "Bir mesaj yaz..."
 }

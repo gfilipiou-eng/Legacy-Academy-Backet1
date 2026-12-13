@@ -6,7 +6,7 @@
   "SETTINGS": "Einstellungen",
   "SETTINGS_PRIVACY": "Einstellungen und Datenschutz",
   "CHAT": "Flüstern",
-  "LOGOUT": "TRENNEN",
+  "LOGOUT": "Abmelden",
   "FOUNDER_PANEL": "GRÜNDER-PANEL",
   "LOGIN": "SYSTEM BETRETEN",
   "REGISTER": "KONTO ERSTELLEN",
@@ -796,5 +796,12 @@
   "NO_SLOGAN": "Kein Slogan",
   "COPY_LINK": "Link kopieren",
   "CREATE_NEW_WEBSITE": "Neue Webseite erstellen",
-  "CREATE_LIMIT_MSG": "Du kannst noch bis zu {{count}} erstellen"
+  "CREATE_LIMIT_MSG": "Du kannst noch bis zu {{count}} erstellen",
+  "MENU_WORKSPACE": "Navigation",
+  "TAB_REPOSTS": "REPOSTS",
+  "TAB_MISSIONS": "MISSIONEN",
+  "SHARE": "Teilen",
+  "COPIED": "Kopiert",
+  "PUSH_ENABLED": "Push-Benachrichtigungen aktiviert",
+  "SEND_MESSAGE_PH": "Nachricht schreiben..."
 }

@@ -6,7 +6,7 @@
   "SETTINGS": "Paramètres",
   "SETTINGS_PRIVACY": "Paramètres et confidentialité",
   "CHAT": "Murmures",
-  "LOGOUT": "DÉCONNECTER",
+  "LOGOUT": "Déconnexion",
   "FOUNDER_PANEL": "PANNEAU FONDATEUR",
   "LOGIN": "ENTRER DANS LE SYSTÈME",
   "REGISTER": "CRÉER UN COMPTE",
@@ -796,5 +796,12 @@
   "NO_SLOGAN": "Aucun slogan",
   "COPY_LINK": "Copier le Lien",
   "CREATE_NEW_WEBSITE": "Créer un Nouveau Site Web",
-  "CREATE_LIMIT_MSG": "Vous pouvez encore en créer {{count}}"
+  "CREATE_LIMIT_MSG": "Vous pouvez encore en créer {{count}}",
+  "MENU_WORKSPACE": "Navigation",
+  "TAB_REPOSTS": "REPOSTS",
+  "TAB_MISSIONS": "MISSIONS",
+  "SHARE": "Partager",
+  "COPIED": "Copié",
+  "PUSH_ENABLED": "Notifications push activées",
+  "SEND_MESSAGE_PH": "Écrire un message..."
 }

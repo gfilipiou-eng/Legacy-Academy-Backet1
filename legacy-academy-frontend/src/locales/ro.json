@@ -6,7 +6,7 @@
   "SETTINGS": "Setări",
   "SETTINGS_PRIVACY": "Setări și confidențialitate",
   "CHAT": "şoapte",
-  "LOGOUT": "DECONECTA",
+  "LOGOUT": "Deconectare",
   "FOUNDER_PANEL": "PANEL FONDATOR",
   "LOGIN": "INTRARE ÎN SISTEM",
   "REGISTER": "CREEAZĂ CONT",
@@ -796,5 +796,12 @@
   "NO_SLOGAN": "Fără slogan",
   "COPY_LINK": "Copiază Linkul",
   "CREATE_NEW_WEBSITE": "Creează Site Nou",
-  "CREATE_LIMIT_MSG": "Mai poți crea până la {{count}}"
+  "CREATE_LIMIT_MSG": "Mai poți crea până la {{count}}",
+  "MENU_WORKSPACE": "Navigare",
+  "TAB_REPOSTS": "REPOSTĂRI",
+  "TAB_MISSIONS": "MISIUNI",
+  "SHARE": "Distribuie",
+  "COPIED": "Copiat",
+  "PUSH_ENABLED": "Notificările push activate",
+  "SEND_MESSAGE_PH": "Scrie un mesaj..."
 }

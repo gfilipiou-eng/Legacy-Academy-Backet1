@@ -6,7 +6,7 @@
   "SETTINGS": "Settings",
   "SETTINGS_PRIVACY": "Settings and privacy",
   "CHAT": "Whispers",
-  "LOGOUT": "DISCONNECT",
+  "LOGOUT": "Log out",
   "FOUNDER_PANEL": "FOUNDER PANEL",
   "LOGIN": "ENTER SYSTEM",
   "REGISTER": "CREATE ACCOUNT",
@@ -796,5 +796,12 @@
   "NO_SLOGAN": "No slogan",
   "COPY_LINK": "Copy Link",
   "CREATE_NEW_WEBSITE": "Create New Website",
-  "CREATE_LIMIT_MSG": "You can create up to {{count}} more"
+  "CREATE_LIMIT_MSG": "You can create up to {{count}} more",
+  "MENU_WORKSPACE": "Navigation",
+  "TAB_REPOSTS": "REPOSTS",
+  "TAB_MISSIONS": "MISSIONS",
+  "SHARE": "Share",
+  "COPIED": "Copied",
+  "PUSH_ENABLED": "Push notifications enabled",
+  "SEND_MESSAGE_PH": "Write a message..."
 }

@@ -6,7 +6,7 @@
   "SETTINGS": "Σάσιασμαν",
   "SETTINGS_PRIVACY": "Σάσιασμαν και απόρρητο",
   "CHAT": "Κουβέντες",
-  "LOGOUT": "ΦΕΥΚΩ",
+  "LOGOUT": "Φεύγω",
   "FOUNDER_PANEL": "ΠΑΝΕΛ ΙΔΡΥΤΗ",
   "LOGIN": "ΕΜΠΑ",
   "REGISTER": "ΓΡΑΨΟΥ",
@@ -642,7 +642,7 @@
   "LOCATING_MATCH": "Εντοπισμός Αγώνα...",
   "LATEST_RESULT": "Τελευταίο Αποτέλεσμα",
   "NEXT_MATCH": "Επόμενος Αγώνας",
-  "LIVE": "Zωντανά",
+  "LIVE": "Ζωντανά",
   "DAYS": "Ημέρες",
   "HOURS_SHORT": "Ώρες",
   "MINS_SHORT": "Λεπτά",
@@ -796,5 +796,12 @@
   "NO_SLOGAN": "Χωρίς σλόγκαν",
   "COPY_LINK": "Αντιγραφή Συνδέσμου",
   "CREATE_NEW_WEBSITE": "Δημιουργία Νέας Ιστοσελίδας",
-  "CREATE_LIMIT_MSG": "Μπορείς να κάμεις ακόμα {{count}}"
+  "CREATE_LIMIT_MSG": "Μπορείς να κάμεις ακόμα {{count}}",
+  "MENU_WORKSPACE": "Πλοήγηση",
+  "TAB_REPOSTS": "ΑΝΑΠΟΣΤΑΡΙΣΜΑΤΑ",
+  "TAB_MISSIONS": "ΑΠΟΣΤΟΛΕΣ",
+  "SHARE": "Κοινοποίηση",
+  "COPIED": "Αντιγράφηκε",
+  "PUSH_ENABLED": "Ενεργοποιήθηκαν οι ειδοποιήσεις",
+  "SEND_MESSAGE_PH": "Γράψε ένα μήνυμα..."
 }
