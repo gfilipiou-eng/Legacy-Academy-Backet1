@@ -24,6 +24,8 @@ const PostSchema = new mongoose.Schema({
   likes: { type: Array, default: [] },      // IDs of users who liked
   dislikes: { type: Array, default: [] },   // IDs of users who disliked
   shares: { type: Array, default: [] },     // IDs of users who shared
+  saves: { type: Array, default: [] },      // IDs of users who bookmarked/saved
+  reactions: { type: mongoose.Schema.Types.Mixed, default: {} }, // Facebook-style emoji reaction map
   likesUsers: { type: Array, default: [] },
   comments: [{
     text: { type: String, required: false }, // Text optional if audio present
@@ -31,6 +33,12 @@ const PostSchema = new mongoose.Schema({
     authorName: String,
     authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     authorProfilePic: String,
+    parentCommentId: { type: String, default: null },
+    replyToUsername: { type: String, default: '' },
+    likes: { type: Array, default: [] },
+    reactions: { type: mongoose.Schema.Types.Mixed, default: {} },
+    isPinned: { type: Boolean, default: false },
+    editedAt: { type: Date, default: null },
     createdAt: { type: Date, default: Date.now }
   }],
 

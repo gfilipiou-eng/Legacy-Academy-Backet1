@@ -122,6 +122,73 @@ const handleShare = async (req, res) => {
 };
 router.post("/:id/share", verifyToken, handleShare);
 
+// SAVE / BOOKMARK POST TOGGLE (IG / Threads style)
+router.post("/:id/save", verifyToken, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
+    const post = await Post.findById(req.params.id);
+    if (!post) return res.status(404).json("Post not found");
+    const userId = String(req.user.id || req.user.userId);
+    const saves = Array.isArray(post.saves) ? post.saves.map(id => String(id)) : [];
+    const alreadySaved = saves.includes(userId);
+    const updatedPost = await Post.findByIdAndUpdate(
+      req.params.id,
+      alreadySaved ? { $pull: { saves: userId } } : { $addToSet: { saves: userId } },
+      { new: true }
+    ).lean();
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('post.saved', { postId: req.params.id, saves: updatedPost.saves || [] });
+    }
+    res.status(200).json({ saved: !alreadySaved, saves: updatedPost.saves || [] });
+  } catch (e) {
+    console.error("SAVE POST ERROR:", e);
+    res.status(500).json(e);
+  }
+});
+
+// REACT TO POST (Facebook-style multi-emoji reactions)
+router.post("/:id/react", verifyToken, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
+    const { emoji } = req.body || {};
+    const allowedEmojis = ['❤️', '🔥', '😂', '😮', '👏', '💯'];
+    if (!allowedEmojis.includes(emoji)) return res.status(400).json("Unsupported reaction");
+
+    const post = await Post.findById(req.params.id);
+    if (!post) return res.status(404).json("Post not found");
+    const userId = String(req.user.id || req.user.userId);
+
+    const reactions = { ...(post.reactions && typeof post.reactions === 'object' ? post.reactions : {}) };
+    const currentList = Array.isArray(reactions[emoji]) ? reactions[emoji].map(String) : [];
+    const hasReacted = currentList.includes(userId);
+
+    // One reaction per user across emojis cleanly (like Facebook): remove from others when switching, toggle off if same
+    for (const key of Object.keys(reactions)) {
+      if (Array.isArray(reactions[key])) {
+        reactions[key] = reactions[key].map(String).filter(id => id !== userId);
+        if (reactions[key].length === 0) delete reactions[key];
+      }
+    }
+    if (!hasReacted) {
+      reactions[emoji] = [...(reactions[emoji] || []), userId];
+    }
+
+    post.reactions = reactions;
+    post.markModified('reactions');
+    await post.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('post.reacted', { postId: req.params.id, reactions: post.reactions || {} });
+    }
+    res.status(200).json({ reactions: post.reactions || {} });
+  } catch (e) {
+    console.error("POST REACT ERROR:", e);
+    res.status(500).json(e);
+  }
+});
+
 // REPOST POST (Toggle repost status)
 router.route("/:id/repost").all(verifyToken, async (req, res) => {
     try {
@@ -266,12 +333,21 @@ router.post("/:id/comment", safeCommentUpload, verifyToken, async (req, res) => 
       }
     }
 
+    const parentCommentId = body.parentCommentId ? String(body.parentCommentId).trim() : null;
+    const replyToUsername = body.replyToUsername ? String(body.replyToUsername).trim() : '';
+
     const newComment = {
       text: commentText,
       audioUrl: audioPath,
       authorName: req.user?.username || currentUser?.username || "Anonymous",
       authorId: authorIdObj,
       authorProfilePic: currentUser?.profilePic || '',
+      parentCommentId: parentCommentId || null,
+      replyToUsername,
+      likes: [],
+      reactions: {},
+      isPinned: false,
+      editedAt: null,
       createdAt: new Date()
     };
 
@@ -328,6 +404,39 @@ router.post("/:id/comment", safeCommentUpload, verifyToken, async (req, res) => 
               fromProfilePic: currentUser?.profilePic || '',
               postId: post._id
             });
+          }
+        }
+
+        // NOTIFY PARENT COMMENT AUTHOR ON REPLY (Threads / IG style)
+        if (parentCommentId) {
+          const parentComment = (post.comments || []).find(c => String(c._id) === String(parentCommentId));
+          const parentAuthorId = parentComment?.authorId ? String(parentComment.authorId) : null;
+          if (parentAuthorId && parentAuthorId !== String(currentUserId) && parentAuthorId !== String(post.author)) {
+            const fromName = req.user.username || currentUser.username || "Someone";
+            const replyPreview = newComment.audioUrl ? "Replied with a voice note." : `Replied: ${commentText.substring(0, 45)}`;
+            await User.findByIdAndUpdate(parentAuthorId, {
+              $push: {
+                notifications: {
+                  type: 'comment',
+                  from: authorIdObj,
+                  fromUsername: fromName,
+                  fromProfilePic: currentUser?.profilePic || '',
+                  post: post._id,
+                  text: replyPreview,
+                  read: false,
+                  createdAt: new Date()
+                }
+              }
+            });
+            const io = req.app.get('io');
+            if (io) {
+              io.to(parentAuthorId).emit('notification.received', {
+                type: 'comment',
+                fromUsername: fromName,
+                fromProfilePic: currentUser?.profilePic || '',
+                postId: post._id
+              });
+            }
           }
         }
 
@@ -417,6 +526,7 @@ router.put("/:id/comment/:commentId", verifyToken, async (req, res) => {
     }
 
     comment.text = req.body.text;
+    comment.editedAt = new Date();
     await post.save();
 
     // 🔥 REAL-TIME EMIT
@@ -427,6 +537,111 @@ router.put("/:id/comment/:commentId", verifyToken, async (req, res) => {
 
     res.status(200).json(post.comments);
   } catch (e) { res.status(500).json(e); }
+});
+
+// LIKE / UNLIKE A COMMENT (Instagram / Threads style)
+router.post("/:id/comment/:commentId/like", verifyToken, async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id);
+    if (!post) return res.status(404).json("Post not found");
+
+    const comment = post.comments.id(req.params.commentId);
+    if (!comment) return res.status(404).json("Comment not found");
+
+    const userId = String(req.user.id || req.user.userId);
+    const likes = Array.isArray(comment.likes) ? comment.likes.map(String) : [];
+    if (likes.includes(userId)) {
+      comment.likes = likes.filter(id => id !== userId);
+    } else {
+      comment.likes = [...likes, userId];
+    }
+    post.markModified('comments');
+    await post.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('comment.updated', { postId: req.params.id, comments: post.comments });
+    }
+    res.status(200).json(post.comments);
+  } catch (e) {
+    console.error("COMMENT LIKE ERROR:", e);
+    res.status(500).json(e);
+  }
+});
+
+// REACT TO A COMMENT WITH EMOJI (Facebook style)
+router.post("/:id/comment/:commentId/react", verifyToken, async (req, res) => {
+  try {
+    const { emoji } = req.body || {};
+    const allowedEmojis = ['❤️', '🔥', '😂', '😮', '👏', '💯'];
+    if (!allowedEmojis.includes(emoji)) return res.status(400).json("Unsupported reaction");
+
+    const post = await Post.findById(req.params.id);
+    if (!post) return res.status(404).json("Post not found");
+
+    const comment = post.comments.id(req.params.commentId);
+    if (!comment) return res.status(404).json("Comment not found");
+
+    const userId = String(req.user.id || req.user.userId);
+    const reactions = { ...(comment.reactions && typeof comment.reactions === 'object' ? comment.reactions : {}) };
+    const currentList = Array.isArray(reactions[emoji]) ? reactions[emoji].map(String) : [];
+    const hasReacted = currentList.includes(userId);
+
+    for (const key of Object.keys(reactions)) {
+      if (Array.isArray(reactions[key])) {
+        reactions[key] = reactions[key].map(String).filter(id => id !== userId);
+        if (reactions[key].length === 0) delete reactions[key];
+      }
+    }
+    if (!hasReacted) {
+      reactions[emoji] = [...(reactions[emoji] || []), userId];
+    }
+
+    comment.reactions = reactions;
+    post.markModified('comments');
+    await post.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('comment.updated', { postId: req.params.id, comments: post.comments });
+    }
+    res.status(200).json(post.comments);
+  } catch (e) {
+    console.error("COMMENT REACT ERROR:", e);
+    res.status(500).json(e);
+  }
+});
+
+// PIN / UNPIN COMMENT (Instagram / Threads style — Post Author or Founder)
+router.post("/:id/comment/:commentId/pin", verifyToken, async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id);
+    if (!post) return res.status(404).json("Post not found");
+
+    const userId = String(req.user.id || req.user.userId);
+    if (String(post.author) !== userId && req.user.role !== "Founder") {
+      return res.status(403).json("Only the post author or Founder can pin comments");
+    }
+
+    const comment = post.comments.id(req.params.commentId);
+    if (!comment) return res.status(404).json("Comment not found");
+
+    const nextPinned = !comment.isPinned;
+    post.comments.forEach(c => {
+      c.isPinned = String(c._id) === String(req.params.commentId) ? nextPinned : false;
+    });
+    post.markModified('comments');
+    await post.save();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('comment.updated', { postId: req.params.id, comments: post.comments });
+    }
+    res.status(200).json(post.comments);
+  } catch (e) {
+    console.error("COMMENT PIN ERROR:", e);
+    res.status(500).json(e);
+  }
 });
 
 router.delete("/:id/comment/:commentId", verifyToken, async (req, res) => {
@@ -832,6 +1047,34 @@ router.get("/feed", verifyToken, async (req, res) => {
     res.status(200).json(filteredPosts);
   } catch (e) {
     console.error("Feed error:", e);
+    res.status(500).json(e);
+  }
+});
+
+// GET SINGLE POST BY ID ALIAS (/posts/find/:id - used by CommentView & share links)
+router.get("/find/:id", verifyToken, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json("Invalid Post ID format");
+    }
+    const post = await Post.findById(req.params.id)
+      .populate('author', 'username profilePic role isPrivate isFollowersOnly followers settings')
+      .populate('repostedBy', 'username profilePic role settings')
+      .lean();
+    if (!post) return res.status(404).json("Post not found");
+
+    const currentUserId = String(req.user?.id || req.user?.userId || '');
+    const isOwner = currentUserId && String(post.author?._id || post.author) === currentUserId;
+    const isPrivate = post.isPrivate || post.isFollowersOnly || post.author?.isPrivate || post.author?.isFollowersOnly;
+    const isFollower = currentUserId && Array.isArray(post.author?.followers) && post.author.followers.some(id => String(id) === currentUserId);
+
+    if (isPrivate && !isOwner && !isFollower && req.user?.role !== 'Founder') {
+      return res.status(403).json("This intel is encrypted. Access restricted to authorized followers.");
+    }
+
+    res.status(200).json(post);
+  } catch (e) {
+    console.error("Fetch post via /find error:", e);
     res.status(500).json(e);
   }
 });
