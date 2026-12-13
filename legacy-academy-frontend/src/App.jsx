@@ -6119,7 +6119,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         className="cursor-pointer group block"
                     >
                         <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-black text-[17px] sm:text-[18px] text-white group-hover:text-[var(--gold-primary,#1D9BF0)] transition-colors leading-snug truncate tracking-tight">{user?.username}</span>
+                            <span className="font-black text-[17px] sm:text-[18px] text-white group-hover:text-white transition-colors leading-snug truncate tracking-tight">{user?.username}</span>
                             <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={user} />
                             {getActiveStreak(user) > 0 && (
                                 <span className="px-1.5 py-0.5 rounded-full bg-orange-500/15 text-orange-400 font-bold text-[11px] shrink-0 flex items-center gap-0.5">
@@ -6135,11 +6135,11 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         onClick={() => handleModalOpen(() => onViewProfile(user))}
                         className="flex items-center gap-2.5 mt-3.5 pt-3 cursor-pointer"
                     >
-                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition-all">
+                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.14] transition-all">
                             <span className="font-black text-white text-[13px] tabular-nums">{getUniqueCount(user?.followers)}</span>
                             <span className="text-[11px] text-[var(--app-secondary,#71767b)] uppercase tracking-wider font-semibold">{t('FOLLOWERS') || 'Followers'}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition-all">
+                        <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.14] transition-all">
                             <span className="font-black text-white text-[13px] tabular-nums">{getUniqueCount(user?.following)}</span>
                             <span className="text-[11px] text-[var(--app-secondary,#71767b)] uppercase tracking-wider font-semibold">{t('FOLLOWING')}</span>
                         </div>
@@ -6182,24 +6182,24 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                     }}
                                     className={`w-full px-4 py-3 flex items-center gap-4 rounded-2xl group select-none cursor-pointer transition-all duration-150 active:scale-[0.98] ${
                                         isActive
-                                            ? 'text-[var(--gold-primary,#1D9BF0)] font-black'
-                                            : 'text-[var(--app-secondary,#71767b)] hover:text-[var(--app-text,#ffffff)]'
+                                            ? 'bg-white/[0.09] text-white font-bold'
+                                            : 'text-white/60 hover:bg-white/[0.06] hover:text-white active:bg-white/[0.14] active:text-white'
                                     }`}
                                 >
                                     <IconComponent
                                         className={`w-[24px] h-[24px] sm:w-6 sm:h-6 shrink-0 transition-transform duration-200 ${
                                             isActive
-                                                ? 'scale-105 text-[var(--gold-primary,#1D9BF0)]'
-                                                : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'
+                                                ? 'scale-105 text-white'
+                                                : 'text-white/60 group-hover:text-white group-active:text-white'
                                         }`}
                                         fill={isActive ? 'currentColor' : 'none'}
                                         stroke="currentColor"
-                                        strokeWidth={isActive ? '2.5' : '2.2'}
+                                        strokeWidth={isActive ? '2.4' : '2.1'}
                                         shapeRendering="geometricPrecision"
                                     />
 
-                                    <span className={`text-[16px] sm:text-[17px] font-bold tracking-tight text-left flex-1 truncate transition-colors ${
-                                        isActive ? 'text-[var(--gold-primary,#1D9BF0)] font-black' : 'text-[var(--app-text,#ffffff)]'
+                                    <span className={`text-[16px] sm:text-[17px] tracking-tight text-left flex-1 truncate transition-colors ${
+                                        isActive ? 'text-white font-bold' : 'text-white/90 font-semibold group-hover:text-white group-active:text-white'
                                     }`}>
                                         {item.label}
                                     </span>
