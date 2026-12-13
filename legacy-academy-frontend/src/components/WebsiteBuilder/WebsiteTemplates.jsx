@@ -372,20 +372,28 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
             {config.ctaText && (
                 <a 
                     {...getCtaProps(config.ctaLink, '#services')}
-                    className="group relative z-20 inline-flex items-center justify-center gap-3 px-10 py-4.5 sm:px-11 sm:py-5 rounded-none uppercase tracking-[0.22em] text-[11px] sm:text-xs font-black transition-all duration-300 font-sans cursor-pointer touch-manipulation select-none active:scale-[0.98] hover:-translate-y-0.5"
+                    className="group relative z-20 inline-flex items-center justify-between gap-5 pl-7 pr-2.5 py-2.5 sm:pl-8 sm:pr-3 sm:py-3 rounded-full uppercase tracking-[0.2em] text-[11px] sm:text-xs font-bold transition-all duration-300 font-sans cursor-pointer touch-manipulation select-none active:scale-[0.97] hover:-translate-y-0.5 backdrop-blur-2xl"
                     style={{
-                        backgroundColor: 'transparent',
+                        background: isLight
+                            ? 'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(248,250,252,0.88) 100%)'
+                            : 'linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 100%)',
                         border: `1px solid ${ACCENT_EDGE}`,
-                        color: ACCENT,
-                        boxShadow: '0 4px 16px rgba(0,0,0,0.22)'
+                        color: isLight ? '#0f172a' : '#ffffff',
+                        boxShadow: isLight
+                            ? `0 12px 30px -12px rgba(15,23,42,0.18), 0 0 0 1px rgba(255,255,255,0.6) inset`
+                            : `0 14px 34px -12px rgba(0,0,0,0.65), 0 1px 0 rgba(255,255,255,0.14) inset`
                     }}
                 >
+                    <span className="relative z-10 tracking-[0.22em]">{config.ctaText}</span>
                     <span
-                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                        style={{ backgroundColor: `${ACCENT}18` }}
-                    />
-                    <span className="relative z-10 tracking-[0.24em]">{config.ctaText}</span>
-                    <Icons.ArrowRight className="w-4 h-4 relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+                        className="relative z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105"
+                        style={{
+                            backgroundColor: ACCENT,
+                            color: getContrastInk(ACCENT)
+                        }}
+                    >
+                        <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    </span>
                 </a>
             )}
         </div>

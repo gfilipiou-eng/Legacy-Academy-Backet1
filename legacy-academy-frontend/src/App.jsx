@@ -11814,45 +11814,50 @@ const App = () => {
                         {/* Adaptive overlays — heavy dark tint preserves the cinematic Parthenon vibe over any bg */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/75" />
                         
-                        {/* Minimal dark vignette */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/70 to-black/85" />
+                        {/* Animated Orbs for magical ancient vibe */}
+                        <div className="login-greek-orb top-[-10%] left-[-5%] w-[400px] h-[400px] bg-[var(--gold-primary)]/30" style={{ animationDuration: '8s' }} />
+                        <div className="login-greek-orb bottom-[-15%] right-[-5%] w-[500px] h-[500px] bg-[var(--gold-primary)]/20" style={{ animationDuration: '12s', animationDelay: '3s' }} />
                     </div>
 
-                    {/* MAIN CARD */}
-                    <div className="relative w-[92%] sm:w-full max-w-[400px] mx-auto z-10 mt-safe-top pt-4 pb-10">
-                        <div className="relative bg-[#0a0a0a]/90 backdrop-blur-2xl border border-white/10 rounded-[28px] overflow-hidden shadow-2xl">
-                            <div className="relative p-5 sm:p-6 overflow-y-auto max-h-[90dvh] no-scrollbar">
+                    {/* MAIN GLASS CARD */}
+                    <div className="relative w-[92%] sm:w-full max-w-[420px] mx-auto z-10 mt-safe-top pt-4 pb-12">
+                        <div className="relative bg-black/35 backdrop-blur-[40px] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl">
+                            {/* Simple, clean liquid glass */}
+                            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                            <div className="absolute top-0 left-0 right-0 h-[150px] bg-gradient-to-b from-[var(--gold-primary)]/5 to-transparent pointer-events-none" />
+
+                            <div className="relative p-5 pb-5 overflow-y-auto max-h-[90dvh] no-scrollbar">
                                 {/* LOGO */}
-                                <div className="flex flex-col items-center mb-5 relative">
-                                    <div className="relative flex justify-center items-center w-full mb-1">
+                                <div className="flex flex-col items-center mb-4 relative">
+                                    <div className="relative flex justify-center items-center w-full mb-1 transition-transform duration-300 hover:scale-105">
                                         <img
                                             src={ASSET_PATHS.logo}
                                             alt="Legacy"
-                                            className={`h-24 sm:h-28 w-auto object-contain ${authLoading ? 'opacity-50' : 'opacity-100'}`}
+                                            className={`h-28 sm:h-32 w-auto object-contain ${authLoading ? 'opacity-50 ' : 'opacity-100'}`}
                                             decoding="async"
                                             fetchPriority="high"
                                             loading="eager"
                                         />
                                     </div>
-                                    <div className="mt-1.5 flex items-center gap-2.5">
-                                        <div className="h-[1px] w-10 bg-white/15" />
-                                        <span className="text-[10px] font-bold uppercase tracking-[0.32em] text-white/60">
+                                    <div className="mt-2 flex items-center gap-2">
+                                        <div className={`h-[1px] w-12 ${authMode === 'register' ? 'bg-white/15' : 'bg-gradient-to-r from-transparent to-[var(--gold-primary)]/40'}`} />
+                                        <span className={`text-[10px] font-black uppercase tracking-[0.4em] ${authMode === 'register' ? 'text-white/60' : 'text-[var(--gold-primary)]/60'}`}>
                                             {authMode === 'login' ? 'SIGN IN' : authMode === 'register' ? 'CREATE ACCOUNT' : 'RESET PASSWORD'}
                                         </span>
-                                        <div className="h-[1px] w-10 bg-white/15" />
+                                        <div className={`h-[1px] w-12 ${authMode === 'register' ? 'bg-white/15' : 'bg-gradient-to-l from-transparent to-[var(--gold-primary)]/40'}`} />
                                     </div>
                                 </div>
 
                                 <div className="space-y-3">
                                     {authMode === 'login' && (
                                         <form onSubmit={(e) => { e.preventDefault(); /* login logic handled by button onClick */ }}>
-                                            <div className="relative group mb-2.5">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-200 z-20 pointer-events-none" />
-                                                <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.07] border border-white/10 focus:border-white/35 rounded-2xl py-3.5 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-200 z-10" />
+                                            <div className="relative group mb-3">
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-[var(--gold-primary)] transition-colors duration-300 z-20 pointer-events-none" />
+                                                <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 backdrop-blur-3xl border border-white/10 focus:border-[var(--gold-primary)]/50 rounded-[24px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/50 transition-all duration-300 z-10" />
                                             </div>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-200 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.07] border border-white/10 focus:border-white/35 rounded-2xl py-3.5 pl-11 pr-11 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-200 z-10" />
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-[var(--gold-primary)] transition-colors duration-300 z-20 pointer-events-none" />
+                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 backdrop-blur-3xl border border-white/10 focus:border-[var(--gold-primary)]/50 rounded-[24px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/50 transition-all duration-300 z-10" />
                                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-20">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
@@ -11893,13 +11898,13 @@ const App = () => {
                                                     }
                                                     setAuthLoading(false);
                                                 } 
-                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-white text-black hover:bg-white/90 active:scale-[0.98] transition-all duration-200 cursor-pointer">
+                                            }} className="mt-2 w-full relative group overflow-hidden rounded-2xl py-4 flex items-center justify-center gap-3 font-black text-sm uppercase tracking-[0.2em] disabled:opacity-40 hover:opacity-90 transition-all duration-300 bg-gradient-to-r from-[#D4AF37] to-[#AA771C] text-black border border-white/20 shadow-none cursor-pointer">
 
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-black">
+                                                    <div className="w-5 h-5 text-white">
                                                         <Icons.Loader />
                                                     </div>
-                                                ) : <span>SIGN IN</span>}
+                                                ) : <span className="relative">SIGN IN</span>}
                                             </button>
                                             <div className="flex justify-between text-xs text-white/30 px-1 pt-2 font-bold tracking-wide">
                                                  <button type="button" onClick={() => setShowPaywall(true)} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-bold text-white/90 uppercase tracking-widest text-[9px]">Create Account</button>
