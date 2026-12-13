@@ -135,22 +135,22 @@ const BottomNavbar = memo(({
         };
     }, []);
 
-    const navItemBaseClass = 'relative h-[46px] sm:h-[48px] w-full max-w-[68px] flex items-center justify-center rounded-xl overflow-hidden select-none cursor-pointer active:scale-90 transition-transform duration-150';
-    const navItemClass = (isActive) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)]'}`;
-    const iconClass = (isActive) => `relative z-10 transition-all duration-150 w-[25px] h-[25px] sm:w-[26px] sm:h-[26px] ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text,#ffffff)]'}`;
+    const navItemBaseClass = 'relative h-[46px] sm:h-[48px] w-full max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation active:scale-90 transition-all duration-150';
+    const navItemClass = (isActive) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)] bg-white/[0.08] threads-nav-active' : 'text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)] hover:bg-white/[0.04]'}`;
+    const iconClass = (isActive) => `relative z-10 transition-transform duration-150 w-[24px] h-[24px] sm:w-[25px] sm:h-[25px] ${isActive ? 'scale-105 text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] group-hover:text-[var(--app-text,#ffffff)]'}`;
 
     return (
         <nav 
             ref={navRef}
             className={`fixed bottom-0 left-0 right-0 z-[100] pointer-events-none px-0 sm:px-4 pb-0 sm:pb-3.5 transition-[transform,opacity] duration-200 ${
-                isKeyboardVisible ? 'translate-y-28 opacity-0' : 'opacity-100'
+                isKeyboardVisible ? 'translate-y-full opacity-0' : 'opacity-100'
             }`}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             aria-label="Bottom Navigation"
         >
-            <div className="bottom-nav-glass threads-bottom-bar w-full sm:max-w-[560px] sm:mx-auto rounded-none sm:rounded-[20px] pointer-events-auto px-2 sm:px-4 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom,6px))] sm:py-1.5 flex items-center justify-between relative gap-1">
+            <div className="bottom-nav-glass threads-bottom-bar w-full sm:max-w-[520px] sm:mx-auto rounded-none sm:rounded-[24px] pointer-events-auto px-3 sm:px-4 pt-2 pb-[calc(10px+env(safe-area-inset-bottom,0px))] sm:py-2 flex items-center justify-between relative gap-1">
                 
                 {/* Tab: Home */}
                 <button

@@ -1338,15 +1338,15 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             </div>
                             <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-75">
                                 {config.hasStore && config.products?.length > 0 && (
-                                    <a href="#shop" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity flex items-center gap-1.5 font-black uppercase text-[11px] tracking-wider" style={{ color: activeTheme.primary }}>
+                                    <a href="#shop" onClick={(e) => { e.preventDefault(); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }} className="hover:opacity-100 transition-opacity flex items-center gap-1.5 font-black uppercase text-[11px] tracking-wider" style={{ color: activeTheme.primary }}>
                                         <Icons.ShoppingBag className="w-3.5 h-3.5" />
                                         <span>Store</span>
                                     </a>
                                 )}
                                 <div className="hidden md:flex gap-6 sm:gap-8">
-                                    {config.navLink1 !== '' && <a href="#services" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink1 ?? 'Υπηρεσίες'}</a>}
-                                    {config.navLink2 !== '' && <a href="#about" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink2 ?? 'Σχετικά'}</a>}
-                                    {config.navLink3 !== '' && <a href="#contact" onClick={e=>e.preventDefault()} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink3 ?? 'Επικοινωνία'}</a>}
+                                    {config.navLink1 !== '' && <a href="#services" onClick={(e) => { e.preventDefault(); document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }); }} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink1 ?? 'Υπηρεσίες'}</a>}
+                                    {config.navLink2 !== '' && <a href="#about" onClick={(e) => { e.preventDefault(); document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }); }} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink2 ?? 'Σχετικά'}</a>}
+                                    {config.navLink3 !== '' && <a href="#contact" onClick={(e) => { e.preventDefault(); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }} className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink3 ?? 'Επικοινωνία'}</a>}
                                 </div>
                             </div>
                         </nav>

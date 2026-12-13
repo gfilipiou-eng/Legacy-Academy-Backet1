@@ -2,6 +2,59 @@ import React, { useState } from 'react';
 import * as Icons from 'lucide-react';
 import { getContrastInk, getTemplateFont } from './themePresets';
 
+const scrollToWebsiteTarget = (anchorId, originEl) => {
+    const cleanId = (anchorId || '').replace(/^#/, '').trim();
+    const candidates = cleanId ? [cleanId] : ['services', 'shop', 'about', 'contact', 'showcase'];
+    for (const id of candidates) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+    }
+    let scroller = originEl?.parentElement;
+    while (scroller && scroller !== document.body) {
+        const style = window.getComputedStyle(scroller);
+        if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && scroller.scrollHeight > scroller.clientHeight) {
+            scroller.scrollBy({ top: Math.round(scroller.clientHeight * 0.75), behavior: 'smooth' });
+            return;
+        }
+        scroller = scroller.parentElement;
+    }
+    window.scrollBy({ top: Math.round(window.innerHeight * 0.75), behavior: 'smooth' });
+};
+
+const getCtaProps = (ctaLink, fallbackHash = '#services') => {
+    const raw = (ctaLink || '').trim();
+    if (!raw || raw === '#') {
+        return {
+            href: fallbackHash || '#services',
+            onClick: (e) => {
+                e.preventDefault();
+                scrollToWebsiteTarget('', e.currentTarget);
+            }
+        };
+    }
+    if (raw.startsWith('#')) {
+        return {
+            href: raw,
+            onClick: (e) => {
+                e.preventDefault();
+                scrollToWebsiteTarget(raw, e.currentTarget);
+            }
+        };
+    }
+    if (raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('/')) {
+        return { href: raw };
+    }
+    const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    return {
+        href: normalized,
+        target: '_blank',
+        rel: 'noopener noreferrer'
+    };
+};
+
 const renderFeatures = (features, activeTheme, setZoomImage, resolvedPalette) => {
     if (!features || features.length === 0) return null;
     const isLight = resolvedPalette === 'light';
@@ -318,25 +371,27 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
             </p>
             {config.ctaText && (
                 <a 
-                    href={config.ctaLink || '#'} 
-                    className="group relative px-11 py-5 uppercase tracking-[0.22em] text-[11px] sm:text-xs font-black transition-all duration-500 font-sans overflow-hidden"
+                    {...getCtaProps(config.ctaLink, '#services')}
+                    className="group relative z-20 inline-flex items-center justify-center gap-3 px-10 py-4.5 sm:px-11 sm:py-5 rounded-none uppercase tracking-[0.22em] text-[11px] sm:text-xs font-black transition-all duration-300 font-sans cursor-pointer touch-manipulation select-none active:scale-[0.98] hover:-translate-y-0.5"
                     style={{
                         backgroundColor: 'transparent',
                         border: `1px solid ${ACCENT_EDGE}`,
                         color: ACCENT,
-                        clipPath: 'polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%)',
                         boxShadow: '0 4px 16px rgba(0,0,0,0.22)'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = ACCENT; e.currentTarget.style.color = getContrastInk(ACCENT); }}
-                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = ACCENT; }}
                 >
+                    <span
+                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                        style={{ backgroundColor: `${ACCENT}18` }}
+                    />
                     <span className="relative z-10 tracking-[0.24em]">{config.ctaText}</span>
+                    <Icons.ArrowRight className="w-4 h-4 relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
                 </a>
             )}
         </div>
 
         {config.coverImage && (
-            <div className="w-full h-80 sm:h-[520px] md:h-[620px] rounded-[2.5rem] overflow-hidden relative group cursor-pointer mb-24 md:mb-28 z-10"
+            <div id="showcase" className="w-full h-80 sm:h-[520px] md:h-[620px] rounded-[2.5rem] overflow-hidden relative group cursor-pointer mb-24 md:mb-28 z-10"
                 onClick={() => setZoomImage && setZoomImage(config.coverImage)}
                 style={{
                     border: `1px solid ${ACCENT_EDGE}`,
