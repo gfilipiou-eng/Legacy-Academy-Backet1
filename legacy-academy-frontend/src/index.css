@@ -2984,12 +2984,12 @@ textarea:focus {
 /* Bottom nav glass β€” stronger refraction */
 
 
-/* Nav drawer β€” deeper glass */
+/* Nav drawer — Fire Red dark canvas (no pink, no glow) */
 .nav-drawer-panel {
-  background: linear-gradient(160deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.01) 100%), rgba(8,8,10,0.88) !important;
-  backdrop-filter: blur(44px) saturate(220%) !important;
-  -webkit-backdrop-filter: blur(44px) saturate(220%) !important;
-  box-shadow: 12px 0 48px rgba(0,0,0,0.65) !important;
+  background: linear-gradient(175deg, rgba(175, 16, 16, 0.28) 0%, rgba(28, 4, 4, 0.96) 36%, #070202 100%) !important;
+  backdrop-filter: blur(40px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
+  box-shadow: 12px 0 42px rgba(0, 0, 0, 0.72) !important;
 }
 
 /* Modals / sheets β€” glass overlay */
@@ -3847,10 +3847,11 @@ body.bg-light .cyber-link-card:hover {
   animation: legacy-logo-emerge 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Unified Mixed-Case Marker Typography across ALL 9 languages (Latin + Greek + Cyrillic, NO All-Caps or Cursive Calligraphy) */
+/* Fire Graffiti Menu Typography (Mixed-Case Rubik Burned + Playpen Sans bold Greek fallback, NO All-Caps, NO Cursive Calligraphy) */
 .menu-graffiti-text {
-  font-family: 'Playpen Sans', sans-serif;
-  font-weight: 700;
+  font-family: 'Rubik Burned', 'Playpen Sans', cursive, sans-serif;
+  font-weight: 800;
+  font-synthesis: none;
   text-transform: none !important;
   font-style: normal;
 }

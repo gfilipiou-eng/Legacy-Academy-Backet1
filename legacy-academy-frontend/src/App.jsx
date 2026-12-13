@@ -6713,16 +6713,19 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
 
             <div className={`
                 nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(84vw,332px)] sm:w-[332px]
-                flex flex-col pointer-events-auto z-[101] overflow-hidden border-r border-white/[0.08]
+                flex flex-col pointer-events-auto z-[101] overflow-hidden border-r border-red-600/35
                 ${isClosing ? 'drawer-panel closing' : 'drawer-panel'}
             `}
             data-dark-surface="true"
             style={{
                 color: '#ffffff',
-                backgroundColor: '#080808'
+                background: 'linear-gradient(175deg, rgba(175, 16, 16, 0.28) 0%, rgba(28, 4, 4, 0.96) 36%, #070202 100%)'
             }}>
-                {/* 1. CLEAN THREADS-STYLE HEADER + PROFILE */}
-                <div className="relative z-10 flex-none px-5 pt-[max(20px,calc(14px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-white/[0.08]">
+                {/* Crisp top red accent bar */}
+                <div className="h-[2.5px] w-full bg-gradient-to-r from-[#ff1a00] via-red-600 to-transparent shrink-0" />
+
+                {/* 1. FIRE RED HEADER + PROFILE */}
+                <div className="relative z-10 flex-none px-5 pt-[max(18px,calc(12px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-red-600/25">
                     <div className="flex items-center justify-between mb-3.5">
                         <div className="h-[26px] w-[86px] overflow-hidden flex items-center justify-start select-none -ml-0.5">
                             <img
@@ -6743,17 +6746,17 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             }}
                             aria-label={t('CLOSE', 'Close')}
                             style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                            className="w-9 h-9 rounded-full bg-white/[0.05] sm:hover:bg-white/[0.11] flex items-center justify-center text-white/75 sm:hover:text-white border border-white/[0.08] transition-colors cursor-pointer touch-manipulation select-none"
+                            className="w-9 h-9 rounded-full bg-red-600/15 sm:hover:bg-red-600/30 flex items-center justify-center text-red-400 sm:hover:text-white border border-red-600/35 transition-colors cursor-pointer touch-manipulation select-none"
                         >
-                            <Icons.X className="w-4 h-4 stroke-[2.2]" />
+                            <Icons.X className="w-4 h-4 stroke-[2.4]" />
                         </button>
                     </div>
 
                     <div 
                         onClick={() => handleModalOpen(() => onViewProfile(user))}
-                        className="cursor-pointer group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2 sm:hover:bg-white/[0.04] transition-colors select-none"
+                        className="cursor-pointer group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2 bg-red-950/35 border border-red-600/25 sm:hover:border-red-500/45 transition-colors select-none"
                     >
-                        <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-white/15 bg-neutral-900">
+                        <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-red-600 bg-neutral-900">
                             <ProfileAvatar user={user} priority={true} cacheKey={user?.updatedAt || user?._id} className="w-full h-full object-cover" />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -6763,25 +6766,25 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                 </span>
                                 <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={user} />
                                 {getActiveStreak(user) > 0 && (
-                                    <span className="ml-auto px-2 py-0.5 rounded-full bg-red-600/15 text-red-400 font-bold text-[11px] shrink-0 flex items-center gap-0.5 border border-red-600/25">
+                                    <span className="ml-auto px-2 py-0.5 rounded-full bg-red-600 text-white font-bold text-[11px] shrink-0 flex items-center gap-0.5">
                                         <Icons.Streak className="w-3 h-3 shrink-0" />
                                         {getActiveStreak(user)}
                                     </span>
                                 )}
                             </div>
-                            <span className="text-[12.5px] text-white/45 leading-none truncate block mt-0.5">
+                            <span className="text-[12.5px] text-red-300/65 leading-none truncate block mt-0.5">
                                 @{user?.username?.toLowerCase().split(' ').join('')}
                             </span>
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-2 text-[12px] text-white/55">
-                                <span><strong className="text-white font-semibold tabular-nums">{getUniqueCount(user?.followers)}</strong> {t('FOLLOWERS') || 'Followers'}</span>
-                                <span className="text-white/25">·</span>
-                                <span><strong className="text-white font-semibold tabular-nums">{getUniqueCount(user?.following)}</strong> {t('FOLLOWING')}</span>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-2 text-[12px] text-white/65">
+                                <span><strong className="text-red-500 font-bold tabular-nums">{getUniqueCount(user?.followers)}</strong> {t('FOLLOWERS') || 'Followers'}</span>
+                                <span className="text-red-600/50">·</span>
+                                <span><strong className="text-red-500 font-bold tabular-nums">{getUniqueCount(user?.following)}</strong> {t('FOLLOWING')}</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* 2. THREADS + MIXED-CASE GRAFFITI NAV ITEMS */}
+                {/* 2. FIRE RED GRAFFITI NAV ITEMS */}
                 <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-3 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
                     <div className="flex flex-col gap-1 px-3">
                         {[
@@ -6796,7 +6799,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         ].map((item, idx) => {
                             if (item.divider) {
                                 return (
-                                    <div key={`div-${idx}`} className="my-2 mx-2 h-[1px] bg-white/[0.08]" />
+                                    <div key={`div-${idx}`} className="my-2 mx-2 h-[1px] bg-red-600/25" />
                                 );
                             }
                             const isActive = activeTab === item.id;
@@ -6817,36 +6820,36 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                     }}
                                     className={`nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-2xl group select-none cursor-pointer transition-colors duration-150 relative ${
                                         isActive
-                                            ? 'bg-white/[0.07] text-white'
-                                            : 'text-white/75 sm:hover:bg-white/[0.04] sm:hover:text-white'
+                                            ? 'bg-gradient-to-r from-red-600/30 via-red-600/12 to-transparent border border-red-600/45 text-white'
+                                            : 'border border-transparent text-white/80 sm:hover:bg-red-600/10 sm:hover:border-red-600/20 sm:hover:text-white'
                                     }`}
                                 >
                                     {isActive && (
-                                        <span className="w-[3px] h-5 rounded-full bg-red-600 shrink-0 -ml-1.5" />
+                                        <span className="w-[3.5px] h-5 rounded-full bg-[#ff2400] shrink-0 -ml-1.5" />
                                     )}
                                     <IconComponent
                                         className={`w-[21px] h-[21px] shrink-0 transition-colors duration-150 ${
                                             isActive
-                                                ? 'text-red-500'
-                                                : 'text-white/55 sm:group-hover:text-white'
+                                                ? 'text-[#ff2a00]'
+                                                : 'text-red-500/75 sm:group-hover:text-red-400'
                                         }`}
                                         fill={isActive && item.id !== 'bubbles' ? 'currentColor' : 'none'}
                                         stroke="currentColor"
-                                        strokeWidth={isActive ? '2.1' : '1.85'}
+                                        strokeWidth={isActive ? '2.2' : '1.9'}
                                         shapeRendering="geometricPrecision"
                                     />
 
                                     <span
-                                        className={`menu-graffiti-text text-[16.5px] sm:text-[17.5px] tracking-[0.005em] leading-snug text-left flex-1 line-clamp-2 transition-colors ${
-                                            isActive ? 'text-white' : 'text-white/85 sm:group-hover:text-white'
+                                        className={`menu-graffiti-text text-[18px] sm:text-[19px] tracking-[0.02em] leading-snug text-left flex-1 line-clamp-2 -skew-x-3 transition-colors ${
+                                            isActive ? 'text-red-500' : 'text-white/90 sm:group-hover:text-red-400'
                                         }`}
-                                        style={{ fontFamily: "'Playpen Sans', sans-serif", fontWeight: 700, textTransform: 'none' }}
+                                        style={{ fontFamily: "'Rubik Burned', 'Playpen Sans', cursive, sans-serif", fontWeight: 800, textTransform: 'none' }}
                                     >
                                         {item.label}
                                     </span>
 
                                     {item.badge > 0 && (
-                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-red-600 text-white rounded-full flex items-center justify-center shrink-0">
+                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-[#ff2400] text-white rounded-full flex items-center justify-center shrink-0">
                                             <span className="text-[10px] font-bold leading-none tabular-nums">
                                                 {item.badge > 9 ? '9+' : item.badge}
                                             </span>
@@ -6857,8 +6860,8 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         })}
                     </div>
 
-                    {/* 3. THREADS-STYLE LOGOUT & FOOTER */}
-                    <div className="px-3 pt-2.5 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-white/[0.08] mt-2 flex flex-col gap-2">
+                    {/* 3. FIRE RED LOGOUT & FOOTER */}
+                    <div className="px-3 pt-2.5 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-red-600/25 mt-2 flex flex-col gap-2">
                         <button
                             type="button"
                             onClick={() => { onLogout(); onClose(); }}
@@ -6867,21 +6870,21 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                 WebkitTapHighlightColor: 'transparent',
                                 touchAction: 'manipulation'
                             }}
-                            className="nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-2xl text-red-500 sm:hover:bg-red-500/10 transition-colors duration-150 cursor-pointer touch-manipulation select-none"
+                            className="nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-2xl bg-red-600/12 border border-red-600/30 text-[#ff2a00] sm:hover:bg-red-600/22 transition-colors duration-150 cursor-pointer touch-manipulation select-none"
                         >
-                            <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2" stroke="currentColor" shapeRendering="geometricPrecision" />
+                            <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2.1" stroke="currentColor" shapeRendering="geometricPrecision" />
                             <span
-                                className="menu-graffiti-text text-[16.5px] sm:text-[17.5px] tracking-[0.005em] leading-snug text-left"
-                                style={{ fontFamily: "'Playpen Sans', sans-serif", fontWeight: 700, textTransform: 'none' }}
+                                className="menu-graffiti-text text-[18px] sm:text-[19px] tracking-[0.02em] leading-snug text-left -skew-x-3"
+                                style={{ fontFamily: "'Rubik Burned', 'Playpen Sans', cursive, sans-serif", fontWeight: 800, textTransform: 'none' }}
                             >
                                 {t('LOGOUT')}
                             </span>
                         </button>
 
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-3.5 pt-1 text-[11px] text-white/45">
-                            <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('TERMS_OF_SERVICE')}</button>
-                            <span>·</span>
-                            <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('PRIVACY_POLICY')}</button>
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-3.5 pt-1 text-[11px] text-red-300/55">
+                            <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="sm:hover:text-red-400 transition-colors cursor-pointer text-left">{t('TERMS_OF_SERVICE')}</button>
+                            <span className="text-red-600/50">·</span>
+                            <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="sm:hover:text-red-400 transition-colors cursor-pointer text-left">{t('PRIVACY_POLICY')}</button>
                         </div>
                     </div>
                 </div>
