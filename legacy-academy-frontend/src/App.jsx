@@ -488,11 +488,11 @@ const formatUserHandle = (username) =>
 const THEME_PALETTE = [
     { value: '#1D9BF0', labelKey: 'COLOR_BLUE',    label: 'Blue' },
     { value: '#FFD400', labelKey: 'COLOR_GOLD',    label: 'Yellow' },
-    { value: '#F91880', labelKey: 'COLOR_PINK',    label: 'Pink' },
+    { value: '#DC2626', labelKey: 'COLOR_RED',     label: 'Red' },
     { value: '#7856FF', labelKey: 'COLOR_PURPLE',  label: 'Purple' },
     { value: '#FF7A00', labelKey: 'COLOR_ORANGE',  label: 'Orange' },
     { value: '#00BA7C', labelKey: 'COLOR_GREEN',   label: 'Green' },
-    { value: '#E02020', labelKey: 'COLOR_RED',     label: 'Red' },
+    { value: '#E02020', labelKey: 'COLOR_CRIMSON', label: 'Crimson' },
     { value: '#FF2A00', labelKey: 'COLOR_RED_FIRE', label: 'Red Fire' },
     { value: '#00C9C9', labelKey: 'COLOR_TEAL',    label: 'Teal' },
     { value: '#84CC16', labelKey: 'COLOR_LIME',    label: 'Lime' },
@@ -1850,10 +1850,10 @@ const PostDetailModal = ({ post, user, allUsers, onClose, onLike, onDislike, onR
                                     playSound(isLiked ? 'cyber_unlike' : 'cyber_like');
                                     onLike?.(post._id);
                                 }}
-                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#F91880]' : 'text-[var(--app-secondary)] hover:text-[#F91880]'}`}
+                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.likes?.some(id => isSameId(id, user?._id)) ? 'text-red-500' : 'text-[var(--app-secondary)] hover:text-red-500'}`}
                                 title="Like"
                             >
-                                <div className="p-2 rounded-full group-hover:bg-[#F91880]/10 transition-colors">
+                                <div className="p-2 rounded-full group-hover:bg-red-500/10 transition-colors">
                                     <Icons.Heart key={`dlk-${detailLikePop}`} className={`w-[18px] h-[18px] ${post.likes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                 </div>
                                 <span className="tabular-nums pr-2">{post.likes?.length || 0}</span>
@@ -3169,7 +3169,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                         onLike(post._id);
                                     }}
                                     className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto ${
-                                        post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#F91880]' : 'text-[var(--app-secondary)]'
+                                        post.likes?.some(id => isSameId(id, user?._id)) ? 'text-red-500' : 'text-[var(--app-secondary)]'
                                     }`}
                                     title="Like"
                                 >
@@ -6111,86 +6111,74 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
             />
 
             <div className={`
-                nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(88vw,340px)] sm:w-[335px]
-                flex flex-col pointer-events-auto z-[101] overflow-hidden shadow-2xl border-r border-white/[0.08]
+                nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(86vw,336px)] sm:w-[336px]
+                flex flex-col pointer-events-auto z-[101] overflow-hidden border-r border-white/[0.08]
                 ${isClosing ? 'drawer-panel closing' : 'drawer-panel'}
             `}
             style={{
                 color: '#ffffff',
-                backgroundColor: '#050507',
-                backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px)',
-                backgroundSize: '20px 20px'
+                backgroundColor: '#0a0a0a'
             }}>
-                {/* 1. USER IDENTITY CARD */}
-                <div className="relative z-10 flex-none px-5 pt-[max(22px,calc(16px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-white/[0.07]">
-                    <div className="flex items-center justify-between mb-3.5">
-                        <div className="flex items-center gap-3">
-                            <div 
-                                onClick={() => handleModalOpen(() => onViewProfile(user))}
-                                className="relative group/avatar cursor-pointer"
-                                title={t('VIEW_PROFILE') || 'View profile'}
-                            >
-                                <div className="w-12 h-12 rounded-2xl overflow-hidden shrink-0 border border-white/15 bg-neutral-900 rotate-[-2deg] group-hover/avatar:rotate-0 transition-transform duration-200">
-                                    <ProfileAvatar user={user} priority={true} cacheKey={user?.updatedAt || user?._id} className="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform duration-200" />
-                                </div>
-                            </div>
-                            <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-white/40 select-none">
-                                Legacy
-                            </span>
-                        </div>
+                {/* 1. THREADS-STYLE HEADER + GRAFFITI SIGNATURE */}
+                <div className="relative z-10 flex-none px-5 pt-[max(20px,calc(14px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-white/[0.08]">
+                    <div className="flex items-center justify-between mb-4">
+                        <span
+                            className="text-[22px] tracking-[0.06em] bg-gradient-to-r from-white via-white to-red-500 bg-clip-text text-transparent select-none leading-none -rotate-1"
+                            style={{ fontFamily: "'Permanent Marker', cursive" }}
+                        >
+                            Legacy
+                        </span>
 
                         <button
                             type="button"
                             onClick={(e) => { 
                                 e.preventDefault(); 
                                 e.stopPropagation(); 
-                                onClose(); 
+                                handleClose(); 
                             }}
                             aria-label={t('CLOSE', 'Close')}
                             style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                            className="w-10 h-10 rounded-2xl bg-white/[0.05] hover:bg-white/[0.14] active:bg-white/[0.22] active:scale-95 flex items-center justify-center text-white/75 hover:text-white border border-white/[0.08] transition-all cursor-pointer touch-manipulation select-none"
+                            className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 flex items-center justify-center text-white/75 hover:text-white border border-white/[0.08] transition-all cursor-pointer touch-manipulation select-none"
                         >
-                            <Icons.X className="w-5 h-5 stroke-[2.2]" />
+                            <Icons.X className="w-4 h-4 stroke-[2.2]" />
                         </button>
                     </div>
 
                     <div 
                         onClick={() => handleModalOpen(() => onViewProfile(user))}
-                        className="cursor-pointer group block"
+                        className="cursor-pointer group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2 hover:bg-white/[0.05] active:scale-[0.99] transition-all"
                     >
-                        <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-[19px] sm:text-[20px] font-bold text-white group-hover:text-white transition-colors leading-snug truncate tracking-tight">
-                                {user?.username}
-                            </span>
-                            <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={user} />
-                            {getActiveStreak(user) > 0 && (
-                                <span className="px-2 py-0.5 rounded-full bg-white/10 text-white font-bold text-[11px] shrink-0 flex items-center gap-0.5 border border-white/15">
-                                    <Icons.Streak className="w-3 h-3 shrink-0" />
-                                    {getActiveStreak(user)}
+                        <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-white/15 bg-neutral-900">
+                            <ProfileAvatar user={user} priority={true} cacheKey={user?.updatedAt || user?._id} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="text-[16px] sm:text-[17px] font-bold text-white leading-snug truncate tracking-tight">
+                                    {user?.username}
                                 </span>
-                            )}
-                        </div>
-                        <span className="text-[12.5px] text-white/45 font-mono leading-none truncate block mt-1 tracking-wide">@{user?.username?.toLowerCase().split(' ').join('')}</span>
-                    </div>
-
-                    <div 
-                        onClick={() => handleModalOpen(() => onViewProfile(user))}
-                        className="flex items-center gap-2.5 mt-3.5 pt-2.5 cursor-pointer"
-                    >
-                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] active:bg-white/[0.18] border border-white/[0.07] transition-all">
-                            <span className="font-bold text-white text-[13px] tabular-nums">{getUniqueCount(user?.followers)}</span>
-                            <span className="text-[10.5px] text-white/55 font-medium">{t('FOLLOWERS') || 'Followers'}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] active:bg-white/[0.18] border border-white/[0.07] transition-all">
-                            <span className="font-bold text-white text-[13px] tabular-nums">{getUniqueCount(user?.following)}</span>
-                            <span className="text-[10.5px] text-white/55 font-medium">{t('FOLLOWING')}</span>
+                                <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={user} />
+                                {getActiveStreak(user) > 0 && (
+                                    <span className="ml-auto px-2 py-0.5 rounded-full bg-red-600/15 text-red-400 font-bold text-[11px] shrink-0 flex items-center gap-0.5 border border-red-600/25">
+                                        <Icons.Streak className="w-3 h-3 shrink-0" />
+                                        {getActiveStreak(user)}
+                                    </span>
+                                )}
+                            </div>
+                            <span className="text-[12.5px] text-white/45 leading-none truncate block mt-0.5">
+                                @{user?.username?.toLowerCase().split(' ').join('')}
+                            </span>
+                            <div className="flex items-center gap-2 mt-2 text-[12px] text-white/55">
+                                <span><strong className="text-white font-semibold tabular-nums">{getUniqueCount(user?.followers)}</strong> {t('FOLLOWERS') || 'Followers'}</span>
+                                <span className="text-white/25">·</span>
+                                <span><strong className="text-white font-semibold tabular-nums">{getUniqueCount(user?.following)}</strong> {t('FOLLOWING')}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                {/* 2. NAV ITEMS */}
-                <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-3 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex flex-col gap-1.5 px-3">
+                {/* 2. THREADS-STYLE NAV ITEMS */}
+                <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-2.5 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
+                    <div className="flex flex-col gap-0.5 px-3">
                         {[
                             { id: 'home', icon: Icons.Home, label: t('HOME') || 'Home', action: () => handleLink('home') },
                             { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Cartels'), action: () => handleLink('cartels') },
@@ -6203,7 +6191,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         ].map((item, idx) => {
                             if (item.divider) {
                                 return (
-                                    <div key={`div-${idx}`} className="my-1.5 mx-3 h-[1px] bg-white/[0.07]" />
+                                    <div key={`div-${idx}`} className="my-2 mx-2 h-[1px] bg-white/[0.08]" />
                                 );
                             }
                             const isActive = activeTab === item.id;
@@ -6222,35 +6210,38 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                         WebkitTapHighlightColor: 'transparent',
                                         touchAction: 'manipulation'
                                     }}
-                                    className={`w-full px-4 py-3 flex items-center gap-3.5 rounded-2xl group select-none cursor-pointer transition-all duration-150 active:scale-[0.98] ${
+                                    className={`w-full px-3.5 py-3 flex items-center gap-3.5 rounded-2xl group select-none cursor-pointer transition-all duration-150 active:scale-[0.98] relative ${
                                         isActive
-                                            ? 'bg-white/[0.11] text-white border-l-[3px] border-white'
-                                            : 'text-white/65 hover:bg-white/[0.06] hover:text-white active:bg-white/[0.18] active:text-white border-l-[3px] border-transparent'
+                                            ? 'bg-white/[0.08] text-white'
+                                            : 'text-white/70 hover:bg-white/[0.05] hover:text-white active:bg-white/[0.12]'
                                     }`}
                                 >
+                                    {isActive && (
+                                        <span className="w-[3px] h-5 rounded-full bg-red-600 shrink-0 -ml-1.5" />
+                                    )}
                                     <IconComponent
-                                        className={`w-[22px] h-[22px] sm:w-[23px] sm:h-[23px] shrink-0 transition-transform duration-200 ${
+                                        className={`w-[22px] h-[22px] shrink-0 transition-transform duration-150 ${
                                             isActive
-                                                ? 'scale-105 text-white'
-                                                : 'text-white/60 group-hover:text-white group-active:text-white'
+                                                ? 'text-white'
+                                                : 'text-white/60 group-hover:text-white'
                                         }`}
-                                        fill={isActive ? 'currentColor' : 'none'}
+                                        fill={isActive && item.id !== 'bubbles' ? 'currentColor' : 'none'}
                                         stroke="currentColor"
-                                        strokeWidth={isActive ? '2.2' : '1.9'}
+                                        strokeWidth={isActive ? '2.1' : '1.85'}
                                         shapeRendering="geometricPrecision"
                                     />
 
                                     <span
-                                        className={`text-[15.5px] sm:text-[16px] font-semibold tracking-tight text-left flex-1 truncate transition-colors ${
-                                            isActive ? 'text-white font-bold' : 'text-white/85 group-hover:text-white group-active:text-white'
+                                        className={`text-[15px] tracking-tight text-left flex-1 truncate transition-colors ${
+                                            isActive ? 'text-white font-bold' : 'text-white/85 font-medium group-hover:text-white'
                                         }`}
                                     >
                                         {item.label}
                                     </span>
 
                                     {item.badge > 0 && (
-                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-white text-black rounded-full flex items-center justify-center shrink-0 shadow-sm">
-                                            <span className="text-[10px] font-black leading-none tabular-nums">
+                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-red-600 text-white rounded-full flex items-center justify-center shrink-0">
+                                            <span className="text-[10px] font-bold leading-none tabular-nums">
                                                 {item.badge > 9 ? '9+' : item.badge}
                                             </span>
                                         </div>
@@ -6260,8 +6251,8 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         })}
                     </div>
 
-                    {/* 3. LOGOUT & COMPACT FOOTER */}
-                    <div className="px-3 pt-3 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-white/[0.07] mt-2 flex flex-col gap-2">
+                    {/* 3. THREADS-STYLE LOGOUT & FOOTER */}
+                    <div className="px-3 pt-2.5 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-white/[0.08] mt-2 flex flex-col gap-2">
                         <button
                             type="button"
                             onClick={() => { onLogout(); onClose(); }}
@@ -6270,21 +6261,24 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                 WebkitTapHighlightColor: 'transparent',
                                 touchAction: 'manipulation'
                             }}
-                            className="w-full px-4 py-2.5 flex items-center gap-3.5 rounded-2xl text-red-400 hover:bg-white/[0.06] active:bg-white/[0.15] active:text-white active:scale-[0.98] transition-all duration-150 cursor-pointer touch-manipulation select-none"
+                            className="w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-2xl text-red-500 hover:bg-red-500/10 active:scale-[0.98] transition-all duration-150 cursor-pointer touch-manipulation select-none"
                         >
-                            <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2.1" stroke="currentColor" shapeRendering="geometricPrecision" />
-                            <span className="text-[15.5px] font-semibold tracking-tight">
+                            <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2" stroke="currentColor" shapeRendering="geometricPrecision" />
+                            <span className="text-[15px] font-semibold tracking-tight">
                                 {t('LOGOUT')}
                             </span>
                         </button>
 
                         <div className="flex items-center justify-between px-3.5 pt-1 text-[11px] text-white/45">
                             <div className="flex items-center gap-2.5">
-                                <button onClick={() => { onOpenTerms(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('TERMS_OF_SERVICE')}</button>
+                                <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('TERMS_OF_SERVICE')}</button>
                                 <span>·</span>
-                                <button onClick={() => { onOpenPrivacy(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
+                                <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="hover:text-white transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
                             </div>
-                            <span className="tracking-[0.14em] text-[10px] font-bold text-white/30 uppercase">
+                            <span
+                                className="text-[11px] text-red-500/75 select-none -rotate-2"
+                                style={{ fontFamily: "'Permanent Marker', cursive" }}
+                            >
                                 Legacy
                             </span>
                         </div>
@@ -8901,7 +8895,9 @@ const hexToRgb = (hex) => {
     return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 };
 
-const applyTheme = (color) => {
+const applyTheme = (rawColor) => {
+    const pinkHexes = ['#F91880', '#FF4466', '#f472b6', '#fb7185', '#ee2a7b', '#FF416C', '#e80000'];
+    const color = pinkHexes.some(p => p.toLowerCase() === String(rawColor || '').trim().toLowerCase()) ? '#DC2626' : (rawColor || '#DC2626');
     const getSecondary = (hex) => {
         if (hex === '#ff5500') return '#cc4400';
         if (hex === '#ffd700') return '#b8860b';
@@ -12112,18 +12108,14 @@ const App = () => {
                         />
                         {/* Adaptive overlays — heavy dark tint preserves the cinematic Parthenon vibe over any bg */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/75" />
-                        
-                        {/* Animated Orbs for magical ancient vibe */}
-                        <div className="login-greek-orb top-[-10%] left-[-5%] w-[400px] h-[400px] bg-[var(--gold-primary)]/30" style={{ animationDuration: '8s' }} />
-                        <div className="login-greek-orb bottom-[-15%] right-[-5%] w-[500px] h-[500px] bg-[var(--gold-primary)]/20" style={{ animationDuration: '12s', animationDelay: '3s' }} />
                     </div>
 
                     {/* MAIN GLASS CARD */}
                     <div className="relative w-full max-w-[420px] mx-auto z-10 my-auto">
-                        <div className="relative bg-black/35 backdrop-blur-[40px] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl">
+                        <div className="relative bg-black/45 backdrop-blur-[40px] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl">
                             {/* Simple, clean liquid glass */}
                             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                            <div className="absolute top-0 left-0 right-0 h-[150px] bg-gradient-to-b from-[var(--gold-primary)]/5 to-transparent pointer-events-none" />
+                            <div className="absolute top-0 left-0 right-0 h-[120px] bg-gradient-to-b from-red-600/10 to-transparent pointer-events-none" />
 
                             <div
                                 className="relative p-5 pb-5 overflow-y-auto no-scrollbar"
@@ -12144,11 +12136,11 @@ const App = () => {
                                         />
                                     </div>
                                     <div className="mt-2 flex items-center gap-2">
-                                        <div className={`h-[1px] w-12 ${authMode === 'register' ? 'bg-white/15' : 'bg-gradient-to-r from-transparent to-[var(--gold-primary)]/40'}`} />
-                                        <span className={`text-[10px] font-black uppercase tracking-[0.4em] ${authMode === 'register' ? 'text-white/60' : 'text-[var(--gold-primary)]/60'}`}>
+                                        <div className={`h-[1px] w-12 ${authMode === 'register' ? 'bg-white/15' : 'bg-gradient-to-r from-transparent to-red-600/70'}`} />
+                                        <span className={`text-[10px] font-black uppercase tracking-[0.4em] ${authMode === 'register' ? 'text-white/60' : 'text-red-500'}`}>
                                             {authMode === 'login' ? 'SIGN IN' : authMode === 'register' ? 'CREATE ACCOUNT' : 'RESET PASSWORD'}
                                         </span>
-                                        <div className={`h-[1px] w-12 ${authMode === 'register' ? 'bg-white/15' : 'bg-gradient-to-l from-transparent to-[var(--gold-primary)]/40'}`} />
+                                        <div className={`h-[1px] w-12 ${authMode === 'register' ? 'bg-white/15' : 'bg-gradient-to-l from-transparent to-red-600/70'}`} />
                                     </div>
                                 </div>
 
@@ -12156,12 +12148,12 @@ const App = () => {
                                     {authMode === 'login' && (
                                         <form onSubmit={(e) => { e.preventDefault(); /* login logic handled by button onClick */ }}>
                                             <div className="relative group mb-3">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-[var(--gold-primary)] transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 backdrop-blur-3xl border border-white/10 focus:border-[var(--gold-primary)]/50 rounded-[24px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/50 transition-all duration-300 z-10" />
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-red-500 transition-colors duration-300 z-20 pointer-events-none" />
+                                                <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 backdrop-blur-3xl border border-white/10 focus:border-red-600/70 rounded-[24px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/50 transition-all duration-300 z-10" />
                                             </div>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-[var(--gold-primary)] transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 backdrop-blur-3xl border border-white/10 focus:border-[var(--gold-primary)]/50 rounded-[24px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/50 transition-all duration-300 z-10" />
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-red-500 transition-colors duration-300 z-20 pointer-events-none" />
+                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 backdrop-blur-3xl border border-white/10 focus:border-red-600/70 rounded-[24px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/50 transition-all duration-300 z-10" />
                                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-20">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>

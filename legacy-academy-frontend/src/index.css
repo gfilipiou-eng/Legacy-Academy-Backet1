@@ -1369,7 +1369,7 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
   border-left: 1px solid rgba(255, 255, 255, 0.05);
 }
 ::-webkit-scrollbar-thumb:vertical {
-  background: var(--gold-primary);
+  background: #dc2626;
   border-radius: 0;
   transition: all 0.3s;
 }
@@ -1383,18 +1383,18 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 ::-webkit-scrollbar-thumb:horizontal {
-  background: var(--gold-primary);
+  background: #dc2626;
   border-radius: 0;
   transition: all 0.3s;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ffffff;
-  box-shadow: 0 0 10px var(--gold-primary);
+  background: #ef4444;
+  box-shadow: none;
 }
 * {
   scrollbar-width: thin; /* Firefox */
-  scrollbar-color: var(--gold-primary) #000000;
+  scrollbar-color: #dc2626 #000000;
   -ms-overflow-style: auto; /* IE/Edge */
 }
 
@@ -2220,14 +2220,14 @@ input, textarea {
   transition: all 0.2s ease;
 }
 .action-btn-like:hover {
-  color: #f91880 !important;
-  background-color: rgba(249, 24, 128, 0.1) !important;
-  border-color: rgba(249, 24, 128, 0.15) !important;
+  color: #ef4444 !important;
+  background-color: rgba(239, 68, 68, 0.1) !important;
+  border-color: rgba(239, 68, 68, 0.15) !important;
 }
 .action-btn-like:active, .action-btn-like:focus {
-  color: #f91880 !important;
-  background-color: rgba(249, 24, 128, 0.18) !important;
-  border-color: rgba(249, 24, 128, 0.25) !important;
+  color: #ef4444 !important;
+  background-color: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(239, 68, 68, 0.25) !important;
 }
 
 .action-btn-dislike {
@@ -2747,9 +2747,9 @@ button:active,
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 .descriptor-popular {
-  color: #f472b6 !important;
-  background: linear-gradient(135deg, rgba(236, 72, 153, 0.16) 0%, rgba(236, 72, 153, 0.06) 100%) !important;
-  border-color: rgba(236, 72, 153, 0.35) !important;
+  color: #ef4444 !important;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.16) 0%, rgba(220, 38, 38, 0.06) 100%) !important;
+  border-color: rgba(220, 38, 38, 0.35) !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 .descriptor-pet-lover {
