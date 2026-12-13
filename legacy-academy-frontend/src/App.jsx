@@ -7971,19 +7971,18 @@ const ProfileModal = ({
                                             {visibleSites.map((site) => {
                                                 const siteUrl = `${window.location.origin}/?site=${encodeURIComponent(displayUser?.username || '')}&index=${site.originalIndex}`;
                                                 const iconTone = site.palette === 'gold'
-                                                    ? 'bg-amber-500/15 border-amber-400/35 text-amber-300 shadow-[0_0_18px_rgba(245,158,11,0.18)]'
-                                                    : 'bg-[#ff2a00]/15 border-[#ff2a00]/40 text-[#ff3b14] shadow-[0_0_18px_rgba(255,42,0,0.22)]';
+                                                    ? 'bg-amber-500/15 border-amber-400/35 text-amber-300'
+                                                    : 'bg-[#ff2a00]/15 border-[#ff2a00]/40 text-[#ff3b14]';
                                                 return (
                                                     <a
                                                         key={site.originalIndex}
                                                         href={siteUrl}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/80 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer shadow-[0_8px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_12px_34px_rgba(255,42,0,0.22)]"
+                                                        className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/75 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer"
                                                     >
                                                         <div className="cyber-link-card-inner relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
                                                             <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
-                                                            <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent translate-x-[-120%] group-hover:translate-x-[360%] transition-transform duration-700 ease-out" />
                                                             <div className="flex items-center gap-3.5 min-w-0 flex-1 relative z-10">
                                                                 <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-300 group-hover:scale-105 ${iconTone}`}>
                                                                     <Icons.Globe className="w-5 h-5" />
@@ -7998,11 +7997,8 @@ const ProfileModal = ({
                                                                                 {t('DRAFT', 'Draft')}
                                                                             </span>
                                                                         ) : (
-                                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5 shadow-[0_0_12px_rgba(16,185,129,0.16)]">
-                                                                                <span className="relative flex h-1.5 w-1.5 shrink-0">
-                                                                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                                                                                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
-                                                                                </span>
+                                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5">
+                                                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
                                                                                 {t('LIVE', 'Live')}
                                                                             </span>
                                                                         )}
@@ -8012,7 +8008,7 @@ const ProfileModal = ({
                                                                     </p>
                                                                 </div>
                                                             </div>
-                                                            <div className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border,rgba(255,255,255,0.12))] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] group-hover:shadow-[0_0_16px_rgba(255,42,0,0.45)] transition-all duration-300 shrink-0 group-hover:scale-105">
+                                                            <div className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border,rgba(255,255,255,0.12))] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] transition-all duration-300 shrink-0 group-hover:scale-105">
                                                                 <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                                                             </div>
                                                         </div>
@@ -8025,13 +8021,12 @@ const ProfileModal = ({
                                                     href={externalUrl.startsWith('http') ? externalUrl : `https://${externalUrl}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/80 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer shadow-[0_8px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_12px_34px_rgba(255,42,0,0.22)]"
+                                                    className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/75 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer"
                                                 >
                                                     <div className="cyber-link-card-inner relative flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
                                                         <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
-                                                        <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent translate-x-[-120%] group-hover:translate-x-[360%] transition-transform duration-700 ease-out" />
                                                         <div className="flex items-center gap-3.5 min-w-0 flex-1 relative z-10">
-                                                            <div className="w-11 h-11 rounded-2xl bg-[#ff2a00]/15 border border-[#ff2a00]/40 flex items-center justify-center text-[#ff3b14] shrink-0 shadow-[0_0_18px_rgba(255,42,0,0.2)] transition-transform duration-300 group-hover:scale-105">
+                                                            <div className="w-11 h-11 rounded-2xl bg-[#ff2a00]/15 border border-[#ff2a00]/40 flex items-center justify-center text-[#ff3b14] shrink-0 transition-transform duration-300 group-hover:scale-105">
                                                                 <Icons.Link className="w-5 h-5" />
                                                             </div>
                                                             <div className="min-w-0 flex-1">
@@ -8043,7 +8038,7 @@ const ProfileModal = ({
                                                                 </p>
                                                             </div>
                                                         </div>
-                                                        <div className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border,rgba(255,255,255,0.12))] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] group-hover:shadow-[0_0_16px_rgba(255,42,0,0.45)] transition-all duration-300 shrink-0 group-hover:scale-105">
+                                                        <div className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border,rgba(255,255,255,0.12))] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] transition-all duration-300 shrink-0 group-hover:scale-105">
                                                             <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                                                         </div>
                                                     </div>
@@ -8054,11 +8049,11 @@ const ProfileModal = ({
                                 );
                             })()}
 
-                            <div className="profile-tabs-dock flex items-stretch gap-1 p-1.5 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl w-full mb-6 mt-4 relative shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.22)]">
+                            <div className="profile-tabs-dock flex items-stretch gap-1 p-1.5 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl w-full mb-6 mt-4 relative">
                                 {(isMe ? ['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS', 'MISSIONS'] : ['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS']).map((tab) => {
                                     const isActive = activeTab === tab;
                                     const renderIcon = (isActive) => {
-                                        const iconClass = `w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0 transition-all duration-200 ${isActive ? 'text-[#ff3b14] scale-110 drop-shadow-[0_0_8px_rgba(255,42,0,0.5)]' : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'}`;
+                                        const iconClass = `w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0 transition-all duration-200 ${isActive ? 'text-[#ff3b14] scale-105' : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'}`;
                                         if (tab === 'ALL') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><rect width="7" height="7" x="3" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="14" rx="1.5" /><rect width="7" height="7" x="3" y="14" rx="1.5" /></svg>;
                                         if (tab === 'POSTS') return <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" className={iconClass}><path d="M 20 9 L 20 16 C 20 18.209 18.209 20 16 20 L 8 20 C 5.791 20 4 18.209 4 16 L 4 8 C 4 5.791 5.791 4 8 4 L 15 4" strokeWidth="1.6" /><line strokeLinecap="round" x1="10" y1="14" x2="18.5" y2="5.5" strokeWidth="2.1" /><line strokeLinecap="round" x1="20.5" y1="3.5" x2="21" y2="3" strokeWidth="2.1" /></svg>;
                                         if (tab === 'PHOTOS') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><rect x="3" y="3" width="18" height="18" rx="3" ry="3" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg>;
@@ -8099,7 +8094,7 @@ const ProfileModal = ({
                                                 </span>
                                             </div>
                                             {isActive && (
-                                                <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-7 sm:w-9 h-[2.5px] bg-gradient-to-r from-[#ff2a00] to-[#ff5500] rounded-full shadow-[0_0_10px_rgba(255,42,0,0.65)]" />
+                                                <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-7 sm:w-9 h-[2.5px] bg-gradient-to-r from-[#ff2a00] to-[#ff5500] rounded-full" />
                                             )}
                                         </button>
                                     );
@@ -9267,7 +9262,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
 
                 {/* AVATAR & IDENTITY */}
                 <div className="relative mt-6 mb-4">
-                    <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full relative group transition-all duration-500 p-[3px] bg-gradient-to-br from-[#ff2a00] via-[#ff5500] to-transparent shadow-[0_16px_45px_rgba(255,42,0,0.3)]">
+                    <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full relative group transition-all duration-500 p-[3px] bg-gradient-to-br from-[#ff2a00] via-[#ff5500] to-transparent">
                         <div className="w-full h-full rounded-full overflow-hidden bg-[var(--app-bg,#000000)] p-[2px]">
                             {resolvedPublicProfilePic ? (
                                 <img 
@@ -9402,18 +9397,17 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 {visibleSites.map((site) => {
                                     const siteUrl = `${window.location.origin}/?site=${encodeURIComponent(publicUser?.username || '')}&index=${site.originalIndex}`;
                                     const iconTone = site.palette === 'gold'
-                                        ? 'bg-amber-500/15 border-amber-400/35 text-amber-300 shadow-[0_0_18px_rgba(245,158,11,0.18)]'
-                                        : 'bg-[#ff2a00]/15 border-[#ff2a00]/40 text-[#ff3b14] shadow-[0_0_18px_rgba(255,42,0,0.22)]';
+                                        ? 'bg-amber-500/15 border-amber-400/35 text-amber-300'
+                                        : 'bg-[#ff2a00]/15 border-[#ff2a00]/40 text-[#ff3b14]';
                                     return (
                                         <a
                                             key={site.originalIndex}
                                             href={siteUrl}
                                             style={{ WebkitTapHighlightColor: 'transparent' }}
-                                            className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/80 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer touch-manipulation shadow-[0_8px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_12px_34px_rgba(255,42,0,0.22)]"
+                                            className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/75 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer touch-manipulation"
                                         >
                                             <div className="cyber-link-card-inner relative flex items-center justify-between gap-4 p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
                                                 <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
-                                                <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent translate-x-[-120%] group-hover:translate-x-[360%] transition-transform duration-700 ease-out" />
                                                 <div className="flex items-center gap-3.5 min-w-0 relative z-10">
                                                     <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-300 group-hover:scale-105 ${iconTone}`}>
                                                         <Icons.Globe className="w-5 h-5" />
@@ -9423,11 +9417,8 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                             <h4 className="text-[15px] font-black text-[var(--app-text)] group-hover:text-[#ff3b14] transition-colors truncate leading-tight">
                                                                 {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
                                                             </h4>
-                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5 shadow-[0_0_12px_rgba(16,185,129,0.16)]">
-                                                                <span className="relative flex h-1.5 w-1.5 shrink-0">
-                                                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                                                                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
-                                                                </span>
+                                                            <span className="shrink-0 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center gap-1.5">
+                                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
                                                                 {t('LIVE', 'Live')}
                                                             </span>
                                                         </div>
@@ -9436,7 +9427,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                         </p>
                                                     </div>
                                                 </div>
-                                                <div className="relative z-10 w-10 h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] group-hover:shadow-[0_0_16px_rgba(255,42,0,0.45)] transition-all duration-300 shrink-0 group-hover:scale-105">
+                                                <div className="relative z-10 w-10 h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] transition-all duration-300 shrink-0 group-hover:scale-105">
                                                     <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                                                 </div>
                                             </div>
@@ -9450,13 +9441,12 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         style={{ WebkitTapHighlightColor: 'transparent' }}
-                                        className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/80 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer touch-manipulation shadow-[0_8px_28px_rgba(0,0,0,0.28)] hover:shadow-[0_12px_34px_rgba(255,42,0,0.22)]"
+                                        className="cyber-link-card group relative block rounded-[1.4rem] p-[1px] bg-gradient-to-br from-white/[0.16] via-white/[0.06] to-white/[0.02] hover:from-[#ff2a00]/75 hover:via-[#ff5500]/25 hover:to-transparent active:scale-[0.985] transition-all duration-300 select-none cursor-pointer touch-manipulation"
                                     >
                                         <div className="cyber-link-card-inner relative flex items-center justify-between gap-4 p-4 rounded-[1.35rem] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-2xl overflow-hidden">
                                             <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-70" />
-                                            <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/2 rotate-12 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent translate-x-[-120%] group-hover:translate-x-[360%] transition-transform duration-700 ease-out" />
                                             <div className="flex items-center gap-3.5 min-w-0 relative z-10">
-                                                <div className="w-11 h-11 rounded-2xl border border-[#ff2a00]/40 bg-[#ff2a00]/15 flex items-center justify-center text-[#ff3b14] shrink-0 shadow-[0_0_18px_rgba(255,42,0,0.22)] transition-transform duration-300 group-hover:scale-105">
+                                                <div className="w-11 h-11 rounded-2xl border border-[#ff2a00]/40 bg-[#ff2a00]/15 flex items-center justify-center text-[#ff3b14] shrink-0 transition-transform duration-300 group-hover:scale-105">
                                                     <Icons.Link className="w-5 h-5" />
                                                 </div>
                                                 <div className="min-w-0">
@@ -9468,7 +9458,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="relative z-10 w-10 h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] group-hover:shadow-[0_0_16px_rgba(255,42,0,0.45)] transition-all duration-300 shrink-0 group-hover:scale-105">
+                                            <div className="relative z-10 w-10 h-10 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] group-hover:bg-gradient-to-br group-hover:from-[#ff2a00] group-hover:to-[#ff5500] group-hover:text-white group-hover:border-[#ff4500] transition-all duration-300 shrink-0 group-hover:scale-105">
                                                 <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                                             </div>
                                         </div>
@@ -9501,7 +9491,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 playCyberSFX('cyber_open');
                                 window.location.href = '/?paywall=true';
                             }}
-                            className="relative z-10 w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[#ff2a00] to-[#ff5500] text-white hover:brightness-110 active:scale-95 font-black text-[12px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer shrink-0 shadow-[0_8px_24px_rgba(255,42,0,0.42)]"
+                            className="relative z-10 w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-[#ff2a00] to-[#ff5500] text-white hover:brightness-110 active:scale-95 font-black text-[12px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer shrink-0"
                         >
                             {t('UNLOCK_ACCESS', 'Unlock access')}
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
@@ -9510,10 +9500,10 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 </div>
 
                 {/* PROFILE TABS DOCK FOR PUBLIC LINKPROFILE */}
-                <div className="profile-tabs-dock flex items-stretch gap-1 p-1.5 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl w-full mt-8 mb-6 relative shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.22)]">
+                <div className="profile-tabs-dock flex items-stretch gap-1 p-1.5 rounded-2xl border border-[var(--app-border,rgba(255,255,255,0.1))] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl w-full mt-8 mb-6 relative">
                     {['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS'].map((tab) => {
                         const isActive = activeTab === tab;
-                        const iconClass = `w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0 transition-all duration-200 ${isActive ? 'text-[#ff3b14] scale-110 drop-shadow-[0_0_8px_rgba(255,42,0,0.5)]' : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'}`;
+                        const iconClass = `w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0 transition-all duration-200 ${isActive ? 'text-[#ff3b14] scale-105' : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'}`;
                         const renderIcon = () => {
                             if (tab === 'ALL') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={iconClass}><rect width="7" height="7" x="3" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="3" rx="1.5" /><rect width="7" height="7" x="14" y="14" rx="1.5" /><rect width="7" height="7" x="3" y="14" rx="1.5" /></svg>;
                             if (tab === 'POSTS') return <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" className={iconClass}><path d="M 20 9 L 20 16 C 20 18.209 18.209 20 16 20 L 8 20 C 5.791 20 4 18.209 4 16 L 4 8 C 4 5.791 5.791 4 8 4 L 15 4" strokeWidth="1.6" /><line strokeLinecap="round" x1="10" y1="14" x2="18.5" y2="5.5" strokeWidth="2.1" /><line strokeLinecap="round" x1="20.5" y1="3.5" x2="21" y2="3" strokeWidth="2.1" /></svg>;
@@ -9553,7 +9543,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     </span>
                                 </div>
                                 {isActive && (
-                                    <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-7 sm:w-9 h-[2.5px] bg-gradient-to-r from-[#ff2a00] to-[#ff5500] rounded-full shadow-[0_0_10px_rgba(255,42,0,0.65)]" />
+                                    <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-7 sm:w-9 h-[2.5px] bg-gradient-to-r from-[#ff2a00] to-[#ff5500] rounded-full" />
                                 )}
                             </button>
                         );

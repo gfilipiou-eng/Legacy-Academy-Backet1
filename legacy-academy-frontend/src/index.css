@@ -3797,11 +3797,11 @@ body.bg-light .profile-tab-btn:hover {
 
 body.bg-light .cyber-link-card {
   background: linear-gradient(135deg, rgba(15, 20, 25, 0.12), rgba(15, 20, 25, 0.04)) !important;
-  box-shadow: 0 6px 20px rgba(15, 20, 25, 0.06) !important;
+  box-shadow: none !important;
 }
 
 body.bg-light .cyber-link-card:hover {
-  box-shadow: 0 10px 28px rgba(255, 42, 0, 0.18) !important;
+  box-shadow: none !important;
 }
 
 body.bg-light .cyber-link-card-inner {
