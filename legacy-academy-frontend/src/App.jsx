@@ -6693,17 +6693,17 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                 color: '#ffffff',
                 backgroundColor: '#080808'
             }}>
-                {/* 1. THREADS-STYLE HEADER + MIXED-CASE GRAFFITI TAG */}
+                {/* 1. CLEAN THREADS-STYLE HEADER + PROFILE */}
                 <div className="relative z-10 flex-none px-5 pt-[max(20px,calc(14px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-white/[0.08]">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="inline-flex flex-col items-start select-none -rotate-1">
-                            <span
-                                className="menu-graffiti-text text-[27px] tracking-[0.02em] leading-none text-white"
-                                style={{ fontFamily: "'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif" }}
-                            >
-                                Legacy<span className="text-red-600">.</span>
-                            </span>
-                            <span className="mt-1 h-[2px] w-11 rounded-full bg-red-600" />
+                    <div className="flex items-center justify-between mb-3.5">
+                        <div className="h-[26px] w-[86px] overflow-hidden flex items-center justify-start select-none -ml-0.5">
+                            <img
+                                src={ASSET_PATHS.logo}
+                                alt="Legacy"
+                                className="h-[84px] w-[84px] max-w-none object-contain"
+                                decoding="sync"
+                                loading="eager"
+                            />
                         </div>
 
                         <button
@@ -6744,7 +6744,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             <span className="text-[12.5px] text-white/45 leading-none truncate block mt-0.5">
                                 @{user?.username?.toLowerCase().split(' ').join('')}
                             </span>
-                            <div className="flex items-center gap-2 mt-2 text-[12px] text-white/55">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-2 text-[12px] text-white/55">
                                 <span><strong className="text-white font-semibold tabular-nums">{getUniqueCount(user?.followers)}</strong> {t('FOLLOWERS') || 'Followers'}</span>
                                 <span className="text-white/25">·</span>
                                 <span><strong className="text-white font-semibold tabular-nums">{getUniqueCount(user?.following)}</strong> {t('FOLLOWING')}</span>
@@ -6809,10 +6809,10 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                     />
 
                                     <span
-                                        className={`menu-graffiti-text text-[18px] sm:text-[19px] tracking-[0.01em] leading-snug text-left flex-1 truncate transition-colors ${
+                                        className={`menu-graffiti-text text-[16.5px] sm:text-[17.5px] tracking-[0.005em] leading-snug text-left flex-1 line-clamp-2 transition-colors ${
                                             isActive ? 'text-white' : 'text-white/85 sm:group-hover:text-white'
                                         }`}
-                                        style={{ fontFamily: "'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif", fontWeight: 700, textTransform: 'none' }}
+                                        style={{ fontFamily: "'Playpen Sans', sans-serif", fontWeight: 700, textTransform: 'none' }}
                                     >
                                         {item.label}
                                     </span>
@@ -6843,25 +6843,17 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         >
                             <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2" stroke="currentColor" shapeRendering="geometricPrecision" />
                             <span
-                                className="menu-graffiti-text text-[18px] sm:text-[19px] tracking-[0.01em] leading-snug"
-                                style={{ fontFamily: "'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif", fontWeight: 700, textTransform: 'none' }}
+                                className="menu-graffiti-text text-[16.5px] sm:text-[17.5px] tracking-[0.005em] leading-snug text-left"
+                                style={{ fontFamily: "'Playpen Sans', sans-serif", fontWeight: 700, textTransform: 'none' }}
                             >
                                 {t('LOGOUT')}
                             </span>
                         </button>
 
-                        <div className="flex items-center justify-between px-3.5 pt-1 text-[11px] text-white/45">
-                            <div className="flex items-center gap-2.5">
-                                <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer">{t('TERMS_OF_SERVICE')}</button>
-                                <span>·</span>
-                                <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
-                            </div>
-                            <span
-                                className="menu-graffiti-text text-[14px] text-red-500/80 select-none -rotate-2"
-                                style={{ fontFamily: "'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif", textTransform: 'none' }}
-                            >
-                                Legacy
-                            </span>
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-3.5 pt-1 text-[11px] text-white/45">
+                            <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('TERMS_OF_SERVICE')}</button>
+                            <span>·</span>
+                            <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('PRIVACY_POLICY')}</button>
                         </div>
                     </div>
                 </div>

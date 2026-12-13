@@ -3847,11 +3847,10 @@ body.bg-light .cyber-link-card:hover {
   animation: legacy-logo-emerge 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Graffiti Menu Typography Helper (Mixed-Case Urban Marker, Latin + Greek bold strokes, NO All-Caps or Cursive Calligraphy) */
+/* Unified Mixed-Case Marker Typography across ALL 9 languages (Latin + Greek + Cyrillic, NO All-Caps or Cursive Calligraphy) */
 .menu-graffiti-text {
-  font-family: 'Sedgwick Ave Display', 'Playpen Sans', cursive, sans-serif;
+  font-family: 'Playpen Sans', sans-serif;
   font-weight: 700;
-  font-synthesis: none;
   text-transform: none !important;
   font-style: normal;
 }
