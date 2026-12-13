@@ -6104,7 +6104,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             </div>
                             <span
                                 className="text-[11px] tracking-[0.14em] uppercase text-white/35 -skew-x-6 select-none"
-                                style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Syne', sans-serif" }}
                             >
                                 LEGACY
                             </span>
@@ -6131,8 +6131,8 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                     >
                         <div className="flex items-center gap-2 min-w-0">
                             <span
-                                className="text-[20px] sm:text-[21px] text-white group-hover:text-white transition-colors leading-snug truncate tracking-[0.02em] -skew-x-3"
-                                style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                                className="text-[21px] sm:text-[22px] text-white group-hover:text-white transition-colors leading-snug truncate tracking-[0.02em] -skew-x-2"
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Syne', sans-serif" }}
                             >
                                 {user?.username}
                             </span>
@@ -6218,7 +6218,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                         className={`text-[16px] sm:text-[17px] tracking-[0.02em] -skew-x-3 text-left flex-1 truncate transition-colors ${
                                             isActive ? 'text-white' : 'text-white/85 group-hover:text-white group-active:text-white'
                                         }`}
-                                        style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                                        style={{ fontFamily: "'Sedgwick Ave Display', 'Syne', sans-serif" }}
                                     >
                                         {item.label}
                                     </span>
@@ -6249,8 +6249,8 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         >
                             <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2.1" stroke="currentColor" shapeRendering="geometricPrecision" />
                             <span
-                                className="text-[15px] tracking-[0.02em] -skew-x-3"
-                                style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                                className="text-[16px] tracking-[0.02em] -skew-x-2"
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Syne', sans-serif" }}
                             >
                                 {t('LOGOUT')}
                             </span>
@@ -6264,7 +6264,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             </div>
                             <span
                                 className="tracking-[0.12em] text-[10px] text-white/30 uppercase -skew-x-6"
-                                style={{ fontFamily: "'Permanent Marker', 'Syne', sans-serif" }}
+                                style={{ fontFamily: "'Sedgwick Ave Display', 'Syne', sans-serif" }}
                             >
                                 LEGACY
                             </span>
@@ -7349,7 +7349,7 @@ const ProfileModal = ({
                                       </div>
                                       <div className="flex flex-col min-w-0">
                                         <div className="font-bold text-white text-sm break-words min-w-0">{u?.username}</div>
-                                        <div className="text-[10px] text-gray-500 font-bold uppercase min-w-0">@{u?.username?.toLowerCase()}</div>
+                                        <div className="text-[10px] text-gray-500 font-bold min-w-0">@{u?.username?.toLowerCase()}</div>
                                     </div>
                                 </div>
                             ))}
@@ -12659,7 +12659,7 @@ const App = () => {
                                                                             <div className="w-6 h-6 rounded-full overflow-hidden border border-white/20 shrink-0">
                                                                                 <ProfileAvatar user={post.author} />
                                                                             </div>
-                                                                            <span className="text-[11px] font-bold text-white !text-white keep-white uppercase tracking-wider truncate shadow-sm" style={{ color: '#ffffff' }}>
+                                                                            <span className="text-[11px] font-bold text-white !text-white keep-white tracking-wide truncate shadow-sm" style={{ color: '#ffffff' }}>
                                                                                 {post.author?.username || 'Agent'}
                                                                             </span>
                                                                         </div>

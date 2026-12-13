@@ -358,7 +358,7 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
     const ACCENT_SOFT = `${ACCENT}38`;
     const ACCENT_EDGE = `${ACCENT}78`;
     const ACCENT_GLOW = `${ACCENT}28`;
-    const titleFont = getTemplateFont(config, 'Cinzel, "Playfair Display", serif');
+    const titleFont = getTemplateFont(config, '"Playfair Display", Georgia, serif');
     return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-32 pb-14 md:pt-40 md:pb-28 relative overflow-hidden" style={{ fontFamily: titleFont }}>
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto mb-20 md:mb-28 relative z-10">
@@ -1830,7 +1830,7 @@ export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
     const isLight = resolvedPalette === 'light';
     const textColor = isLight ? '#0a0a0a' : '#f8fafc';
     const ctaInk = getContrastInk(activeTheme.primary);
-    const displayFont = getTemplateFont(config, "'Bebas Neue', 'Cinzel', Impact, sans-serif");
+    const displayFont = getTemplateFont(config, "'Syne', 'Oswald', sans-serif");
     return (
     <div className="w-full relative overflow-hidden" style={{ backgroundColor: activeTheme.bg, color: textColor }}>
         {/* Architectural Vertical Pillars & Searchlight Beam */}
@@ -1945,7 +1945,7 @@ export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 export const StreetwearTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = resolvedPalette === 'light';
     const ctaInk = getContrastInk(activeTheme.primary);
-    const displayFont = getTemplateFont(config, "'Anton', 'Bebas Neue', Impact, sans-serif");
+    const displayFont = getTemplateFont(config, "'Oswald', 'Syne', sans-serif");
     return (
     <div className="w-full relative overflow-hidden pt-20">
         {/* Drop Ticker Strip */}
@@ -2007,7 +2007,7 @@ export const StreetwearTemplate = ({ config, activeTheme, setZoomImage, resolved
 export const BarberTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = resolvedPalette === 'light';
     const ctaInk = getContrastInk(activeTheme.primary);
-    const serifFont = getTemplateFont(config, "'Cinzel', 'Playfair Display', serif");
+    const serifFont = getTemplateFont(config, "'Playfair Display', Georgia, serif");
     return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-28 pb-16 relative">
         <div className="border-2 p-6 sm:p-12 md:p-16 text-center relative" style={{ borderColor: `${activeTheme.primary}65`, backgroundColor: activeTheme.card }}>
@@ -2187,7 +2187,7 @@ export const CryptoTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 // ==========================================
 export const NightlifeTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const ctaInk = getContrastInk(activeTheme.primary);
-    const displayFont = getTemplateFont(config, "'Bebas Neue', 'Oswald', sans-serif");
+    const displayFont = getTemplateFont(config, "'Syne', 'Oswald', sans-serif");
     return (
     <div className="w-full relative overflow-hidden">
         <div className="relative min-h-[75vh] flex flex-col items-center justify-center text-center px-4 sm:px-8 pt-28 pb-16">

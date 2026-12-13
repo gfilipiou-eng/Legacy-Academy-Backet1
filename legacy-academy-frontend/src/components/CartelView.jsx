@@ -103,7 +103,7 @@ const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }
                                 ? <img src={user.profilePic} className="w-full h-full object-cover" alt="" />
                                 : <Icons.User className="w-5 h-5 m-2.5 text-gray-500" />}
                         </div>
-                        <span className="text-xs font-black text-gray-400 uppercase tracking-widest">{user?.username}</span>
+                        <span className="text-xs font-bold text-gray-400 tracking-wide">{user?.username}</span>
                     </div>
 
                     {/* Textarea */}
