@@ -5,6 +5,7 @@ import { useTranslation } from '../../translations';
 import { Icons } from '../Icons';
 import Bubble from './Bubble';
 import { fetchBubbles, createBubble, deleteBubble } from '../../api';
+import { unlockBubbleAudio, playBubbleKeySound, playBubbleBlowSound, playBubblePopSound } from './bubbleAudio';
 
 const BubbleInputForm = ({ onBlow, isBlowing, t, onInputFocus }) => {
   const [newBubbleText, setNewBubbleText] = useState("");
@@ -53,8 +54,14 @@ const BubbleInputForm = ({ onBlow, isBlowing, t, onInputFocus }) => {
           type="text"
           placeholder={t('BUBBLES_PLACEHOLDER', "What's in your bubble?")}
           value={newBubbleText}
-          onChange={(e) => setNewBubbleText(e.target.value)}
+          onChange={(e) => {
+            const nextVal = e.target.value;
+            const isDelete = nextVal.length < newBubbleText.length;
+            setNewBubbleText(nextVal);
+            playBubbleKeySound(nextVal.length, isDelete);
+          }}
           onFocus={(e) => {
+            unlockBubbleAudio();
             onInputFocus?.();
             setTimeout(() => e.target?.scrollIntoView({ block: 'nearest' }), 120);
           }}
@@ -154,6 +161,7 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
   const handleBlowBubble = async (text, image, resetForm) => {
     if (!text.trim() || isBlowing) return;
 
+    playBubbleBlowSound();
     setIsBlowing(true);
 
     const tempId = Date.now().toString();
@@ -191,6 +199,7 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
   };
 
   const handleBubbleClick = (bubble) => {
+    playBubblePopSound();
     if (deleteMode) {
       if ((bubble.creator?._id || bubble.creator) === currentUser?._id) {
         handleDeleteBubble(bubble._id);
@@ -200,7 +209,7 @@ const BubbleSpace = ({ user: currentUser, onClose }) => {
 
     setTimeout(() => {
       setBubbles(prev => prev.filter(b => b._id !== bubble._id));
-    }, 350);
+    }, 240);
   };
 
   return (

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 const Bubble = ({ bubble, index = 0, currentUser, onClick, size = 132, isDeleteMode = false }) => {
   const isOwner = (bubble.creator?._id || bubble.creator) === currentUser?._id;
   const [isNew] = useState(() => Date.now() - new Date(bubble.createdAt).getTime() < 5000);
+  const [isPopping, setIsPopping] = useState(false);
 
   // Subtle deterministic organic drift & stagger so bubbles float naturally instead of sitting in a stiff grid
   const floatStyle = useMemo(() => {
@@ -23,21 +24,24 @@ const Bubble = ({ bubble, index = 0, currentUser, onClick, size = 132, isDeleteM
       layout
       initial={{ opacity: 0, scale: 0.72 }}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 1.18, transition: { duration: 0.22 } }}
+      exit={{ opacity: 0, scale: 1.25, transition: { duration: 0.2 } }}
       style={{ width: size, height: size, ...floatStyle }}
       className="bubble-float-wrapper"
     >
       <div
-        className={`bubble-container ${isNew ? 'new-bubble-effect' : ''} ${isDeleteMode && isOwner ? 'ring-2 ring-red-500' : ''} active:scale-95`}
+        className={`bubble-container ${isNew ? 'new-bubble-effect' : ''} ${isPopping ? 'bubble-popping' : ''} ${isDeleteMode && isOwner ? 'ring-2 ring-red-500' : ''} active:scale-95`}
         style={{
           width: '100%',
           height: '100%',
           cursor: 'pointer'
         }}
         onClick={() => {
+          if (isPopping) return;
+          if (!isDeleteMode) setIsPopping(true);
           onClick(bubble);
         }}
       >
+        <div className="bubble-film-swirl" />
         <div className={`bubble-content ${bubble.image ? 'bubble-has-image' : ''}`}>
           <p className="bubble-text">{bubble.text}</p>
           {bubble.creator && (
@@ -57,6 +61,7 @@ const Bubble = ({ bubble, index = 0, currentUser, onClick, size = 132, isDeleteM
           )}
         </div>
         <div className="bubble-glare" />
+        <div className="bubble-glare-dot" />
       </div>
     </motion.div>
   );
