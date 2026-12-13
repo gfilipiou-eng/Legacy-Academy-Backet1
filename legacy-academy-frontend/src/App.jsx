@@ -4126,7 +4126,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
             return;
         }
         pendingTargetLangRef.current = null;
-        setPendingLanguage(activeLanguage);
+        setPendingLanguage(prev => (prev === activeLanguage ? prev : activeLanguage));
     }, [activeLanguage]);
 
     const handleSave = async (key, val) => {
@@ -9571,13 +9571,6 @@ const App = () => {
         lockOrientation();
     }, []);
     
-    // Check and set language from URL if present before any rendering
-    useEffect(() => {
-        const normalizedUrlLang = normalizeAppLanguageCode(urlLang);
-        if (normalizedUrlLang && !getRecentManualLanguageSwitch()) {
-            applyAppLanguage(normalizedUrlLang, { persist: true, markManual: false });
-        }
-    }, [urlLang]);
     useEffect(() => {
         if (urlTheme) {
             localStorage.setItem('themeColor', urlTheme);
@@ -9829,13 +9822,6 @@ const App = () => {
         }
         document.title = title;
     }, [publicProfileUsername, publicSiteUsername, publicSiteIndex, publicUser?.username, publicUser?.settings, viewPostId]);
-
-    useEffect(() => {
-        const normalizedUrlLang = normalizeAppLanguageCode(urlLang);
-        if (normalizedUrlLang && !getRecentManualLanguageSwitch()) {
-            applyAppLanguage(normalizedUrlLang, { persist: true, markManual: false });
-        }
-    }, [urlLang, i18n]);
 
     useEffect(() => {
         if (typeof window !== 'undefined' && window.screen && window.screen.orientation && window.screen.orientation.lock) {
@@ -11757,35 +11743,30 @@ const App = () => {
         };
     }, [viewProfile]);
 
-    // AUTO-LANGUAGE DETECTION
+    // UNIFIED LANGUAGE SYNC (Single source of truth — prevents competing urlLang vs userLang loops)
     useEffect(() => {
         const recentLangSwitch = getRecentManualLanguageSwitch();
+        const currentLang = normalizeAppLanguageCode(i18n.resolvedLanguage || i18n.language);
         if (recentLangSwitch) {
-            if (normalizeAppLanguageCode(i18n.resolvedLanguage || i18n.language) !== recentLangSwitch.lang) {
+            if (currentLang !== recentLangSwitch.lang) {
                 applyAppLanguage(recentLangSwitch.lang, { persist: true, markManual: false });
             }
             return;
         }
 
+        const normalizedUrlLang = normalizeAppLanguageCode(urlLang);
         const userLang = normalizeAppLanguageCode(user?.settings?.language);
         const savedLang = normalizeAppLanguageCode(localStorage.getItem('language'));
-        const currentLang = normalizeAppLanguageCode(i18n.resolvedLanguage || i18n.language);
+        const browserLang = normalizeAppLanguageCode(typeof navigator !== 'undefined' ? navigator.language : '');
 
-        if (userLang) {
-            if (currentLang !== userLang || i18n.language !== userLang) {
-                applyAppLanguage(userLang, { persist: true, markManual: false });
-            }
-        } else if (savedLang) {
-            if (currentLang !== savedLang || i18n.language !== savedLang) {
-                applyAppLanguage(savedLang, { persist: true, markManual: false });
-            }
-        } else {
-            const browserLang = normalizeAppLanguageCode(typeof navigator !== 'undefined' ? navigator.language : '');
-            if (browserLang && SUPPORTED_LANGUAGES.includes(browserLang) && currentLang !== browserLang) {
-                applyAppLanguage(browserLang, { persist: true, markManual: false });
-            }
+        const targetLang = isPublicExperience
+            ? (normalizedUrlLang || savedLang || browserLang)
+            : (userLang || normalizedUrlLang || savedLang || browserLang);
+
+        if (targetLang && SUPPORTED_LANGUAGES.includes(targetLang) && currentLang !== targetLang) {
+            applyAppLanguage(targetLang, { persist: true, markManual: false });
         }
-    }, [user?.settings?.language, i18n]);
+    }, [urlLang, user?.settings?.language, isPublicExperience]);
 
     // AUTO-REQUEST NOTIFICATIONS ON FIRST CLICK REMOVED (User request: too spammy)
     

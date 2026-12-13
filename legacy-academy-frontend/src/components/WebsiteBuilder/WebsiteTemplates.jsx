@@ -2314,4 +2314,6 @@ export const WebsiteTemplateRenderer = (tmplProps) => {
     }
 };
 
+export const WebsiteTemplates = WebsiteTemplateRenderer;
+
 

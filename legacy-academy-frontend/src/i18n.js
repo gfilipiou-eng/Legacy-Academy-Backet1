@@ -120,7 +120,7 @@ export const applyAppLanguage = async (nextLang, { persist = true, markManual = 
     }
 
     const currentResolved = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language);
-    if (markManual || currentResolved !== normalized || i18n.language !== normalized) {
+    if (markManual || currentResolved !== normalized) {
         await i18n.changeLanguage(normalized);
     }
 
