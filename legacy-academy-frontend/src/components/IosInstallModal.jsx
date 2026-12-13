@@ -114,12 +114,19 @@ export default function IosInstallModal({ isOpen, onClose }) {
 
     return (
         <div
-            className="fixed inset-0 z-[6000] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in"
+            className="fixed inset-0 z-[6000] flex items-center justify-center px-3 sm:px-4 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto overscroll-contain"
+            style={{
+                paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 12px))',
+                paddingBottom: 'max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px))',
+            }}
             onClick={onClose}
         >
             {/* Modal Container */}
             <div
-                className="relative bg-[#1c1c1e] border border-white/10 rounded-[32px] md:rounded-[36px] max-w-[460px] w-full max-h-[92dvh] overflow-y-auto no-scrollbar shadow-2xl flex flex-col"
+                className="relative my-auto bg-[#1c1c1e] border border-white/10 rounded-[32px] md:rounded-[36px] max-w-[460px] w-full overflow-y-auto no-scrollbar shadow-2xl flex flex-col"
+                style={{
+                    maxHeight: 'calc(100dvh - max(32px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 24px)))',
+                }}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Close Button */}

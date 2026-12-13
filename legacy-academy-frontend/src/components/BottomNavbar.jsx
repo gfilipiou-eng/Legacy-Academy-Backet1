@@ -178,7 +178,7 @@ const BottomNavbar = memo(({
                 {/* Tab: Create — Threads rounded squircle pill */}
                 <button
                     type="button"
-                    onClick={() => { playCyberSFX('menu'); onCreate(); }}
+                    onClick={() => { playCyberSFX('cyber_open'); onCreate(); }}
                     aria-label="Create post"
                     className="flex items-center justify-center relative z-20 flex-1 min-w-0 group cursor-pointer"
                 >

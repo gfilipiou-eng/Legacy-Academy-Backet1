@@ -152,7 +152,7 @@ export const ImageLightbox = ({
                 <div className="flex items-center gap-3 min-w-0">
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={() => { playSound('cyber_close'); onClose(); }}
                         className="w-9 h-9 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 active:scale-95 text-white transition-all cursor-pointer backdrop-blur-md shrink-0"
                         aria-label="Close"
                     >

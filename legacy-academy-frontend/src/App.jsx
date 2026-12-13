@@ -3972,7 +3972,7 @@ const Toggle = ({ active, onToggle, color = 'blue' }) => {
             type="button"
             role="switch"
             aria-checked={active}
-            onClick={() => { playCyberSFX('click'); onToggle(); }}
+            onClick={() => { playCyberSFX(active ? 'cyber_toggle_off' : 'cyber_toggle_on'); onToggle(); }}
             className={`settings-toggle relative w-[46px] h-[28px] rounded-full border transition-all duration-200 ease-out shrink-0 touch-manipulation outline-none cursor-pointer active:scale-[0.95] ${
                 active ? 'border-transparent' : 'bg-[var(--app-hover,rgba(255,255,255,0.14))] border-[var(--app-border)]'
             }`}
@@ -6054,6 +6054,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
     if (!isOpen && !isClosing) return null;
 
     const handleClose = () => {
+        playCyberSFX('cyber_close');
         setIsClosing(true);
         setTimeout(() => {
             onClose();
@@ -9508,7 +9509,7 @@ const App = () => {
                 const target = e.target;
                 if (!target || typeof target.closest !== 'function') return;
                 if (target.closest('.bubble-space-overlay')) return;
-                const interactive = target.closest('button, [role="button"], .nav-drawer-item, .founder-affiliation-badge');
+                const interactive = target.closest('button, a[href], [role="button"], [role="tab"], [role="switch"], .nav-drawer-item, .founder-affiliation-badge');
                 if (!interactive || interactive.disabled) return;
                 if (Date.now() - getLastSfxAt() < 75) return;
                 playCyberSFX('cyber_click');
@@ -9833,11 +9834,13 @@ const App = () => {
     };
 
     const handleAuthModeChange = (mode) => {
+        playCyberSFX('cyber_nav');
         setAuthError('');
         setAuthMode(mode);
     };
 
     const commitAuthenticatedUser = useCallback((userData) => {
+        playCyberSFX('cyber_success');
         try {
             localStorage.setItem('user', JSON.stringify(userData));
             localStorage.setItem('language', userData.settings?.language || 'en');
@@ -11888,9 +11891,16 @@ const App = () => {
         <div className={`app-container ${batterySaver ? 'battery-saver-mode' : ''}`}>
             {!user ? (
                 <>
-                    <div className="min-h-screen bg-[var(--app-bg)] flex items-center justify-center relative overflow-hidden" data-dark-surface="true">
+                    <div
+                        className="fixed inset-0 bg-[var(--app-bg)] flex flex-col items-center overflow-y-auto overflow-x-hidden overscroll-contain px-3.5 sm:px-4"
+                        data-dark-surface="true"
+                        style={{
+                            paddingTop: 'max(18px, calc(env(safe-area-inset-top, 0px) + 12px))',
+                            paddingBottom: 'max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px))',
+                        }}
+                    >
                     {/* CINEMATIC ANCIENT GREEK BACKGROUND */}
-                    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 bg-[var(--app-bg)]">
+                    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 bg-[var(--app-bg)]">
                         {/* High-res Parthenon Image with slow zoom (Ken Burns) */}
                         <img 
                             src="https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=2000&q=80"
@@ -11910,20 +11920,25 @@ const App = () => {
                     </div>
 
                     {/* MAIN GLASS CARD */}
-                    <div className="relative w-[92%] sm:w-full max-w-[420px] mx-auto z-10 mt-safe-top pt-4 pb-12">
+                    <div className="relative w-full max-w-[420px] mx-auto z-10 my-auto">
                         <div className="relative bg-black/35 backdrop-blur-[40px] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl">
                             {/* Simple, clean liquid glass */}
                             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
                             <div className="absolute top-0 left-0 right-0 h-[150px] bg-gradient-to-b from-[var(--gold-primary)]/5 to-transparent pointer-events-none" />
 
-                            <div className="relative p-5 pb-5 overflow-y-auto max-h-[90dvh] no-scrollbar">
+                            <div
+                                className="relative p-5 pb-5 overflow-y-auto no-scrollbar"
+                                style={{
+                                    maxHeight: 'calc(100dvh - max(36px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 32px)))',
+                                }}
+                            >
                                 {/* LOGO */}
                                 <div className="flex flex-col items-center mb-4 relative">
-                                    <div className="relative flex justify-center items-center w-full mb-1 transition-transform duration-300 hover:scale-105">
+                                    <div className="relative flex justify-center items-center w-full h-14 sm:h-16 overflow-hidden mb-1 transition-transform duration-300 hover:scale-105">
                                         <img
                                             src={ASSET_PATHS.logo}
                                             alt="Legacy"
-                                            className={`h-28 sm:h-32 w-auto object-contain ${authLoading ? 'opacity-50 ' : 'opacity-100'}`}
+                                            className={`h-44 sm:h-48 w-auto max-w-none object-contain ${authLoading ? 'opacity-50 ' : 'opacity-100'}`}
                                             decoding="async"
                                             fetchPriority="high"
                                             loading="eager"
@@ -11962,6 +11977,7 @@ const App = () => {
 
                                             <button type="button" disabled={authLoading} onClick={async () => {
                                                 if (!formData.email || !formData.password) {
+                                                    playCyberSFX('cyber_error');
                                                     setAuthError('Email and Password are required.');
                                                     return;
                                                 }
@@ -11981,6 +11997,7 @@ const App = () => {
                                                     }
                                                     commitAuthenticatedUser(res.data.user);
                                                 } catch (e) {
+                                                    playCyberSFX('cyber_error');
                                                     if (e.response) {
                                                         setAuthError(e.response?.data?.message || 'Invalid clearance codes or account not found.');
                                                     } else {
@@ -11997,7 +12014,7 @@ const App = () => {
                                                 ) : <span className="relative">SIGN IN</span>}
                                             </button>
                                             <div className="flex justify-between text-xs text-white/30 px-1 pt-2 font-bold tracking-wide">
-                                                 <button type="button" onClick={() => setShowPaywall(true)} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-bold text-white/90 uppercase tracking-widest text-[9px]">Create Account</button>
+                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-bold text-white/90 uppercase tracking-widest text-[9px]">Create Account</button>
                                                  <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-bold text-white/90 uppercase tracking-widest text-[9px]">Forgot Password?</button>
                                             </div>
                                         </form>
@@ -12066,6 +12083,7 @@ const App = () => {
 
                                             <button type="button" disabled={authLoading} onClick={async () => {
                                                 if (!formData.email || !formData.password || !formData.username) {
+                                                    playCyberSFX('cyber_error');
                                                     setAuthError('Email, Password, and Username are required.');
                                                     return;
                                                 }
@@ -12095,6 +12113,7 @@ const App = () => {
                                                     localStorage.setItem('themeColor', '#ffd700');
                                                     commitAuthenticatedUser(res.data.user);
                                                 } catch (e) {
+                                                    playCyberSFX('cyber_error');
                                                     setAuthError(e.response?.data?.message || e.response?.data || 'Account creation failed.');
                                                     setAuthLoading(false);
                                                 } 
@@ -12200,7 +12219,7 @@ const App = () => {
                                 <div className="mt-3 pt-3 border-t border-white/10 flex flex-col items-center">
                                     <button
                                         type="button"
-                                        onClick={() => setShowIosInstallModal(true)}
+                                        onClick={() => { playCyberSFX('cyber_open'); setShowIosInstallModal(true); }}
                                         className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[14px] bg-[#111113] hover:bg-[#1a1a1d] border border-white/10 hover:border-white/20 transition-all duration-300 group cursor-pointer"
                                     >
                                         <div className="flex items-center gap-2.5">
@@ -12261,8 +12280,19 @@ const App = () => {
 
                 {/* PAYWALL MODAL */}
                 {showPaywall && (
-                    <div className="fixed inset-0 z-[5000] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-xl">
-                        <div className="relative bg-[#0a0a0a] border border-white/12 rounded-[28px] max-w-[400px] w-full max-h-[95dvh] overflow-y-auto no-scrollbar">
+                    <div
+                        className="fixed inset-0 z-[5000] flex items-center justify-center px-3 sm:px-4 bg-black/85 backdrop-blur-xl overflow-y-auto overscroll-contain"
+                        style={{
+                            paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 12px))',
+                            paddingBottom: 'max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px))',
+                        }}
+                    >
+                        <div
+                            className="relative my-auto bg-[#0a0a0a] border border-white/12 rounded-[28px] max-w-[400px] w-full overflow-y-auto no-scrollbar"
+                            style={{
+                                maxHeight: 'calc(100dvh - max(32px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 24px)))',
+                            }}
+                        >
                             <div className="relative p-5 sm:p-7 text-center flex flex-col items-center">
                                 {/* Icon */}
                                 <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white/[0.05] rounded-full flex items-center justify-center mb-3 sm:mb-4 border border-white/15 shrink-0">
@@ -12304,7 +12334,7 @@ const App = () => {
                                     <span>Unlock Access</span>
                                 </button>
                                 
-                                <button onClick={() => setShowPaywall(false)} className="text-[11px] text-white/60 uppercase tracking-[0.2em] font-semibold hover:text-white transition-colors pb-1 shrink-0 cursor-pointer">
+                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-white/60 uppercase tracking-[0.2em] font-semibold hover:text-white transition-colors pb-1 shrink-0 cursor-pointer">
                                     Return to Login
                                 </button>
                             </div>
@@ -12321,7 +12351,7 @@ const App = () => {
                             <div className="max-w-[620px] mx-auto px-3 sm:px-4 h-[52px] sm:h-[56px] flex items-center justify-between">
                                 <div className="w-10 flex items-center justify-start">
                                     <EnhancedButton
-                                        onClick={() => { playCyberSFX('click'); setIsDrawerOpen(true); }}
+                                        onClick={() => { playCyberSFX('cyber_open'); setIsDrawerOpen(true); }}
                                         className="relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-transparent hover:bg-[var(--app-hover)] transition-colors duration-150 z-50 p-2 -ml-1.5 group touch-manipulation cursor-pointer select-none"
                                         aria-label="Open menu"
                                         scaleDown={0.95}

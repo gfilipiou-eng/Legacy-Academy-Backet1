@@ -1431,6 +1431,10 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
   padding-top: max(16px, env(safe-area-inset-top, 16px));
 }
 
+.mt-safe-top {
+  margin-top: env(safe-area-inset-top, 0px);
+}
+
 .liquid-glass-input {
   background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(var(--dynamic-blur, 20px));
