@@ -737,7 +737,7 @@
   "CARTELS_PIN_CHANGE_PH": "Γράψε για να αλλάξεις PIN",
   "CARTELS_PIN_KEEP_HINT": "Άφησε το κενό για να μείνει το ίδιο PIN",
   "CARTELS_PIN_PROMPT": "Βάλε το μυστικό PIN για να μπεις.",
-  "VOICE_REPLY": "Φωνητική απάντηση",
+  "VOICE_REPLY": "Φωνητικό μήνυμα",
   "COMMENT_ACTIONS": "Ενέργειες σχολίου",
   "DECRYPTING": "Μετάφραση...",
   "LOCKED_MESSAGE": "Ιδιωτικός λογαριασμός",
@@ -851,5 +851,15 @@
   "WAKING_SERVER": "Ξεκινά ο server... Περίμενε λία δευτερόλεπτα.",
   "SERVER_UNREACHABLE": "Ο server ξυπνά",
   "SERVER_WAKING_DESC": "Ο server άργησε να απαντήσει. Πάτα ξανά για να φορτώσει το προφίλ.",
-  "RETRY": "Ξαναπροσπάθησε"
+  "RETRY": "Ξαναπροσπάθησε",
+  "LIKE": "Αρέσκει μου",
+  "DISLIKE": "Εν μου αρέσκει",
+  "REPOST": "Αναδημοσίευση",
+  "OPENED": "Διαβάστηκε",
+  "DELIVERED": "Εστάλη",
+  "SEND_IMAGE": "Στείλε εικόνα",
+  "PHONETIC_KEYBOARD": "Φωνητικό ελληνικό πληκτρολόγιο",
+  "DISMISS": "Κλείσε",
+  "CLOSE_MESSAGES": "Κλείσε τα μηνύματα",
+  "BACK_TO_MESSAGES": "Πίσω στα μηνύματα"
 }

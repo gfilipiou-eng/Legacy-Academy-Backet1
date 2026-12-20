@@ -737,7 +737,7 @@
   "CARTELS_PIN_CHANGE_PH": "PIN'i değiştirmek için yazın",
   "CARTELS_PIN_KEEP_HINT": "Mevcut PIN'i korumak için boş bırakın",
   "CARTELS_PIN_PROMPT": "Katılmak için lütfen gizli PIN'i girin.",
-  "VOICE_REPLY": "Sesli yanıt",
+  "VOICE_REPLY": "Sesli mesaj",
   "COMMENT_ACTIONS": "Yorum seçenekleri",
   "DECRYPTING": "Çevriliyor...",
   "LOCKED_MESSAGE": "Gizli hesap",
@@ -851,5 +851,15 @@
   "WAKING_SERVER": "Sunucu başlatılıyor... Birkaç saniye bekleyin.",
   "SERVER_UNREACHABLE": "Sunucu uyanıyor",
   "SERVER_WAKING_DESC": "Sunucunun yanıt vermesi uzun sürdü. Profili yüklemek için tekrar deneyin.",
-  "RETRY": "Tekrar dene"
+  "RETRY": "Tekrar dene",
+  "LIKE": "Beğen",
+  "DISLIKE": "Beğenme",
+  "REPOST": "Yeniden paylaş",
+  "OPENED": "Görüldü",
+  "DELIVERED": "Gönderildi",
+  "SEND_IMAGE": "Görsel gönder",
+  "PHONETIC_KEYBOARD": "Fonetik Yunanca klavye",
+  "DISMISS": "Kapat",
+  "CLOSE_MESSAGES": "Mesajları kapat",
+  "BACK_TO_MESSAGES": "Mesajlara dön"
 }

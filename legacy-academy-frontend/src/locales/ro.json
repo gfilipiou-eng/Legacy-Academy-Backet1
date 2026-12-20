@@ -737,7 +737,7 @@
   "CARTELS_PIN_CHANGE_PH": "Scrie pentru a schimba PIN-ul",
   "CARTELS_PIN_KEEP_HINT": "Lasă gol pentru a păstra PIN-ul existent",
   "CARTELS_PIN_PROMPT": "Introdu PIN-ul secret pentru a te alătura.",
-  "VOICE_REPLY": "Răspuns vocal",
+  "VOICE_REPLY": "Mesaj vocal",
   "COMMENT_ACTIONS": "Acțiuni comentariu",
   "DECRYPTING": "Se traduce...",
   "LOCKED_MESSAGE": "Cont privat",
@@ -851,5 +851,15 @@
   "WAKING_SERVER": "Se pornește serverul... Așteaptă câteva secunde.",
   "SERVER_UNREACHABLE": "Serverul se pornește",
   "SERVER_WAKING_DESC": "Serverul a răspuns mai greu. Apasă reîncearcă pentru a încărca profilul.",
-  "RETRY": "Reîncearcă"
+  "RETRY": "Reîncearcă",
+  "LIKE": "Îmi place",
+  "DISLIKE": "Nu îmi place",
+  "REPOST": "Repostează",
+  "OPENED": "Văzut",
+  "DELIVERED": "Trimis",
+  "SEND_IMAGE": "Trimite imagine",
+  "PHONETIC_KEYBOARD": "Tastatură greacă fonetică",
+  "DISMISS": "Închide",
+  "CLOSE_MESSAGES": "Închide mesajele",
+  "BACK_TO_MESSAGES": "Înapoi la mesaje"
 }

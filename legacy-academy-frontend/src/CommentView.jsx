@@ -376,6 +376,29 @@ const CommentView = ({
     }
   };
 
+  const handleTogglePostDislike = async () => {
+    if (readOnly || !currentUser?._id || !post) return;
+    const uid = String(currentUser._id);
+    const hasDisliked = (post.dislikes || []).some(id => String(id) === uid);
+    playCyberSFX?.(hasDisliked ? 'click' : 'cyber_dislike');
+
+    updateLocalAndParentPost(prev => {
+      const dislikes = Array.isArray(prev.dislikes) ? prev.dislikes.map(String) : [];
+      const nextDislikes = hasDisliked ? dislikes.filter(id => id !== uid) : [...dislikes, uid];
+      const nextLikes = (prev.likes || []).filter(id => String(id) !== uid);
+      return { ...prev, likes: nextLikes, dislikes: nextDislikes };
+    });
+
+    try {
+      const res = await axios.put(`/posts/${postId}/dislike`);
+      if (Array.isArray(res.data?.dislikes)) {
+        updateLocalAndParentPost(prev => ({ ...prev, likes: res.data.likes || prev.likes, dislikes: res.data.dislikes }));
+      }
+    } catch (e) {
+      console.error('Dislike error', e);
+    }
+  };
+
   const handleTogglePostReaction = async (emoji) => {
     if (readOnly || !currentUser?._id || !post) return;
     setReactPicker({ id: null, anchorEl: null });
@@ -784,11 +807,6 @@ const CommentView = ({
       onClick={() => setReactPicker({ id: null, anchorEl: null })}
     >
       {content}
-      {toastMsg && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-[10050] px-4 py-1.5 rounded-full bg-neutral-900 border border-red-600/40 text-white text-[12px] font-bold tracking-wide pointer-events-none">
-          {toastMsg}
-        </div>
-      )}
       <ImageLightbox src={zoomImage} onClose={() => setZoomImage(null)} alt="Post media" />
     </div>,
     document.body
@@ -835,6 +853,7 @@ const CommentView = ({
   const canPinComments = isPostOwner || currentUser?.role === 'Founder';
 
   const hasLikedPost = (post.likes || []).some(id => String(id) === String(currentUser?._id));
+  const hasDislikedPost = (post.dislikes || []).some(id => String(id) === String(currentUser?._id));
   const hasRepostedPost = (post.reposts || []).some(id => String(id) === String(currentUser?._id));
   const hasSavedPost = (post.saves || []).some(id => String(id) === String(currentUser?._id));
   const userPostReaction = getUserReaction(post.reactions, currentUser?._id);
@@ -1342,17 +1361,33 @@ const CommentView = ({
                 {/* Interactive Post Action Bar (IG + FB + Threads) */}
                 {!readOnly && (
                   <div className="flex items-center justify-between mt-2 pt-1 text-[var(--app-secondary)] relative">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3.5 sm:gap-4 flex-wrap">
                       {/* Like */}
                       <button
                         type="button"
                         onClick={handleTogglePostLike}
+                        title={t('LIKE', 'Like')}
+                        aria-label={t('LIKE', 'Like')}
                         className={`flex items-center gap-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
-                          hasLikedPost ? 'text-red-500' : 'hover:text-red-500'
+                          hasLikedPost ? 'text-red-500' : 'sm:hover:text-red-500'
                         }`}
                       >
                         <Icons.Heart className={`w-[19px] h-[19px] ${hasLikedPost ? 'fill-current' : ''}`} />
                         <span className="tabular-nums">{post.likes?.length || 0}</span>
+                      </button>
+
+                      {/* Dislike */}
+                      <button
+                        type="button"
+                        onClick={handleTogglePostDislike}
+                        title={t('DISLIKE', 'Dislike')}
+                        aria-label={t('DISLIKE', 'Dislike')}
+                        className={`flex items-center gap-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+                          hasDislikedPost ? 'text-[#F97316]' : 'sm:hover:text-[#F97316]'
+                        }`}
+                      >
+                        <Icons.ThumbsDown className={`w-[18px] h-[18px] ${hasDislikedPost ? 'fill-current' : ''}`} />
+                        <span className="tabular-nums">{post.dislikes?.length || 0}</span>
                       </button>
 
                       {/* Reaction Picker Toggle */}
@@ -1364,6 +1399,8 @@ const CommentView = ({
                             const targetEl = e.currentTarget;
                             setReactPicker(prev => (prev.id === 'post' ? { id: null, anchorEl: null } : { id: 'post', anchorEl: targetEl }));
                           }}
+                          title={t('REACT', 'React')}
+                          aria-label={t('REACT', 'React')}
                           className={`flex items-center gap-1 text-[13px] font-semibold px-2 py-0.5 rounded-full transition-colors cursor-pointer ${
                             userPostReaction ? 'text-red-500 bg-red-600/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                           }`}
@@ -1386,6 +1423,8 @@ const CommentView = ({
                       <button
                         type="button"
                         onClick={handleTogglePostRepost}
+                        title={t('REPOST', 'Repost')}
+                        aria-label={t('REPOST', 'Repost')}
                         className={`flex items-center gap-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
                           hasRepostedPost ? 'text-[#00BA7C]' : 'sm:hover:text-[#00BA7C]'
                         }`}

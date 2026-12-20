@@ -1582,6 +1582,8 @@ const CommentItem = memo(({
                                             const el = e.currentTarget;
                                             setReactAnchorEl(prev => (prev ? null : el));
                                         }}
+                                        title={t('REACT', 'React')}
+                                        aria-label={t('REACT', 'React')}
                                         className={`text-[12px] font-semibold px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
                                             myReaction ? 'text-red-500 bg-red-600/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                                         }`}
@@ -2086,7 +2088,8 @@ const PostDetailModal = ({
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setDetailCommentPop(v => v + 1); document.getElementById(`comment-input-${post._id}`)?.focus(); }}
                                                 className="group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none text-[var(--app-secondary)] hover:text-[#1D9BF0]"
-                                                title="Reply"
+                                                title={t('REPLY', 'Reply')}
+                                                aria-label={t('REPLY', 'Reply')}
                                             >
                                                 <div className="p-2 rounded-full group-hover:bg-[#1D9BF0]/10 transition-colors">
                                                     <Icons.MessageSquare key={`dcmt-${detailCommentPop}`} className="w-[18px] h-[18px]" />
@@ -2098,7 +2101,8 @@ const PostDetailModal = ({
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setDetailRepostPop(v => v + 1); onRepost?.(post._id); }}
                                                 className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.reposts?.some(id => isSameId(id, user?._id)) ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'}`}
-                                                title="Repost"
+                                                title={t('REPOST', 'Repost')}
+                                                aria-label={t('REPOST', 'Repost')}
                                             >
                                                 <div className="p-2 rounded-full group-hover:bg-[#00BA7C]/10 transition-colors">
                                                     <Icons.Repost key={`drp-${detailRepostPop}`} className="w-[18px] h-[18px] transition-transform duration-200 active:scale-125" />
@@ -2116,7 +2120,8 @@ const PostDetailModal = ({
                                                     onLike?.(post._id);
                                                 }}
                                                 className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.likes?.some(id => isSameId(id, user?._id)) ? 'text-red-500' : 'text-[var(--app-secondary)] hover:text-red-500'}`}
-                                                title="Like"
+                                                title={t('LIKE', 'Like')}
+                                                aria-label={t('LIKE', 'Like')}
                                             >
                                                 <div className="p-2 rounded-full group-hover:bg-red-500/10 transition-colors">
                                                     <Icons.Heart key={`dlk-${detailLikePop}`} className={`w-[18px] h-[18px] ${post.likes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
@@ -2136,6 +2141,7 @@ const PostDetailModal = ({
                                                         }}
                                                         className={`px-2 py-1 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${myPostReaction ? 'text-red-500 bg-red-600/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'}`}
                                                         title={t('REACT', 'React')}
+                                                        aria-label={t('REACT', 'React')}
                                                     >
                                                         {myPostReaction || '🔥+'}
                                                     </button>
@@ -2158,7 +2164,8 @@ const PostDetailModal = ({
                                                     onDislike?.(post._id);
                                                 }}
                                                 className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#F97316]' : 'text-[var(--app-secondary)] sm:hover:text-[#F97316]'}`}
-                                                title="Dislike"
+                                                title={t('DISLIKE', 'Dislike')}
+                                                aria-label={t('DISLIKE', 'Dislike')}
                                             >
                                                 <div className="p-2 rounded-full sm:group-hover:bg-[#F97316]/10 transition-colors">
                                                     <Icons.ThumbsDown key={`ddk-${detailDislikePop}`} className={`w-[18px] h-[18px] transition-transform duration-200 ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
@@ -3653,7 +3660,8 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                 className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
                                                     showComments ? 'text-[#1D9BF0]' : 'text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                                                 }`}
-                                                title="Reply"
+                                                title={t('REPLY', 'Reply')}
+                                                aria-label={t('REPLY', 'Reply')}
                                             >
                                                 <div className="p-1.5 rounded-full">
                                                     <Icons.MessageSquare key={`cmt-${tweetCommentPop}`} className="w-[18px] h-[18px]" />
@@ -3671,7 +3679,8 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                 className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
                                                     post.reposts?.some(id => isSameId(id, user?._id)) ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'
                                                 }`}
-                                                title="Repost"
+                                                title={t('REPOST', 'Repost')}
+                                                aria-label={t('REPOST', 'Repost')}
                                             >
                                                 <div className="p-1.5 rounded-full">
                                                     <Icons.Repost key={`rp-${tweetRepostPop}`} className="w-[18px] h-[18px] transition-transform duration-200" />
@@ -3691,7 +3700,8 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                 className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
                                                     post.likes?.some(id => isSameId(id, user?._id)) ? 'text-red-500' : 'text-[var(--app-secondary)] hover:text-red-500'
                                                 }`}
-                                                title="Like"
+                                                title={t('LIKE', 'Like')}
+                                                aria-label={t('LIKE', 'Like')}
                                             >
                                                 <div className="p-1.5 rounded-full">
                                                     <Icons.Heart key={`lk-${tweetLikePop}`} className={`w-[18px] h-[18px] ${post.likes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
@@ -3713,6 +3723,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                             myReaction ? 'text-red-500 bg-red-600/10' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                                                         }`}
                                                         title={t('REACT', 'React')}
+                                                        aria-label={t('REACT', 'React')}
                                                     >
                                                         {myReaction || '🔥+'}
                                                     </button>
@@ -3737,7 +3748,8 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                 className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
                                                     post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#F97316]' : 'text-[var(--app-secondary)] sm:hover:text-[#F97316]'
                                                 }`}
-                                                title="Dislike"
+                                                title={t('DISLIKE', 'Dislike')}
+                                                aria-label={t('DISLIKE', 'Dislike')}
                                             >
                                                 <div className="p-1.5 rounded-full">
                                                     <Icons.ThumbsDown key={`dk-${tweetDislikePop}`} className={`w-[18px] h-[18px] ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
@@ -4255,52 +4267,55 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
     if (!isOpen) return null;
     return (
         <div
-            className="fixed inset-0 z-[2200] flex items-center justify-center p-0 sm:p-4 animate-fade-in overflow-hidden"
+            className="fixed inset-0 z-[2200] flex items-center justify-center p-0 sm:p-5 overflow-hidden"
             style={viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : undefined}
         >
-            <div className="absolute inset-0 bg-black/60 md:backdrop-blur-md" onClick={onClose} />
-            <div className="relative w-full max-w-5xl h-full sm:h-[85vh] bg-[var(--app-bg)] text-[var(--app-text)] border-0 sm:border border-[var(--app-border)] sm:rounded-2xl flex overflow-hidden shadow-2xl">
-                {/* Live Cyber Background */}
-                <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 opacity-40">
-                    <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-[var(--gold-primary)]/10 rounded-full blur-[120px]" />
-                    <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-purple-600/10 rounded-full blur-[100px]" />
-                </div>
-                <div className={`w-full sm:w-80 border-r border-[var(--app-border)] flex-col bg-[var(--app-bg)]/80 backdrop-blur-xl absolute inset-0 sm:relative sm:inset-auto z-10 sm:z-0 transition-none ${activeChat ? 'hidden sm:flex' : 'flex'}`}>
-                    <div className="px-4 pb-4 border-b border-[var(--app-border)] space-y-4"
-                         style={{ paddingTop: 'max(16px, env(safe-area-inset-top, 16px))' }}
+            <div className="absolute inset-0 bg-black/75 md:backdrop-blur-md" onClick={onClose} />
+            <div className="relative w-full max-w-5xl h-full sm:h-[86vh] sm:max-h-[780px] bg-[#000000] text-white border-0 sm:border border-white/[0.1] sm:rounded-[22px] flex overflow-hidden shadow-2xl">
+                {/* LEFT SIDEBAR: Conversations */}
+                <div className={`w-full sm:w-[320px] md:w-[340px] border-r border-white/[0.08] flex-col bg-[#0a0a0c] absolute inset-0 sm:relative sm:inset-auto z-10 sm:z-0 ${activeChat ? 'hidden sm:flex' : 'flex'}`}>
+                    <div
+                        className="px-4 pb-3 border-b border-white/[0.08] space-y-3 shrink-0"
+                        style={{ paddingTop: 'max(14px, env(safe-area-inset-top, 14px))' }}
                     >
-                        <div className="flex flex-col gap-3">
-                            <div className="flex justify-between items-center">
-                                <h2 className="text-xl font-black italic flex items-center gap-2 text-[var(--app-text)]">
-                                    <Icons.MessageSquare className="w-8 h-8 text-[var(--gold-primary)]" />
-                                    {t('WHISPERS')}
+                        <div className="flex justify-between items-center gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <h2 className="text-[19px] font-bold tracking-tight text-white truncate">
+                                    {t('WHISPERS', 'Messages')}
                                 </h2>
-                                <button 
-                                    type="button" 
-                                    onClick={() => { onClose(); }} 
-                                    aria-label="Close whispers"
-                                    className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 text-[var(--app-secondary)] hover:text-[var(--app-text)] active:scale-95 transition-all cursor-pointer touch-manipulation sm:hidden"
-                                >
-                                    <Icons.X className="w-6 h-6" />
-                                </button>
                             </div>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                aria-label={t('CLOSE_MESSAGES', 'Close messages')}
+                                className="w-9 h-9 rounded-full bg-white/[0.06] sm:hover:bg-white/[0.12] flex items-center justify-center text-white/75 sm:hover:text-white transition-colors cursor-pointer shrink-0"
+                            >
+                                <Icons.X className="w-4 h-4 stroke-[2.2]" />
+                            </button>
                         </div>
+
                         <div className="relative">
-                            <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--app-secondary)]" />
+                            <Icons.Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 pointer-events-none" />
                             <input
                                 id="chat-search"
                                 name="chat-search"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder={t('SEARCH_USERS_PH')}
-                                className="w-full bg-[var(--app-hover)] text-[var(--app-text)] border border-[var(--app-border)] rounded-xl py-2 pl-9 pr-3 text-sm outline-none focus:border-[var(--gold-primary)] placeholder:text-[var(--app-secondary)]"
+                                className="w-full bg-[#161618] text-white border border-white/[0.08] rounded-full py-2.5 pl-10 pr-4 text-[14px] outline-none focus:border-white/25 placeholder:text-white/40 transition-colors"
                             />
                         </div>
                     </div>
-                    <div className={`flex-1 overflow-y-auto custom-scrollbar ${mountClickLock ? 'pointer-events-none' : ''}`}>
-                        {filteredUsers.length === 0 && <div className="p-4 text-center text-[var(--app-secondary)] text-xs">{t('ZERO_AGENTS')}</div>}
+
+                    <div className={`flex-1 overflow-y-auto custom-scrollbar py-1.5 ${mountClickLock ? 'pointer-events-none' : ''}`}>
+                        {filteredUsers.length === 0 && (
+                            <div className="py-12 px-4 text-center text-white/45 text-[13px] font-medium">
+                                {t('ZERO_AGENTS')}
+                            </div>
+                        )}
                         {filteredUsers.map(u => {
                             const online = isUserOnline(u, user);
+                            const isSelected = activeChat && isSameId(activeChat._id, u._id);
                             return (
                                 <button
                                     key={u._id}
@@ -4311,182 +4326,223 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                         setActiveChat(u);
                                     }}
                                     style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                                    className="w-full p-4 flex items-center gap-3 cursor-pointer text-left touch-manipulation border-l-2 border-transparent bg-transparent md:hover:bg-[var(--app-hover)] transition-colors select-none"
+                                    className={`w-full px-3.5 py-2.5 flex items-center gap-3 cursor-pointer text-left touch-manipulation transition-colors select-none ${
+                                        isSelected ? 'bg-white/[0.08]' : 'sm:hover:bg-white/[0.04]'
+                                    }`}
                                 >
-                                    <div className="relative shrink-0"><div className="w-12 h-12 relative group"><div className="w-full h-full rounded-full overflow-hidden"><ProfileAvatar user={u} /></div></div><div className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full border-[2.5px] border-[var(--app-bg)] ${online ? 'bg-green-500' : 'bg-gray-400'}`} /></div>
-                                    <div className="min-w-0 flex-1"><div className="font-bold text-sm text-[var(--app-text)] flex items-center gap-1.5 truncate">{u?.username} <VerifiedBadge isFounder={u.role === 'Founder'} isUser={u.role !== 'Founder'} className="w-4 h-4 shrink-0" user={u} /> {getActiveStreak(u) > 0 && <span className="text-orange-500 font-bold text-[11px] shrink-0 flex items-center gap-0.5"><Icons.Streak className="w-[1.2em] h-[1.2em] shrink-0" />{getActiveStreak(u)}</span>}</div><div className={`text-[10px] font-bold ${online ? 'text-green-500' : 'text-[var(--app-secondary)]'} uppercase tracking-wider`}>{online ? t('ONLINE') : t('OFFLINE')}</div></div>
+                                    <div className="relative shrink-0">
+                                        <div className="w-12 h-12 rounded-full overflow-hidden bg-neutral-900 border border-white/10">
+                                            <ProfileAvatar user={u} />
+                                        </div>
+                                        <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#0a0a0c] ${online ? 'bg-emerald-500' : 'bg-neutral-600'}`} />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="font-semibold text-[14.5px] text-white flex items-center gap-1.5 truncate">
+                                            <span className="truncate">{u?.username}</span>
+                                            <VerifiedBadge isFounder={u.role === 'Founder'} isUser={u.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={u} />
+                                            {getActiveStreak(u) > 0 && (
+                                                <span className="ml-auto text-red-500 font-semibold text-[11px] shrink-0 flex items-center gap-0.5">
+                                                    <Icons.Streak className="w-3 h-3 shrink-0" />
+                                                    {getActiveStreak(u)}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className={`text-[12px] mt-0.5 ${online ? 'text-emerald-400' : 'text-white/45'}`}>
+                                            {online ? t('ONLINE') : t('OFFLINE')}
+                                        </div>
+                                    </div>
                                 </button>
-                            )
+                            );
                         })}
                     </div>
                 </div>
 
-                {/* CHAT WINDOW */}
-                <div className={`flex-1 min-w-0 flex-col bg-transparent chat-shell absolute inset-0 sm:relative sm:inset-auto z-20 sm:z-0 transition-none overflow-hidden ${activeChat ? 'flex' : 'hidden sm:flex'}`}>
+                {/* RIGHT PANE: Conversation Window */}
+                <div className={`flex-1 min-w-0 flex-col bg-[#000000] chat-shell absolute inset-0 sm:relative sm:inset-auto z-20 sm:z-0 overflow-hidden ${activeChat ? 'flex' : 'hidden sm:flex'}`}>
                     {activeChat ? (
                         <>
-                            <div className="px-3 pb-3 border-b border-[var(--app-border)] flex items-center gap-3 bg-[var(--app-bg)]/90 backdrop-blur-xl shrink-0 z-10"
-                                 style={{ paddingTop: 'max(14px, env(safe-area-inset-top, 14px))' }}
+                            {/* Sticky Conversation Header */}
+                            <div
+                                className="px-3 sm:px-4 pb-3 border-b border-white/[0.08] flex items-center gap-2.5 sm:gap-3 bg-[#0a0a0c]/95 backdrop-blur-xl shrink-0 z-10"
+                                style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}
                             >
                                 <button
-                                    onClick={() => { setActiveChat(null); }}
-                                    aria-label="Back to whispers list"
-                                    className="min-w-[44px] min-h-[44px] flex items-center justify-center -ml-2 text-[var(--app-secondary)] hover:text-[var(--app-text)] active:scale-95 transition-all cursor-pointer touch-manipulation sm:hidden shrink-0"
+                                    type="button"
+                                    onClick={() => setActiveChat(null)}
+                                    aria-label={t('BACK_TO_MESSAGES', 'Back to messages')}
+                                    className="w-9 h-9 -ml-1 rounded-full flex items-center justify-center text-white/80 sm:hover:bg-white/[0.08] cursor-pointer touch-manipulation sm:hidden shrink-0"
                                 >
-                                    <Icons.Back className="w-6 h-6" />
+                                    <Icons.Back className="w-5 h-5" />
                                 </button>
-                                <div className="w-10 h-10 relative group shrink-0">
-                                    <div className="w-full h-full rounded-full overflow-hidden">
+
+                                <div className="relative shrink-0">
+                                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-neutral-900 border border-white/10">
                                         <ProfileAvatar user={chatUser} />
                                     </div>
+                                    <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#0a0a0c] ${isUserOnline(chatUser, user) ? 'bg-emerald-500' : 'bg-neutral-600'}`} />
                                 </div>
+
                                 <div className="min-w-0 flex-1">
-                                    <div className="font-bold text-sm text-[var(--app-text)] flex items-center gap-2 truncate">
-                                        {chatUser?.username}
-                                        <VerifiedBadge isFounder={chatUser?.role === 'Founder'} isUser={chatUser?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={chatUser} />
-                                        {getActiveStreak(chatUser) > 0 && <span className="text-orange-500 font-bold text-xs shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em] shrink-0" />{getActiveStreak(chatUser)}</span>}
+                                    <div className="font-semibold text-[15px] text-white flex items-center gap-1.5 truncate leading-tight">
+                                        <span className="truncate">{chatUser?.username}</span>
+                                        <VerifiedBadge isFounder={chatUser?.role === 'Founder'} isUser={chatUser?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={chatUser} />
                                     </div>
-                                    {(() => {
-                                        const isChatUserOnline = isUserOnline(chatUser, user);
-                                        return (
-                                            <div className={`mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[var(--app-border)] ${isChatUserOnline ? 'bg-green-500/10' : 'bg-[var(--app-hover)]'}`}>
-                                                <div className={`w-2 h-2 rounded-full ${isChatUserOnline ? 'bg-green-500' : 'bg-gray-400'}`} />
-                                                <span className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest ${isChatUserOnline ? 'text-green-500' : 'text-[var(--app-secondary)]'}`}>
-                                                    {isChatUserOnline ? t('ONLINE') : t('OFFLINE')}
-                                                </span>
-                                            </div>
-                                        );
-                                    })()}
+                                    <div className={`text-[12px] leading-tight mt-0.5 ${isUserOnline(chatUser, user) ? 'text-emerald-400' : 'text-white/45'}`}>
+                                        {isUserOnline(chatUser, user) ? t('ONLINE') : t('OFFLINE')}
+                                    </div>
                                 </div>
-                                <button onClick={() => { onClose(); }} aria-label="Close whispers" className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] active:scale-95 rounded-full transition-all cursor-pointer touch-manipulation shrink-0"><Icons.X className="w-6 h-6" /></button>
+
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    aria-label={t('CLOSE_MESSAGES', 'Close messages')}
+                                    className="w-9 h-9 rounded-full flex items-center justify-center text-white/70 sm:hover:text-white sm:hover:bg-white/[0.08] cursor-pointer touch-manipulation shrink-0"
+                                >
+                                    <Icons.X className="w-5 h-5" />
+                                </button>
                             </div>
-                            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4 custom-scrollbar">
-                                <>
-                                    {(messages[activeChat._id] || []).map((m, i) => {
-                                        const audioVal = m.audio || m.audioUrl || "";
-                                        const isAudioActuallyImage = audioVal && /\.(jpg|jpeg|png|gif|webp|bmp|svg|heic|avif)/i.test(audioVal.split('?')[0]);
-                                        const imageUrl = m.image || (isAudioActuallyImage ? audioVal : "");
-                                        const realAudio = isAudioActuallyImage ? "" : audioVal;
-                                        const isOwn = isSameId(m.sender, user?._id);
 
-                                        const toggleLockMessage = async () => {
-                                            if (!m._id) return;
-                                            try {
-                                                await axios.patch(`/messages/${m._id}/lock`, { locked: !m.isLocked });
-                                                const targetId = activeChat._id;
-                                                setMessages(prev => ({
-                                                    ...prev,
-                                                    [targetId]: (prev[targetId] || []).map(msg =>
-                                                        msg._id === m._id ? { ...msg, isLocked: !m.isLocked } : msg
-                                                    )
-                                                }));
-                                            } catch (e) {
-                                                console.error('Failed to toggle lock state', e);
-                                            }
-                                        };
+                            {/* Messages Stream */}
+                            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-5 py-4 space-y-2.5 custom-scrollbar">
+                                {(messages[activeChat._id] || []).map((m, i) => {
+                                    const audioVal = m.audio || m.audioUrl || "";
+                                    const isAudioActuallyImage = audioVal && /\.(jpg|jpeg|png|gif|webp|bmp|svg|heic|avif)/i.test(audioVal.split('?')[0]);
+                                    const imageUrl = m.image || (isAudioActuallyImage ? audioVal : "");
+                                    const realAudio = isAudioActuallyImage ? "" : audioVal;
+                                    const isOwn = isSameId(m.sender, user?._id);
 
-                                        return (
-                                            <div 
-                                                key={m._id || i}
-                                                className={`flex ${isOwn ? 'justify-end' : 'justify-start'} group/msg items-end gap-2`}
-                                            >
-                                                {!isOwn && (
-                                                    <div className="w-6 h-6 rounded-full overflow-hidden shrink-0 border border-[var(--app-border)] mb-1">
-                                                        <ProfileAvatar user={chatUser} />
-                                                    </div>
-                                                )}
+                                    const toggleLockMessage = async () => {
+                                        if (!m._id) return;
+                                        try {
+                                            await axios.patch(`/messages/${m._id}/lock`, { locked: !m.isLocked });
+                                            const targetId = activeChat._id;
+                                            setMessages(prev => ({
+                                                ...prev,
+                                                [targetId]: (prev[targetId] || []).map(msg =>
+                                                    msg._id === m._id ? { ...msg, isLocked: !m.isLocked } : msg
+                                                )
+                                            }));
+                                        } catch (e) {
+                                            console.error('Failed to toggle lock state', e);
+                                        }
+                                    };
+
+                                    return (
+                                        <div
+                                            key={m._id || i}
+                                            className={`flex ${isOwn ? 'justify-end' : 'justify-start'} items-end gap-2`}
+                                        >
+                                            {!isOwn && (
+                                                <div className="w-7 h-7 rounded-full overflow-hidden shrink-0 border border-white/10 bg-neutral-900 mb-0.5">
+                                                    <ProfileAvatar user={chatUser} />
+                                                </div>
+                                            )}
+
+                                            <div className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'} max-w-[78%] sm:max-w-[68%]`}>
                                                 <div
                                                     onDoubleClick={toggleLockMessage}
-                                                    className={`max-w-[75%] px-4 py-2.5 sm:px-5 sm:py-3 rounded-[20px] text-[15px] shadow-2xl relative cursor-pointer select-none overflow-hidden transition-all duration-300 ${isOwn ? 'rounded-br-sm' : 'rounded-bl-sm'} ${m.isLocked ? (isOwn ? 'bg-cyan-950/60 border-l-4 border-l-cyan-400 text-[var(--app-text)]' : 'bg-purple-950/60 border-l-4 border-l-purple-400 text-[var(--app-text)]') : (isOwn ? 'bg-gradient-to-br from-cyan-600/90 to-blue-600/90 text-white shadow-[0_0_20px_rgba(6,182,212,0.3)]' : 'bg-[var(--app-hover,rgba(255,255,255,0.1))] backdrop-blur-md text-[var(--app-text)] shadow-[0_0_20px_rgba(255,255,255,0.05)] border border-[var(--app-border)]')}`}
+                                                    className={`px-3.5 py-2.5 rounded-[20px] text-[15px] leading-[1.4] cursor-pointer select-text break-words transition-colors ${
+                                                        isOwn
+                                                            ? 'bg-red-600 text-white rounded-br-[6px]'
+                                                            : 'bg-[#1c1c1e] text-white border border-white/[0.06] rounded-bl-[6px]'
+                                                    } ${m.isLocked ? 'ring-1 ring-white/30' : ''}`}
                                                 >
-                                                    {/* Glass/Sparkle overlay */}
-                                                    <div className="absolute inset-0 bg-gradient-to-b from-white/[0.1] via-transparent to-black/[0.2] pointer-events-none" />
-                                                    
-                                                    {/* Ephemeral Indicator */}
-                                                    {!m.isLocked && (
-                                                        <div className="absolute top-1 right-2 opacity-30 group-hover/msg:opacity-100 transition-opacity flex items-center gap-1">
-                                                            <Icons.Flame className="w-3 h-3 text-orange-400 animate-pulse" />
-                                                        </div>
-                                                    )}
-
-                                                    {/* IMAGE ATTACHMENT */}
                                                     {imageUrl && (
-                                                        <div className="mb-2 relative z-10 mt-2">
+                                                        <div className={m.text ? 'mb-2' : ''}>
                                                             <img
                                                                 src={resolveMediaUrl(imageUrl)}
                                                                 alt=""
-                                                                className="max-w-full max-h-[250px] rounded-[12px] object-cover cursor-pointer hover:opacity-90 transition-opacity border border-[var(--app-border)] shadow-lg"
+                                                                className="max-w-full max-h-[260px] rounded-2xl object-cover cursor-pointer"
                                                                 onClick={() => window.open(resolveMediaUrl(imageUrl), '_blank')}
                                                                 loading="lazy"
-                                                                onError={(e) => e.target.style.display = 'none'}
+                                                                onError={(e) => { e.target.style.display = 'none'; }}
                                                             />
                                                         </div>
                                                     )}
-                                                    {/* AUDIO ATTACHMENT */}
+
                                                     {realAudio ? (
-                                                        <div className="flex flex-col gap-2 relative z-10 mt-1">
-                                                            <div className="flex items-center gap-2">
-                                                                <div className="w-2 h-2 rounded-full bg-[var(--app-text)] animate-pulse" />
-                                                                <span className="text-[10px] font-black uppercase tracking-widest text-[var(--app-secondary)]">{t('VOICE_NOTE')}</span>
+                                                        <div className="flex flex-col gap-1.5 min-w-[200px]">
+                                                            <div className="flex items-center gap-1.5 text-[11px] font-medium opacity-80">
+                                                                <Icons.Mic className="w-3.5 h-3.5" />
+                                                                <span>{t('VOICE_NOTE', 'Voice note')}</span>
                                                             </div>
                                                             <audio src={resolveMediaUrl(realAudio)} controls className="h-8 max-w-full custom-audio-mini" />
-                                                            {m.text && <p className="font-medium leading-relaxed mt-1 text-[var(--app-text)]">{m.text}</p>}
+                                                            {m.text && <p className="leading-relaxed mt-0.5 text-white">{m.text}</p>}
                                                         </div>
                                                     ) : (
-                                                        m.text && <p className={`leading-relaxed font-medium ${isOwn ? 'text-white' : 'text-[var(--app-text)]'} relative z-10 ${!m.isLocked ? 'mt-2' : ''}`}>{m.text}</p>
+                                                        m.text && <p className="whitespace-pre-wrap break-words text-white">{m.text}</p>
                                                     )}
-                                                    
-                                                    <div className={`flex justify-end items-center gap-1.5 mt-2 relative z-10 ${m.isLocked ? 'opacity-50' : 'opacity-80'}`}>
-                                                        <div className="text-[9px] font-bold tracking-widest text-[var(--app-secondary)]">
-                                                            <CyberDate date={m.createdAt} t={t} lang={lang} />
-                                                        </div>
-                                                        {isOwn && (
-                                                            m.isRead ? (
-                                                                <span className="text-[9px] font-black uppercase text-cyan-400 tracking-wider flex items-center gap-1">
-                                                                    <Icons.Eye className="w-3 h-3" /> Opened
-                                                                </span>
-                                                            ) : (
-                                                                <span className="text-[9px] font-bold uppercase text-[var(--app-secondary)] tracking-wider">
-                                                                    Delivered
-                                                                </span>
-                                                            )
-                                                        )}
-                                                    </div>
                                                 </div>
-                                                {m.isLocked && (
-                                                    <div className="shrink-0 text-[var(--app-secondary)]" title={t('LOCKED_MESSAGE', 'Αποθηκεύτηκε στο Chat')}>
-                                                        <Icons.Lock className="w-3.5 h-3.5" />
-                                                    </div>
-                                                )}
+
+                                                <div className="flex items-center gap-1.5 mt-1 px-1.5 text-[10.5px] text-white/40">
+                                                    {m.isLocked && (
+                                                        <Icons.Lock className="w-2.5 h-2.5 text-white/50" title={t('LOCKED_MESSAGE', 'Saved')} />
+                                                    )}
+                                                    <CyberDate date={m.createdAt} t={t} lang={lang} />
+                                                    {isOwn && (
+                                                        <>
+                                                            <span>·</span>
+                                                            <span className={m.isRead ? 'text-white/70 font-medium' : ''}>
+                                                                {m.isRead ? t('OPENED', 'Seen') : t('DELIVERED', 'Sent')}
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </div>
-                                        );
-                                    })}
-                                </>
+                                        </div>
+                                    );
+                                })}
                                 <div ref={scrollRef} />
                             </div>
+
                             {/* Hidden image input */}
                             <input type="file" ref={imageInputRef} hidden accept="image/*, video/*" onChange={handleImageSelect} />
 
-                            {/* IMAGE PREVIEW STRIP */}
-                            {imagePreview && (
-                                <div className="absolute bottom-full left-0 right-0 p-3 bg-[var(--app-bg)] backdrop-blur-xl border-t border-[var(--app-border)]">
-                                    <div className="relative inline-block">
-                                        <img src={imagePreview} alt="" className="h-24 max-w-[200px] rounded-xl object-cover  shadow-xl" />
-                                        <button onClick={clearImage} className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center shadow-lg   ">
-                                            <Icons.X className="w-3 h-3 text-white" />
-                                        </button>
+                            {/* Unified Bottom Composer (Mobile & PC) */}
+                            <div className={`w-full min-w-0 shrink-0 px-3 sm:px-4 pt-2 bg-[#0a0a0c] border-t border-white/[0.08] relative z-20 ${viewportBounds?.isKeyboardOpen ? 'pb-2' : 'pb-[max(12px,env(safe-area-inset-bottom,12px))]'}`}>
+                                {imagePreview && (
+                                    <div className="mb-2.5 flex items-center gap-2">
+                                        <div className="relative inline-block">
+                                            <img src={imagePreview} alt="" className="h-20 max-w-[180px] rounded-xl object-cover border border-white/15" />
+                                            <button
+                                                type="button"
+                                                onClick={clearImage}
+                                                aria-label={t('DISMISS', 'Dismiss')}
+                                                className="absolute -top-2 -right-2 w-6 h-6 bg-neutral-800 border border-white/20 rounded-full flex items-center justify-center text-white cursor-pointer"
+                                            >
+                                                <Icons.X className="w-3 h-3" />
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                )}
 
-                            <div className={`w-full min-w-0 shrink-0 px-3 pt-2.5 sm:pb-3 bg-[var(--app-bg)]/95 border-t border-[var(--app-border)] flex flex-col gap-2 z-[100] relative backdrop-blur-md ${viewportBounds?.isKeyboardOpen ? 'pb-2' : 'pb-[max(12px,env(safe-area-inset-bottom,12px))]'}`}>
                                 {activeChat?.isPrivate && !user?.following?.some(id => isSameId(id, activeChat._id)) ? (
-                                    <div className="w-full py-4 text-center text-xs font-bold text-[var(--app-secondary)] uppercase tracking-widest bg-[var(--app-hover,rgba(255,255,255,0.05))] rounded-2xl border border-[var(--app-border)]">
-                                        {t('MUST_FOLLOW_PRIVATE_MESSAGE', 'YOU MUST FOLLOW THIS PRIVATE AGENT TO SEND MESSAGES')}
+                                    <div className="w-full py-3.5 px-4 text-center text-[12.5px] font-medium text-white/55 bg-[#161618] rounded-2xl border border-white/[0.08]">
+                                        {t('MUST_FOLLOW_PRIVATE_MESSAGE', 'Follow this account to send messages')}
                                     </div>
                                 ) : (
-                                    <div className="w-full relative grid grid-cols-[minmax(0,1fr)_auto] items-center bg-[var(--app-hover,rgba(0,0,0,0.4))] backdrop-blur-2xl border border-[var(--app-border)] focus-within:border-[var(--gold-primary)] rounded-[24px] pl-4 pr-3 py-1 transition-all duration-200 group overflow-hidden gap-2">
-                                        <div className="min-w-0 w-full overflow-hidden">
+                                    <div className="flex items-center gap-2">
+                                        <div className="flex-1 min-w-0 flex items-center gap-1.5 bg-[#161618] border border-white/[0.1] focus-within:border-white/25 rounded-full pl-2 pr-3 py-1 transition-colors">
+                                            <button
+                                                type="button"
+                                                onClick={() => imageInputRef.current?.click()}
+                                                title={t('SEND_IMAGE', 'Send image')}
+                                                aria-label={t('SEND_IMAGE', 'Send image')}
+                                                className={`w-8 h-8 flex items-center justify-center rounded-full shrink-0 transition-colors cursor-pointer ${imageFile ? 'bg-red-600/20 text-red-500' : 'text-white/55 sm:hover:text-white sm:hover:bg-white/[0.06]'}`}
+                                            >
+                                                <Icons.Image className="w-[18px] h-[18px]" />
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsPhonetic(!isPhonetic)}
+                                                title={t('PHONETIC_KEYBOARD', 'Phonetic Greek keyboard')}
+                                                aria-label={t('PHONETIC_KEYBOARD', 'Phonetic Greek keyboard')}
+                                                className={`w-8 h-8 flex items-center justify-center rounded-full shrink-0 text-[10.5px] font-bold transition-colors cursor-pointer ${isPhonetic ? 'bg-red-600/20 text-red-400 border border-red-600/40' : 'text-white/55 sm:hover:text-white sm:hover:bg-white/[0.06]'}`}
+                                            >
+                                                GR
+                                            </button>
+
                                             <input
                                                 id="chat-input"
                                                 name="chat-message"
@@ -4515,69 +4571,42 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                                         handleSend();
                                                     }
                                                 }}
-                                                placeholder={isRecording ? t('RECORDING') : t('SEND_MESSAGE_PH', 'Send a message...')}
+                                                placeholder={isRecording ? t('RECORDING') : t('SEND_MESSAGE_PH', 'Message...')}
                                                 style={{ fontSize: '16px' }}
-                                                className={`w-full min-w-0 bg-transparent py-2 text-base text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] font-medium ${isRecording ? 'text-red-400' : ''}`}
+                                                className={`flex-1 min-w-0 bg-transparent py-1.5 px-1 text-[15px] text-white outline-none placeholder:text-white/40 ${isRecording ? 'text-red-400' : ''}`}
                                             />
                                         </div>
-                                        <div className="flex items-center gap-2 justify-end">
-                                            {isPhonetic && <span className="text-[10px] font-black text-cyan-400 border border-cyan-400/30 px-1.5 py-0.5 rounded-md bg-cyan-400/10">GR</span>}
-                                            <Icons.CommandLine className="w-5 h-5 text-[var(--app-secondary)] group-focus-within:text-cyan-400 transition-colors" />
-                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={(e) => { e.preventDefault(); toggleRecording(); }}
+                                            aria-label={t('VOICE_REPLY', 'Voice message')}
+                                            className={`w-10 h-10 flex items-center justify-center rounded-full shrink-0 transition-colors cursor-pointer ${isRecording ? 'bg-red-600 text-white animate-pulse' : 'bg-[#161618] border border-white/[0.1] text-white/75 sm:hover:text-white'}`}
+                                        >
+                                            <Icons.Mic className="w-[18px] h-[18px]" />
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSend()}
+                                            disabled={!inputText.trim() && !imageFile}
+                                            aria-label={t('SEND', 'Send')}
+                                            className="w-10 h-10 flex items-center justify-center rounded-full bg-red-600 text-white disabled:opacity-30 shrink-0 sm:hover:bg-red-500 transition-colors cursor-pointer"
+                                        >
+                                            <Icons.ArrowUp className="w-[19px] h-[19px] stroke-[2.6]" />
+                                        </button>
                                     </div>
                                 )}
-                                <div className="flex items-center justify-between gap-2 px-1">
-                                    {activeChat?.isPrivate && !user?.following?.some(id => isSameId(id, activeChat._id)) ? null : (
-                                        <>
-                                            <div className="flex items-center gap-2">
-                                                {/* IMAGE UPLOAD BUTTON */}
-                                                <button
-                                                    type="button"
-                                                    onClick={() => imageInputRef.current?.click()}
-                                                    className={`w-10 h-10 flex items-center justify-center rounded-full shrink-0 transition-all ${imageFile ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}`}
-                                                    title="Send Image"
-                                                >
-                                                    <Icons.Image className="w-5 h-5" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => { setIsPhonetic(!isPhonetic); }}
-                                                    className={`w-10 h-10 flex items-center justify-center rounded-full shrink-0 transition-all ${isPhonetic ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400 border' : 'bg-white/5 text-white/40 hover:bg-white/10 hover:text-white'}`}
-                                                    title="Phonetic Greek Keyboard"
-                                                >
-                                                    <Icons.Translate className="w-4 h-4" />
-                                                </button>
-                                            </div>
-
-                                            <div className="flex items-center gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => { e.preventDefault(); toggleRecording(); }}
-                                                    className={`w-11 h-11 flex items-center justify-center rounded-full shrink-0 transition-all shadow-lg ${isRecording ? 'bg-red-500 text-white animate-pulse shadow-[0_0_20px_rgba(239,68,68,0.5)]' : 'bg-white/10 text-white hover:bg-white/20'}`}
-                                                >
-                                                    <Icons.Mic className="w-5 h-5" />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleSend()}
-                                                    disabled={!inputText.trim() && !imageFile}
-                                                    className="w-11 h-11 flex items-center justify-center rounded-full bg-cyan-500/20 backdrop-blur-xl border border-cyan-400/40 text-cyan-300 disabled:opacity-30 disabled:scale-100 shrink-0 hover:bg-cyan-500/40 hover:border-cyan-400/60 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-300 disabled:hover:-translate-y-0 disabled:hover:bg-cyan-500/20 disabled:hover:border-cyan-400/40"
-                                                >
-                                                    <Icons.Send className="w-5 h-5" />
-                                                </button>
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
                             </div>
                         </>
                     ) : (
-                        <div className="flex-1 flex items-center justify-center text-center px-4">
-                            <div className="flex flex-col items-center">
-                                <button className="mb-6 bg-transparent border-none p-0 group">
-                                    <Icons.MessageSquare className="w-24 h-24 text-[var(--app-secondary)] group-hover:scale-105 duration-500" />
-                                </button>
-                                <h3 className="font-black italic text-2xl tracking-tighter text-[var(--app-text)]">{t('MESSAGES')}</h3>
-                                <p className="text-[var(--app-secondary)] text-[10px] font-black uppercase tracking-[0.2em] mt-3">{t('SECURE_COMMS')}</p>
+                        <div className="flex-1 flex items-center justify-center text-center px-6">
+                            <div className="flex flex-col items-center max-w-xs">
+                                <div className="w-16 h-16 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center mb-4 text-white/70">
+                                    <Icons.MessageSquare className="w-7 h-7" />
+                                </div>
+                                <h3 className="font-bold text-[19px] tracking-tight text-white">{t('MESSAGES', 'Messages')}</h3>
+                                <p className="text-white/45 text-[13px] mt-1.5 leading-relaxed">{t('SECURE_COMMS')}</p>
                             </div>
                         </div>
                     )}
@@ -14815,69 +14844,7 @@ const App = () => {
                 </div>
             )}
 
-            {/* ULTRA-PREMIUM TOAST NOTIFICATIONS (SAFE-AREA NOTCH COMPLIANT) */}
-            <div 
-                className="fixed top-[max(calc(env(safe-area-inset-top,0px)+18px),74px)] sm:top-6 left-1/2 -translate-x-1/2 z-[999999] flex flex-col gap-2.5 pointer-events-none w-[min(92vw,420px)] px-2 sm:px-0 items-center"
-                style={{ isolation: 'isolate' }}
-            >
-                {toasts.map((toast) => (
-                    <div 
-                        key={toast.id} 
-                        onClick={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
-                        className={`pointer-events-auto overflow-hidden relative rounded-2xl backdrop-blur-2xl border px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_16px_50px_rgba(0,0,0,0.85)] flex items-center gap-3.5 animate-in fade-in slide-in-from-top-4 duration-300 w-full cursor-pointer active:scale-98 transition-transform select-none ${
-                            toast.type === 'error' 
-                                ? 'bg-[#150507]/95 border-rose-500/35 shadow-[0_12px_40px_rgba(0,0,0,0.85),0_0_24px_rgba(244,63,94,0.18)] text-rose-100' 
-                                : toast.type === 'success'
-                                    ? 'bg-[#04140b]/95 border-emerald-500/35 shadow-[0_12px_40px_rgba(0,0,0,0.85),0_0_24px_rgba(16,185,129,0.18)] text-emerald-100'
-                                    : 'bg-[#0d0d10]/95 border-[var(--gold-primary,#D4AF37)]/35 shadow-[0_12px_40px_rgba(0,0,0,0.85),0_0_24px_rgba(212,175,55,0.18)] text-amber-100'
-                        }`}
-                    >
-                        {/* Soft interior sheen */}
-                        <div className={`absolute inset-0 opacity-15 pointer-events-none ${
-                            toast.type === 'error' ? 'bg-gradient-to-r from-rose-500 via-rose-500/20 to-transparent' :
-                            toast.type === 'success' ? 'bg-gradient-to-r from-emerald-500 via-emerald-500/20 to-transparent' :
-                            'bg-gradient-to-r from-[var(--gold-primary,#D4AF37)] via-[var(--gold-primary,#D4AF37)]/20 to-transparent'
-                        }`} />
-                        
-                        {/* Icon badge */}
-                        <div className="shrink-0 relative z-10">
-                            {toast.type === 'error' && (
-                                <div className="w-8 h-8 rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
-                                    <Icons.AlertCircle className="w-4 h-4 stroke-[2.2]" />
-                                </div>
-                            )}
-                            {toast.type === 'success' && (
-                                <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                                    <Icons.CheckCircle className="w-4 h-4 stroke-[2.2]" />
-                                </div>
-                            )}
-                            {toast.type === 'info' && (
-                                <div className="w-8 h-8 rounded-full bg-[var(--gold-primary,#D4AF37)]/15 border border-[var(--gold-primary,#D4AF37)]/30 flex items-center justify-center text-[var(--gold-primary,#D4AF37)]">
-                                    <Icons.Bell className="w-4 h-4 stroke-[2.2]" />
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Content text */}
-                        <div className="flex-1 text-[13px] sm:text-sm font-bold text-white tracking-wide relative z-10 break-words leading-snug drop-shadow-sm">
-                            {toast.text}
-                        </div>
-
-                        {/* Subtle close tap button */}
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setToasts(prev => prev.filter(t => t.id !== toast.id));
-                            }}
-                            className="w-6 h-6 rounded-full hover:bg-white/10 active:bg-white/20 flex items-center justify-center text-white/40 hover:text-white transition-colors shrink-0 ml-0.5 relative z-10"
-                            aria-label="Dismiss notification"
-                        >
-                            <Icons.X className="w-3.5 h-3.5 stroke-[2]" />
-                        </button>
-                    </div>
-                ))}
-            </div>
+            {/* Pop-out toast banners removed per user preference */}
         </div>
     );
 };

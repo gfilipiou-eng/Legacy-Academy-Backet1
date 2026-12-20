@@ -737,7 +737,7 @@
   "CARTELS_PIN_CHANGE_PH": "Tapez pour changer le PIN",
   "CARTELS_PIN_KEEP_HINT": "Laissez vide pour conserver le PIN actuel",
   "CARTELS_PIN_PROMPT": "Veuillez entrer le PIN secret pour rejoindre.",
-  "VOICE_REPLY": "Réponse vocale",
+  "VOICE_REPLY": "Message vocal",
   "COMMENT_ACTIONS": "Actions du commentaire",
   "DECRYPTING": "Traduction...",
   "LOCKED_MESSAGE": "Compte privé",
@@ -851,5 +851,15 @@
   "WAKING_SERVER": "Réveil du serveur... Patiente quelques secondes.",
   "SERVER_UNREACHABLE": "Le serveur démarre",
   "SERVER_WAKING_DESC": "Le serveur met plus de temps à répondre. Réessaie pour charger ce profil.",
-  "RETRY": "Réessayer"
+  "RETRY": "Réessayer",
+  "LIKE": "J’aime",
+  "DISLIKE": "Je n’aime pas",
+  "REPOST": "Republier",
+  "OPENED": "Vu",
+  "DELIVERED": "Envoyé",
+  "SEND_IMAGE": "Envoyer une image",
+  "PHONETIC_KEYBOARD": "Clavier grec phonétique",
+  "DISMISS": "Fermer",
+  "CLOSE_MESSAGES": "Fermer les messages",
+  "BACK_TO_MESSAGES": "Retour aux messages"
 }

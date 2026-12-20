@@ -737,7 +737,7 @@
   "CARTELS_PIN_CHANGE_PH": "Type to change PIN",
   "CARTELS_PIN_KEEP_HINT": "Leave blank to keep existing PIN",
   "CARTELS_PIN_PROMPT": "Please enter the secret PIN to join.",
-  "VOICE_REPLY": "Voice reply",
+  "VOICE_REPLY": "Voice message",
   "COMMENT_ACTIONS": "Comment actions",
   "DECRYPTING": "Translating...",
   "LOCKED_MESSAGE": "Private account",
@@ -851,5 +851,15 @@
   "WAKING_SERVER": "Waking up server... Please hold on a few seconds.",
   "SERVER_UNREACHABLE": "Server is waking up",
   "SERVER_WAKING_DESC": "The server took longer than usual to respond. Tap retry to load this profile.",
-  "RETRY": "Retry"
+  "RETRY": "Retry",
+  "LIKE": "Like",
+  "DISLIKE": "Dislike",
+  "REPOST": "Repost",
+  "OPENED": "Seen",
+  "DELIVERED": "Sent",
+  "SEND_IMAGE": "Send image",
+  "PHONETIC_KEYBOARD": "Phonetic Greek keyboard",
+  "DISMISS": "Dismiss",
+  "CLOSE_MESSAGES": "Close messages",
+  "BACK_TO_MESSAGES": "Back to messages"
 }
