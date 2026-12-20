@@ -1,70 +1,109 @@
-import React, { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import React, { memo, useState, useMemo, useCallback } from 'react';
 
-const Bubble = ({ bubble, index = 0, currentUser, onClick, size = 132, isDeleteMode = false }) => {
-  const isOwner = (bubble.creator?._id || bubble.creator) === currentUser?._id;
-  const [isNew] = useState(() => Date.now() - new Date(bubble.createdAt).getTime() < 5000);
+const DROPLET_ANGLES = [0, 52, 108, 162, 214, 268, 318];
+
+const Bubble = memo(({ bubble, index = 0, currentUser, onClick, size = 138, isDeleteMode = false }) => {
+  const creatorId = bubble.creator?._id || bubble.creator;
+  const isOwner = Boolean(creatorId && currentUser?._id && String(creatorId) === String(currentUser._id));
   const [isPopping, setIsPopping] = useState(false);
 
-  // Subtle deterministic organic drift & stagger so bubbles float naturally instead of sitting in a stiff grid
+  // Pure GPU-friendly organic timing (no layout thrashing or border-radius repaints)
   const floatStyle = useMemo(() => {
-    const seed = (index * 37 + (String(bubble._id || '').charCodeAt(0) || 13)) % 100;
-    const duration = 5.4 + (seed % 26) / 10; // 5.4s .. 7.9s
-    const delay = -((seed % 40) / 10);
-    const staggerY = ((index % 3) - 1) * 10;
+    const rawKey = String(bubble.clientKey || bubble._id || index);
+    let hash = index * 31;
+    for (let i = 0; i < rawKey.length; i++) {
+      hash = (hash * 33 + rawKey.charCodeAt(i)) % 997;
+    }
+    const duration = 6.2 + (hash % 34) / 10; // 6.2s – 9.5s
+    const delay = -((hash % 55) / 10);
+    const shimmerDur = 11 + (hash % 7);
+    const offsetY = ((index % 3) - 1) * 10;
+    const driftX = ((hash % 11) - 5) * 1.4; // -7px .. +7px
+    const hueShift = (hash % 60) - 30;
     return {
+      width: size,
+      height: size,
+      marginTop: `${Math.max(0, offsetY + 8)}px`,
       '--float-duration': `${duration}s`,
       '--float-delay': `${delay}s`,
-      marginTop: `${Math.max(0, staggerY + 6)}px`,
+      '--drift-x': `${driftX}px`,
+      '--shimmer-dur': `${shimmerDur}s`,
+      '--hue-shift': `${hueShift}deg`,
     };
-  }, [bubble._id, index]);
+  }, [bubble.clientKey, bubble._id, index, size]);
+
+  const handleTap = useCallback(() => {
+    if (isPopping) return;
+    if (!isDeleteMode || isOwner) {
+      setIsPopping(true);
+    }
+    onClick(bubble);
+  }, [isPopping, isDeleteMode, isOwner, onClick, bubble]);
+
+  const avatarSrc = bubble.fromProfilePic || (bubble.creator && bubble.creator.profilePic);
+  const username = bubble.fromUsername || (bubble.creator && bubble.creator.username) || 'user';
+  const showDeleteRing = isDeleteMode && isOwner;
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.72 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 1.25, transition: { duration: 0.2 } }}
-      style={{ width: size, height: size, ...floatStyle }}
-      className="bubble-float-wrapper"
-    >
+    <div style={floatStyle} className="bubble-float-wrapper">
       <div
-        className={`bubble-container ${isNew ? 'new-bubble-effect' : ''} ${isPopping ? 'bubble-popping' : ''} ${isDeleteMode && isOwner ? 'ring-2 ring-red-500' : ''} active:scale-95`}
-        style={{
-          width: '100%',
-          height: '100%',
-          cursor: 'pointer'
-        }}
-        onClick={() => {
-          if (isPopping) return;
-          if (!isDeleteMode) setIsPopping(true);
-          onClick(bubble);
-        }}
+        role="button"
+        tabIndex={0}
+        onClick={handleTap}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTap(); } }}
+        className={`bubble-sphere ${bubble.isJustBlown ? 'bubble-launch' : 'bubble-enter'} ${isPopping ? 'bubble-popping' : ''} ${showDeleteRing ? 'bubble-delete-target' : ''}`}
       >
-        <div className="bubble-film-swirl" />
+        {/* GPU-composited iridescent thin-film meniscus ring */}
+        <div className="bubble-iridescence" aria-hidden="true" />
+        <div className="bubble-sheen-inner" aria-hidden="true" />
+
+        {/* Bubble interior content */}
         <div className={`bubble-content ${bubble.image ? 'bubble-has-image' : ''}`}>
-          <p className="bubble-text">{bubble.text}</p>
-          {bubble.creator && (
-            <div className="bubble-creator">
-              {bubble.fromProfilePic || (bubble.creator && bubble.creator.profilePic) ? (
-                <img src={bubble.fromProfilePic || bubble.creator.profilePic} alt="creator" className="bubble-avatar" />
-              ) : (
-                <div className="bubble-avatar" style={{ background: '#333' }} />
-              )}
-              <span className="bubble-username">@{bubble.fromUsername || (bubble.creator && bubble.creator.username) || 'user'}</span>
-            </div>
-          )}
           {bubble.image && (
-            <div className="mt-1 w-[74%] flex items-center justify-center">
-              <img src={bubble.image} alt="bubble" className="max-w-full max-h-[54px] object-contain rounded-lg" />
+            <div className="bubble-media-frame">
+              <img src={bubble.image} alt="" loading="lazy" decoding="async" draggable={false} />
             </div>
           )}
+          <p className="bubble-text">{bubble.text}</p>
+          <div className="bubble-creator">
+            {avatarSrc ? (
+              <img src={avatarSrc} alt="" className="bubble-avatar" loading="lazy" decoding="async" />
+            ) : (
+              <div className="bubble-avatar bubble-avatar-fallback">
+                {String(username).charAt(0).toUpperCase()}
+              </div>
+            )}
+            <span className="bubble-username">@{username}</span>
+          </div>
         </div>
-        <div className="bubble-glare" />
-        <div className="bubble-glare-dot" />
+
+        {/* Realistic specular highlights & caustic bounce */}
+        <div className="bubble-glare-primary" aria-hidden="true" />
+        <div className="bubble-glare-dot" aria-hidden="true" />
+        <div className="bubble-caustic-bottom" aria-hidden="true" />
+
+        {/* Realistic burst ring & micro droplets when popped */}
+        {isPopping && (
+          <div className="bubble-burst-layer" aria-hidden="true">
+            <span className="bubble-burst-ring" />
+            {DROPLET_ANGLES.map((deg, idx) => (
+              <span
+                key={deg}
+                className="bubble-droplet"
+                style={{
+                  '--angle': `${deg}deg`,
+                  '--dist': `${Math.round(size * (0.62 + (idx % 2) * 0.12))}px`,
+                  '--dot-size': `${idx % 2 === 0 ? 6 : 4}px`,
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
-};
+});
+
+Bubble.displayName = 'Bubble';
 
 export default Bubble;
