@@ -198,7 +198,7 @@ app.get("/", (req, res) => {
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     status: "healthy",
-    deployed: "V22 (Post/Comment Reactions, DB Ready Guard & Render Keep-Alive)",
+    deployed: "V23 (Exact Real-App Localized Push Notifications & Deep Links)",
     dbReady: mongoose.connection.readyState === 1,
     timestamp: new Date(),
     uptime: process.uptime()
@@ -239,7 +239,7 @@ app.use("/api/bubbles", ensureDbReady, bubbleRoute);
 const PORT = process.env.PORT || 8800;
 server.listen(PORT, () => {
   console.log("🟢 Server initialization started...");
-  console.log(`🚀 DEPLOYMENT VERSION: V22 (Post/Comment Reactions, DB Ready Guard & Render Keep-Alive)`);
+  console.log(`🚀 DEPLOYMENT VERSION: V23 (Exact Real-App Localized Push Notifications & Deep Links)`);
   console.log(`Backend server is running on port ${PORT}!`);
 
   // Self keep-alive pulse on Render so the instance stays warm longer

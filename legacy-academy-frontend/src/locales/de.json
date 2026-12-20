@@ -152,7 +152,7 @@
   "NOTIF_MESSAGE": "hat dir eine Nachricht gesendet",
   "NOTIF_MENTION": "hat dich erwähnt",
   "NOTIF_REQUEST": "Zugang angefordert",
-  "NOTIF_FOLLOW_ACCEPTED": "habe deine Follow-Anfrage angenommen",
+  "NOTIF_FOLLOW_ACCEPTED": "Hat deine Anfrage angenommen",
   "ACCEPT": "AKZEPTIEREN",
   "REJECT": "ABLEHNEN",
   "FOLLOWING_LABEL": "Folgt",
@@ -861,5 +861,12 @@
   "PHONETIC_KEYBOARD": "Phonetische griechische Tastatur",
   "DISMISS": "Schließen",
   "CLOSE_MESSAGES": "Nachrichten schließen",
-  "BACK_TO_MESSAGES": "Zurück zu Nachrichten"
+  "BACK_TO_MESSAGES": "Zurück zu Nachrichten",
+  "NOTIF_DISLIKE": "Hat deinen Beitrag gedisliked",
+  "NOTIF_REPOST": "Hat deinen Beitrag repostet",
+  "NOTIF_REACTION": "Hat auf deinen Beitrag reagiert",
+  "NOTIF_REPLY": "Hat auf deinen Kommentar geantwortet",
+  "NOTIF_COMMENT_LIKE": "Hat deinen Kommentar geliked",
+  "NOTIF_COMMENT_REACTION": "Hat auf deinen Kommentar reagiert",
+  "NOTIF_COMMENT_PIN": "Hat deinen Kommentar angeheftet"
 }

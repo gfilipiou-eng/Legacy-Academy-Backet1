@@ -154,7 +154,7 @@
   "NOTIF_MESSAGE": "σου έστειλε μήνυμα",
   "NOTIF_MENTION": "σε ανέφερε",
   "NOTIF_REQUEST": "έκανε αίτημα",
-  "NOTIF_FOLLOW_ACCEPTED": "αποδέχτηκε το αίτημα",
+  "NOTIF_FOLLOW_ACCEPTED": "Αποδέχτηκε το αίτημα παρακολούθησης",
   "ACCEPT": "ΕΓΚΡΙΣΗ",
   "REJECT": "ΑΠΟΡΡΙΨΗ",
   "FOLLOWING_LABEL": "Ακολουθεί",
@@ -861,5 +861,12 @@
   "PHONETIC_KEYBOARD": "Φωνητικό ελληνικό πληκτρολόγιο",
   "DISMISS": "Κλείσιμο",
   "CLOSE_MESSAGES": "Κλείσιμο μηνυμάτων",
-  "BACK_TO_MESSAGES": "Πίσω στα μηνύματα"
+  "BACK_TO_MESSAGES": "Πίσω στα μηνύματα",
+  "NOTIF_DISLIKE": "Δεν του άρεσε η δημοσίευσή σου",
+  "NOTIF_REPOST": "Αναδημοσίευσε τη δημοσίευσή σου",
+  "NOTIF_REACTION": "Αντέδρασε στη δημοσίευσή σου",
+  "NOTIF_REPLY": "Απάντησε στο σχόλιό σου",
+  "NOTIF_COMMENT_LIKE": "Του άρεσε το σχόλιό σου",
+  "NOTIF_COMMENT_REACTION": "Αντέδρασε στο σχόλιό σου",
+  "NOTIF_COMMENT_PIN": "Καρφίτσωσε το σχόλιό σου"
 }

@@ -138,7 +138,7 @@
   "NOTIF_MESSAGE": "отправил вам сообщение",
   "NOTIF_MENTION": "упомянул вас",
   "NOTIF_REQUEST": "запросил доступ",
-  "NOTIF_FOLLOW_ACCEPTED": "принял ваш запрос на подписку",
+  "NOTIF_FOLLOW_ACCEPTED": "Принял ваш запрос",
   "ACCEPT": "ПРИНЯТЬ",
   "REJECT": "ОТКЛОНИТЬ",
   "FOLLOWING_LABEL": "Подписки",
@@ -861,5 +861,12 @@
   "PHONETIC_KEYBOARD": "Фонетическая греческая клавиатура",
   "DISMISS": "Закрыть",
   "CLOSE_MESSAGES": "Закрыть сообщения",
-  "BACK_TO_MESSAGES": "Назад к сообщениям"
+  "BACK_TO_MESSAGES": "Назад к сообщениям",
+  "NOTIF_DISLIKE": "Поставил дизлайк вашему посту",
+  "NOTIF_REPOST": "Сделал репост вашей записи",
+  "NOTIF_REACTION": "Отреагировал на ваш пост",
+  "NOTIF_REPLY": "Ответил на ваш комментарий",
+  "NOTIF_COMMENT_LIKE": "Оценил ваш комментарий",
+  "NOTIF_COMMENT_REACTION": "Отреагировал на ваш комментарий",
+  "NOTIF_COMMENT_PIN": "Закрепил ваш комментарий"
 }

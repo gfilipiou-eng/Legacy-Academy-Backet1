@@ -138,7 +138,7 @@
   "NOTIF_MESSAGE": "te envió un mensaje",
   "NOTIF_MENTION": "te mencionó",
   "NOTIF_REQUEST": "solicitó acceso",
-  "NOTIF_FOLLOW_ACCEPTED": "aceptó tu solicitud de seguimiento",
+  "NOTIF_FOLLOW_ACCEPTED": "Aceptó tu solicitud",
   "ACCEPT": "ACEPTAR",
   "REJECT": "RECHAZAR",
   "FOLLOWING_LABEL": "Siguiendo",
@@ -861,5 +861,12 @@
   "PHONETIC_KEYBOARD": "Teclado griego fonético",
   "DISMISS": "Cerrar",
   "CLOSE_MESSAGES": "Cerrar mensajes",
-  "BACK_TO_MESSAGES": "Volver a mensajes"
+  "BACK_TO_MESSAGES": "Volver a mensajes",
+  "NOTIF_DISLIKE": "No le gustó tu publicación",
+  "NOTIF_REPOST": "Republicó tu publicación",
+  "NOTIF_REACTION": "Reaccionó a tu publicación",
+  "NOTIF_REPLY": "Respondió a tu comentario",
+  "NOTIF_COMMENT_LIKE": "Le gustó tu comentario",
+  "NOTIF_COMMENT_REACTION": "Reaccionó a tu comentario",
+  "NOTIF_COMMENT_PIN": "Fijó tu comentario"
 }

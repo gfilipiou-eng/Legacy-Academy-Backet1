@@ -141,7 +141,7 @@ const UserSchema = new mongoose.Schema(
         },
         notifications: [
             {
-                type: { type: String, enum: ['like', 'comment', 'follow', 'follow_request', 'follow_accepted', 'message', 'system', 'security_alert'] },
+                type: { type: String, enum: ['like', 'dislike', 'comment', 'reply', 'repost', 'reaction', 'comment_like', 'comment_reaction', 'comment_pin', 'mention', 'follow', 'follow_request', 'follow_accepted', 'message', 'system', 'security_alert'] },
                 from: { type: String },
                 fromUsername: { type: String },
                 fromProfilePic: { type: String },

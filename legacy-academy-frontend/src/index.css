@@ -1825,17 +1825,20 @@ html, body {
   }
 }
 
-/* === NO HOVER EFFECTS ON MOBILE === */
-/* This completely fixes the "sticky hover" and ugly touch flash when scrolling or tapping */
+/* === NO STICKY HOVER EFFECTS ON MOBILE (Without breaking solid button backgrounds!) === */
 @media (hover: none) {
   button:hover:not(.profile-descriptor-btn):not(.profile-descriptor-badge),
   a:hover:not(.profile-descriptor-badge),
   .cursor-pointer:hover:not(.profile-descriptor-btn):not(.profile-descriptor-badge),
-  [class*="hover:bg-"]:hover,
   [class*="hover:border-"]:hover {
     transform: none !important;
     box-shadow: none !important;
-    background-color: inherit !important;
+  }
+
+  /* Prevent sticky semi-transparent hover tint ONLY on ghost/unselected buttons, never solid active pills */
+  button:hover:not(.settings-tab-btn-active):not(.profile-descriptor-btn):not(.profile-descriptor-badge)[class*="hover:bg-white\/"],
+  button:hover:not(.settings-tab-btn-active):not(.profile-descriptor-btn):not(.profile-descriptor-badge)[class*="hover:bg-\[var\(--app-hover"] {
+    background-color: transparent !important;
   }
 
   /* Zero visible touch flash / bounce across nav items, cards & interactive targets */
@@ -1855,6 +1858,16 @@ html, body {
     background-color: transparent !important;
   }
 
+  /* Keep Settings active pill rock-solid white with black icon/text on every touch state */
+  .settings-tab-btn-active,
+  .settings-tab-btn-active:hover,
+  .settings-tab-btn-active:active,
+  .settings-tab-btn-active:focus {
+    background-color: var(--app-text, #ffffff) !important;
+    color: var(--app-bg, #000000) !important;
+    opacity: 1 !important;
+  }
+
   /* Keep descriptor buttons working as intended */
   .profile-descriptor-btn:hover,
   .profile-descriptor-btn:active,
@@ -1864,6 +1877,16 @@ html, body {
   .profile-descriptor-btn-selected:active {
     opacity: 1;
   }
+}
+
+/* Rock-solid Settings active tab across both desktop & mobile */
+.settings-tab-btn-active,
+.settings-tab-btn-active:hover,
+.settings-tab-btn-active:active,
+.settings-tab-btn-active:focus {
+  background-color: var(--app-text, #ffffff) !important;
+  color: var(--app-bg, #000000) !important;
+  opacity: 1 !important;
 }
 
 /* Global invisible touch-callout & tap highlight across every touch target */

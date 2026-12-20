@@ -138,7 +138,7 @@
   "NOTIF_MESSAGE": "ti-a trimis un mesaj",
   "NOTIF_MENTION": "te-am pomenit",
   "NOTIF_REQUEST": "intrarea solicitată",
-  "NOTIF_FOLLOW_ACCEPTED": "a acceptat cererea dvs. de urmărire",
+  "NOTIF_FOLLOW_ACCEPTED": "A acceptat cererea ta",
   "ACCEPT": "ACCEPTA",
   "REJECT": "RESPINGE",
   "FOLLOWING_LABEL": "Urmând",
@@ -861,5 +861,12 @@
   "PHONETIC_KEYBOARD": "Tastatură greacă fonetică",
   "DISMISS": "Închide",
   "CLOSE_MESSAGES": "Închide mesajele",
-  "BACK_TO_MESSAGES": "Înapoi la mesaje"
+  "BACK_TO_MESSAGES": "Înapoi la mesaje",
+  "NOTIF_DISLIKE": "Nu a apreciat postarea ta",
+  "NOTIF_REPOST": "A repostat postarea ta",
+  "NOTIF_REACTION": "A reacționat la postarea ta",
+  "NOTIF_REPLY": "A răspuns la comentariul tău",
+  "NOTIF_COMMENT_LIKE": "A apreciat comentariul tău",
+  "NOTIF_COMMENT_REACTION": "A reacționat la comentariul tău",
+  "NOTIF_COMMENT_PIN": "A fixat comentariul tău"
 }

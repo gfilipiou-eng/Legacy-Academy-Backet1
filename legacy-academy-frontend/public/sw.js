@@ -1,4 +1,4 @@
-self.addEventListener('install', function(event) {
+self.addEventListener('install', function() {
     self.skipWaiting();
 });
 
@@ -16,42 +16,76 @@ self.addEventListener('fetch', function(event) {
 });
 
 self.addEventListener('push', function(event) {
+    let data = {};
     if (event.data) {
-        const data = event.data.json();
-        const options = {
-            body: data.body,
-            icon: '/logo.png?v=20261213b',
-            badge: '/favicon.png?v=20261213b',
-            vibrate: [200, 100, 200],
-            data: {
-                url: data.url || '/'
+        try {
+            data = event.data.json();
+        } catch {
+            try {
+                data = { title: 'Legacy', body: event.data.text() };
+            } catch {
+                data = { title: 'Legacy', body: 'New activity' };
             }
-        };
-
-        event.waitUntil(
-            self.registration.showNotification(data.title, options)
-        );
+        }
     }
+
+    const title = data.title || 'Legacy';
+    const targetUrl = (data.data && data.data.url) || data.url || '/';
+
+    const options = {
+        body: data.body || '',
+        icon: data.icon || '/Applogo.png?v=20261213b',
+        badge: data.badge || '/favicon.png?v=20261213b',
+        vibrate: [180, 70, 180],
+        timestamp: data.timestamp || Date.now(),
+        renotify: Boolean(data.tag ? (data.renotify !== false) : false),
+        ...(data.tag ? { tag: String(data.tag) } : {}),
+        ...(data.image ? { image: String(data.image) } : {}),
+        data: {
+            ...(data.data || {}),
+            url: targetUrl,
+        },
+    };
+
+    event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener('notificationclick', function(event) {
     event.notification.close();
 
-    const targetUrl = event.notification.data.url;
+    const rawUrl = (event.notification.data && event.notification.data.url) || '/';
+    const absoluteUrl = new URL(rawUrl, self.location.origin).href;
+    const notifData = event.notification.data || {};
 
-    // This looks to see if the current is already open and focuses if it is
     event.waitUntil(
-        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
             for (let i = 0; i < clientList.length; i++) {
                 const client = clientList[i];
-                // if client matches origin and path, focus it and navigate
-                if ('focus' in client) {
-                    client.navigate(targetUrl);
-                    return client.focus();
+                if (client.url && client.url.startsWith(self.location.origin)) {
+                    try {
+                        client.postMessage({
+                            type: 'LEGACY_PUSH_OPEN',
+                            url: rawUrl,
+                            data: notifData,
+                        });
+                    } catch {
+                        // Fallback to navigate
+                    }
+                    if ('focus' in client) {
+                        await client.focus();
+                    }
+                    if ('navigate' in client && client.url !== absoluteUrl) {
+                        try {
+                            await client.navigate(absoluteUrl);
+                        } catch {
+                            // Ignore navigate error if already handled via postMessage
+                        }
+                    }
+                    return;
                 }
             }
             if (clients.openWindow) {
-                return clients.openWindow(targetUrl);
+                return clients.openWindow(absoluteUrl);
             }
         })
     );

@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import Message from "../models/Message.js";
 import User from "../models/User.js";
 import { verifyToken } from "../middleware/auth.js";
-import { sendWebPushNotification } from "../utils/pushHelper.js";
+import { sendWebPushNotification, tryDecodeMessagePreview } from "../utils/pushHelper.js";
 import upload from "../middleware/upload.js";
 import { handleBotMention } from "../utils/botHandlers.js";
 import { cleanupExpiredMessages, cleanupSnapchatMessages } from "../utils/messageRetention.js";
@@ -161,6 +161,10 @@ router.post("/", upload.single("file"), verifyToken, async (req, res) => {
                 io.to(String(recipientId)).emit('message.received', savedMessage);
                 io.to(String(currentUserId)).emit('message.received', savedMessage); // Live sync for sender's other devices
                 if (senderUser) {
+                    const previewText = tryDecodeMessagePreview(text, currentUserId, recipientId);
+                    const hasPhoto = Boolean(imageUrl);
+                    const hasAudio = Boolean(audioUrl);
+
                     // Save to DB for historical/offline access
                     User.findByIdAndUpdate(recipientId, {
                         $push: {
@@ -170,6 +174,7 @@ router.post("/", upload.single("file"), verifyToken, async (req, res) => {
                                     from: currentUserId,
                                     fromUsername: senderUser.username,
                                     fromProfilePic: senderUser.profilePic,
+                                    text: previewText || (hasPhoto ? '📷 Photo' : (hasAudio ? '🎤 Voice message' : '')),
                                     read: false,
                                     createdAt: new Date()
                                 }],
@@ -182,15 +187,22 @@ router.post("/", upload.single("file"), verifyToken, async (req, res) => {
                     io.to(String(recipientId)).emit('notification.received', {
                         type: 'message',
                         fromUsername: senderUser.username,
-                        fromProfilePic: senderUser.profilePic
+                        fromProfilePic: senderUser.profilePic,
+                        text: previewText
                     });
 
-                    // Trigger Web Push notification
-                    sendWebPushNotification(recipientId, {
-                        title: "New Message",
-                        body: `New whisper from ${senderUser.username}`,
-                        url: `/whispers`
-                    });
+                    // Trigger exact real-app Web Push notification
+                    sendWebPushNotification(recipientId, (s) => ({
+                        title: senderUser.username,
+                        body: previewText || (hasPhoto ? s.sentPhoto : (hasAudio ? s.sentVoice : s.sentMessage)),
+                        url: `/?openChat=${encodeURIComponent(String(currentUserId))}`,
+                        icon: senderUser.profilePic,
+                        image: (hasPhoto && /^https?:\/\//i.test(imageUrl)) ? imageUrl : undefined,
+                        type: 'message',
+                        senderId: currentUserId,
+                        senderUsername: senderUser.username,
+                        tag: `dm-${currentUserId}`
+                    })).catch(() => {});
                 }
             } catch (notifErr) {
                 console.error('Notification error:', notifErr);

@@ -138,7 +138,7 @@
   "NOTIF_MESSAGE": "sana mesaj gönderdi",
   "NOTIF_MENTION": "senden bahsetti",
   "NOTIF_REQUEST": "erişim istedi",
-  "NOTIF_FOLLOW_ACCEPTED": "takip isteğini kabul etti",
+  "NOTIF_FOLLOW_ACCEPTED": "Takip isteğini kabul etti",
   "ACCEPT": "KABUL ET",
   "REJECT": "REDDET",
   "FOLLOWING_LABEL": "Takip Ediliyor",
@@ -861,5 +861,12 @@
   "PHONETIC_KEYBOARD": "Fonetik Yunanca klavye",
   "DISMISS": "Kapat",
   "CLOSE_MESSAGES": "Mesajları kapat",
-  "BACK_TO_MESSAGES": "Mesajlara dön"
+  "BACK_TO_MESSAGES": "Mesajlara dön",
+  "NOTIF_DISLIKE": "Gönderini beğenmedi",
+  "NOTIF_REPOST": "Gönderini yeniden paylaştı",
+  "NOTIF_REACTION": "Gönderine tepki verdi",
+  "NOTIF_REPLY": "Yorumuna yanıt verdi",
+  "NOTIF_COMMENT_LIKE": "Yorumunu beğendi",
+  "NOTIF_COMMENT_REACTION": "Yorumuna tepki verdi",
+  "NOTIF_COMMENT_PIN": "Yorumunu sabitledi"
 }

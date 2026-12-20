@@ -2851,10 +2851,18 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
     // Rich colors for different notification types
     const getTypeConfig = () => {
         switch(note.type) {
-            case 'like': return { color: 'bg-[#E0245E]', glow: 'from-[#E0245E]/10', icon: Icons.Heart, textClass: 'text-[#E0245E]' };
-            case 'comment': return { color: 'bg-blue-500', glow: 'from-blue-500/10', icon: Icons.MessageSquare, textClass: 'text-blue-400' };
+            case 'like': return { color: 'bg-red-600', glow: 'from-red-600/10', icon: Icons.Heart, textClass: 'text-red-500' };
+            case 'dislike': return { color: 'bg-orange-500', glow: 'from-orange-500/10', icon: Icons.ThumbsDown, textClass: 'text-orange-400' };
+            case 'repost': return { color: 'bg-emerald-600', glow: 'from-emerald-600/10', icon: Icons.Repost, textClass: 'text-emerald-400' };
+            case 'reaction':
+            case 'comment_reaction': return { color: 'bg-red-600', glow: 'from-red-600/10', icon: Icons.Sparkles, textClass: 'text-red-400' };
+            case 'comment':
+            case 'reply': return { color: 'bg-blue-500', glow: 'from-blue-500/10', icon: Icons.MessageSquare, textClass: 'text-blue-400' };
+            case 'comment_like': return { color: 'bg-red-600', glow: 'from-red-600/10', icon: Icons.Heart, textClass: 'text-red-400' };
+            case 'comment_pin': return { color: 'bg-amber-500', glow: 'from-amber-500/10', icon: Icons.Sparkles, textClass: 'text-amber-400' };
             case 'message': return { color: 'bg-green-500', glow: 'from-green-500/10', icon: Icons.Mail, textClass: 'text-green-400' };
-            case 'follow': return { color: 'bg-[var(--gold-primary)]', glow: 'from-[var(--gold-primary)]/10', icon: Icons.UserPlus, textClass: 'text-[var(--gold-primary)]' };
+            case 'follow':
+            case 'follow_accepted': return { color: 'bg-[var(--gold-primary)]', glow: 'from-[var(--gold-primary)]/10', icon: Icons.UserPlus, textClass: 'text-[var(--gold-primary)]' };
             case 'follow_request': return { color: 'bg-purple-500', glow: 'from-purple-500/10', icon: Icons.Shield, textClass: 'text-purple-400' };
             case 'security_alert': return { color: 'bg-orange-500', glow: 'from-orange-500/10', icon: Icons.ShieldCheck, textClass: 'text-orange-400' };
             case 'mention': return { color: 'bg-cyan-500', glow: 'from-cyan-500/10', icon: Icons.AtSign, textClass: 'text-cyan-400' };
@@ -2907,13 +2915,21 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
                 </div>
 
                 <div className={`text-[11px] sm:text-xs mt-1 uppercase font-black tracking-wider leading-snug ${config.textClass}`}>
-                    {note.type === 'follow' ? t('NOTIF_FOLLOW') || 'STARTED FOLLOWING YOU' :
-                        note.type === 'like' ? t('NOTIF_LIKE') || 'LIKED YOUR POST' :
-                            note.type === 'comment' ? t('NOTIF_COMMENT') || 'COMMENTED ON YOUR POST' :
-                                note.type === 'message' ? t('NOTIF_MESSAGE') || 'SENT YOU A MESSAGE' :
-                                    note.type === 'mention' ? t('NOTIF_MENTION') || 'MENTIONED YOU' :
-                                        note.type === 'security_alert' ? 'SECURITY ANOMALY DETECTED' :
-                                            note.type === 'follow_request' ? t('NOTIF_REQUEST') || 'WANTS TO FOLLOW YOU' : ''}
+                    {note.type === 'follow' ? t('NOTIF_FOLLOW', 'Started following you') :
+                        note.type === 'follow_accepted' ? t('NOTIF_FOLLOW_ACCEPTED', 'Accepted your follow request') :
+                        note.type === 'like' ? t('NOTIF_LIKE', 'Liked your post') :
+                        note.type === 'dislike' ? t('NOTIF_DISLIKE', 'Disliked your post') :
+                        note.type === 'repost' ? t('NOTIF_REPOST', 'Reposted your post') :
+                        note.type === 'reaction' ? t('NOTIF_REACTION', 'Reacted to your post') :
+                        note.type === 'comment' ? t('NOTIF_COMMENT', 'Commented on your post') :
+                        note.type === 'reply' ? t('NOTIF_REPLY', 'Replied to your comment') :
+                        note.type === 'comment_like' ? t('NOTIF_COMMENT_LIKE', 'Liked your comment') :
+                        note.type === 'comment_reaction' ? t('NOTIF_COMMENT_REACTION', 'Reacted to your comment') :
+                        note.type === 'comment_pin' ? t('NOTIF_COMMENT_PIN', 'Pinned your comment') :
+                        note.type === 'message' ? t('NOTIF_MESSAGE', 'Sent you a message') :
+                        note.type === 'mention' ? t('NOTIF_MENTION', 'Mentioned you') :
+                        note.type === 'security_alert' ? 'SECURITY ANOMALY DETECTED' :
+                        note.type === 'follow_request' ? t('NOTIF_REQUEST', 'Wants to follow you') : ''}
                 </div>
 
                 {note.text && (
@@ -5025,7 +5041,21 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                     key={tab.id}
                                     type="button"
                                     onClick={() => setActiveTab(tab.id)}
-                                    className={`min-w-0 px-1 sm:px-2.5 py-2 rounded-[10px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer outline-none ${isCurrent ? 'font-semibold bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)]' : 'font-medium text-[var(--app-secondary,#777777)] hover:text-[var(--app-text,#ffffff)]'}`}
+                                    style={{
+                                        WebkitTapHighlightColor: 'transparent',
+                                        touchAction: 'manipulation',
+                                        ...(isCurrent
+                                            ? {
+                                                  backgroundColor: 'var(--app-text, #ffffff)',
+                                                  color: 'var(--app-bg, #000000)',
+                                              }
+                                            : {}),
+                                    }}
+                                    className={`settings-tab-btn min-w-0 px-1 sm:px-2.5 py-2 rounded-[10px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer outline-none select-none ${
+                                        isCurrent
+                                            ? 'settings-tab-btn-active font-semibold bg-[var(--app-text,#ffffff)] text-[var(--app-bg,#000000)]'
+                                            : 'font-medium text-[var(--app-secondary,#777777)] sm:hover:text-[var(--app-text,#ffffff)]'
+                                    }`}
                                 >
                                     <TabIcon className="w-4 h-4 shrink-0" />
                                     <span className="text-[10.5px] sm:text-[13px] leading-tight text-center">{tab.label}</span>
@@ -12983,6 +13013,56 @@ const App = () => {
             document.removeEventListener('visibilitychange', onVisible);
         };
     }, []);
+
+    // Deep-link handling for real-app push notifications (open exact chat / comments / alerts)
+    useEffect(() => {
+        if (!user || typeof window === 'undefined') return undefined;
+
+        const handleNotificationDeepLink = (rawUrl) => {
+            try {
+                const parsed = new URL(rawUrl || window.location.href, window.location.origin);
+                const openChatId = parsed.searchParams.get('openChat');
+                const targetTab = parsed.searchParams.get('tab');
+                const openComments = parsed.searchParams.get('openComments') === '1';
+                const pid = parsed.searchParams.get('postId');
+
+                if (openChatId) {
+                    const matchedUser = usersRef.current?.find(u => isSameId(u._id, openChatId));
+                    setChatTarget(matchedUser || { _id: openChatId });
+                    setIsChatOpen(true);
+                    parsed.searchParams.delete('openChat');
+                    window.history.replaceState({}, '', `${parsed.pathname}${parsed.search}`);
+                    return;
+                }
+                if (targetTab === 'alerts') {
+                    setActiveTab('alerts');
+                    parsed.searchParams.delete('tab');
+                    window.history.replaceState({}, '', `${parsed.pathname}${parsed.search}`);
+                    return;
+                }
+                if (openComments && pid) {
+                    setCommentsPostId(pid);
+                    parsed.searchParams.delete('openComments');
+                    parsed.searchParams.delete('postId');
+                    window.history.replaceState({}, '', `${parsed.pathname}${parsed.search}`);
+                }
+            } catch {
+                // ignore malformed deep link
+            }
+        };
+
+        handleNotificationDeepLink(window.location.href);
+
+        const onSwMessage = (event) => {
+            if (event?.data?.type === 'LEGACY_PUSH_OPEN' && event.data.url) {
+                handleNotificationDeepLink(event.data.url);
+            }
+        };
+        navigator.serviceWorker?.addEventListener?.('message', onSwMessage);
+        return () => {
+            navigator.serviceWorker?.removeEventListener?.('message', onSwMessage);
+        };
+    }, [user?._id]);
 
     // UNIFIED LANGUAGE SYNC (Single source of truth — prevents competing urlLang vs userLang loops)
     useEffect(() => {

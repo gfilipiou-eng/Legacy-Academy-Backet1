@@ -401,11 +401,16 @@ router.post("/:id/follow", verifyToken, async (req, res) => {
                         fromDescriptor: currentUser.profileDescriptor
                     });
                     
-                    sendWebPushNotification(targetId, {
-                        title: "Follow Request",
-                        body: `${currentUser.username} requested to follow you`,
-                        url: `/profile/${targetId}`
-                    });
+                    sendWebPushNotification(targetId, (s) => ({
+                        title: currentUser.username,
+                        body: s.followRequest,
+                        url: `/?tab=alerts`,
+                        icon: currentUser.profilePic,
+                        type: 'follow_request',
+                        senderId: currentId,
+                        senderUsername: currentUser.username,
+                        tag: `follow-req-${currentId}`
+                    })).catch(() => {});
                 }
             }
             return res.status(200).json({ message: "Request sent", requested: true, followers: targetUser.followers });
@@ -441,11 +446,16 @@ router.post("/:id/follow", verifyToken, async (req, res) => {
                 fromDescriptor: currentUser.profileDescriptor
             });
             
-            sendWebPushNotification(targetId, {
-                title: "New Follower",
-                body: `${currentUser.username} started following you`,
-                url: `/profile/${currentUser._id}`
-            });
+            sendWebPushNotification(targetId, (s) => ({
+                title: currentUser.username,
+                body: s.followed,
+                url: `/@${encodeURIComponent(currentUser.username)}`,
+                icon: currentUser.profilePic,
+                type: 'follow',
+                senderId: currentId,
+                senderUsername: currentUser.username,
+                tag: `follow-${currentId}`
+            })).catch(() => {});
         }
         await currentUser.updateOne({ $addToSet: { following: String(targetId) } });
 
@@ -535,11 +545,16 @@ router.post("/requests/:requesterId/accept", verifyToken, async (req, res) => {
                 fromDescriptor: user.profileDescriptor
             });
 
-            sendWebPushNotification(requesterId, {
-                title: "Request Accepted",
-                body: `${user.username} accepted your follow request`,
-                url: `/profile/${user._id}`
-            });
+            sendWebPushNotification(requesterId, (s) => ({
+                title: user.username,
+                body: s.followAccepted,
+                url: `/@${encodeURIComponent(user.username)}`,
+                icon: user.profilePic,
+                type: 'follow_accepted',
+                senderId: userId,
+                senderUsername: user.username,
+                tag: `follow-acc-${userId}`
+            })).catch(() => {});
 
             const updatedReq = await User.findById(requesterId).select('-password');
             const updatedMe = await User.findById(userId).select('-password');
