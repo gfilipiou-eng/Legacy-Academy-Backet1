@@ -21,10 +21,8 @@ const PlayerCardHeader = ({
     const isFounder = String(profileUser?.role || '').toLowerCase() === 'founder';
     const roleLabel = isFounder ? t('ROLE_FOUNDER', 'Founder') : t('ROLE_MEMBER', 'Member');
     const cleanHandle = String(profileUser?.username || 'member').toLowerCase().replace(/\s+/g, '');
-    const safeAccent = ['#F91880', '#FF4466', '#f472b6', '#fb7185', '#ee2a7b', '#FF416C'].includes(String(accentColor || '').trim())
-        ? '#dc2626'
-        : (accentColor || '#dc2626');
-    const cardAccent = isFounder ? '#d4af37' : safeAccent;
+    const safeAccent = '#dc2626';
+    const cardAccent = safeAccent;
 
     const tagLabel = descriptor
         ? t(`DESC_${String(profileUser?.profileDescriptor || '').toUpperCase()}`, descriptor.label)
@@ -38,11 +36,11 @@ const PlayerCardHeader = ({
                 borderColor: 'var(--app-border, rgba(255,255,255,0.1))',
             }}
         >
-            {/* Subtle top accent hairline (matte, zero glow) */}
+            {/* Subtle top accent hairline (matte red, zero glow) */}
             <div
                 className="h-[3px] w-full"
                 style={{
-                    background: `linear-gradient(90deg, ${cardAccent} 0%, ${isFounder ? 'rgba(212,175,55,0.15)' : 'rgba(220,38,38,0.15)'} 65%, transparent 100%)`,
+                    background: 'linear-gradient(90deg, #dc2626 0%, rgba(220,38,38,0.18) 65%, transparent 100%)',
                 }}
             />
 
@@ -98,9 +96,9 @@ const PlayerCardHeader = ({
                             <span
                                 className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold"
                                 style={{
-                                    borderColor: isFounder ? 'rgba(212,175,55,0.4)' : 'var(--app-border)',
-                                    color: isFounder ? '#d4af37' : 'var(--app-text)',
-                                    backgroundColor: isFounder ? 'rgba(212,175,55,0.1)' : 'var(--app-hover,rgba(255,255,255,0.05))',
+                                    borderColor: isFounder ? 'rgba(220,38,38,0.45)' : 'var(--app-border)',
+                                    color: isFounder ? '#ef4444' : 'var(--app-text)',
+                                    backgroundColor: isFounder ? 'rgba(220,38,38,0.1)' : 'var(--app-hover,rgba(255,255,255,0.05))',
                                 }}
                             >
                                 {roleLabel}

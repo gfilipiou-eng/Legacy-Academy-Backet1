@@ -735,13 +735,13 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                 window.location.href = founderAffiliationHref(normalizedUsername);
             }}
             style={{ WebkitTapHighlightColor: 'transparent' }}
-            className={`founder-affiliation-badge inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--app-border,#2f3336)] bg-[var(--app-hover,rgba(255,255,255,0.04))] cursor-pointer select-none max-w-full shadow-sm touch-manipulation ${className}`}
+            className={`founder-affiliation-badge inline-flex items-center gap-1.5 cursor-pointer select-none max-w-full touch-manipulation text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors ${className}`}
             title={`Affiliated with @${normalizedUsername}`}
         >
-            <div className="relative w-6 h-6 sm:w-7 sm:h-7 rounded-full shrink-0 overflow-hidden border border-[var(--app-border,rgba(255,255,255,0.15))] bg-neutral-900 shadow-sm">
+            <div className="relative w-4 h-4 rounded-full shrink-0 overflow-hidden bg-neutral-900">
                 {isLoading ? (
-                    <div className="w-full h-full flex items-center justify-center bg-[var(--app-hover)]">
-                        <Icons.Loader className="w-3 h-3 text-white/90" />
+                    <div className="w-full h-full flex items-center justify-center bg-white/10">
+                        <Icons.Loader className="w-2.5 h-2.5 text-white/80" />
                     </div>
                 ) : resolvedProfilePic && !imgError ? (
                     <img 
@@ -755,14 +755,14 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center bg-white/10">
-                        <span className="text-[11px] sm:text-xs font-bold text-[var(--app-text,#ffffff)]">
+                        <span className="text-[9px] font-bold text-[var(--app-text,#ffffff)]">
                             {(resolvedLinkedUser?.username || normalizedUsername)[0]?.toUpperCase() || '@'}
                         </span>
                     </div>
                 )}
             </div>
             
-            <span className="min-w-0 text-xs sm:text-[13px] font-bold text-[var(--app-text)] truncate leading-normal py-0.5">
+            <span className="min-w-0 text-[12px] sm:text-[12.5px] font-medium truncate leading-none">
                 @{normalizedUsername}
             </span>
         </div>
@@ -8078,7 +8078,7 @@ const ProfileModal = ({
                 exit={{ opacity: 0, y: "100%" }} 
                 transition={{ type: 'spring', stiffness: 350, damping: 40, mass: 0.8 }} 
                 className={`profile-modal-shell relative w-full max-w-full mx-auto my-auto h-full sm:w-[96%] sm:max-w-[560px] lg:max-w-[680px] sm:mx-auto sm:h-[88vh] rounded-none sm:rounded-[24px] overflow-hidden flex flex-col border-0 border-white/10 sm:border animate-zoom-in profile-shell-bg ${isEditing ? 'bg-black' : profileBackground.className}`}
-                style={{ boxSizing: 'border-box', overflow: 'hidden', backgroundColor: isEditing ? '#000000' : profileBackground.color, '--app-bg': isEditing ? '#000000' : profileBackground.color }}>
+                style={{ boxSizing: 'border-box', overflow: 'hidden', backgroundColor: isEditing ? '#000000' : profileBackground.color, '--app-bg': isEditing ? '#000000' : profileBackground.color, '--gold-primary': '#dc2626' }}>
 
 
                 {!isEditing && displayUser?.coverPic && !coverPicError && (
@@ -8465,7 +8465,7 @@ const ProfileModal = ({
                                     isOnline={isUserOnline(displayUser, currentUser)}
                                     showOnlineStatus={true}
                                     streak={getActiveStreak(displayUser)}
-                                    accentColor={displayUser?.settings?.theme || '#9e0b0f'}
+                                    accentColor="#dc2626"
                                     t={t}
                                     bioNode={displayUser?.bio && displayUser.bio.trim() !== '' ? (
                                         parseText(
@@ -8591,11 +8591,11 @@ const ProfileModal = ({
                                         <div className="flex items-center justify-between px-1">
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--app-secondary,#71767b)] flex items-center gap-1.5">
-                                                    <Icons.Globe className="w-3.5 h-3.5 text-[var(--gold-primary)]" />
+                                                    <Icons.Globe className="w-3.5 h-3.5 text-red-500" />
                                                     {t('WEBSITES_AND_LINKS', 'Websites & Spaces')}
                                                 </span>
                                                 {isHiddenBySetting && (
-                                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600/10 text-red-400 border border-red-600/30">
                                                         {t('HIDDEN_FROM_PUBLIC', 'Hidden from public')}
                                                     </span>
                                                 )}
@@ -8624,8 +8624,8 @@ const ProfileModal = ({
                                                     >
                                                         {isHiddenBySetting ? (
                                                             <>
-                                                                <Icons.EyeOff className="w-3.5 h-3.5 text-amber-400" />
-                                                                <span className="text-amber-400">{t('UNHIDE', 'Unhide')}</span>
+                                                                <Icons.EyeOff className="w-3.5 h-3.5 text-red-400" />
+                                                                <span className="text-red-400">{t('UNHIDE', 'Unhide')}</span>
                                                             </>
                                                         ) : (
                                                             <>
@@ -8654,9 +8654,7 @@ const ProfileModal = ({
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {visibleSites.map((site) => {
                                                 const siteUrl = `${window.location.origin}/?site=${encodeURIComponent(displayUser?.username || '')}&index=${site.originalIndex}`;
-                                                const iconTone = site.palette === 'gold'
-                                                    ? 'bg-amber-500/15 border-amber-400/35 text-amber-300'
-                                                    : 'bg-[#ff2a00]/15 border-[#ff2a00]/40 text-[#ff3b14]';
+                                                const iconTone = 'bg-red-600/15 border-red-600/40 text-red-500';
                                                 return (
                                                     <a
                                                         key={site.originalIndex}
@@ -8819,10 +8817,10 @@ const ProfileModal = ({
                                     </div>
                                     <div className="space-y-3">
                                         <h3 className="font-black text-white text-xl uppercase tracking-[0.2em]">{t('PRIVATE_TITLE')}</h3>
-                                        <div className="h-0.5 w-12 bg-[var(--gold-primary)] mx-auto opacity-50" />
+                                        <div className="h-0.5 w-12 bg-red-600 mx-auto opacity-75" />
                                         <p className="text-gray-500 text-[11px] uppercase tracking-widest leading-relaxed mx-auto max-w-[240px] font-bold">{t('PRIVATE_DESC')}</p>
                                     </div>
-                                    <button onClick={() => onFollow(displayUser)} className="px-8 py-3 bg-[var(--gold-primary)] text-black rounded-xl text-[10px] font-black tracking-[0.2em] hover:scale-105   uppercase shadow-lg shadow-[var(--gold-primary)]/20">
+                                    <button onClick={() => onFollow(displayUser)} className="px-8 py-3 bg-red-600 hover:bg-red-500 text-white rounded-xl text-[10px] font-bold tracking-[0.2em] uppercase transition-colors cursor-pointer">
                                         {hasRequested ? t('REQUESTED') : t('FOLLOW_TO_VIEW')}
                                     </button>
                                     <button onClick={onClose} className="mt-2 px-6 py-2 rounded-xl  text-[10px] font-black uppercase tracking-[0.2em] text-gray-400    ">
@@ -9977,7 +9975,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
             tabIndex={-1}
             className={`profile-page-scroll app-main-scroll custom-scrollbar fixed inset-0 text-[var(--app-text)] flex flex-col items-center select-text profile-page-bg ${publicBackground.className}`}
             style={{
-                '--gold-primary': themeColor || '#ffd700',
+                '--gold-primary': '#dc2626',
                 backgroundColor: publicBackground.color,
                 '--app-bg': publicBackground.color,
                 '--app-card-bg': publicBackground.value === 'light' ? '#ffffff' : (publicBackground.value === 'dim' ? '#192734' : '#000000'),
@@ -10093,7 +10091,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             ) : null
                         }
                         streak={getActiveStreak(publicUser)}
-                        accentColor={themeColor || '#dc2626'}
+                        accentColor="#dc2626"
                         t={t}
                         onAvatarClick={resolvedPublicProfilePic ? () => setZoomImage(resolvedPublicProfilePic) : null}
                         bioNode={
@@ -10157,7 +10155,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     {t('OFFICIAL_SPACES', 'Official Websites & Links')}
                                 </span>
                                 {isHiddenBySetting && (
-                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600/10 text-red-400 border border-red-600/30">
                                         {t('HIDDEN_FROM_PUBLIC', 'Hidden from public')}
                                     </span>
                                 )}
@@ -10165,9 +10163,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             <div className="flex flex-col gap-3">
                                 {visibleSites.map((site) => {
                                     const siteUrl = `${window.location.origin}/?site=${encodeURIComponent(publicUser?.username || '')}&index=${site.originalIndex}`;
-                                    const iconTone = site.palette === 'gold'
-                                        ? 'bg-amber-500/15 border-amber-400/35 text-amber-300'
-                                        : 'bg-[#ff2a00]/15 border-[#ff2a00]/40 text-[#ff3b14]';
+                                    const iconTone = 'bg-red-600/15 border-red-600/40 text-red-500';
                                     return (
                                         <a
                                             key={site.originalIndex}
