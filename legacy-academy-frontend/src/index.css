@@ -2856,45 +2856,25 @@ button:active,
   }
 }
 
-body.glow-enabled .glass-panel {
-    box-shadow: 0 0 50px var(--f1-primary, rgba(255,255,255,0.08));
-    transition: box-shadow 0.3s ease;
+/* Glow effects disabled globally for crisp matte FM/editorial UI */
+body.glow-enabled .glass-panel,
+body.glow-enabled.bg-f1-ferrari .glass-panel,
+body.glow-enabled.bg-f1-mercedes .glass-panel,
+body.glow-enabled.bg-f1-mclaren .glass-panel,
+body.glow-enabled.bg-f1-redbull .glass-panel,
+body.glow-enabled.bg-f1-aston .glass-panel {
+    box-shadow: none !important;
 }
 
-body.glow-enabled.bg-f1-ferrari .glass-panel { box-shadow: 0 0 50px rgba(220, 0, 0, 0.35); }
-body.glow-enabled.bg-f1-mercedes .glass-panel { box-shadow: 0 0 50px rgba(0, 210, 190, 0.35); }
-body.glow-enabled.bg-f1-mclaren .glass-panel { box-shadow: 0 0 50px rgba(255, 128, 0, 0.35); }
-body.glow-enabled.bg-f1-redbull .glass-panel { box-shadow: 0 0 50px rgba(204, 30, 74, 0.35); }
-body.glow-enabled.bg-f1-aston .glass-panel { box-shadow: 0 0 50px rgba(0, 102, 60, 0.35); }
-
-/* Star Wars Lightsaber Glow for Likes */
-body.glow-enabled .action-btn-like.text-\[\#F91880\] {
-    text-shadow: 0 0 10px #F91880, 0 0 20px #F91880, 0 0 30px #F91880, 0 0 40px #F91880;
-    transition: text-shadow 0.3s ease;
-}
-body.glow-enabled .action-btn-like.text-\[\#F91880\] svg {
-    filter: drop-shadow(0 0 8px #F91880) drop-shadow(0 0 16px #F91880);
-    transition: filter 0.3s ease;
-}
-
-/* Glow for Repost */
-body.glow-enabled .action-btn-repost.text-\[\#00BA7C\] {
-    text-shadow: 0 0 10px #00BA7C, 0 0 20px #00BA7C, 0 0 30px #00BA7C;
-    transition: text-shadow 0.3s ease;
-}
-body.glow-enabled .action-btn-repost.text-\[\#00BA7C\] svg {
-    filter: drop-shadow(0 0 8px #00BA7C) drop-shadow(0 0 16px #00BA7C);
-    transition: filter 0.3s ease;
-}
-
-/* Glow for Dislike */
+body.glow-enabled .action-btn-like.text-\[\#F91880\],
+body.glow-enabled .action-btn-repost.text-\[\#00BA7C\],
 body.glow-enabled .action-btn-dislike.text-purple-500 {
-    text-shadow: 0 0 10px #a855f7, 0 0 20px #a855f7, 0 0 30px #a855f7;
-    transition: text-shadow 0.3s ease;
+    text-shadow: none !important;
 }
+body.glow-enabled .action-btn-like.text-\[\#F91880\] svg,
+body.glow-enabled .action-btn-repost.text-\[\#00BA7C\] svg,
 body.glow-enabled .action-btn-dislike.text-purple-500 svg {
-    filter: drop-shadow(0 0 8px #a855f7) drop-shadow(0 0 16px #a855f7);
-    transition: filter 0.3s ease;
+    filter: none !important;
 }
 
 @keyframes slide-up-bubble {
@@ -3625,25 +3605,54 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 
 
 
-/* ===== OLD SCHOOL TWITTER COMPLETE OVERRIDES ===== */
+/* ===== EDITORIAL COMMENT & THREAD OVERRIDES ===== */
 .x-comment {
   display: flex !important;
   gap: 12px !important;
   align-items: flex-start !important;
-  padding: 14px 16px !important;
+  padding: 13px 16px !important;
   margin: 0 !important;
   background: transparent !important;
-  border-bottom: 1px solid var(--app-border, rgba(255, 255, 255, 0.085)) !important;
+  border-bottom: 1px solid var(--app-border, rgba(255, 255, 255, 0.08)) !important;
 }
 
 .x-comment__avatar {
   width: 36px !important;
   height: 36px !important;
-  border-radius: 9999px !important;
+  border-radius: 10px !important;
   overflow: hidden !important;
   flex-shrink: 0 !important;
-  background: transparent !important;
+  background: #14171d !important;
+  border: 1px solid var(--app-border, rgba(255, 255, 255, 0.1)) !important;
   box-shadow: none !important;
+}
+
+.x-comment__avatar > div {
+  border-radius: 10px !important;
+}
+
+/* Football Manager tactical card light-mode harmony */
+body.bg-light .fm-player-card {
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Desktop smooth subtle hover lift on feed posts */
+@media (hover: hover) and (min-width: 1024px) {
+  .post-card-root:hover {
+    background-color: rgba(255, 255, 255, 0.022);
+  }
+  body.bg-light .post-card-root:hover {
+    background-color: rgba(15, 20, 25, 0.022);
+  }
+}
+
+/* Clean crisp Storyline cards scrollbar & snap */
+.storyline-strip {
+  scroll-snap-type: x proximity;
+}
+.storyline-card {
+  scroll-snap-align: start;
 }
 
 .x-comment__body {

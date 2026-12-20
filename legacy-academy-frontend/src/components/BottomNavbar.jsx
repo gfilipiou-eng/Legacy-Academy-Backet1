@@ -141,7 +141,7 @@ const BottomNavbar = memo(({
     return (
         <nav 
             ref={navRef}
-            className={`fixed bottom-0 left-0 right-0 z-[100] pointer-events-none px-0 sm:px-4 pb-0 sm:pb-0.5 transition-[transform,opacity] duration-200 ${
+            className={`lg:hidden fixed bottom-0 left-0 right-0 z-[100] pointer-events-none px-0 sm:px-4 pb-0 sm:pb-0.5 transition-[transform,opacity] duration-200 ${
                 isKeyboardVisible ? 'translate-y-full opacity-0' : 'opacity-100'
             }`}
             onTouchStart={handleTouchStart}

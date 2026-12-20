@@ -916,7 +916,7 @@ const CommentView = ({
         {/* Avatar column */}
         <div className="shrink-0 flex flex-col items-center">
           <div
-            className={`${isReply ? 'w-7 h-7' : 'w-9 h-9'} rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900 cursor-pointer`}
+            className={`${isReply ? 'w-7 h-7 rounded-[8px]' : 'w-9 h-9 rounded-[10px]'} overflow-hidden border border-[var(--app-border)] bg-[#14171d] cursor-pointer`}
             onClick={(e) => {
               e.stopPropagation();
               onViewProfile?.(mergedCommentAuthor);
@@ -925,14 +925,14 @@ const CommentView = ({
             <ProfileAvatar user={mergedCommentAuthor} />
           </div>
           {hasConnectorBelow && (
-            <div className="w-[1.5px] flex-1 min-h-[12px] bg-[var(--app-border)] rounded-full mt-1.5" />
+            <div className="w-[1.5px] flex-1 min-h-[14px] bg-gradient-to-b from-red-600/45 via-[var(--app-border)] to-[var(--app-border)] rounded-full mt-1.5" />
           )}
         </div>
 
         {/* Content column */}
         <div className="flex-1 min-w-0">
           {c.isPinned && !isReply && (
-            <div className="flex items-center gap-1 text-[11px] font-bold text-red-500 mb-1">
+            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-red-600/12 border border-red-600/25 text-[10px] font-bold uppercase tracking-[0.08em] text-red-500 mb-1.5">
               <Icons.Sparkles className="w-3 h-3" />
               <span>{t('PINNED_COMMENT', 'Pinned by author')}</span>
             </div>
@@ -1227,9 +1227,9 @@ const CommentView = ({
 
   return shell(
     <>
-      {/* Threads Header */}
+      {/* Editorial Threads Header */}
       <header className="shrink-0 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 backdrop-blur-xl z-50">
-        <div className="max-w-[620px] mx-auto px-3 sm:px-4 h-[52px] flex items-center justify-between">
+        <div className="max-w-[620px] lg:max-w-[680px] mx-auto px-3 sm:px-4 h-[52px] flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
@@ -1252,19 +1252,19 @@ const CommentView = ({
         className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar"
         style={{ WebkitOverflowScrolling: 'touch', paddingBottom: 'max(7rem, calc(env(safe-area-inset-bottom, 0px) + 6rem))' }}
       >
-        <div className="max-w-[620px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full">
-          {/* Original Post (Threads / IG / FB Parent Row) */}
-          <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-[var(--app-border)]">
+        <div className="max-w-[620px] lg:max-w-[680px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full">
+          {/* Original Post (Editorial Parent Row) */}
+          <div className="px-4 sm:px-5 pt-4 pb-3.5 border-b border-[var(--app-border)] bg-[var(--app-hover)]/[0.16]">
             <div className="flex gap-3">
               <div className="shrink-0 flex flex-col items-center">
                 <div
-                  className="relative w-10 h-10 cursor-pointer rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900"
+                  className="relative w-10 h-10 cursor-pointer rounded-[12px] overflow-hidden border border-[var(--app-border)] bg-[#14171d]"
                   onClick={() => onViewProfile && onViewProfile(mergedPostAuthor)}
                 >
                   <ProfileAvatar user={mergedPostAuthor} />
                 </div>
                 {(post.comments?.length || 0) > 0 && (
-                  <div className="w-[1.5px] flex-1 min-h-[16px] bg-[var(--app-border)] rounded-full mt-2" />
+                  <div className="w-[1.5px] flex-1 min-h-[16px] bg-gradient-to-b from-red-600/50 via-[var(--app-border)] to-[var(--app-border)] rounded-full mt-2" />
                 )}
               </div>
 
@@ -1453,10 +1453,10 @@ const CommentView = ({
                   key={tab.key}
                   type="button"
                   onClick={() => setSortMode(tab.key)}
-                  className={`px-3 py-1 rounded-full text-[12px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-[8px] text-[11.5px] font-bold whitespace-nowrap border transition-colors cursor-pointer ${
                     sortMode === tab.key
-                      ? 'bg-red-600 text-white'
-                      : 'bg-[var(--app-hover)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
+                      ? 'bg-red-600 border-red-600 text-white'
+                      : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                   }`}
                 >
                   {tab.label}
@@ -1483,14 +1483,14 @@ const CommentView = ({
                     {renderCommentNode(rootComment, { isReply: false, rootId: rId, hasConnectorBelow: replies.length > 0 })}
 
                     {replies.length > 0 && (
-                      <div className="pl-12 sm:pl-14 pr-4 sm:pr-5 pb-3 border-b border-[var(--app-border)] bg-[var(--app-hover)]/20">
+                      <div className="ml-[33px] sm:ml-[37px] pl-3.5 pr-4 sm:pr-5 pb-3 border-l-[1.5px] border-red-600/25 border-b border-b-[var(--app-border)] bg-[var(--app-hover)]/15">
                         {!isThreadExpanded ? (
                           <button
                             type="button"
                             onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: true }))}
-                            className="flex items-center gap-2 py-2 text-[12.5px] font-bold text-red-500 hover:underline cursor-pointer"
+                            className="flex items-center gap-2 py-2 text-[12px] font-bold text-red-500 hover:underline cursor-pointer"
                           >
-                            <span className="w-5 h-px bg-[var(--app-border)] inline-block" />
+                            <span className="w-4 h-px bg-red-600/40 inline-block" />
                             <span>
                               {t('VIEW_REPLIES', 'View')} {replies.length} {replies.length === 1 ? t('REPLY_SINGULAR', 'reply') : t('REPLIES_PLURAL', 'replies')}
                             </span>
@@ -1542,7 +1542,7 @@ const CommentView = ({
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="max-w-[620px] mx-auto space-y-2">
+          <div className="max-w-[620px] lg:max-w-[680px] mx-auto space-y-2">
             {/* Replying-to Chip */}
             {replyTarget && (
               <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-red-600/10 border border-red-600/25 text-[12px]">

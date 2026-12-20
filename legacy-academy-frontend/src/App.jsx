@@ -48,6 +48,7 @@ import IosInstallModal from './components/IosInstallModal';
 import LaunchSplash from './components/LaunchSplash';
 import EmojiReactionTray from './components/EmojiReactionTray';
 import HashtagHubModal from './components/HashtagHubModal';
+import PlayerCardHeader from './components/PlayerCardHeader';
 // --- CONFIG ---
 const API_URL = axios.defaults.baseURL;
 const BASE_URL = API_URL.replace('/api', '');
@@ -1428,7 +1429,7 @@ const CommentItem = memo(({
             {/* Body */}
             <div className="x-comment__body pr-7">
                 {comment.isPinned && !isReply && (
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-red-500 mb-0.5">
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-red-600/12 border border-red-600/25 text-[10px] font-bold uppercase tracking-[0.08em] text-red-500 mb-1">
                         <Icons.Sparkles className="w-3 h-3" />
                         <span>{t('PINNED_COMMENT', 'Pinned by author')}</span>
                     </div>
@@ -2980,103 +2981,93 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
 
 const StoriesBar = ({ stories, user, onAddStory, onViewStory, imgKey }) => {
     const { t } = useTranslation(user);
+    const cardBgs = [
+        'from-[#261114] via-[#171217] to-[#0b0d12]',
+        'from-[#111c26] via-[#11161f] to-[#0b0d12]',
+        'from-[#22190f] via-[#161412] to-[#0b0d12]',
+        'from-[#122019] via-[#101715] to-[#0b0d12]',
+        'from-[#1b1626] via-[#13121c] to-[#0b0d12]',
+    ];
     return (
-        <div className="flex gap-3.5 overflow-x-auto no-scrollbar py-3 px-4 border-b border-[var(--app-border)] bg-transparent">
+        <div className="storyline-strip flex gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar py-3 px-4 border-b border-[var(--app-border)] bg-transparent">
 
-            {/* CURRENT USER — Add Story */}
-            <div onClick={onAddStory} className="flex flex-col items-center gap-2 cursor-pointer shrink-0 group w-[72px]">
-                <div className="relative">
-                    {/* Dashed ring for "add" state */}
-                    <div className="w-[68px] h-[68px] rounded-full p-[3px] bg-neutral-800 border-2 border-dashed border-white/30 group-hover:border-white/60 transition-all duration-300">
-                        <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 relative">
-                            <ProfileAvatar user={user} className="object-cover w-full h-full" key={imgKey} cacheKey={imgKey} />
-
-                        </div>
-                    </div>
-                    {/* Blue + badge */}
-                    <div className="absolute bottom-0 right-0 w-[22px] h-[22px] bg-[#0095f6] rounded-full border-2 border-black flex items-center justify-center shadow-lg z-10">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3 text-white">
+            {/* CURRENT USER — Add Storyline Card */}
+            <button
+                type="button"
+                onClick={onAddStory}
+                className="storyline-card relative flex flex-col justify-between shrink-0 w-[82px] h-[112px] sm:w-[92px] sm:h-[124px] rounded-[14px] overflow-hidden border border-dashed border-[var(--app-border)] hover:border-red-600/60 bg-[var(--app-hover)] p-2 text-left transition-colors cursor-pointer group touch-manipulation"
+            >
+                <div className="w-9 h-9 rounded-[10px] overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                    <ProfileAvatar user={user} className="object-cover w-full h-full" key={imgKey} cacheKey={imgKey} />
+                </div>
+                <div className="flex flex-col gap-1.5 min-w-0">
+                    <div className="w-6 h-6 rounded-[8px] bg-red-600 flex items-center justify-center text-white shrink-0">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                         </svg>
                     </div>
+                    <span className="text-[10.5px] font-semibold text-[var(--app-text)] leading-tight line-clamp-2">
+                        {t('ADD_STORYLINE', t('YOUR_STORY') || 'Add Storyline')}
+                    </span>
                 </div>
-                <span className="text-[10px] font-semibold text-white/70 text-center truncate w-full leading-tight">
-                    {t('YOUR_STORY') || 'Add Story'}
-                </span>
-            </div>
+            </button>
 
-            {/* OTHER USERS' STORIES */}
+            {/* OTHER USERS' STORYLINE CARDS */}
             {stories && stories.map((s, i) => {
                 const isYT = isYouTubeUrl(s.videoUrl);
                 const isNativeVideo = (!isYT) && ((s.videoUrl && s.videoUrl.match(/\.(mp4|mov|webm|avi|m4v)$/i)) || (s.image && s.image.match(/\.(mp4|mov|webm|avi|m4v)$/i)));
                 const authorName = s.author?.username || 'Agent';
                 const hasStoryMedia = postHasMedia(s);
                 const storyMediaUrl = hasStoryMedia ? (s.thumbnailUrl || s.image || s.videoUrl) : null;
-
-                // Vibrant gradient rings per user
-                const rings = [
-                    'from-[#f9ce34] via-[#ee2a7b] to-[#6228d7]',
-                    'from-[#4776E6] to-[#8E54E9]',
-                    'from-[#00B4DB] to-[#0083B0]',
-                    'from-[#11998e] to-[#38ef7d]',
-                    'from-[#f12711] to-[#f5af19]',
-                    'from-[#b224ef] to-[#7579ff]',
-                    'from-[#ff9966] to-[#ff5e62]',
-                ];
-                const ringClass = rings[i % rings.length];
-
-                const textBgs = [
-                    'from-[#FF416C] to-[#FF4B2B]',
-                    'from-[#4776E6] to-[#8E54E9]',
-                    'from-[#00B4DB] to-[#0083B0]',
-                    'from-[#11998e] to-[#38ef7d]',
-                    'from-[#f12711] to-[#f5af19]',
-                    'from-[#8E2DE2] to-[#4A00E0]',
-                    'from-[#b224ef] to-[#7579ff]',
-                ];
-                const gradClass = textBgs[i % textBgs.length];
+                const gradClass = cardBgs[i % cardBgs.length];
 
                 return (
-                    <div key={s._id || i} onClick={() => onViewStory(s)} className="flex flex-col items-center gap-2 cursor-pointer shrink-0 group w-[72px]">
-                        <div className="relative">
-                            {/* Animated gradient ring */}
-                            <div className={`w-[68px] h-[68px] rounded-full p-[3px] bg-gradient-to-br ${ringClass} shadow-lg`}>
-                                <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 border-2 border-black relative">
-                                    <div className={`absolute inset-0 w-full h-full bg-gradient-to-br ${gradClass} flex items-center justify-center z-0`}>
-                                        <span className="text-white text-[11px] font-bold text-center break-words line-clamp-3 leading-snug drop-shadow-md px-1">
-                                            {getPostTextPreview(s.desc, 30)}
-                                        </span>
-                                    </div>
-                                    {hasStoryMedia && storyMediaUrl && (
-                                        <img
-                                            src={resolveMediaUrl(storyMediaUrl, null, false, true)}
-                                            className="absolute inset-0 w-full h-full object-cover object-center z-10"
-                                            alt=""
-                                            onError={(e) => { e.target.style.display = 'none'; }}
-                                        />
-                                    )}
-                                </div>
-                            </div>
+                    <button
+                        type="button"
+                        key={s._id || i}
+                        onClick={() => onViewStory(s)}
+                        className="storyline-card relative flex flex-col justify-between shrink-0 w-[82px] h-[112px] sm:w-[92px] sm:h-[124px] rounded-[14px] overflow-hidden border border-red-600/45 sm:hover:border-red-500 bg-[#0d1015] text-left transition-colors cursor-pointer group touch-manipulation"
+                    >
+                        {/* Media or dark editorial backdrop */}
+                        <div className={`absolute inset-0 bg-gradient-to-br ${gradClass} z-0`} />
+                        {hasStoryMedia && storyMediaUrl && (
+                            <img
+                                src={resolveMediaUrl(storyMediaUrl, null, false, true)}
+                                className="absolute inset-0 w-full h-full object-cover object-center z-[1] transition-transform duration-300 sm:group-hover:scale-105"
+                                alt=""
+                                onError={(e) => { e.target.style.display = 'none'; }}
+                            />
+                        )}
+                        {/* Crisp bottom dark scrim for legibility */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/45 z-[2]" />
+                        {/* Top red hairline accent */}
+                        <div className="absolute inset-x-0 top-0 h-[2px] bg-red-600 z-[3]" />
 
-                            {/* Profile avatar badge (bottom-left) */}
-                            <div className="absolute bottom-0 left-0 w-[22px] h-[22px] rounded-full border-2 border-black overflow-hidden shadow-lg z-10 bg-neutral-900">
+                        {/* Top row: mini avatar + video pill */}
+                        <div className="relative z-[4] flex items-center justify-between p-1.5">
+                            <div className="w-6 h-6 rounded-[7px] overflow-hidden border border-white/25 bg-[#14171d] shrink-0">
                                 <ProfileAvatar user={s.author} className="w-full h-full object-cover" />
                             </div>
-
-                            {/* Video indicator */}
                             {(isNativeVideo || isYT) && (
-                                <div className="absolute bottom-0 right-0 w-[22px] h-[22px] bg-black/70 backdrop-blur-sm text-white rounded-full flex items-center justify-center z-10 shadow-sm">
+                                <div className="w-5 h-5 rounded-[6px] bg-black/75 border border-white/15 flex items-center justify-center text-white shrink-0">
                                     <Icons.Play className="w-2.5 h-2.5 fill-white pl-[1px]" />
                                 </div>
                             )}
                         </div>
 
-                        {/* Username chip */}
-                        <span className="text-[10px] font-semibold text-white/80 text-center truncate w-full leading-tight group-hover:text-white transition-colors duration-200">
-                            {authorName}
-                        </span>
-                    </div>
+                        {/* Bottom caption + handle */}
+                        <div className="relative z-[4] px-2 pb-2 min-w-0">
+                            {!hasStoryMedia && s.desc && (
+                                <p className="text-[10px] font-medium text-white/85 leading-tight line-clamp-2 mb-1 break-words">
+                                    {getPostTextPreview(s.desc, 28)}
+                                </p>
+                            )}
+                            <span className="block text-[10.5px] font-bold text-white truncate leading-tight">
+                                {authorName}
+                            </span>
+                        </div>
+                    </button>
                 );
             })}
         </div>
@@ -3464,13 +3455,13 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                     </div>
                 )}
                 <div className={`flex ${headerGapClass} w-full max-w-full`}>
-                    {/* LEFT COL: AVATAR + THREAD CONNECTOR */}
+                    {/* LEFT COL: SQUIRCLE AVATAR + THREAD CONNECTOR */}
                     <div className="shrink-0 flex flex-col items-center pt-0.5">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 relative cursor-pointer rounded-full overflow-hidden bg-neutral-800 shrink-0 border border-[var(--app-border)] hover:opacity-90 transition-opacity" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 relative cursor-pointer rounded-[12px] overflow-hidden bg-[#14171d] shrink-0 border border-[var(--app-border)] hover:border-red-600/45 transition-colors" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
                             <ProfileAvatar user={author} className="object-cover w-full h-full" cacheKey={cacheKey} />
                         </div>
                         {!isReadOnly && (post.comments?.length || 0) > 0 && (
-                            <div className="w-[1.5px] flex-1 min-h-[14px] bg-[var(--app-border)] rounded-full mt-2" />
+                            <div className="w-[1.5px] flex-1 min-h-[14px] bg-gradient-to-b from-red-600/45 via-[var(--app-border)] to-transparent rounded-full mt-2" />
                         )}
                     </div>
 
@@ -3537,7 +3528,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                                     e.stopPropagation();
                                                                     onHashtagClick?.(tag);
                                                                 }}
-                                                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-red-600/10 border border-red-600/25 text-red-500 text-[12px] font-semibold sm:hover:bg-red-600/20 transition-colors cursor-pointer"
+                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-red-600/10 border border-red-600/22 text-red-500 text-[11.5px] font-semibold sm:hover:bg-red-600/18 transition-colors cursor-pointer"
                                                             >
                                                                 <span>{tag}</span>
                                                             </button>
@@ -3806,7 +3797,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                 else setShowComments(true);
                             };
                             return (
-                                <div className="mt-2 pt-1.5 space-y-1.5" onClick={openComments}>
+                                <div className="mt-2.5 pt-2 pb-2 pl-3 pr-2.5 border-l-[2px] border-red-600/35 rounded-r-[10px] bg-[var(--app-hover)]/40 space-y-1.5" onClick={openComments}>
                                     {allC.length > 2 && (
                                         <button
                                             type="button"
@@ -4743,6 +4734,9 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
     const pendingShareToggleRef = useRef(null);
     const pendingTargetLangRef = useRef(null);
     const latestUserRef = useRef(user);
+    const settingsOverlayRef = useRef(null);
+    const settingsScrollRef = useRef(null);
+    const touchStartYRef = useRef(0);
     const normalizeLanguageCode = (value) => normalizeAppLanguageCode(value) || '';
     const activeLanguage = normalizeAppLanguageCode(lang || i18n.resolvedLanguage || i18n.language || user?.settings?.language || localStorage.getItem('language')) || 'en';
     const [pendingLanguage, setPendingLanguage] = useState(activeLanguage);
@@ -4759,6 +4753,70 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
     useEffect(() => {
         latestUserRef.current = user;
     }, [user]);
+
+    // Hard scroll lock for iOS / Android standalone PWA ("Add to Home Screen")
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const html = document.documentElement;
+        const body = document.body;
+        const mainEl = document.querySelector('main.app-main-scroll');
+        const prevHtmlOverflow = html.style.overflow;
+        const prevBodyOverflow = body.style.overflow;
+        const prevHtmlOverscroll = html.style.overscrollBehavior;
+        const prevBodyOverscroll = body.style.overscrollBehavior;
+        const prevMainOverflow = mainEl ? mainEl.style.overflowY : '';
+
+        html.style.overflow = 'hidden';
+        body.style.overflow = 'hidden';
+        html.style.overscrollBehavior = 'none';
+        body.style.overscrollBehavior = 'none';
+        if (mainEl) mainEl.style.overflowY = 'hidden';
+
+        const overlay = settingsOverlayRef.current;
+        const handleTouchStart = (e) => {
+            if (e.touches && e.touches.length > 0) {
+                touchStartYRef.current = e.touches[0].clientY;
+            }
+        };
+        const handleTouchMove = (e) => {
+            const scrollEl = settingsScrollRef.current;
+            if (!scrollEl || !scrollEl.contains(e.target)) {
+                e.preventDefault();
+                return;
+            }
+            if (e.target && e.target.closest && e.target.closest('input[type="range"]')) {
+                return;
+            }
+            if (scrollEl.scrollHeight <= scrollEl.clientHeight + 1) {
+                e.preventDefault();
+                return;
+            }
+            const currentY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : touchStartYRef.current;
+            const deltaY = currentY - touchStartYRef.current;
+            const atTop = scrollEl.scrollTop <= 0;
+            const atBottom = scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 1;
+            if ((atTop && deltaY > 0) || (atBottom && deltaY < 0)) {
+                e.preventDefault();
+            }
+        };
+
+        if (overlay) {
+            overlay.addEventListener('touchstart', handleTouchStart, { passive: true });
+            overlay.addEventListener('touchmove', handleTouchMove, { passive: false });
+        }
+
+        return () => {
+            html.style.overflow = prevHtmlOverflow;
+            body.style.overflow = prevBodyOverflow;
+            html.style.overscrollBehavior = prevHtmlOverscroll;
+            body.style.overscrollBehavior = prevBodyOverscroll;
+            if (mainEl) mainEl.style.overflowY = prevMainOverflow;
+            if (overlay) {
+                overlay.removeEventListener('touchstart', handleTouchStart);
+                overlay.removeEventListener('touchmove', handleTouchMove);
+            }
+        };
+    }, [isOpen]);
 
     useEffect(() => {
         if (user && isOpen) {
@@ -4983,21 +5041,31 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
     ];
 
     return (
-        <div className="fixed inset-0 z-[3000] flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto"
-             style={getViewportOverlayStyle(settingsViewportBounds, {
-                 paddingTop: settingsViewportBounds?.isKeyboardOpen ? '8px' : 'max(24px, calc(env(safe-area-inset-top, 0px) + 20px))',
-                 paddingBottom: settingsViewportBounds?.isKeyboardOpen ? '8px' : 'max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px))'
-             })}
+        <div
+            ref={settingsOverlayRef}
+            className="fixed inset-0 z-[3000] flex items-center justify-center p-2.5 sm:p-4 overflow-hidden overscroll-none"
+            style={settingsViewportBounds?.isKeyboardOpen
+                ? getViewportOverlayStyle(settingsViewportBounds, {
+                    paddingTop: '8px',
+                    paddingBottom: '8px',
+                    overscrollBehavior: 'none',
+                })
+                : {
+                    paddingTop: 'max(18px, calc(env(safe-area-inset-top, 0px) + 12px))',
+                    paddingBottom: 'max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px))',
+                    overscrollBehavior: 'none',
+                }}
         >
             <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+                className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity touch-none"
                 onClick={onClose}
             />
 
             <div
-                className="settings-modal-shell relative w-[min(96vw,560px)] my-auto max-h-[calc(100dvh-max(48px,calc(env(safe-area-inset-top,0px)+36px))-max(28px,calc(env(safe-area-inset-bottom,0px)+16px)))] rounded-[24px] overflow-hidden flex flex-col shadow-2xl border transition-colors"
+                className="settings-modal-shell relative w-[min(96vw,560px)] h-[min(86dvh,720px)] max-h-[calc(100dvh-max(34px,calc(env(safe-area-inset-top,0px)+22px))-max(26px,calc(env(safe-area-inset-bottom,0px)+14px)))] rounded-[22px] overflow-hidden flex flex-col border transition-colors"
                 style={{
-                    maxHeight: settingsViewportBounds ? `${Math.max(240, settingsViewportBounds.height - 20)}px` : undefined,
+                    height: settingsViewportBounds?.isKeyboardOpen ? `${Math.max(260, Math.min(720, settingsViewportBounds.height - 24))}px` : undefined,
+                    maxHeight: settingsViewportBounds?.isKeyboardOpen ? `${Math.max(260, settingsViewportBounds.height - 20)}px` : undefined,
                     backgroundColor: 'var(--app-bg, #000000)',
                     borderColor: 'var(--app-border)',
                     color: 'var(--app-text, #ffffff)'
@@ -5067,8 +5135,9 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
 
                 {/* CONTENT */}
                 <div
-                    className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-4 sm:p-5 space-y-5 min-h-0"
-                    style={{ WebkitOverflowScrolling: 'touch' }}
+                    ref={settingsScrollRef}
+                    className="settings-scroll-body flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar overscroll-contain p-4 sm:p-5 pb-8 space-y-5 min-h-0"
+                    style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehavior: 'contain' }}
                 >
                     {/* TAB: DISPLAY */}
                     {activeTab === 'display' && (
@@ -5088,7 +5157,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                     <div className="flex items-center gap-1.5">
                                         <span className="font-semibold text-[14.5px] text-[var(--app-text)] truncate">{user?.username || 'Legacy'}</span>
                                         <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={user} />
-                                        <span className="text-[12px] text-[var(--app-secondary)] ml-auto">now</span>
+                                        <span className="text-[12px] text-[var(--app-secondary)] ml-auto">{t('JUST_NOW', 'Just now')}</span>
                                     </div>
                                     <p
                                         className="text-[var(--app-text)]/90 mt-1 leading-[1.4]"
@@ -5136,13 +5205,13 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                     <div className="px-4 py-3.5 space-y-2.5">
                                         <span className="block text-[14px] font-medium text-[var(--app-text)]">{t('COLOR', 'Accent color')}</span>
                                         <div className="grid grid-cols-6 gap-2.5">
-                                            {THEME_PALETTE.map(({ value, label }) => {
+                                            {THEME_PALETTE.map(({ value, label, labelKey }) => {
                                                 const isSelected = activeThemeColor === value;
                                                 return (
                                                     <button
                                                         key={value}
                                                         type="button"
-                                                        aria-label={label}
+                                                        aria-label={t(labelKey, label)}
                                                         onClick={() => {
                                                             applyTheme(value);
                                                             handleSave('theme', value);
@@ -5382,7 +5451,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                                     onChange={(e) => setFounderAffiliation(sanitizeAffiliation(e.target.value))}
                                                     onBlur={() => handleSave('founderAffiliation', founderAffiliation)}
                                                     onKeyDown={(e) => { if (e.key === 'Enter') handleSave('founderAffiliation', founderAffiliation); }}
-                                                    placeholder="affiliated_username"
+                                                    placeholder={t('AFFILIATED_USERNAME_PH', 'affiliated_username')}
                                                     className="w-full rounded-xl py-2.5 pl-9 pr-4 text-[14px] font-semibold outline-none border transition-colors"
                                                     style={{
                                                         backgroundColor: 'var(--app-bg, #000000)',
@@ -5466,7 +5535,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                                                 <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={user} />
                                             </div>
                                             <div className="text-[12.5px] text-[var(--app-secondary)] truncate">
-                                                @{String(user?.username || 'member').toLowerCase().replace(/\s+/g, '')} · {user?.role || 'Member'}
+                                                @{String(user?.username || 'member').toLowerCase().replace(/\s+/g, '')} · {user?.role === 'Founder' ? t('ROLE_FOUNDER', 'Founder') : t('ROLE_MEMBER', 'Member')}
                                             </div>
                                         </div>
                                     </div>
@@ -8008,7 +8077,7 @@ const ProfileModal = ({
                 animate={{ opacity: 1, y: 0 }} 
                 exit={{ opacity: 0, y: "100%" }} 
                 transition={{ type: 'spring', stiffness: 350, damping: 40, mass: 0.8 }} 
-                className={`profile-modal-shell relative w-full max-w-full mx-auto my-auto h-full sm:w-[96%] sm:max-w-lg sm:mx-auto sm:h-[85vh] rounded-none sm:rounded-[32px] overflow-hidden flex flex-col border-0 border-white/10 sm:border sm:shadow-[0_24px_80px_rgba(0,0,0,0.85)] animate-zoom-in profile-shell-bg ${isEditing ? 'bg-black' : profileBackground.className}`}
+                className={`profile-modal-shell relative w-full max-w-full mx-auto my-auto h-full sm:w-[96%] sm:max-w-[560px] lg:max-w-[680px] sm:mx-auto sm:h-[88vh] rounded-none sm:rounded-[24px] overflow-hidden flex flex-col border-0 border-white/10 sm:border animate-zoom-in profile-shell-bg ${isEditing ? 'bg-black' : profileBackground.className}`}
                 style={{ boxSizing: 'border-box', overflow: 'hidden', backgroundColor: isEditing ? '#000000' : profileBackground.color, '--app-bg': isEditing ? '#000000' : profileBackground.color }}>
 
 
@@ -8372,198 +8441,134 @@ const ProfileModal = ({
                             </div>
                         </div>
                     ) : (
-                        <div className={`p-4 sm:p-6 pb-20 flex flex-col items-stretch ${displayUser?.coverPic ? 'pt-14 sm:pt-20 mt-0' : 'mt-2 sm:mt-4'}`}>
-                            <div className="flex items-center justify-center mb-3 sm:mb-4 w-full">
-                                <div className={`relative z-20 ${displayUser?.coverPic ? '-mt-14 sm:-mt-20' : ''}`}>
-                                    <div className="w-32 h-32 sm:w-40 sm:h-40 relative group shrink-0 shadow-md rounded-full">
-                                        <div className="w-full h-full rounded-full overflow-hidden">
-                                            <ProfileAvatar user={displayUser} size="large" key={imgKey} cacheKey={imgKey} className="w-full h-full object-cover" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="mb-6 w-full flex flex-col items-center text-center">
-                                <div className="flex flex-col mb-4 items-center w-full max-w-full">
-                                    <div className="flex items-center justify-center gap-2 leading-tight tracking-tight flex-nowrap whitespace-nowrap overflow-hidden w-full max-w-full px-2">
-                                        <span className="profile-headline font-bold text-[var(--app-text,#ffffff)] text-[22px] sm:text-2xl truncate min-w-0 tracking-tight">{displayUser?.username || "Unknown Agent"}</span>
-                                        <VerifiedBadge isFounder={isFounderProfile} isUser={!isFounderProfile} className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 flex-shrink-0" user={displayUser} />
-                                        {getActiveStreak(displayUser) > 0 && <span className="text-orange-500 font-bold text-base sm:text-lg shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em]" />{getActiveStreak(displayUser)}</span>}
-                                    </div>
-                                    {selectedProfileDescriptor && SelectedProfileDescriptorIcon && (() => {
-                                        const isFounder = displayUser?.role?.toLowerCase() === 'founder';
-                                        return (
-                                            <div className="mt-2 flex justify-center">
-                                                <div className={`profile-descriptor-badge inline-flex items-center gap-2 rounded-full border backdrop-blur-[40px] transition-all duration-300 px-3.5 py-1.5 -translate-z-0 ${getDescriptorAccentClass(displayUser.profileDescriptor, displayUser?.role).replace(/rounded-none/g, '')}`}>
-                                                    <SelectedProfileDescriptorIcon className="w-3 h-3 shrink-0" />
-                                                    <span className="text-[10px] sm:text-[11px] font-bold tracking-wide">{t(`DESC_${displayUser.profileDescriptor?.toUpperCase()}`, selectedProfileDescriptor.label)}</span>
-                                                </div>
-                                            </div>
-                                        );
-                                    })()}
-                                    {displayFounderAffiliation && (
-                                        <div className="mt-2">
-                                            <FounderAffiliationBadge 
-                                                username={displayFounderAffiliation} 
-                                                linkedUser={(allUsers || []).find(u => {
-                                                    const target = sanitizeAffiliation(displayFounderAffiliation).toLowerCase();
-                                                    const cu = sanitizeAffiliation(u?.username).toLowerCase();
-                                                    return cu && (cu === target || cu.replace(/\s+/g, '') === target.replace(/\s+/g, ''));
-                                                }) || null}
-                                                size="sm" 
-                                                maxTextWidth="max-w-none" 
-                                                className="max-w-full" 
-                                                onViewProfile={(u) => onViewProfile && onViewProfile(u)}
-                                            />
-                                        </div>
-                                    )}
-                                    <div className="profile-handle-row flex flex-col items-center gap-2 mt-1.5">
-                                        <div className="text-[var(--app-secondary,#71767b)] text-sm font-bold">
-                                            @{displayUser?.username?.toLowerCase().replace(/\s+/g, '')}
-                                        </div>
-                                        <div className={`mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--app-border,#eff3f4)] ${isUserOnline(displayUser, currentUser) ? 'bg-green-500/20' : 'bg-[var(--app-hover,rgba(255,255,255,0.05))]'}`}>
-                                            <div className={`w-2 h-2 rounded-full ${isUserOnline(displayUser, currentUser) ? 'bg-green-500' : 'bg-gray-500'}`} />
-                                            <span className={`text-[10px] sm:text-[11px] font-black uppercase tracking-widest ${isUserOnline(displayUser, currentUser) ? 'text-green-400' : 'text-[var(--app-secondary,#71767b)]'}`}>
-                                                {isUserOnline(displayUser, currentUser) ? t('ONLINE', 'ONLINE') : t('OFFLINE', 'OFFLINE')}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {displayUser?.bio && displayUser.bio.trim() !== "" && (
-                                    <div className="mb-5 w-full rounded-2xl bg-[var(--app-hover,rgba(255,255,255,0.03))] border border-[var(--app-border)] p-4 sm:p-5 text-left relative transition-colors" style={{ textAlign: "left" }}>
-                                        <p className="text-[14.5px] sm:text-[15px] text-[var(--app-text,#ffffff)] font-normal select-text whitespace-pre-wrap break-words leading-[1.45]">
-                                            {parseText(
-                                                displayUser.bio,
-                                                (tag) => onHashtagClick?.(tag),
-                                                (username) => {
-                                                    const u = allUsers?.find(user => String(user.username).toLowerCase() === String(username).toLowerCase());
-                                                    if (u && onViewProfile) onViewProfile(u);
-                                                }
+                        <div className={`p-3.5 sm:p-5 pb-20 flex flex-col items-stretch ${displayUser?.coverPic ? 'pt-6 sm:pt-10 mt-0' : 'mt-1 sm:mt-2'}`}>
+                            <div className="mb-5 w-full">
+                                <PlayerCardHeader
+                                    profileUser={displayUser}
+                                    avatarNode={<ProfileAvatar user={displayUser} size="large" key={imgKey} cacheKey={imgKey} className="w-full h-full object-cover" />}
+                                    descriptor={selectedProfileDescriptor}
+                                    descriptorIcon={SelectedProfileDescriptorIcon}
+                                    affiliationNode={displayFounderAffiliation ? (
+                                        <FounderAffiliationBadge
+                                            username={displayFounderAffiliation}
+                                            linkedUser={(allUsers || []).find(u => {
+                                                const target = sanitizeAffiliation(displayFounderAffiliation).toLowerCase();
+                                                const cu = sanitizeAffiliation(u?.username).toLowerCase();
+                                                return cu && (cu === target || cu.replace(/\s+/g, '') === target.replace(/\s+/g, ''));
+                                            }) || null}
+                                            size="sm"
+                                            maxTextWidth="max-w-none"
+                                            className="max-w-full"
+                                            onViewProfile={(u) => onViewProfile && onViewProfile(u)}
+                                        />
+                                    ) : null}
+                                    isOnline={isUserOnline(displayUser, currentUser)}
+                                    showOnlineStatus={true}
+                                    streak={getActiveStreak(displayUser)}
+                                    accentColor={displayUser?.settings?.theme || '#9e0b0f'}
+                                    t={t}
+                                    bioNode={displayUser?.bio && displayUser.bio.trim() !== '' ? (
+                                        parseText(
+                                            displayUser.bio,
+                                            (tag) => onHashtagClick?.(tag),
+                                            (username) => {
+                                                const u = allUsers?.find(usr => String(usr.username).toLowerCase() === String(username).toLowerCase());
+                                                if (u && onViewProfile) onViewProfile(u);
+                                            }
+                                        )
+                                    ) : null}
+                                    actions={(
+                                        <div className="flex items-center gap-2">
+                                            {isMe ? (
+                                                <button onClick={() => setIsEditing(true)} className="profile-edit-btn flex-1 py-2.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-hover)] text-[var(--app-text,#ffffff)] font-semibold text-[13.5px] flex items-center justify-center gap-2 cursor-pointer select-none touch-manipulation hover:border-red-600/50 active:scale-[0.98] transition-all">
+                                                    <Icons.Edit className="w-4 h-4 opacity-80" />
+                                                    {t('EDIT_PROFILE')}
+                                                </button>
+                                            ) : (
+                                                <>
+                                                    <button
+                                                        disabled={followLoading[displayUser?._id]}
+                                                        onClick={() => onFollow(displayUser)}
+                                                        className={`flex-1 relative py-2.5 rounded-xl text-[13.5px] font-semibold transition-all active:scale-[0.98] flex items-center justify-center touch-manipulation select-none cursor-pointer ${isFollowing ? 'bg-transparent border border-[var(--app-border)] text-[var(--app-text,#ffffff)] md:hover:border-red-500/60 md:hover:text-red-500' : 'bg-[#8f0d12] border border-[#b91c1c]/60 text-white md:hover:bg-[#a61217]'}`}
+                                                    >
+                                                        <span className="relative z-10 flex items-center justify-center">
+                                                            {isFollowing ? t('UNFOLLOW') : (hasRequested ? t('REQUESTED') : t('FOLLOW'))}
+                                                        </span>
+                                                    </button>
+                                                    <button
+                                                        onClick={() => { onClose(); onOpenChat(displayUser); }}
+                                                        title={t('DM_SAFE_DESC')}
+                                                        style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
+                                                        className="relative py-2.5 px-4 sm:px-5 rounded-xl text-[13.5px] font-semibold transition-all active:scale-[0.98] md:hover:bg-[var(--app-hover)] flex items-center justify-center bg-transparent border border-[var(--app-border)] text-[var(--app-text,#ffffff)] shrink-0 touch-manipulation select-none cursor-pointer"
+                                                    >
+                                                        <span className="relative z-10 flex items-center justify-center gap-2">
+                                                            <Icons.MessageSquare className="w-4 h-4" />
+                                                            {t('WHISPERS')}
+                                                        </span>
+                                                    </button>
+                                                </>
                                             )}
-                                        </p>
-                                    </div>
-                                )}
-
-                                {/* STATS GRID — Sleek Glassmorphic 4-column bar */}
-                                <div className="grid grid-cols-4 w-full rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl divide-x divide-[var(--app-border)] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-
-                                    {/* POSTS */}
-                                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
-                                        <span className="font-black text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">
-                                            {(() => {
-                                                const uid = safeId(displayUser);
-                                                return (userSpecificPosts || []).filter(p => {
-                                                    if (p.isStory === true || String(p.isStory) === 'true') return false;
-                                                    return !p.isRepost && (!uid || isSameId(p.author, uid));
-                                                }).length;
-                                            })()}
-                                        </span>
-                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">{t('POSTS', 'Posts')}</span>
-                                    </div>
-
-                                    {/* REPOSTS */}
-                                    <div className="flex flex-col items-center justify-center gap-1 py-3 select-none">
-                                        <span className="font-bold text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">
-                                            {(() => {
-                                                const uid = safeId(displayUser);
-                                                return (userSpecificPosts || []).filter(p =>
-                                                    Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) &&
-                                                    !isSameId(p.author, uid)
-                                                ).length;
-                                            })()}
-                                        </span>
-                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('REPOSTS', 'Reposts')}</span>
-                                    </div>
-
-                                    {/* FOLLOWERS */}
-                                    <div onClick={(e) => {
-                                        e.preventDefault(); e.stopPropagation(); setClickLock(true); lastOpenedAt.current = Date.now(); setActiveList('followers');
-                                    }} className="flex flex-col items-center justify-center gap-1 py-3 relative z-10 select-none cursor-pointer hover:bg-[var(--app-hover)] transition-colors">
-                                        <span className="font-bold text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">
-                                            {getUniqueCount(displayUser?.followers)}
-                                        </span>
-                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">
-                                            {getUniqueCount(displayUser?.followers) === 1 ? (t('FOLLOWER') || 'Follower') : t('FOLLOWERS')}
-                                        </span>
-                                    </div>
-
-                                    {/* FOLLOWING */}
-                                    <div onClick={(e) => {
-                                        e.preventDefault(); e.stopPropagation(); setClickLock(true); lastOpenedAt.current = Date.now(); setActiveList('following');
-                                    }} className="flex flex-col items-center justify-center gap-1 py-3 relative z-10 select-none cursor-pointer hover:bg-[var(--app-hover)] transition-colors">
-                                        <span className="font-bold text-[var(--app-text,#ffffff)] text-[15px] leading-none tabular-nums">
-                                            {getUniqueCount(displayUser?.following)}
-                                        </span>
-                                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-medium truncate w-full text-center px-1">{t('FOLLOWING')}</span>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            {/* ACTION BUTTONS */}
-                            <div className="mb-5 space-y-2.5 mt-3 w-full">
-                                <div className="flex items-center gap-2.5">
-                                    {isMe ? (
-                                        <button onClick={() => setIsEditing(true)} className="profile-edit-btn flex-1 py-2.5 rounded-xl border border-[var(--app-border)] text-[var(--app-text,#ffffff)] font-semibold text-[14px] flex items-center justify-center gap-2 cursor-pointer select-none touch-manipulation hover:bg-[var(--app-hover)] active:scale-[0.98] transition-all">
-                                            <Icons.Edit className="w-4 h-4 opacity-75" />
-                                            {t('EDIT_PROFILE')}
-                                        </button>
-                                    ) : (
-                                        <>
-                                            <button
-                                                disabled={followLoading[displayUser?._id]}
-                                                onClick={() => onFollow(displayUser)}
-                                                className={`flex-1 relative py-2.5 rounded-xl text-[14px] font-semibold transition-all active:scale-[0.98] flex items-center justify-center touch-manipulation select-none cursor-pointer ${isFollowing ? 'bg-transparent border border-[var(--app-border)] text-[var(--app-text,#ffffff)] active:border-red-500/50 active:text-red-500 md:hover:border-red-500/50 md:hover:text-red-500' : 'bg-[var(--app-text,#ffffff)] border border-transparent text-[var(--app-bg,#000000)] active:opacity-90 md:hover:opacity-90'}`}
-                                            >
-                                                <span className="relative z-10 flex items-center justify-center">
-                                                    {isFollowing ? t('UNFOLLOW') : (hasRequested ? t('REQUESTED') : t('FOLLOW'))}
-                                                </span>
-                                            </button>
-                                            <button
-                                                onClick={() => {
-                                                    onClose();
-                                                    onOpenChat(displayUser);
-                                                }}
-                                                title={t('DM_SAFE_DESC')}
-                                                style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                                                className="relative py-2.5 px-5 rounded-xl text-[14px] font-semibold transition-all active:scale-[0.98] active:bg-[var(--app-hover)] md:hover:bg-[var(--app-hover)] flex items-center justify-center bg-transparent border border-[var(--app-border)] text-[var(--app-text,#ffffff)] shrink-0 touch-manipulation select-none cursor-pointer"
-                                            >
-                                                <span className="relative z-10 flex items-center justify-center gap-2">
-                                                    <Icons.MessageSquare className="w-4 h-4" />
-                                                    {t('WHISPERS')}
-                                                </span>
-                                            </button>
-                                        </>
+                                        </div>
                                     )}
-                                </div>
-                                {!isMe && currentUser?.role === 'Founder' && (
-                                    <div className="flex flex-col gap-3">
-                                        <select 
-                                            onChange={(e) => {
-                                                if (e.target.value === 'forever') {
-                                                    if (window.confirm(t('CONFIRM_BAN_FOREVER') || 'Are you sure you want to permanently delete this user? This action is irreversible!')) {
-                                                        axios.delete(`/users/${displayUser?._id}`);
-                                                    }
-                                                } else {
-                                                    if (window.confirm(t('CONFIRM_BAN') || 'Confirm ban?')) {
-                                                        axios.post(`/users/${displayUser?._id}/ban`, { days: parseInt(e.target.value) });
-                                                    }
-                                                }
-                                            }}
-                                            defaultValue=""
-                                            className="w-full px-4 py-4 bg-gradient-to-br from-red-900/40 to-red-950/60 backdrop-blur-xl border-2 border-red-500/30 rounded-2xl hover:border-red-500/60 hover:from-red-900/60 hover:to-red-950/80 transition-all duration-300 text-white font-black text-[11px] uppercase tracking-[0.15em] appearance-none cursor-pointer relative shadow-lg focus:outline-none focus:border-red-400 focus:shadow-xl"
-                                        >
-                                            <option value="" disabled className="bg-gray-900 text-white">{t('BAN_DAYS') || 'BAN DAYS'}</option>
-                                            <option value="1" className="bg-gray-900 text-white">{t('BAN_1_DAY') || 'BAN 1 DAY'}</option>
-                                            <option value="3" className="bg-gray-900 text-white">{t('BAN_3_DAYS') || 'BAN 3 DAYS'}</option>
-                                            <option value="7" className="bg-gray-900 text-white">{t('BAN_7_DAYS') || 'BAN 7 DAYS'}</option>
-                                            <option value="30" className="bg-gray-900 text-white">{t('BAN_30_DAYS') || 'BAN 30 DAYS'}</option>
-                                            <option value="forever" className="bg-gray-900 text-red-400">{t('BAN_FOREVER') || '🚫 BAN FOREVER (DELETE USER)'}</option>
-                                        </select>
-                                    </div>
-                                )}
+                                    stats={[
+                                        {
+                                            key: 'posts',
+                                            label: t('POSTS', 'Posts'),
+                                            value: (() => {
+                                                const uid = safeId(displayUser);
+                                                return (userSpecificPosts || []).filter(p => !(p.isStory === true || String(p.isStory) === 'true') && !p.isRepost && (!uid || isSameId(p.author, uid))).length;
+                                            })(),
+                                        },
+                                        {
+                                            key: 'reposts',
+                                            label: t('REPOSTS', 'Reposts'),
+                                            value: (() => {
+                                                const uid = safeId(displayUser);
+                                                return (userSpecificPosts || []).filter(p => Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid)).length;
+                                            })(),
+                                        },
+                                        {
+                                            key: 'followers',
+                                            label: getUniqueCount(displayUser?.followers) === 1 ? (t('FOLLOWER') || 'Follower') : t('FOLLOWERS'),
+                                            value: getUniqueCount(displayUser?.followers),
+                                            onClick: (e) => { e.preventDefault(); e.stopPropagation(); setClickLock(true); lastOpenedAt.current = Date.now(); setActiveList('followers'); },
+                                        },
+                                        {
+                                            key: 'following',
+                                            label: t('FOLLOWING'),
+                                            value: getUniqueCount(displayUser?.following),
+                                            onClick: (e) => { e.preventDefault(); e.stopPropagation(); setClickLock(true); lastOpenedAt.current = Date.now(); setActiveList('following'); },
+                                        },
+                                    ]}
+                                />
                             </div>
+
+                            {!isMe && currentUser?.role === 'Founder' && (
+                                <div className="mb-5 w-full">
+                                    <select
+                                        onChange={(e) => {
+                                            if (e.target.value === 'forever') {
+                                                if (window.confirm(t('CONFIRM_BAN_FOREVER') || 'Are you sure you want to permanently delete this user? This action is irreversible!')) {
+                                                    axios.delete(`/users/${displayUser?._id}`);
+                                                }
+                                            } else {
+                                                if (window.confirm(t('CONFIRM_BAN') || 'Confirm ban?')) {
+                                                    axios.post(`/users/${displayUser?._id}/ban`, { days: parseInt(e.target.value) });
+                                                }
+                                            }
+                                        }}
+                                        defaultValue=""
+                                        className="w-full px-4 py-3 bg-red-950/50 border border-red-500/30 rounded-xl hover:border-red-500/60 transition-colors text-white font-bold text-[11px] uppercase tracking-[0.14em] appearance-none cursor-pointer focus:outline-none focus:border-red-500"
+                                    >
+                                        <option value="" disabled className="bg-gray-900 text-white">{t('BAN_DAYS') || 'BAN DAYS'}</option>
+                                        <option value="1" className="bg-gray-900 text-white">{t('BAN_1_DAY') || 'BAN 1 DAY'}</option>
+                                        <option value="3" className="bg-gray-900 text-white">{t('BAN_3_DAYS') || 'BAN 3 DAYS'}</option>
+                                        <option value="7" className="bg-gray-900 text-white">{t('BAN_7_DAYS') || 'BAN 7 DAYS'}</option>
+                                        <option value="30" className="bg-gray-900 text-white">{t('BAN_30_DAYS') || 'BAN 30 DAYS'}</option>
+                                        <option value="forever" className="bg-gray-900 text-red-400">{t('BAN_FOREVER') || 'BAN FOREVER (DELETE USER)'}</option>
+                                    </select>
+                                </div>
+                            )}
 
                             {/* PUBLISHED WEBSITES & DIGITAL SPACES */}
                             {(() => {
@@ -9726,11 +9731,7 @@ const applyDisplayMode = (mode) => {
 };
 
 const applyGlow = (enabled) => {
-    if (enabled) {
-        document.body.classList.add('glow-enabled');
-    } else {
-        document.body.classList.remove('glow-enabled');
-    }
+    document.body.classList.remove('glow-enabled');
     localStorage.setItem('enableGlow', enabled ? 'true' : 'false');
 };
 
@@ -10005,7 +10006,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 </div>
             )}
 
-            <div className="profile-page-inner relative z-10 w-full max-w-lg flex flex-col items-center px-4 pt-[max(72px,calc(56px+env(safe-area-inset-top,0px)))] pb-24">
+            <div className="profile-page-inner relative z-10 w-full max-w-lg lg:max-w-[680px] flex flex-col items-center px-3.5 sm:px-4 pt-[max(72px,calc(56px+env(safe-area-inset-top,0px)))] pb-24">
                 {/* TOP FLOATING ACTION BAR */}
                 <button 
                     type="button"
@@ -10019,7 +10020,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                         }
                     }} 
                     aria-label="Back"
-                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] min-w-[44px] min-h-[44px] p-2.5 bg-[var(--app-bg,#000000)]/75 backdrop-blur-2xl border border-[var(--app-border,#2f3336)] rounded-full text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover)] hover:border-[#ff2a00]/50 active:scale-95 transition-all duration-200 flex items-center justify-center shadow-[0_10px_30px_rgba(0,0,0,0.45)] cursor-pointer touch-manipulation"
+                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] min-w-[44px] min-h-[44px] p-2.5 bg-[var(--app-bg,#000000)]/85 backdrop-blur-xl border border-[var(--app-border,#2f3336)] rounded-xl text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover)] hover:border-red-600/50 active:scale-95 transition-colors flex items-center justify-center cursor-pointer touch-manipulation"
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-5 h-5"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
                 </button>
@@ -10044,123 +10045,92 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                         } catch {}
                     }}
                     aria-label="Copy profile link"
-                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] h-[44px] px-3.5 bg-[var(--app-bg,#000000)]/75 backdrop-blur-2xl border border-[var(--app-border,#2f3336)] rounded-full text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover)] hover:border-[#ff2a00]/50 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(0,0,0,0.45)] cursor-pointer touch-manipulation"
+                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] h-[44px] px-3.5 bg-[var(--app-bg,#000000)]/85 backdrop-blur-xl border border-[var(--app-border,#2f3336)] rounded-xl text-[var(--app-text,#ffffff)] hover:bg-[var(--app-hover)] hover:border-red-600/50 active:scale-95 transition-colors flex items-center justify-center gap-2 cursor-pointer touch-manipulation"
                 >
                     {copiedLink ? (
                         <>
                             <Icons.Check className="w-4 h-4 text-emerald-400" />
-                            <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400">{t('COPIED', 'Copied')}</span>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">{t('COPIED', 'Copied')}</span>
                         </>
                     ) : (
                         <>
-                            <Icons.Link className="w-4 h-4 text-[#ff3b14]" />
-                            <span className="text-[11px] font-black uppercase tracking-wider hidden sm:inline">{t('SHARE', 'Share')}</span>
+                            <Icons.Link className="w-4 h-4 text-red-500" />
+                            <span className="text-[11px] font-bold uppercase tracking-wider hidden sm:inline">{t('SHARE', 'Share')}</span>
                         </>
                     )}
                 </button>
 
-                {/* AVATAR & IDENTITY */}
-                <div className="relative mt-6 mb-4">
-                    <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full relative group transition-all duration-500 p-[3px] bg-gradient-to-br from-[#ff2a00] via-[#ff5500] to-transparent">
-                        <div className="w-full h-full rounded-full overflow-hidden bg-[var(--app-bg,#000000)] p-[2px]">
-                            {resolvedPublicProfilePic ? (
-                                <img 
-                                    src={resolvedPublicProfilePic} 
-                                    className="w-full h-full object-cover rounded-full" 
-                                    alt="" 
-                                    loading="eager" 
-                                    decoding="async" 
+                {/* FOOTBALL MANAGER STYLE PLAYER CARD FOR LINKPROFILE */}
+                <div className="w-full mt-3">
+                    <PlayerCardHeader
+                        profileUser={publicUser}
+                        avatarNode={
+                            resolvedPublicProfilePic ? (
+                                <img
+                                    src={resolvedPublicProfilePic}
+                                    className="w-full h-full object-cover"
+                                    alt=""
+                                    loading="eager"
+                                    decoding="async"
                                 />
                             ) : (
-                                <div className="w-full h-full flex items-center justify-center bg-neutral-800 rounded-full text-4xl font-bold uppercase text-white/60">
+                                <div className="w-full h-full flex items-center justify-center bg-[#14171d] text-3xl font-bold uppercase text-white/60">
                                     {publicUser.username?.[0]}
                                 </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                    <div className="text-center space-y-1 w-full">
-                    <div className="flex items-center justify-center gap-2 flex-wrap">
-                        <h1 className="profile-headline text-[22px] sm:text-2xl font-black text-[var(--app-text)] tracking-tight">{publicUser.username}</h1>
-                        <VerifiedBadge isFounder={isFounder} isUser={!isFounder} className="w-5 h-5 shrink-0" user={publicUser} />
-                        {getActiveStreak(publicUser) > 0 && <span className="text-orange-500 font-bold text-base sm:text-lg shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em]" />{getActiveStreak(publicUser)}</span>}
-                        {publicUser.profileDescriptor && PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor] && (
-                            <div className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-[40px] select-none -translate-z-0 ${getDescriptorAccentClass(publicUser.profileDescriptor, publicUser?.role).replace(/rounded-none/g, "")}`}>
-                                {React.createElement(PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor].Icon, { className: "w-3.5 h-3.5" })}
-                                <span className="text-[11px] font-bold tracking-wide">{t(`DESC_${publicUser.profileDescriptor.toUpperCase()}`, PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor].label)}</span>
-                            </div>
-                        )}
-                    </div>
-                    <span className="profile-headline inline-block text-xs text-[var(--app-secondary,#71767b)] font-bold tracking-widest mt-1">@{publicUser.username?.toLowerCase().replace(/\s+/g, '')}</span>
-                    {publicFounderAffiliation && (
-                        <div className="mt-2 flex justify-center">
-                            <FounderAffiliationBadge 
-                                username={publicFounderAffiliation} 
-                                linkedUser={(user && (sanitizeAffiliation(user.username).toLowerCase() === sanitizeAffiliation(publicFounderAffiliation).toLowerCase() || sanitizeAffiliation(user.username).toLowerCase().replace(/\s+/g, '') === sanitizeAffiliation(publicFounderAffiliation).toLowerCase().replace(/\s+/g, ''))) ? user : null}
-                                size="sm" 
-                                maxTextWidth="max-w-none" 
-                                onClick={() => onNavigateProfile?.(publicFounderAffiliation)}
-                            />
-                        </div>
-                    )}
-                </div>
- 
-                {/* BIO CARD */}
-                {publicUser.bio && (
-                    <div className="mt-5 w-full rounded-2xl bg-[var(--app-hover,rgba(255,255,255,0.03))] border border-[var(--app-border)] backdrop-blur-2xl p-4 sm:p-5 text-left transition-colors relative overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_10px_30px_rgba(0,0,0,0.18)]" style={{ textAlign: "left" }}>
-                        <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                        <p className="text-[14.5px] sm:text-[15px] text-[var(--app-text,#ffffff)] font-normal select-text whitespace-pre-wrap break-words leading-[1.48]">
-                            {parseText(publicUser.bio, null, (mention) => onNavigateProfile?.(mention))}
-                        </p>
-                    </div>
-                )}
-                {/* STATS GRID — Sleek Glassmorphic 4-column bar */}
-                <div className="grid grid-cols-4 w-full mt-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-hover,rgba(255,255,255,0.03))] backdrop-blur-xl divide-x divide-[var(--app-border)] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-                    {/* POSTS */}
-                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
-                        <span className="font-black text-[var(--app-text)] text-[15px] leading-none tabular-nums">
-                            {(() => {
-                                const uid = safeId(publicUser);
-                                return (publicPosts || []).filter(p =>
-                                    isSameId(p.author, uid) && !p.isRepost
-                                ).length;
-                            })()}
-                        </span>
-                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">{t('POSTS', 'Posts')}</span>
-                    </div>
- 
-                    {/* REPOSTS */}
-                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
-                        <span className="font-black text-[var(--app-text)] text-[15px] leading-none tabular-nums">
-                            {(() => {
-                                const uid = safeId(publicUser);
-                                return (publicPosts || []).filter(p =>
-                                    (p.isRepost && isSameId(p.repostedBy, uid)) ||
-                                    (Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid))
-                                ).length;
-                            })()}
-                        </span>
-                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">{t('REPOSTS', 'Reposts')}</span>
-                    </div>
- 
-                    {/* FOLLOWERS */}
-                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
-                        <span className="font-black text-[var(--app-text)] text-[15px] leading-none tabular-nums">
-                            {getUniqueCount(publicUser.followers)}
-                        </span>
-                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">
-                            {t('FOLLOWERS') || 'Followers'}
-                        </span>
-                    </div>
- 
-                    {/* FOLLOWING */}
-                    <div className="flex flex-col items-center justify-center gap-1 py-3.5 select-none">
-                        <span className="font-black text-[var(--app-text)] text-[15px] leading-none tabular-nums">
-                            {getUniqueCount(publicUser.following)}
-                        </span>
-                        <span className="text-[var(--app-secondary,#777777)] text-[11px] font-semibold truncate w-full text-center px-1">{t('FOLLOWING')}</span>
-                    </div>
+                            )
+                        }
+                        descriptor={publicUser.profileDescriptor ? PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor] : null}
+                        descriptorIcon={publicUser.profileDescriptor && PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor] ? PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor].Icon : null}
+                        affiliationNode={
+                            publicFounderAffiliation ? (
+                                <FounderAffiliationBadge
+                                    username={publicFounderAffiliation}
+                                    linkedUser={(user && (sanitizeAffiliation(user.username).toLowerCase() === sanitizeAffiliation(publicFounderAffiliation).toLowerCase() || sanitizeAffiliation(user.username).toLowerCase().replace(/\s+/g, '') === sanitizeAffiliation(publicFounderAffiliation).toLowerCase().replace(/\s+/g, ''))) ? user : null}
+                                    size="sm"
+                                    maxTextWidth="max-w-none"
+                                    onClick={() => onNavigateProfile?.(publicFounderAffiliation)}
+                                />
+                            ) : null
+                        }
+                        streak={getActiveStreak(publicUser)}
+                        accentColor={themeColor || '#dc2626'}
+                        t={t}
+                        onAvatarClick={resolvedPublicProfilePic ? () => setZoomImage(resolvedPublicProfilePic) : null}
+                        bioNode={
+                            publicUser.bio ? parseText(publicUser.bio, null, (mention) => onNavigateProfile?.(mention)) : null
+                        }
+                        stats={[
+                            {
+                                key: 'posts',
+                                label: t('POSTS', 'Posts'),
+                                value: (() => {
+                                    const uid = safeId(publicUser);
+                                    return (publicPosts || []).filter(p => isSameId(p.author, uid) && !p.isRepost).length;
+                                })(),
+                            },
+                            {
+                                key: 'reposts',
+                                label: t('REPOSTS', 'Reposts'),
+                                value: (() => {
+                                    const uid = safeId(publicUser);
+                                    return (publicPosts || []).filter(p =>
+                                        (p.isRepost && isSameId(p.repostedBy, uid)) ||
+                                        (Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid))
+                                    ).length;
+                                })(),
+                            },
+                            {
+                                key: 'followers',
+                                label: t('FOLLOWERS') || 'Followers',
+                                value: getUniqueCount(publicUser.followers),
+                            },
+                            {
+                                key: 'following',
+                                label: t('FOLLOWING'),
+                                value: getUniqueCount(publicUser.following),
+                            },
+                        ]}
+                    />
                 </div>
  
                 {/* PUBLISHED WEBSITES SHOWCASE */}
@@ -13285,26 +13255,29 @@ const App = () => {
                             }}
                             alt="Ancient Greece Background"
                         />
-                        {/* Adaptive overlays — heavy dark tint preserves the cinematic Parthenon vibe over any bg */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/75" />
+                        {/* Deep blood-crimson matte vignette over Parthenon (zero glow) */}
+                        <div className="absolute inset-0 bg-gradient-to-b from-[#1a0204]/82 via-black/68 to-[#0a0102]/96" />
+                        <div
+                            className="absolute inset-0 opacity-20"
+                            style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(139,0,0,0.18) 0px, rgba(139,0,0,0.18) 1px, transparent 1px, transparent 14px)' }}
+                        />
                     </div>
 
-                    {/* MAIN GLASS CARD */}
-                    <div className="relative w-full max-w-[420px] mx-auto z-10 my-auto">
-                        <div className="relative bg-black/45 backdrop-blur-[40px] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl">
-                            {/* Simple, clean liquid glass */}
-                            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                            <div className="absolute top-0 left-0 right-0 h-[120px] bg-gradient-to-b from-red-600/10 to-transparent pointer-events-none" />
+                    {/* MAIN AUTH CARD (blood-red matte editorial, zero glow) */}
+                    <div className="relative w-full max-w-[428px] mx-auto z-10 my-auto">
+                        <div className="relative bg-[#0c0708]/95 border border-[#7f090d]/55 rounded-[22px] overflow-hidden">
+                            {/* Sharp top blood-red accent stripe */}
+                            <div className="h-[3px] w-full bg-gradient-to-r from-[#4a0305] via-[#9e0b0f] to-[#4a0305]" />
 
                             <div
-                                className="relative p-5 pb-5 overflow-y-auto no-scrollbar"
+                                className="relative p-5 sm:p-6 pb-5 overflow-y-auto no-scrollbar"
                                 style={{
                                     maxHeight: 'calc(100dvh - max(36px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 32px)))',
                                 }}
                             >
-                                {/* LOGO */}
-                                <div className="flex flex-col items-center mb-4 relative">
-                                    <div className="relative flex justify-center items-center w-full h-14 sm:h-16 overflow-hidden mb-1 transition-transform duration-300 hover:scale-105">
+                                {/* LOGO & HEADER */}
+                                <div className="flex flex-col items-center mb-5 relative">
+                                    <div className="relative flex justify-center items-center w-full h-14 sm:h-16 overflow-hidden mb-1">
                                         <img
                                             src={ASSET_PATHS.logo}
                                             alt="Legacy"
@@ -13314,12 +13287,13 @@ const App = () => {
                                             loading="eager"
                                         />
                                     </div>
-                                    <div className="mt-2 flex items-center gap-2">
-                                        <div className={`h-[1px] w-12 ${authMode === 'register' ? 'bg-white/15' : 'bg-gradient-to-r from-transparent to-red-600/70'}`} />
-                                        <span className={`text-[10px] font-black uppercase tracking-[0.4em] ${authMode === 'register' ? 'text-white/60' : 'text-red-500'}`}>
-                                            {authMode === 'login' ? 'SIGN IN' : authMode === 'register' ? 'CREATE ACCOUNT' : 'RESET PASSWORD'}
+                                    <div className="mt-2.5 flex items-center gap-2.5 w-full justify-center">
+                                        <div className="h-[1px] flex-1 max-w-[64px] bg-gradient-to-r from-transparent to-[#9e0b0f]" />
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[5px] bg-[#6e0508]/35 border border-[#9e0b0f]/45 text-[10px] font-bold uppercase tracking-[0.26em] text-[#e8d5d5]">
+                                            <span className="w-1.5 h-1.5 rounded-[1px] bg-[#b91c1c]" />
+                                            {authMode === 'login' ? 'SIGN IN' : authMode === 'register' ? 'CREATE ACCOUNT' : authMode === 'forgot' ? 'RESET ACCESS' : 'NEW PASSWORD'}
                                         </span>
-                                        <div className={`h-[1px] w-12 ${authMode === 'register' ? 'bg-white/15' : 'bg-gradient-to-l from-transparent to-red-600/70'}`} />
+                                        <div className="h-[1px] flex-1 max-w-[64px] bg-gradient-to-l from-transparent to-[#9e0b0f]" />
                                     </div>
                                 </div>
 
@@ -13327,21 +13301,21 @@ const App = () => {
                                     {authMode === 'login' && (
                                         <form onSubmit={(e) => { e.preventDefault(); /* login logic handled by button onClick */ }}>
                                             <div className="relative group mb-3">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-red-500 transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 backdrop-blur-3xl border border-white/10 focus:border-red-600/70 rounded-[24px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/50 transition-all duration-300 z-10" />
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#b58a8c] group-focus-within:text-[#c91c22] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3.5 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-[#8f7173] transition-colors duration-150 z-10" />
                                             </div>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-red-500 transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 backdrop-blur-3xl border border-white/10 focus:border-red-600/70 rounded-[24px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/50 transition-all duration-300 z-10" />
-                                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-20">
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#b58a8c] group-focus-within:text-[#c91c22] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3.5 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-[#8f7173] transition-colors duration-150 z-10" />
+                                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#a88284] hover:text-white transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
                                             
                                             {authError && (
-                                                <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-                                                    <span className="text-red-400 text-[10px] font-black uppercase tracking-widest leading-tight">{authError}</span>
+                                                <div className="mb-3 p-3 rounded-[10px] bg-[#5c0508]/35 border border-[#b91c1c]/60 flex items-center gap-3">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-[#e03a3e] shrink-0" />
+                                                    <span className="text-[#f3b6b8] text-[10.5px] font-bold uppercase tracking-wider leading-tight">{authError}</span>
                                                 </div>
                                             )}
 
@@ -13375,7 +13349,7 @@ const App = () => {
                                                     }
                                                     setAuthLoading(false);
                                                 } 
-                                            }} className="mt-2 w-full relative group overflow-hidden rounded-2xl py-4 flex items-center justify-center gap-3 font-black text-sm uppercase tracking-[0.2em] disabled:opacity-40 hover:opacity-90 transition-all duration-300 bg-gradient-to-r from-[#D4AF37] to-[#AA771C] text-black border border-white/20 shadow-none cursor-pointer">
+                                            }} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] active:scale-[0.99] text-white border border-[#c91c22]/55 shadow-none transition-all duration-150 cursor-pointer">
 
                                                 {authLoading ? (
                                                     <div className="w-5 h-5 text-white">
@@ -13383,9 +13357,9 @@ const App = () => {
                                                     </div>
                                                 ) : <span className="relative">SIGN IN</span>}
                                             </button>
-                                            <div className="flex justify-between text-xs text-white/30 px-1 pt-2 font-bold tracking-wide">
-                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-bold text-white/90 uppercase tracking-widest text-[9px]">Create Account</button>
-                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-bold text-white/90 uppercase tracking-widest text-[9px]">Forgot Password?</button>
+                                            <div className="flex justify-between items-center text-xs px-1 pt-3 font-bold tracking-wide">
+                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-bold text-[#e5c2c4] uppercase tracking-[0.14em] text-[10px]">Create Account</button>
+                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-semibold text-[#9f7d7f] uppercase tracking-[0.14em] text-[10px]">Forgot Password?</button>
                                             </div>
                                         </form>
                                     )}
@@ -13405,16 +13379,16 @@ const App = () => {
         ].map(f => (
                                                 <div key={f.id} className="relative group mb-2.5">
                                                     {f.icon}
-                                                    <input type={f.type} placeholder={f.ph} id={f.id} name={f.id} aria-label={f.ph} value={f.val} maxLength={f.max} onChange={(e) => { if (!f.max || e.target.value.length <= f.max) handleAuthInputChange(e); }} className="relative w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.07] border border-white/10 focus:border-white/35 rounded-2xl py-3.5 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-200 z-10" />
+                                                    <input type={f.type} placeholder={f.ph} id={f.id} name={f.id} aria-label={f.ph} value={f.val} maxLength={f.max} onChange={(e) => { if (!f.max || e.target.value.length <= f.max) handleAuthInputChange(e); }} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3.5 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-200 z-10" />
                                                 </div>
                                             ))}
                                             <div className="relative group mb-2.5">
                                                 <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-200 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="r-password" name="r-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.07] border border-white/10 focus:border-white/35 rounded-2xl py-3.5 pl-11 pr-11 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-200 z-10" />
+                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="r-password" name="r-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3.5 pl-11 pr-11 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-200 z-10" />
                                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-20">{showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}</button>
                                             </div>
                                             <div className="relative group mb-2.5">
-                                                <textarea placeholder="Bio (Optional)" id="r-bio" name="r-bio" aria-label="Bio" value={formData.bio || ''} onChange={handleAuthInputChange} maxLength={500} className="relative w-full bg-white/[0.04] hover:bg-white/[0.06] focus:bg-white/[0.07] border border-white/10 focus:border-white/35 rounded-2xl py-3 px-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 resize-none h-16 transition-colors duration-200 z-10" />
+                                                <textarea placeholder="Bio (Optional)" id="r-bio" name="r-bio" aria-label="Bio" value={formData.bio || ''} onChange={handleAuthInputChange} maxLength={500} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3 px-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 resize-none h-16 transition-colors duration-200 z-10" />
                                                 <div className="absolute bottom-1.5 right-3 text-[9px] font-semibold text-white/35 z-20">{(formData.bio || '').length}/500</div>
                                             </div>
                                             <div className="flex flex-col gap-1.5">
@@ -13490,7 +13464,7 @@ const App = () => {
                                                     setAuthError(e.response?.data?.message || e.response?.data || 'Account creation failed.');
                                                     setAuthLoading(false);
                                                 } 
-                                            }} className="mt-3 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-white text-black hover:bg-white/90 active:scale-[0.98] transition-all duration-200 cursor-pointer">
+                                            }} className="mt-3 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] border border-[#c91c22]/55 text-white active:scale-[0.99] transition-all duration-150 cursor-pointer">
                                                 {authLoading ? (
                                                     <div className="w-5 h-5 text-black">
                                                         <Icons.Loader />
@@ -13505,7 +13479,7 @@ const App = () => {
                                             <p className="text-xs text-white/40 mb-2 text-center leading-relaxed">Enter your email address to receive a secure password reset link.</p>
                                             <div className="relative group mb-3">
                                                 <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type="email" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/5 hover:bg-white/10 focus:bg-white/10 backdrop-blur-[24px] border border-white/10 focus:border-white/30 rounded-[24px] shadow-sm py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
+                                                <input type="email" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
                                             </div>
 
                                             {authError && (
@@ -13533,7 +13507,7 @@ const App = () => {
                                                 } catch (e) {
                                                     setAuthError(e.response?.data?.message || 'Failed to send reset link.');
                                                 } finally { setAuthLoading(false); }
-                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-white text-black hover:bg-white/90 active:scale-[0.98] transition-all duration-200 cursor-pointer">
+                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] border border-[#c91c22]/55 text-white active:scale-[0.99] transition-all duration-150 cursor-pointer">
                                                 {authLoading ? (
                                                     <div className="w-5 h-5 text-black">
                                                         <Icons.Loader />
@@ -13548,7 +13522,7 @@ const App = () => {
                                             <p className="text-xs text-white/40 mb-2 text-center leading-relaxed">Enter your new clearance codes.</p>
                                             <div className="relative group mb-3">
                                                 <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/5 hover:bg-white/10 focus:bg-white/10 backdrop-blur-[24px] border border-white/10 focus:border-white/30 rounded-[24px] shadow-sm py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
+                                                <input type={showPassword ? "text" : "password"} placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
                                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-20">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
@@ -13576,7 +13550,7 @@ const App = () => {
                                                 } catch (e) {
                                                     setAuthError(e.response?.data?.message || 'Failed to reset password. Link may be expired.');
                                                 } finally { setAuthLoading(false); }
-                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-white text-black hover:bg-white/90 active:scale-[0.98] transition-all duration-200 cursor-pointer">
+                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] border border-[#c91c22]/55 text-white active:scale-[0.99] transition-all duration-150 cursor-pointer">
                                                 {authLoading ? (
                                                     <div className="w-5 h-5 text-black">
                                                         <Icons.Loader />
@@ -13589,14 +13563,14 @@ const App = () => {
                                 </div>
 
                                 {/* IPHONE / IOS PWA INSTALL BANNER BUTTON */}
-                                <div className="mt-3 pt-3 border-t border-white/10 flex flex-col items-center">
+                                <div className="mt-3 pt-3 border-t border-[#5c161a]/50 flex flex-col items-center">
                                     <button
                                         type="button"
                                         onClick={() => { playCyberSFX('cyber_open'); setShowIosInstallModal(true); }}
-                                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[14px] bg-[#111113] hover:bg-[#1a1a1d] border border-white/10 hover:border-white/20 transition-all duration-300 group cursor-pointer"
+                                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[12px] bg-[#140b0d] hover:bg-[#1c0f12] border border-[#5c161a]/65 hover:border-[#9e0b0f]/75 transition-colors duration-150 group cursor-pointer"
                                     >
                                         <div className="flex items-center gap-2.5">
-                                            <div className="w-8 h-8 rounded-[10px] bg-white/5 border border-white/10 group-hover:bg-white/10 text-white flex items-center justify-center transition-all duration-300 shrink-0">
+                                            <div className="w-8 h-8 rounded-[9px] bg-[#6e0508]/45 border border-[#9e0b0f]/55 text-[#f0d8d9] flex items-center justify-center shrink-0">
                                                 {/* Plus Icon */}
                                                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                                                     <line x1="12" y1="5" x2="12" y2="19" />
@@ -13624,7 +13598,7 @@ const App = () => {
                         <div className="mt-8 text-center flex flex-col items-center justify-center select-none relative group px-2">
                             {/* Stylized Calligraphy Signature */}
                             <div className="relative inline-flex flex-col items-center">
-                                <span className="text-3xl sm:text-4xl text-white drop-shadow-md hover:scale-105 transition-transform duration-500" style={{ fontFamily: "'Great Vibes', cursive", fontWeight: 400 }}>
+                                <span className="text-3xl sm:text-4xl text-white hover:opacity-90 transition-opacity duration-300" style={{ fontFamily: "'Great Vibes', cursive", fontWeight: 400 }}>
                                     Made in Greece
                                 </span>
                             </div>
@@ -13661,19 +13635,19 @@ const App = () => {
                         }}
                     >
                         <div
-                            className="relative my-auto bg-[#0a0a0a] border border-white/12 rounded-[28px] max-w-[400px] w-full overflow-y-auto no-scrollbar"
+                            className="relative my-auto bg-[#0c0708] border border-[#7f090d]/55 rounded-[22px] max-w-[400px] w-full overflow-y-auto no-scrollbar"
                             style={{
                                 maxHeight: 'calc(100dvh - max(32px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 24px)))',
                             }}
                         >
                             <div className="relative p-5 sm:p-7 text-center flex flex-col items-center">
                                 {/* Icon */}
-                                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white/[0.05] rounded-full flex items-center justify-center mb-3 sm:mb-4 border border-white/15 shrink-0">
+                                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-[#6e0508]/35 rounded-xl flex items-center justify-center mb-3 sm:mb-4 border border-[#9e0b0f]/55 shrink-0">
                                     <Icons.Lock className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                                 </div>
                                 
                                 <h2 className="text-base sm:text-[22px] font-bold text-white uppercase tracking-[0.18em] mb-1 shrink-0">Exclusive Network</h2>
-                                <div className="text-[9px] sm:text-[11px] text-white/45 uppercase tracking-[0.25em] font-semibold mb-4 sm:mb-5 shrink-0">Legacy Membership</div>
+                                <div className="text-[9px] sm:text-[11px] text-[#c97a7d] uppercase tracking-[0.25em] font-semibold mb-4 sm:mb-5 shrink-0">Legacy Membership</div>
                                 
                                 {/* Features List */}
                                 <div className="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-5 mb-4 sm:mb-5 text-left space-y-3 relative overflow-hidden shrink-0">
@@ -13703,7 +13677,7 @@ const App = () => {
                                 </div>
                                 
                                 {/* CTA Button */}
-                                <button onClick={() => window.location.href = "https://buy.stripe.com/aFaaEX81B2Fs1gI36Y6Na07"} className="w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] bg-white text-black hover:bg-white/90 active:scale-[0.98] transition-all duration-200 cursor-pointer mb-4">
+                                <button onClick={() => window.location.href = "https://buy.stripe.com/aFaaEX81B2Fs1gI36Y6Na07"} className="w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] border border-[#c91c22]/55 text-white active:scale-[0.99] transition-all duration-150 cursor-pointer mb-4">
                                     <span>Unlock Access</span>
                                 </button>
                                 
@@ -13718,11 +13692,107 @@ const App = () => {
             ) : (
                 <div className="fixed inset-0 w-full h-full bg-[var(--app-bg)] text-[var(--app-text)] font-sans overflow-hidden flex flex-col">
                     <div className="fixed inset-0 z-0 pointer-events-none" style={{ backgroundColor: 'var(--app-bg)' }}></div>
-                    <div id="app-content" className="flex-1 overflow-hidden relative flex flex-col min-h-0 w-full">
-                        <main ref={mainScrollRef} className="flex-1 overflow-y-auto no-scrollbar app-main-scroll p-0 relative z-10 overscroll-y-contain min-h-0 h-full w-full" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
-                        <header className="relative sm:sticky sm:top-0 w-full z-[35] bg-[var(--app-bg,#000000)]/90 backdrop-blur-xl text-[var(--app-text,#ffffff)] border-b border-[var(--app-border)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
-                            <div className="max-w-[620px] mx-auto px-3 sm:px-4 h-[52px] sm:h-[56px] flex items-center justify-between">
-                                <div className="w-10 flex items-center justify-start">
+                    <div id="app-content" className="flex-1 overflow-hidden relative flex flex-col lg:flex-row lg:justify-center min-h-0 w-full">
+                        {/* DESKTOP LEFT NAVIGATION RAIL (PC ONLY, mobile untouched) */}
+                        <aside className="hidden lg:flex w-[228px] xl:w-[248px] shrink-0 h-full border-r border-[var(--app-border)] bg-[var(--app-bg)] flex-col justify-between px-4 py-5 select-none z-20">
+                            <div className="flex flex-col gap-5 min-h-0 overflow-y-auto no-scrollbar">
+                                {/* Clean Brand Logo */}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveTab('home');
+                                        mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                    className="h-[34px] w-[108px] overflow-hidden flex items-center justify-start cursor-pointer px-2"
+                                    aria-label="Legacy Home"
+                                >
+                                    <img src={ASSET_PATHS.logo} alt="Legacy" className="h-[104px] w-[104px] max-w-none object-contain" decoding="sync" loading="eager" />
+                                </button>
+
+                                {/* Nav Links (plain clean white Inter text) */}
+                                <nav className="flex flex-col gap-1">
+                                    {[
+                                        { id: 'home', icon: Icons.Home, label: t('HOME') || 'Home', action: () => { setActiveTab('home'); mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); } },
+                                        { id: 'search', icon: Icons.Search, label: t('SEARCH', 'Search'), action: () => setActiveTab('search') },
+                                        { id: 'alerts', icon: Icons.Bell, label: t('NOTIFICATIONS_TITLE') || 'Notifications', badge: alerts?.filter(n => !n.read).length, action: () => setActiveTab('alerts') },
+                                        { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Cartels'), action: () => setActiveTab('cartels') },
+                                        { id: 'chat', icon: Icons.MessageSquare, label: t('WHISPERS') || 'Whispers', action: () => handleOpenChat() },
+                                        { id: 'bubbles', icon: Icons.ThoughtBubble, label: t('BUBBLES', 'Thought Bubbles'), action: () => setIsBubbleSpaceOpen(true) },
+                                        { id: 'website_builder', icon: Icons.LayoutTemplate, label: t('WEBSITE_BUILDER', 'Website Builder'), action: () => setIsWebsiteBuilderOpen(true) },
+                                        { id: 'settings', icon: Icons.Settings, label: t('SETTINGS', 'Settings'), action: () => setIsSettingsOpen(true) },
+                                    ].map((item) => {
+                                        const isActive = activeTab === item.id;
+                                        const NavIcon = item.icon;
+                                        return (
+                                            <button
+                                                key={item.id}
+                                                type="button"
+                                                onClick={() => { playCyberSFX('menu'); item.action(); }}
+                                                className={`w-full px-3.5 py-2.5 rounded-xl flex items-center gap-3.5 transition-colors cursor-pointer text-left ${
+                                                    isActive
+                                                        ? 'bg-white/[0.1] text-white'
+                                                        : 'text-white/80 hover:bg-white/[0.06] hover:text-white'
+                                                }`}
+                                            >
+                                                <NavIcon className="w-[20px] h-[20px] shrink-0" fill={isActive && item.id !== 'bubbles' && item.id !== 'search' ? 'currentColor' : 'none'} strokeWidth={isActive ? 2.1 : 1.8} />
+                                                <span className={`text-[15px] leading-snug flex-1 truncate ${isActive ? 'font-semibold text-white' : 'font-medium text-white/90'}`} style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif" }}>
+                                                    {item.label}
+                                                </span>
+                                                {item.badge > 0 && (
+                                                    <span className="min-w-[20px] h-[20px] px-1.5 bg-red-600 text-white rounded-full flex items-center justify-center text-[10px] font-bold tabular-nums shrink-0">
+                                                        {item.badge > 9 ? '9+' : item.badge}
+                                                    </span>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </nav>
+
+                                {/* Desktop Primary Compose CTA */}
+                                <button
+                                    type="button"
+                                    onClick={() => { playCyberSFX('cyber_open'); setCreateInitialDesc(''); setCreateModeStory(false); setIsCreateOpen(true); }}
+                                    className="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-[14.5px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                                >
+                                    <Icons.Plus className="w-4 h-4 stroke-[2.5]" />
+                                    <span>{t('NEW_POST_CTA', t('POST', 'New Post'))}</span>
+                                </button>
+                            </div>
+
+                            {/* Bottom Profile Switcher & Logout */}
+                            <div className="pt-3 border-t border-[var(--app-border)] flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => viewProfile(user)}
+                                    className="flex-1 min-w-0 flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--app-hover)] transition-colors cursor-pointer text-left"
+                                >
+                                    <div className="w-9 h-9 rounded-[10px] overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                                        <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-1 min-w-0">
+                                            <span className="text-[13px] font-semibold text-[var(--app-text)] truncate">{user?.username}</span>
+                                            <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={user} />
+                                        </div>
+                                        <div className="text-[11px] font-mono text-[var(--app-secondary)] truncate">@{String(user?.username || '').toLowerCase().replace(/\s+/g, '')}</div>
+                                    </div>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={logout}
+                                    title={t('LOGOUT', 'Log out')}
+                                    aria-label={t('LOGOUT', 'Log out')}
+                                    className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--app-secondary)] hover:text-red-500 hover:bg-[var(--app-hover)] transition-colors cursor-pointer shrink-0"
+                                >
+                                    <Icons.Logout className="w-[18px] h-[18px]" />
+                                </button>
+                            </div>
+                        </aside>
+
+                        <main ref={mainScrollRef} className="flex-1 lg:max-w-[680px] overflow-y-auto no-scrollbar app-main-scroll p-0 relative z-10 overscroll-y-contain min-h-0 h-full w-full" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
+                        <header className="relative sm:sticky sm:top-0 w-full z-[35] bg-[var(--app-bg,#000000)]/92 backdrop-blur-xl text-[var(--app-text,#ffffff)] border-b border-[var(--app-border)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
+                            <div className="max-w-[620px] lg:max-w-[680px] mx-auto px-3 sm:px-4 h-[52px] sm:h-[56px] flex items-center justify-between">
+                                <div className="w-10 flex items-center justify-start lg:hidden">
                                     <EnhancedButton
                                         onClick={() => { playCyberSFX('cyber_open'); setIsDrawerOpen(true); }}
                                         className="relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-transparent sm:hover:bg-[var(--app-hover)] transition-colors duration-150 z-50 p-2 -ml-1.5 group touch-manipulation cursor-pointer select-none"
@@ -13736,7 +13806,13 @@ const App = () => {
                                         </svg>
                                     </EnhancedButton>
                                 </div>
-                                <div className="flex-1 flex justify-center items-center">
+                                <div className="hidden lg:flex items-center gap-2.5 min-w-0">
+                                    <span className="w-1 h-4 rounded-[2px] bg-red-600 shrink-0" />
+                                    <h1 className="text-[16px] font-bold text-[var(--app-text)] tracking-tight truncate">
+                                        {activeTab === 'home' ? (t('HOME') || 'Home') : activeTab === 'search' ? t('SEARCH', 'Search') : activeTab === 'alerts' ? (t('NOTIFICATIONS_TITLE') || 'Notifications') : activeTab === 'cartels' ? t('CARTELS', 'Cartels') : activeTab === 'exchange' ? 'Empire Capital' : 'Legacy'}
+                                    </h1>
+                                </div>
+                                <div className="flex-1 flex justify-center items-center lg:hidden">
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -13756,10 +13832,19 @@ const App = () => {
                                         />
                                     </button>
                                 </div>
-                                <div className="w-10" /> {/* Spacer for symmetry */}
+                                <div className="w-10 lg:w-auto flex items-center justify-end">
+                                    <button
+                                        type="button"
+                                        onClick={() => { setCreateInitialDesc(''); setCreateModeStory(true); setIsCreateOpen(true); }}
+                                        className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--app-hover)] hover:border-red-600/50 border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-text)] transition-colors cursor-pointer"
+                                    >
+                                        <Icons.Plus className="w-3.5 h-3.5 text-red-500" />
+                                        <span>{t('ADD_STORYLINE', 'Storyline')}</span>
+                                    </button>
+                                </div>
                             </div>
                         </header>
-                        <div id="zoomable-content" className="pt-0 max-w-[620px] mx-auto sm:border-x sm:border-[var(--app-border)] min-h-[calc(100dvh-56px)] pb-[calc(96px+env(safe-area-inset-bottom,16px))]">
+                        <div id="zoomable-content" className="pt-0 max-w-[620px] lg:max-w-[680px] mx-auto sm:border-x sm:border-[var(--app-border)] min-h-[calc(100dvh-56px)] pb-[calc(96px+env(safe-area-inset-bottom,16px))] lg:pb-12">
                             {activeTab === 'exchange' ? (
                                 <div className="animate-fade-in p-4 sm:p-8">
                                     <div className="mb-6 px-2">
@@ -14343,6 +14428,125 @@ const App = () => {
                         </div>
                     
         </main>
+
+                        {/* DESKTOP RIGHT CONTEXTUAL RAIL (XL+, mobile untouched) */}
+                        <aside className="hidden xl:flex w-[300px] 2xl:w-[320px] shrink-0 h-full border-l border-[var(--app-border)] bg-[var(--app-bg)] flex-col gap-4 px-5 py-5 overflow-y-auto no-scrollbar z-20">
+                            {/* Quick Search Box */}
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('search')}
+                                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--app-card-bg,#0d1015)] border border-[var(--app-border)] hover:border-red-600/45 text-[var(--app-secondary)] text-[13.5px] transition-colors cursor-pointer text-left"
+                            >
+                                <Icons.Search className="w-4 h-4 shrink-0" />
+                                <span className="truncate">{t('SEARCH_PH', 'Search members & posts...')}</span>
+                            </button>
+
+                            {/* Mini FM Player Card */}
+                            <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
+                                <div className="px-3.5 py-2 border-b border-[var(--app-border)] flex items-center justify-between" style={{ background: 'linear-gradient(135deg, rgba(220,38,38,0.12) 0%, transparent 55%)' }}>
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="w-1 h-3 rounded-[2px] bg-red-600" />
+                                        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--app-text)]">{t('PLAYER_CARD', 'Player Card')}</span>
+                                    </div>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-secondary)]">
+                                        {user?.role === 'Founder' ? t('ROLE_FOUNDER', 'Founder') : t('ROLE_MEMBER', 'Member')}
+                                    </span>
+                                </div>
+                                <div className="p-3.5 flex items-center gap-3">
+                                    <div className="w-12 h-14 rounded-[10px] overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                                        <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-1 min-w-0">
+                                            <span className="text-[14px] font-bold text-[var(--app-text)] truncate">{user?.username}</span>
+                                            <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={user} />
+                                        </div>
+                                        <div className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate">@{String(user?.username || '').toLowerCase().replace(/\s+/g, '')}</div>
+                                        <button
+                                            type="button"
+                                            onClick={() => viewProfile(user)}
+                                            className="mt-2 px-2.5 py-1 rounded-[8px] border border-[var(--app-border)] bg-[var(--app-hover)] hover:border-red-600/50 text-[11px] font-semibold text-[var(--app-text)] transition-colors cursor-pointer"
+                                        >
+                                            {t('VIEW_CARD', 'View Card')}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Online Squad Members */}
+                            {Array.isArray(users) && users.length > 0 && (() => {
+                                const squadList = users
+                                    .filter(u => u && !isSameId(u._id, user?._id))
+                                    .sort((a, b) => Number(isUserOnline(b, user)) - Number(isUserOnline(a, user)))
+                                    .slice(0, 5);
+                                if (squadList.length === 0) return null;
+                                return (
+                                    <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
+                                        <div className="px-3.5 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
+                                            <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)]">{t('ONLINE_SQUAD', 'Squad')}</span>
+                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                        </div>
+                                        <div className="divide-y divide-[var(--app-border)]">
+                                            {squadList.map(u => {
+                                                const online = isUserOnline(u, user);
+                                                return (
+                                                    <button
+                                                        key={u._id}
+                                                        type="button"
+                                                        onClick={() => viewProfile(u)}
+                                                        className="w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-[var(--app-hover)] transition-colors cursor-pointer text-left"
+                                                    >
+                                                        <div className="relative w-8 h-8 rounded-[9px] overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                                                            <ProfileAvatar user={u} cacheKey={imgKey} className="w-full h-full object-cover" />
+                                                        </div>
+                                                        <div className="min-w-0 flex-1">
+                                                            <div className="flex items-center gap-1 min-w-0">
+                                                                <span className="text-[13px] font-semibold text-[var(--app-text)] truncate">{u.username}</span>
+                                                                <VerifiedBadge isFounder={u.role === 'Founder'} isUser={u.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={u} />
+                                                            </div>
+                                                            <div className="text-[10.5px] text-[var(--app-secondary)] truncate">
+                                                                {online ? t('ONLINE', 'Online') : (u.role === 'Founder' ? t('ROLE_FOUNDER', 'Founder') : t('ROLE_MEMBER', 'Member'))}
+                                                            </div>
+                                                        </div>
+                                                        <span className={`w-2 h-2 rounded-full shrink-0 ${online ? 'bg-emerald-400' : 'bg-white/15'}`} />
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                );
+                            })()}
+
+                            {/* Trending Tags */}
+                            {Array.isArray(trendingHashtagStats) && trendingHashtagStats.length > 0 && (
+                                <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
+                                    <div className="px-3.5 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
+                                        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)]">{t('TRENDING_TAGS', 'Trending')}</span>
+                                        <Icons.Hash className="w-3.5 h-3.5 text-red-500" />
+                                    </div>
+                                    <div className="p-2 flex flex-col gap-0.5">
+                                        {trendingHashtagStats.slice(0, 6).map((item) => (
+                                            <button
+                                                key={item.key}
+                                                type="button"
+                                                onClick={() => handleHashtagClick(item.label)}
+                                                className="w-full px-2.5 py-2 rounded-[10px] hover:bg-[var(--app-hover)] flex items-center justify-between gap-2 transition-colors cursor-pointer text-left"
+                                            >
+                                                <span className="text-[13px] font-semibold text-[var(--app-text)] truncate">{item.label}</span>
+                                                <span className="text-[11px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0">{item.count}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Clean Footer */}
+                            <div className="mt-auto px-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--app-secondary)]">
+                                <button type="button" onClick={() => setIsTermsOpen(true)} className="hover:text-[var(--app-text)] transition-colors cursor-pointer">{t('TERMS_OF_SERVICE')}</button>
+                                <span>·</span>
+                                <button type="button" onClick={() => setIsPrivacyOpen(true)} className="hover:text-[var(--app-text)] transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
+                            </div>
+                        </aside>
                     </div>
 
                     <ScrollToTop mainScrollRef={mainScrollRef} />
