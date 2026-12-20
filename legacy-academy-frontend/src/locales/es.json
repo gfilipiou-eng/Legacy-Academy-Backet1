@@ -873,16 +873,12 @@
   "COLOR_RED_FIRE": "Rojo Sangre",
   "ROLE_FOUNDER": "Fundador",
   "ROLE_MEMBER": "Miembro",
-  "PLAYER_CARD": "Ficha de Jugador",
   "POSITION_ROLE": "Rol",
   "IDENTITY_TAG": "Etiqueta",
-  "CLUB_AFFILIATION": "Club",
   "STATUS_LABEL": "Estado",
   "VERIFIED_LABEL": "Verificado",
-  "SCOUT_REPORT": "Biografía",
   "ADD_STORYLINE": "Storyline",
   "NEW_POST_CTA": "Nueva Publicación",
-  "VIEW_CARD": "Ver Ficha",
-  "ONLINE_SQUAD": "Plantilla",
-  "AFFILIATED_USERNAME_PH": "usuario_vinculado"
+  "AFFILIATED_USERNAME_PH": "usuario_vinculado",
+  "MEMBERS_LABEL": "Miembros"
 }

@@ -873,16 +873,12 @@
   "COLOR_RED_FIRE": "Blutrot",
   "ROLE_FOUNDER": "Gründer",
   "ROLE_MEMBER": "Mitglied",
-  "PLAYER_CARD": "Spielerkarte",
   "POSITION_ROLE": "Rolle",
   "IDENTITY_TAG": "Profil-Tag",
-  "CLUB_AFFILIATION": "Klub",
   "STATUS_LABEL": "Status",
   "VERIFIED_LABEL": "Verifiziert",
-  "SCOUT_REPORT": "Kurzprofil",
   "ADD_STORYLINE": "Storyline",
   "NEW_POST_CTA": "Neuer Beitrag",
-  "VIEW_CARD": "Karte ansehen",
-  "ONLINE_SQUAD": "Kader",
-  "AFFILIATED_USERNAME_PH": "verknüpfter_name"
+  "AFFILIATED_USERNAME_PH": "verknüpfter_name",
+  "MEMBERS_LABEL": "Mitglieder"
 }

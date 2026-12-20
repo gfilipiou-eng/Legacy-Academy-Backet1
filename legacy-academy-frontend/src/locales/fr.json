@@ -873,16 +873,12 @@
   "COLOR_RED_FIRE": "Rouge Sang",
   "ROLE_FOUNDER": "Fondateur",
   "ROLE_MEMBER": "Membre",
-  "PLAYER_CARD": "Carte Joueur",
   "POSITION_ROLE": "Rôle",
   "IDENTITY_TAG": "Étiquette",
-  "CLUB_AFFILIATION": "Club",
   "STATUS_LABEL": "Statut",
   "VERIFIED_LABEL": "Vérifié",
-  "SCOUT_REPORT": "Biographie",
   "ADD_STORYLINE": "Storyline",
   "NEW_POST_CTA": "Nouvelle Publication",
-  "VIEW_CARD": "Voir la Carte",
-  "ONLINE_SQUAD": "Équipe",
-  "AFFILIATED_USERNAME_PH": "nom_affilié"
+  "AFFILIATED_USERNAME_PH": "nom_affilié",
+  "MEMBERS_LABEL": "Membres"
 }

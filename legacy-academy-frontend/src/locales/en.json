@@ -873,16 +873,12 @@
   "COLOR_RED_FIRE": "Blood Red",
   "ROLE_FOUNDER": "Founder",
   "ROLE_MEMBER": "Member",
-  "PLAYER_CARD": "Player Card",
   "POSITION_ROLE": "Role",
   "IDENTITY_TAG": "Profile Tag",
-  "CLUB_AFFILIATION": "Club",
   "STATUS_LABEL": "Status",
   "VERIFIED_LABEL": "Verified",
-  "SCOUT_REPORT": "Scouting Bio",
   "ADD_STORYLINE": "Storyline",
   "NEW_POST_CTA": "New Post",
-  "VIEW_CARD": "View Card",
-  "ONLINE_SQUAD": "Squad",
-  "AFFILIATED_USERNAME_PH": "affiliated_username"
+  "AFFILIATED_USERNAME_PH": "affiliated_username",
+  "MEMBERS_LABEL": "Members"
 }

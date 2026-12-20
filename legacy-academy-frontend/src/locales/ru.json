@@ -742,7 +742,7 @@
   "DECRYPTING": "Перевод...",
   "LOCKED_MESSAGE": "Закрытый аккаунт",
   "MUST_FOLLOW_PRIVATE_MESSAGE": "Подпишитесь на этот аккаунт, чтобы видеть публикации.",
-  "VIEW_PROFILE": "Профиль",
+  "VIEW_PROFILE": "Открыть Профиль",
   "FOLLOWER": "Подписчик",
   "CONFIRM_BAN_FOREVER": "Удалить этого пользователя навсегда?",
   "WEBSITES_AND_LINKS": "Сайты и Пространства",
@@ -873,16 +873,12 @@
   "COLOR_RED_FIRE": "Кроваво-красный",
   "ROLE_FOUNDER": "Основатель",
   "ROLE_MEMBER": "Участник",
-  "PLAYER_CARD": "Карточка Игрока",
   "POSITION_ROLE": "Роль",
   "IDENTITY_TAG": "Метка",
-  "CLUB_AFFILIATION": "Клуб",
   "STATUS_LABEL": "Статус",
   "VERIFIED_LABEL": "Подтверждён",
-  "SCOUT_REPORT": "Описание",
   "ADD_STORYLINE": "История",
   "NEW_POST_CTA": "Новый Пост",
-  "VIEW_CARD": "Открыть Карточку",
-  "ONLINE_SQUAD": "Состав",
-  "AFFILIATED_USERNAME_PH": "связанное_имя"
+  "AFFILIATED_USERNAME_PH": "связанное_имя",
+  "MEMBERS_LABEL": "Участники"
 }

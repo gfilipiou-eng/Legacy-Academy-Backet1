@@ -873,16 +873,12 @@
   "COLOR_RED_FIRE": "Roșu Sângeriu",
   "ROLE_FOUNDER": "Fondator",
   "ROLE_MEMBER": "Membru",
-  "PLAYER_CARD": "Card Jucător",
   "POSITION_ROLE": "Rol",
   "IDENTITY_TAG": "Etichetă",
-  "CLUB_AFFILIATION": "Club",
   "STATUS_LABEL": "Stare",
   "VERIFIED_LABEL": "Verificat",
-  "SCOUT_REPORT": "Descriere",
   "ADD_STORYLINE": "Storyline",
   "NEW_POST_CTA": "Postare Nouă",
-  "VIEW_CARD": "Vezi Cardul",
-  "ONLINE_SQUAD": "Echipă",
-  "AFFILIATED_USERNAME_PH": "nume_afiliat"
+  "AFFILIATED_USERNAME_PH": "nume_afiliat",
+  "MEMBERS_LABEL": "Membri"
 }

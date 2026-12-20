@@ -873,16 +873,12 @@
   "COLOR_RED_FIRE": "Kan Kırmızısı",
   "ROLE_FOUNDER": "Kurucu",
   "ROLE_MEMBER": "Üye",
-  "PLAYER_CARD": "Oyuncu Kartı",
   "POSITION_ROLE": "Rol",
   "IDENTITY_TAG": "Etiket",
-  "CLUB_AFFILIATION": "Kulüp",
   "STATUS_LABEL": "Durum",
   "VERIFIED_LABEL": "Doğrulandı",
-  "SCOUT_REPORT": "Biyografi",
   "ADD_STORYLINE": "Hikaye",
   "NEW_POST_CTA": "Yeni Gönderi",
-  "VIEW_CARD": "Kartı Gör",
-  "ONLINE_SQUAD": "Kadro",
-  "AFFILIATED_USERNAME_PH": "bagli_kullanici"
+  "AFFILIATED_USERNAME_PH": "bagli_kullanici",
+  "MEMBERS_LABEL": "Üyeler"
 }

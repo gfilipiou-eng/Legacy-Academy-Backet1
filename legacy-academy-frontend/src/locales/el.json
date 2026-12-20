@@ -873,16 +873,12 @@
   "COLOR_RED_FIRE": "Κόκκινο του Αίματος",
   "ROLE_FOUNDER": "Ιδρυτής",
   "ROLE_MEMBER": "Μέλος",
-  "PLAYER_CARD": "Κάρτα Παίκτη",
   "POSITION_ROLE": "Ρόλος",
   "IDENTITY_TAG": "Ταυτότητα",
-  "CLUB_AFFILIATION": "Λέσχη",
   "STATUS_LABEL": "Κατάσταση",
   "VERIFIED_LABEL": "Επαληθευμένος",
-  "SCOUT_REPORT": "Περιγραφή",
   "ADD_STORYLINE": "Storyline",
   "NEW_POST_CTA": "Νέα Δημοσίευση",
-  "VIEW_CARD": "Προβολή Κάρτας",
-  "ONLINE_SQUAD": "Ομάδα",
-  "AFFILIATED_USERNAME_PH": "συνδεδεμένο_όνομα"
+  "AFFILIATED_USERNAME_PH": "συνδεδεμένο_όνομα",
+  "MEMBERS_LABEL": "Μέλη"
 }

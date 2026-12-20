@@ -2997,7 +2997,7 @@ const StoriesBar = ({ stories, user, onAddStory, onViewStory, imgKey }) => {
                 onClick={onAddStory}
                 className="storyline-card relative flex flex-col justify-between shrink-0 w-[82px] h-[112px] sm:w-[92px] sm:h-[124px] rounded-[14px] overflow-hidden border border-dashed border-[var(--app-border)] hover:border-red-600/60 bg-[var(--app-hover)] p-2 text-left transition-colors cursor-pointer group touch-manipulation"
             >
-                <div className="w-9 h-9 rounded-[10px] overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
                     <ProfileAvatar user={user} className="object-cover w-full h-full" key={imgKey} cacheKey={imgKey} />
                 </div>
                 <div className="flex flex-col gap-1.5 min-w-0">
@@ -3046,7 +3046,7 @@ const StoriesBar = ({ stories, user, onAddStory, onViewStory, imgKey }) => {
 
                         {/* Top row: mini avatar + video pill */}
                         <div className="relative z-[4] flex items-center justify-between p-1.5">
-                            <div className="w-6 h-6 rounded-[7px] overflow-hidden border border-white/25 bg-[#14171d] shrink-0">
+                            <div className="w-6 h-6 rounded-full overflow-hidden border border-white/25 bg-[#14171d] shrink-0">
                                 <ProfileAvatar user={s.author} className="w-full h-full object-cover" />
                             </div>
                             {(isNativeVideo || isYT) && (
@@ -3455,9 +3455,9 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                     </div>
                 )}
                 <div className={`flex ${headerGapClass} w-full max-w-full`}>
-                    {/* LEFT COL: SQUIRCLE AVATAR + THREAD CONNECTOR */}
+                    {/* LEFT COL: AVATAR + THREAD CONNECTOR */}
                     <div className="shrink-0 flex flex-col items-center pt-0.5">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 relative cursor-pointer rounded-[12px] overflow-hidden bg-[#14171d] shrink-0 border border-[var(--app-border)] hover:border-red-600/45 transition-colors" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 relative cursor-pointer rounded-full overflow-hidden bg-[#14171d] shrink-0 border border-[var(--app-border)] hover:border-red-600/45 transition-colors" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
                             <ProfileAvatar user={author} className="object-cover w-full h-full" cacheKey={cacheKey} />
                         </div>
                         {!isReadOnly && (post.comments?.length || 0) > 0 && (
@@ -13766,7 +13766,7 @@ const App = () => {
                                     onClick={() => viewProfile(user)}
                                     className="flex-1 min-w-0 flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--app-hover)] transition-colors cursor-pointer text-left"
                                 >
-                                    <div className="w-9 h-9 rounded-[10px] overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                                    <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
                                         <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
                                     </div>
                                     <div className="min-w-0 flex-1">
@@ -14441,19 +14441,11 @@ const App = () => {
                                 <span className="truncate">{t('SEARCH_PH', 'Search members & posts...')}</span>
                             </button>
 
-                            {/* Mini FM Player Card */}
+                            {/* Mini Profile Card */}
                             <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
-                                <div className="px-3.5 py-2 border-b border-[var(--app-border)] flex items-center justify-between" style={{ background: 'linear-gradient(135deg, rgba(220,38,38,0.12) 0%, transparent 55%)' }}>
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="w-1 h-3 rounded-[2px] bg-red-600" />
-                                        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--app-text)]">{t('PLAYER_CARD', 'Player Card')}</span>
-                                    </div>
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-secondary)]">
-                                        {user?.role === 'Founder' ? t('ROLE_FOUNDER', 'Founder') : t('ROLE_MEMBER', 'Member')}
-                                    </span>
-                                </div>
+                                <div className="h-[3px] w-full" style={{ background: 'linear-gradient(90deg, #dc2626 0%, transparent 100%)' }} />
                                 <div className="p-3.5 flex items-center gap-3">
-                                    <div className="w-12 h-14 rounded-[10px] overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                                    <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
                                         <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
                                     </div>
                                     <div className="min-w-0 flex-1">
@@ -14465,15 +14457,15 @@ const App = () => {
                                         <button
                                             type="button"
                                             onClick={() => viewProfile(user)}
-                                            className="mt-2 px-2.5 py-1 rounded-[8px] border border-[var(--app-border)] bg-[var(--app-hover)] hover:border-red-600/50 text-[11px] font-semibold text-[var(--app-text)] transition-colors cursor-pointer"
+                                            className="mt-2 px-2.5 py-1 rounded-full border border-[var(--app-border)] bg-[var(--app-hover)] hover:border-red-600/50 text-[11px] font-semibold text-[var(--app-text)] transition-colors cursor-pointer"
                                         >
-                                            {t('VIEW_CARD', 'View Card')}
+                                            {t('VIEW_PROFILE', 'View Profile')}
                                         </button>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Online Squad Members */}
+                            {/* Online Members */}
                             {Array.isArray(users) && users.length > 0 && (() => {
                                 const squadList = users
                                     .filter(u => u && !isSameId(u._id, user?._id))
@@ -14483,7 +14475,7 @@ const App = () => {
                                 return (
                                     <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
                                         <div className="px-3.5 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
-                                            <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)]">{t('ONLINE_SQUAD', 'Squad')}</span>
+                                            <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)]">{t('MEMBERS_LABEL', 'Members')}</span>
                                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                                         </div>
                                         <div className="divide-y divide-[var(--app-border)]">
@@ -14496,7 +14488,7 @@ const App = () => {
                                                         onClick={() => viewProfile(u)}
                                                         className="w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-[var(--app-hover)] transition-colors cursor-pointer text-left"
                                                     >
-                                                        <div className="relative w-8 h-8 rounded-[9px] overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                                                        <div className="relative w-8 h-8 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
                                                             <ProfileAvatar user={u} cacheKey={imgKey} className="w-full h-full object-cover" />
                                                         </div>
                                                         <div className="min-w-0 flex-1">

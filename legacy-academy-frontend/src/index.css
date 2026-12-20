@@ -3619,7 +3619,7 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 .x-comment__avatar {
   width: 36px !important;
   height: 36px !important;
-  border-radius: 10px !important;
+  border-radius: 9999px !important;
   overflow: hidden !important;
   flex-shrink: 0 !important;
   background: #14171d !important;
@@ -3628,7 +3628,7 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 }
 
 .x-comment__avatar > div {
-  border-radius: 10px !important;
+  border-radius: 9999px !important;
 }
 
 /* Football Manager tactical card light-mode harmony */

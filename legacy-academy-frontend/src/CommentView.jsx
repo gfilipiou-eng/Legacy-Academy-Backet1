@@ -916,7 +916,7 @@ const CommentView = ({
         {/* Avatar column */}
         <div className="shrink-0 flex flex-col items-center">
           <div
-            className={`${isReply ? 'w-7 h-7 rounded-[8px]' : 'w-9 h-9 rounded-[10px]'} overflow-hidden border border-[var(--app-border)] bg-[#14171d] cursor-pointer`}
+            className={`${isReply ? 'w-7 h-7' : 'w-9 h-9'} rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] cursor-pointer`}
             onClick={(e) => {
               e.stopPropagation();
               onViewProfile?.(mergedCommentAuthor);
@@ -1258,7 +1258,7 @@ const CommentView = ({
             <div className="flex gap-3">
               <div className="shrink-0 flex flex-col items-center">
                 <div
-                  className="relative w-10 h-10 cursor-pointer rounded-[12px] overflow-hidden border border-[var(--app-border)] bg-[#14171d]"
+                  className="relative w-10 h-10 cursor-pointer rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d]"
                   onClick={() => onViewProfile && onViewProfile(mergedPostAuthor)}
                 >
                   <ProfileAvatar user={mergedPostAuthor} />
