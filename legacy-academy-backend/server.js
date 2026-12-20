@@ -136,54 +136,120 @@ io.on('connection', (socket) => {
   });
 });
 
-// DB Connection
-mongoose.connect(process.env.MONGO_URL)
-  .then(async () => {
-    console.log("Connected to MongoDB");
+// DB Connection with auto-retry and readiness guard (prevents cold-start profile 404/500 on Render)
+let activeConnectPromise = null;
+const connectMongo = async () => {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (activeConnectPromise) return activeConnectPromise;
+  if (!process.env.MONGO_URL) {
+    console.warn("⚠️ MONGO_URL is not set.");
+    return null;
+  }
 
-    await cleanupExpiredMessages({ io }).catch((err) => {
-      console.error("Initial message retention cleanup failed:", err);
+  activeConnectPromise = mongoose.connect(process.env.MONGO_URL, {
+    serverSelectionTimeoutMS: 15000,
+    connectTimeoutMS: 15000,
+    socketTimeoutMS: 45000,
+  })
+    .then(async (conn) => {
+      console.log("Connected to MongoDB");
+
+      await cleanupExpiredMessages({ io }).catch((err) => {
+        console.error("Initial message retention cleanup failed:", err);
+      });
+
+      if (!messageRetentionInterval) {
+        messageRetentionInterval = setInterval(async () => {
+          try {
+            await cleanupExpiredMessages({ io });
+          } catch (err) {
+            console.error("Scheduled message retention cleanup failed:", err);
+          }
+        }, MESSAGE_RETENTION_SWEEP_MS);
+
+        messageRetentionInterval.unref?.();
+      }
+      return conn;
+    })
+    .catch((err) => {
+      console.error("MongoDB connection error:", err?.message || err);
+      setTimeout(() => {
+        connectMongo().catch(() => {});
+      }, 3000);
+      throw err;
+    })
+    .finally(() => {
+      activeConnectPromise = null;
     });
 
-    if (!messageRetentionInterval) {
-      messageRetentionInterval = setInterval(async () => {
-        try {
-          await cleanupExpiredMessages({ io });
-        } catch (err) {
-          console.error("Scheduled message retention cleanup failed:", err);
-        }
-      }, MESSAGE_RETENTION_SWEEP_MS);
+  return activeConnectPromise;
+};
 
-      messageRetentionInterval.unref?.();
-    }
-  })
-  .catch((err) => console.log(err));
+connectMongo().catch(() => {});
+
+app.get("/", (req, res) => {
+  res.status(200).json({
+    status: "alive",
+    dbReady: mongoose.connection.readyState === 1,
+    timestamp: new Date().toISOString()
+  });
+});
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     status: "healthy",
-    deployed: "V21 (Fix Cross-Origin & Notification Badges)",
+    deployed: "V22 (Post/Comment Reactions, DB Ready Guard & Render Keep-Alive)",
+    dbReady: mongoose.connection.readyState === 1,
     timestamp: new Date(),
     uptime: process.uptime()
   });
 });
+
+// Wait briefly for MongoDB on cold-start API requests so profile/post routes don't fail right as Render wakes up
+const ensureDbReady = async (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  try {
+    await Promise.race([
+      connectMongo(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('DB_CONNECT_TIMEOUT')), 15000))
+    ]);
+    if (mongoose.connection.readyState === 1) return next();
+  } catch (err) {
+    console.warn("DB still warming up for", req.originalUrl, err?.message || err);
+  }
+  return res.status(503).json({
+    error: "Server is waking up. Please retry in a moment.",
+    code: "SERVER_WAKING"
+  });
+};
 
 app.get("/api/users/me/active-connections", verifyToken, (req, res) => {
   const count = activeSocketsPerUser.get(req.user.id) || 1;
   res.json({ activeDevices: count });
 });
 
-// Routes
-app.use("/api/users", userRoute);
-app.use("/api/auth", authRoute);
-app.use("/api/posts", postRoute);
-app.use("/api/cartels", cartelRoute);
-app.use("/api/messages", messageRoute);
-app.use("/api/bubbles", bubbleRoute);
+// Routes (all protected by cold-start DB readiness guard)
+app.use("/api/users", ensureDbReady, userRoute);
+app.use("/api/auth", ensureDbReady, authRoute);
+app.use("/api/posts", ensureDbReady, postRoute);
+app.use("/api/cartels", ensureDbReady, cartelRoute);
+app.use("/api/messages", ensureDbReady, messageRoute);
+app.use("/api/bubbles", ensureDbReady, bubbleRoute);
 
 const PORT = process.env.PORT || 8800;
 server.listen(PORT, () => {
   console.log("🟢 Server initialization started...");
-  console.log(`🚀 DEPLOYMENT VERSION: V8 (Cloudinary Cleanup)`);
+  console.log(`🚀 DEPLOYMENT VERSION: V22 (Post/Comment Reactions, DB Ready Guard & Render Keep-Alive)`);
   console.log(`Backend server is running on port ${PORT}!`);
+
+  // Self keep-alive pulse on Render so the instance stays warm longer
+  if (process.env.RENDER || process.env.NODE_ENV === 'production') {
+    const keepAliveUrl = process.env.RENDER_EXTERNAL_URL
+      ? `${process.env.RENDER_EXTERNAL_URL.replace(/\/$/, '')}/api/health`
+      : 'https://legacy-academy-backet1.onrender.com/api/health';
+    const keepAliveInterval = setInterval(() => {
+      fetch(keepAliveUrl).catch(() => {});
+    }, 10 * 60 * 1000);
+    keepAliveInterval.unref?.();
+  }
 });

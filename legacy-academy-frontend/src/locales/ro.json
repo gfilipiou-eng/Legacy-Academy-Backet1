@@ -847,5 +847,9 @@
   "PEOPLE_TAB": "Persoane",
   "NO_POSTS_IN_TOPIC": "Nicio postare cu acest hashtag încă.",
   "NO_MEDIA_IN_TOPIC": "Nicio fotografie sau videoclip încă.",
-  "BE_FIRST_TO_POST_TAG": "Începe conversația"
+  "BE_FIRST_TO_POST_TAG": "Începe conversația",
+  "WAKING_SERVER": "Se pornește serverul... Așteaptă câteva secunde.",
+  "SERVER_UNREACHABLE": "Serverul se pornește",
+  "SERVER_WAKING_DESC": "Serverul a răspuns mai greu. Apasă reîncearcă pentru a încărca profilul.",
+  "RETRY": "Reîncearcă"
 }

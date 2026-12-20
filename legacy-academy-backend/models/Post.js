@@ -31,6 +31,8 @@ const PostSchema = new mongoose.Schema({
   dislikes: { type: Array, default: [] },
   reposts: { type: Array, default: [] },
   shares: { type: Array, default: [] },
+  saves: { type: Array, default: [] },
+  reactions: { type: mongoose.Schema.Types.Mixed, default: {} },
   likesUsers: { type: Array, default: [] },
   comments: [{
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
@@ -39,6 +41,12 @@ const PostSchema = new mongoose.Schema({
     authorName: String,
     authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     authorProfilePic: String,
+    parentCommentId: { type: String, default: null },
+    replyToUsername: { type: String, default: '' },
+    likes: { type: Array, default: [] },
+    reactions: { type: mongoose.Schema.Types.Mixed, default: {} },
+    isPinned: { type: Boolean, default: false },
+    editedAt: { type: Date, default: null },
     createdAt: { type: Date, default: Date.now }
   }],
 

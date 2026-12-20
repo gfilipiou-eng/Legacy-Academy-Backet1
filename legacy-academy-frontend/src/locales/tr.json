@@ -847,5 +847,9 @@
   "PEOPLE_TAB": "Kişiler",
   "NO_POSTS_IN_TOPIC": "Bu hashtag için henüz gönderi yok.",
   "NO_MEDIA_IN_TOPIC": "Bu hashtag altında henüz medya yok.",
-  "BE_FIRST_TO_POST_TAG": "İlk paylaşımı yap"
+  "BE_FIRST_TO_POST_TAG": "İlk paylaşımı yap",
+  "WAKING_SERVER": "Sunucu başlatılıyor... Birkaç saniye bekleyin.",
+  "SERVER_UNREACHABLE": "Sunucu uyanıyor",
+  "SERVER_WAKING_DESC": "Sunucunun yanıt vermesi uzun sürdü. Profili yüklemek için tekrar deneyin.",
+  "RETRY": "Tekrar dene"
 }

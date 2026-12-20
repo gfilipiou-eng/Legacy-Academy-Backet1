@@ -847,5 +847,9 @@
   "PEOPLE_TAB": "Personen",
   "NO_POSTS_IN_TOPIC": "Noch keine Beiträge mit diesem Hashtag.",
   "NO_MEDIA_IN_TOPIC": "Noch keine Fotos oder Videos vorhanden.",
-  "BE_FIRST_TO_POST_TAG": "Gespräch starten"
+  "BE_FIRST_TO_POST_TAG": "Gespräch starten",
+  "WAKING_SERVER": "Server wird gestartet... Bitte kurz warten.",
+  "SERVER_UNREACHABLE": "Server startet gerade",
+  "SERVER_WAKING_DESC": "Der Server hat länger gebraucht. Tippe auf Erneut versuchen.",
+  "RETRY": "Erneut versuchen"
 }

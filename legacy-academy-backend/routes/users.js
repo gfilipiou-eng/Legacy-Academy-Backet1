@@ -181,17 +181,39 @@ router.get("/", verifyToken, async (req, res) => {
     }
 });
 
+// Helper: robust safe username/id lookup (handles @prefix, spaces, underscores, dots, URI encoding, and ObjectId)
+const escapeRegex = (str) => String(str).replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+const safeDecodeParam = (raw) => {
+    try {
+        return decodeURIComponent(String(raw || '').replace(/\+/g, ' '));
+    } catch {
+        return String(raw || '').replace(/\+/g, ' ');
+    }
+};
+const findUserByUsernameOrId = async (rawParam, { lean = true } = {}) => {
+    const cleaned = safeDecodeParam(rawParam).trim().replace(/^@+/, '');
+    if (!cleaned) return null;
+
+    const orClauses = [];
+    if (/^[0-9a-fA-F]{24}$/.test(cleaned)) {
+        orClauses.push({ _id: cleaned });
+    }
+    orClauses.push({ username: { $regex: new RegExp(`^${escapeRegex(cleaned)}$`, 'i') } });
+
+    const compact = cleaned.replace(/[\s_.]+/g, '');
+    if (compact.length > 0) {
+        const flexPattern = compact.split('').map(escapeRegex).join('[\\s_.]*');
+        orClauses.push({ username: { $regex: new RegExp(`^${flexPattern}$`, 'i') } });
+    }
+
+    const q = User.findOne({ $or: orClauses }).select('-password');
+    return lean ? q.lean() : q;
+};
+
 // Get user by username
 router.get("/username/:username", async (req, res) => {
     try {
-        const usernameParam = decodeURIComponent(req.params.username).trim();
-        const safeRegex = new RegExp("^" + usernameParam.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + "$", "i");
-        const noSpaces = usernameParam.replace(/[\s_]+/g, '');
-        const flexibleRegex = new RegExp("^" + noSpaces.split('').map(c => c.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')).join('[\\s_]*') + "$", "i");
-        const query = { $or: [{ username: { $regex: safeRegex } }, { username: { $regex: flexibleRegex } }] };
-        if (usernameParam.match(/^[0-9a-fA-F]{24}$/)) query.$or.push({ _id: usernameParam });
-        
-        const user = await User.findOne(query).select('-password').lean();
+        const user = await findUserByUsernameOrId(req.params.username, { lean: true });
         if (!user) return res.status(404).json("User not found");
 
         if (req.query.minimal === 'true') {
@@ -203,29 +225,27 @@ router.get("/username/:username", async (req, res) => {
             });
         }
         
-        // Filter out deleted users from followers and following lists
-        const validFollowers = await User.find({ _id: { $in: user.followers || [] } }).select('_id').lean();
+        // Filter out deleted users from followers and following lists (indexed $in query — fast on cold start)
+        const [validFollowers, validFollowing] = await Promise.all([
+            user.followers?.length ? User.find({ _id: { $in: user.followers } }).select('_id').lean() : Promise.resolve([]),
+            user.following?.length ? User.find({ _id: { $in: user.following } }).select('_id').lean() : Promise.resolve([])
+        ]);
         const validFollowerIds = new Set(validFollowers.map(u => u._id.toString()));
-        user.followers = (user.followers || []).filter(id => validFollowerIds.has(id.toString()));
-
-        const validFollowing = await User.find({ _id: { $in: user.following || [] } }).select('_id').lean();
         const validFollowingIds = new Set(validFollowing.map(u => u._id.toString()));
-        user.following = (user.following || []).filter(id => validFollowingIds.has(id.toString()));
+        user.followers = cleanIdArray(user.followers).filter(id => validFollowerIds.has(id.toString()));
+        user.following = cleanIdArray(user.following).filter(id => validFollowingIds.has(id.toString()));
 
         res.status(200).json(user);
     } catch (err) {
-        res.status(500).json(err);
+        console.error("Username profile lookup error:", err);
+        res.status(500).json({ error: "Failed to fetch profile" });
     }
 });
 
 // Get public posts of a user by username for public view-only Linktree profile view
 router.get("/public/posts/:username", async (req, res) => {
     try {
-        const usernameParam = decodeURIComponent(req.params.username).trim();
-        const safeRegex = new RegExp("^" + usernameParam.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&') + "$", "i");
-        const query = { $or: [{ username: { $regex: safeRegex } }] };
-        if (usernameParam.match(/^[0-9a-fA-F]{24}$/)) query.$or.push({ _id: usernameParam });
-        const user = await User.findOne(query);
+        const user = await findUserByUsernameOrId(req.params.username, { lean: true });
         if (!user) return res.status(404).json("Agent not found.");
 
         if (user.isPrivate || user.isFollowersOnly) {
@@ -239,7 +259,7 @@ router.get("/public/posts/:username", async (req, res) => {
                 { author: user._id },
                 { repostedBy: user._id }
             ]
-        }).populate('author repostedBy', 'username profilePic role isPrivate isFollowersOnly settings').sort({ createdAt: -1 });
+        }).populate('author repostedBy', 'username profilePic role isPrivate isFollowersOnly settings').sort({ createdAt: -1 }).lean();
         res.status(200).json(posts);
     } catch (err) {
         console.error("Public posts error:", err);
@@ -978,26 +998,33 @@ router.get("/find/:id", verifyToken, async (req, res) => {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(404).json("Invalid Agent ID");
         }
-        const user = await User.findById(req.params.id);
+        const user = await User.findById(req.params.id).select('-password -email').lean();
         if (!user) return res.status(404).json("User not found");
 
-        // Clean up followers/following (unique + valid users)
-        const allUsers = await User.find().select('_id');
-        const validUserIds = new Set(allUsers.map(u => u._id.toString()));
-        const cleanedFollowers = cleanIdArray(user.followers).filter(id => validUserIds.has(id));
-        const cleanedFollowing = cleanIdArray(user.following).filter(id => validUserIds.has(id));
-        const cleanedFollowRequests = cleanIdArray(user.followRequests).filter(id => validUserIds.has(id));
+        // Fast targeted $in validation instead of full collection scan
+        const [validFollowers, validFollowing, validRequests] = await Promise.all([
+            user.followers?.length ? User.find({ _id: { $in: user.followers } }).select('_id').lean() : Promise.resolve([]),
+            user.following?.length ? User.find({ _id: { $in: user.following } }).select('_id').lean() : Promise.resolve([]),
+            user.followRequests?.length ? User.find({ _id: { $in: user.followRequests } }).select('_id').lean() : Promise.resolve([])
+        ]);
+        const validFollowerIds = new Set(validFollowers.map(u => u._id.toString()));
+        const validFollowingIds = new Set(validFollowing.map(u => u._id.toString()));
+        const validRequestIds = new Set(validRequests.map(u => u._id.toString()));
 
-        const { password, email, ...others } = user._doc;
+        const cleanedFollowers = cleanIdArray(user.followers).filter(id => validFollowerIds.has(id.toString()));
+        const cleanedFollowing = cleanIdArray(user.following).filter(id => validFollowingIds.has(id.toString()));
+        const cleanedFollowRequests = cleanIdArray(user.followRequests).filter(id => validRequestIds.has(id.toString()));
+
         res.status(200).json({
-            ...others,
+            ...user,
             followers: cleanedFollowers,
             following: cleanedFollowing,
             followRequests: cleanedFollowRequests,
             isRequested: cleanedFollowRequests.some(id => String(id) === String(req.user?.id || req.user?.userId))
         });
     } catch (err) {
-        res.status(500).json(err);
+        console.error("Find user error:", err);
+        res.status(500).json({ error: "Failed to fetch profile" });
     }
 });
 

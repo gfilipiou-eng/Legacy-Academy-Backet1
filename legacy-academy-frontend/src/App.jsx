@@ -24,7 +24,7 @@ export const isTopStreak = (u) => {
     return false;
 };
 
-import axios, { getSafeToken, setSafeToken, removeSafeToken } from './api';
+import axios, { getSafeToken, setSafeToken, removeSafeToken, wakeBackend } from './api';
 const decodeJWT = (t) => { try { return JSON.parse(atob(t.split('.')[1])); } catch(e) { return null; } };
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGoogleLogin } from '@react-oauth/google';
@@ -63,8 +63,7 @@ const PUBLIC_PROFILE_CACHE_PREFIX = 'public-profile-cache-v3:';
 
 // Wake up Render.com backend immediately
 if (typeof window !== 'undefined') {
-    const pingEndpoint = (axios.defaults.baseURL || '') + '/health';
-    fetch(pingEndpoint).catch(() => {});
+    wakeBackend({ force: true }).catch(() => {});
 }
 
 const upsertHeadLink = ({ rel, href, sizes, type = 'image/png' }) => {
@@ -92,10 +91,28 @@ const applyHeadBranding = ({ title } = {}) => {
     upsertHeadLink({ rel: 'manifest', href: ASSET_PATHS.manifest, type: 'application/manifest+json' });
 };
 
+const normalizeProfileCacheKey = (username) => {
+    try {
+        return decodeURIComponent(String(username || '').replace(/\+/g, ' '))
+            .trim()
+            .replace(/^@+/, '')
+            .replace(/[\s_.]+/g, '')
+            .toLowerCase();
+    } catch {
+        return String(username || '').trim().replace(/^@+/, '').replace(/[\s_.]+/g, '').toLowerCase();
+    }
+};
+
 const readPublicProfileCache = (username) => {
     if (typeof window === 'undefined' || !username) return null;
+    const normKey = `${PUBLIC_PROFILE_CACHE_PREFIX}${normalizeProfileCacheKey(username)}`;
+    const rawKey = `${PUBLIC_PROFILE_CACHE_PREFIX}${username}`;
     try {
-        const raw = window.sessionStorage.getItem(`${PUBLIC_PROFILE_CACHE_PREFIX}${username}`);
+        const raw =
+            window.sessionStorage.getItem(normKey) ||
+            window.sessionStorage.getItem(rawKey) ||
+            window.localStorage.getItem(normKey) ||
+            window.localStorage.getItem(rawKey);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return null;
@@ -110,12 +127,19 @@ const readPublicProfileCache = (username) => {
 
 const writePublicProfileCache = (username, payload) => {
     if (typeof window === 'undefined' || !username || !payload) return;
+    const normKey = `${PUBLIC_PROFILE_CACHE_PREFIX}${normalizeProfileCacheKey(username)}`;
+    const serialized = JSON.stringify({
+        user: payload.user || null,
+        posts: Array.isArray(payload.posts) ? payload.posts : [],
+        cachedAt: Date.now(),
+    });
     try {
-        window.sessionStorage.setItem(`${PUBLIC_PROFILE_CACHE_PREFIX}${username}`, JSON.stringify({
-            user: payload.user || null,
-            posts: Array.isArray(payload.posts) ? payload.posts : [],
-            cachedAt: Date.now(),
-        }));
+        window.sessionStorage.setItem(normKey, serialized);
+    } catch {
+        // Ignore storage failures in private mode / quota errors.
+    }
+    try {
+        window.localStorage.setItem(normKey, serialized);
     } catch {
         // Ignore storage failures in private mode / quota errors.
     }
@@ -615,7 +639,7 @@ const fetchFounderAffiliationUser = async (username) => {
     }
 
     const request = axios
-        .get(`/users/username/${encodeURIComponent(normalizedUsername)}?minimal=true`, { timeout: 12000 })
+        .get(`/users/username/${encodeURIComponent(normalizedUsername)}?minimal=true`, { timeout: 30000 })
         .then((res) => {
             const user = res.data || null;
             if (user && (user._id || user.profilePic || user.username)) {
@@ -1389,7 +1413,7 @@ const CommentItem = memo(({
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            className={`x-comment relative group ${isReply ? '!py-2.5 !px-0 !border-b-0' : ''} ${menuOpen || reactPickerOpen ? 'z-50' : 'z-10'}`}
+            className={`x-comment relative group ${isReply ? '!py-2.5 !px-0 !border-b-0' : ''} ${menuOpen || Boolean(reactAnchorEl) ? 'z-50' : 'z-10'}`}
         >
             {/* Avatar */}
             <div
@@ -6712,20 +6736,17 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
             />
 
             <div className={`
-                nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(84vw,332px)] sm:w-[332px]
-                flex flex-col pointer-events-auto z-[101] overflow-hidden border-r border-red-600/35
+                nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(84vw,320px)] sm:w-[320px]
+                flex flex-col pointer-events-auto z-[101] overflow-hidden border-r border-white/[0.08]
                 ${isClosing ? 'drawer-panel closing' : 'drawer-panel'}
             `}
             data-dark-surface="true"
             style={{
                 color: '#ffffff',
-                background: 'linear-gradient(175deg, rgba(175, 16, 16, 0.28) 0%, rgba(28, 4, 4, 0.96) 36%, #070202 100%)'
+                backgroundColor: '#0a0a0a'
             }}>
-                {/* Crisp top red accent bar */}
-                <div className="h-[2.5px] w-full bg-gradient-to-r from-[#ff1a00] via-red-600 to-transparent shrink-0" />
-
-                {/* 1. FIRE RED HEADER + PROFILE */}
-                <div className="relative z-10 flex-none px-5 pt-[max(18px,calc(12px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-red-600/25">
+                {/* 1. CLEAN HEADER + PROFILE */}
+                <div className="relative z-10 flex-none px-5 pt-[max(18px,calc(12px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-white/[0.08]">
                     <div className="flex items-center justify-between mb-3.5">
                         <div className="h-[26px] w-[86px] overflow-hidden flex items-center justify-start select-none -ml-0.5">
                             <img
@@ -6746,47 +6767,47 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             }}
                             aria-label={t('CLOSE', 'Close')}
                             style={{ outline: 'none', WebkitTapHighlightColor: 'transparent', touchAction: 'manipulation' }}
-                            className="w-9 h-9 rounded-full bg-red-600/15 sm:hover:bg-red-600/30 flex items-center justify-center text-red-400 sm:hover:text-white border border-red-600/35 transition-colors cursor-pointer touch-manipulation select-none"
+                            className="w-9 h-9 rounded-full bg-white/[0.06] sm:hover:bg-white/[0.12] flex items-center justify-center text-white/80 sm:hover:text-white border border-white/[0.08] transition-colors cursor-pointer touch-manipulation select-none"
                         >
-                            <Icons.X className="w-4 h-4 stroke-[2.4]" />
+                            <Icons.X className="w-4 h-4 stroke-[2.2]" />
                         </button>
                     </div>
 
                     <div 
                         onClick={() => handleModalOpen(() => onViewProfile(user))}
-                        className="cursor-pointer group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2 bg-red-950/35 border border-red-600/25 sm:hover:border-red-500/45 transition-colors select-none"
+                        className="cursor-pointer group flex items-center gap-3.5 rounded-2xl p-2 -mx-2 sm:hover:bg-white/[0.05] transition-colors select-none"
                     >
-                        <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-red-600 bg-neutral-900">
+                        <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-white/15 bg-neutral-900">
                             <ProfileAvatar user={user} priority={true} cacheKey={user?.updatedAt || user?._id} className="w-full h-full object-cover" />
                         </div>
                         <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="text-[16px] sm:text-[17px] font-bold text-white leading-snug truncate tracking-tight">
+                                <span className="text-[16px] font-semibold text-white leading-snug truncate tracking-tight">
                                     {user?.username}
                                 </span>
                                 <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-4 h-4 shrink-0" user={user} />
                                 {getActiveStreak(user) > 0 && (
-                                    <span className="ml-auto px-2 py-0.5 rounded-full bg-red-600 text-white font-bold text-[11px] shrink-0 flex items-center gap-0.5">
+                                    <span className="ml-auto px-2 py-0.5 rounded-full bg-white/10 text-white font-semibold text-[11px] shrink-0 flex items-center gap-0.5">
                                         <Icons.Streak className="w-3 h-3 shrink-0" />
                                         {getActiveStreak(user)}
                                     </span>
                                 )}
                             </div>
-                            <span className="text-[12.5px] text-red-300/65 leading-none truncate block mt-0.5">
+                            <span className="text-[12.5px] text-white/50 leading-none truncate block mt-0.5">
                                 @{user?.username?.toLowerCase().split(' ').join('')}
                             </span>
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-2 text-[12px] text-white/65">
-                                <span><strong className="text-red-500 font-bold tabular-nums">{getUniqueCount(user?.followers)}</strong> {t('FOLLOWERS') || 'Followers'}</span>
-                                <span className="text-red-600/50">·</span>
-                                <span><strong className="text-red-500 font-bold tabular-nums">{getUniqueCount(user?.following)}</strong> {t('FOLLOWING')}</span>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-2 text-[12px] text-white/60">
+                                <span><strong className="text-white font-semibold tabular-nums">{getUniqueCount(user?.followers)}</strong> {t('FOLLOWERS') || 'Followers'}</span>
+                                <span className="text-white/25">·</span>
+                                <span><strong className="text-white font-semibold tabular-nums">{getUniqueCount(user?.following)}</strong> {t('FOLLOWING')}</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* 2. FIRE RED GRAFFITI NAV ITEMS */}
-                <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-3 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex flex-col gap-1 px-3">
+                {/* 2. CLEAN PLATFORM NAV ITEMS */}
+                <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-2.5 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
+                    <div className="flex flex-col gap-0.5 px-3">
                         {[
                             { id: 'home', icon: Icons.Home, label: t('HOME') || 'Home', action: () => handleLink('home') },
                             { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Cartels'), action: () => handleLink('cartels') },
@@ -6799,7 +6820,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         ].map((item, idx) => {
                             if (item.divider) {
                                 return (
-                                    <div key={`div-${idx}`} className="my-2 mx-2 h-[1px] bg-red-600/25" />
+                                    <div key={`div-${idx}`} className="my-2 mx-2 h-[1px] bg-white/[0.08]" />
                                 );
                             }
                             const isActive = activeTab === item.id;
@@ -6818,38 +6839,35 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                         WebkitTapHighlightColor: 'transparent',
                                         touchAction: 'manipulation'
                                     }}
-                                    className={`nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-2xl group select-none cursor-pointer transition-colors duration-150 relative ${
+                                    className={`nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-xl group select-none cursor-pointer transition-colors duration-150 relative ${
                                         isActive
-                                            ? 'bg-gradient-to-r from-red-600/30 via-red-600/12 to-transparent border border-red-600/45 text-white'
-                                            : 'border border-transparent text-white/80 sm:hover:bg-red-600/10 sm:hover:border-red-600/20 sm:hover:text-white'
+                                            ? 'bg-white/[0.1] text-white'
+                                            : 'text-white/85 sm:hover:bg-white/[0.06] sm:hover:text-white'
                                     }`}
                                 >
-                                    {isActive && (
-                                        <span className="w-[3.5px] h-5 rounded-full bg-[#ff2400] shrink-0 -ml-1.5" />
-                                    )}
                                     <IconComponent
                                         className={`w-[21px] h-[21px] shrink-0 transition-colors duration-150 ${
                                             isActive
-                                                ? 'text-[#ff2a00]'
-                                                : 'text-red-500/75 sm:group-hover:text-red-400'
+                                                ? 'text-white'
+                                                : 'text-white/70 sm:group-hover:text-white'
                                         }`}
                                         fill={isActive && item.id !== 'bubbles' ? 'currentColor' : 'none'}
                                         stroke="currentColor"
-                                        strokeWidth={isActive ? '2.2' : '1.9'}
+                                        strokeWidth={isActive ? '2.1' : '1.85'}
                                         shapeRendering="geometricPrecision"
                                     />
 
                                     <span
-                                        className={`menu-graffiti-text text-[18px] sm:text-[19px] tracking-[0.02em] leading-snug text-left flex-1 line-clamp-2 -skew-x-3 transition-colors ${
-                                            isActive ? 'text-red-500' : 'text-white/90 sm:group-hover:text-red-400'
+                                        className={`text-[15.5px] leading-snug text-left flex-1 line-clamp-2 font-sans ${
+                                            isActive ? 'text-white font-semibold' : 'text-white/90 font-medium sm:group-hover:text-white'
                                         }`}
-                                        style={{ fontFamily: "'Rubik Burned', 'Playpen Sans', cursive, sans-serif", fontWeight: 800, textTransform: 'none' }}
+                                        style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif", textTransform: 'none' }}
                                     >
                                         {item.label}
                                     </span>
 
                                     {item.badge > 0 && (
-                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-[#ff2400] text-white rounded-full flex items-center justify-center shrink-0">
+                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-red-600 text-white rounded-full flex items-center justify-center shrink-0">
                                             <span className="text-[10px] font-bold leading-none tabular-nums">
                                                 {item.badge > 9 ? '9+' : item.badge}
                                             </span>
@@ -6860,8 +6878,8 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         })}
                     </div>
 
-                    {/* 3. FIRE RED LOGOUT & FOOTER */}
-                    <div className="px-3 pt-2.5 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-red-600/25 mt-2 flex flex-col gap-2">
+                    {/* 3. LOGOUT & FOOTER */}
+                    <div className="px-3 pt-2.5 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-white/[0.08] mt-2 flex flex-col gap-2">
                         <button
                             type="button"
                             onClick={() => { onLogout(); onClose(); }}
@@ -6870,21 +6888,21 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                 WebkitTapHighlightColor: 'transparent',
                                 touchAction: 'manipulation'
                             }}
-                            className="nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-2xl bg-red-600/12 border border-red-600/30 text-[#ff2a00] sm:hover:bg-red-600/22 transition-colors duration-150 cursor-pointer touch-manipulation select-none"
+                            className="nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-xl text-white/90 sm:hover:bg-white/[0.06] sm:hover:text-white transition-colors duration-150 cursor-pointer touch-manipulation select-none"
                         >
-                            <Icons.Logout className="w-[21px] h-[21px] shrink-0" strokeWidth="2.1" stroke="currentColor" shapeRendering="geometricPrecision" />
+                            <Icons.Logout className="w-[21px] h-[21px] shrink-0 text-white/75" strokeWidth="1.9" stroke="currentColor" shapeRendering="geometricPrecision" />
                             <span
-                                className="menu-graffiti-text text-[18px] sm:text-[19px] tracking-[0.02em] leading-snug text-left -skew-x-3"
-                                style={{ fontFamily: "'Rubik Burned', 'Playpen Sans', cursive, sans-serif", fontWeight: 800, textTransform: 'none' }}
+                                className="text-[15.5px] font-medium leading-snug text-left font-sans text-white"
+                                style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif", textTransform: 'none' }}
                             >
                                 {t('LOGOUT')}
                             </span>
                         </button>
 
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-3.5 pt-1 text-[11px] text-red-300/55">
-                            <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="sm:hover:text-red-400 transition-colors cursor-pointer text-left">{t('TERMS_OF_SERVICE')}</button>
-                            <span className="text-red-600/50">·</span>
-                            <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="sm:hover:text-red-400 transition-colors cursor-pointer text-left">{t('PRIVACY_POLICY')}</button>
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-3.5 pt-1 text-[11px] text-white/45">
+                            <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('TERMS_OF_SERVICE')}</button>
+                            <span className="text-white/25">·</span>
+                            <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('PRIVACY_POLICY')}</button>
                         </div>
                     </div>
                 </div>
@@ -7489,7 +7507,7 @@ const ProfileModal = ({
         if (profileUser?._id && refreshFn) {
             refreshFn(profileUser._id);
         } else if (profileUser?.username) {
-            axios.get(`/users/username/${encodeURIComponent(profileUser.username)}?t=${Date.now()}`)
+            axios.get(`/users/username/${encodeURIComponent(profileUser.username)}?t=${Date.now()}`, { timeout: 35000, _maxRetries: 4 })
                 .then(res => {
                     if (res.data && res.data._id) {
                         setUserData(prev => ({ ...(prev || {}), ...res.data }));
@@ -7768,7 +7786,7 @@ const ProfileModal = ({
 
         (async () => {
             try {
-                const res = await axios.get(`/posts/user/${resolvedTargetUserId}`, { timeout: 15000 });
+                const res = await axios.get(`/posts/user/${resolvedTargetUserId}`, { timeout: 35000, _maxRetries: 4 });
                 if (activePostsRequestIdRef.current !== reqId) return;
                 loadedPostsForIdRef.current = resolvedTargetUserId;
                 setUserSpecificPosts(Array.isArray(res.data) ? res.data : []);
@@ -9723,7 +9741,7 @@ const PublicProfileSkeleton = () => (
     </div>
 );
 
-const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser, loadingPosts, postsReady = false, onClose, onNavigateProfile, onOpenPost, t, user }) => {
+const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser, loadingPosts, postsReady = false, userError = null, onRetry = null, onClose, onNavigateProfile, onOpenPost, t, user }) => {
     const searchParams = new URLSearchParams(window.location.search);
     const urlLangParam = searchParams.get('lang');
     const urlThemeParam = searchParams.get('theme');
@@ -9736,7 +9754,17 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
     const [confirmed18Plus, setConfirmed18Plus] = useState(false);
     const [activeTab, setActiveTab] = useState('ALL');
     const [copiedLink, setCopiedLink] = useState(false);
+    const [slowWakeMessage, setSlowWakeMessage] = useState(false);
     const profileScrollRef = useRef(null);
+
+    useEffect(() => {
+        if (!loadingUser || publicUser) {
+            setSlowWakeMessage(false);
+            return undefined;
+        }
+        const timer = setTimeout(() => setSlowWakeMessage(true), 3200);
+        return () => clearTimeout(timer);
+    }, [loadingUser, publicUser, username]);
 
     useEffect(() => {
         setActiveTab('ALL');
@@ -9778,21 +9806,63 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
 
     if (loadingUser && !publicUser) {
         return (
-            <div className="min-h-screen bg-black text-white flex items-center justify-center">
+            <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-3 px-6 text-center">
                 <div className="w-11 h-11 flex items-center justify-center">
                     <Icons.Loader className="w-8 h-8 text-white" />
                 </div>
+                {slowWakeMessage && (
+                    <p className="text-xs text-white/60 font-medium max-w-xs">
+                        {t('WAKING_SERVER', 'Waking up server... Please hold on a few seconds.')}
+                    </p>
+                )}
             </div>
         );
     }
 
     if (!publicUser) {
-        // If still loading, show spinner not error
         if (loadingUser) {
             return (
-                <div className="min-h-screen bg-black text-white flex items-center justify-center">
+                <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-3 px-6 text-center">
                     <div className="w-11 h-11 flex items-center justify-center">
                         <Icons.Loader className="w-8 h-8 text-white" />
+                    </div>
+                    {slowWakeMessage && (
+                        <p className="text-xs text-white/60 font-medium max-w-xs">
+                            {t('WAKING_SERVER', 'Waking up server... Please hold on a few seconds.')}
+                        </p>
+                    )}
+                </div>
+            );
+        }
+        if (userError === 'server_waking') {
+            return (
+                <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center gap-6" style={{ '--gold-primary': themeColor || '#e80000' }}>
+                    <div className="w-16 h-16 rounded-2xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-white">
+                        <Icons.Loader className="w-7 h-7" />
+                    </div>
+                    <div className="space-y-2">
+                        <h2 className="text-lg font-bold text-white">{t('SERVER_UNREACHABLE', 'Server is waking up')}</h2>
+                        <p className="text-sm text-white/60 max-w-xs leading-relaxed">
+                            {t('SERVER_WAKING_DESC', 'The server took longer than usual to respond. Tap retry to load this profile.')}
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        {onRetry && (
+                            <button
+                                type="button"
+                                onClick={onRetry}
+                                className="px-6 py-2.5 bg-white text-black font-semibold rounded-full text-sm cursor-pointer"
+                            >
+                                {t('RETRY', 'Retry')}
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="px-6 py-2.5 bg-white/[0.08] border border-white/15 text-white font-semibold rounded-full text-sm cursor-pointer"
+                        >
+                            {t('BACK_TO_HQ', 'Back')}
+                        </button>
                     </div>
                 </div>
             );
@@ -10425,6 +10495,8 @@ const App = () => {
     const [publicUser, setPublicUser] = useState(null);
     const [publicPosts, setPublicPosts] = useState([]);
     const [publicUserLoading, setPublicUserLoading] = useState(true);
+    const [publicUserError, setPublicUserError] = useState(null);
+    const [publicProfileRetryTick, setPublicProfileRetryTick] = useState(0);
     const [publicPostsLoading, setPublicPostsLoading] = useState(false);
     const [publicPostsReady, setPublicPostsReady] = useState(false);
     const [viewPostId, setViewPostId] = useState(searchParams.get('postId'));
@@ -10518,6 +10590,7 @@ const App = () => {
                 });
             };
             setPublicUserLoading(true);
+            setPublicUserError(null);
             setPublicPostsLoading(true);
             setPublicPostsReady(false);
 
@@ -10531,37 +10604,58 @@ const App = () => {
                 setPublicPosts([]);
             }
 
-            const loadUser = async () => {
-                let retries = 3;
-                let lastError = null;
+            // Warm Render immediately before hammering parallel endpoints
+            wakeBackend({ force: true }).catch(() => {});
 
-                while (retries > 0 && isActive) {
+            const loadUser = async () => {
+                const maxAttempts = 6;
+                let lastError = null;
+                let isRealNotFound = false;
+
+                for (let attempt = 0; attempt < maxAttempts && isActive; attempt += 1) {
                     try {
-                        const res = await axios.get(`/users/username/${encodeURIComponent(normalizedUsername)}?t=${Date.now()}`, { timeout: 60000 });
+                        const res = await axios.get(`/users/username/${encodeURIComponent(normalizedUsername)}?t=${Date.now()}`, {
+                            timeout: 35000,
+                            _disableAutoRetry: true,
+                        });
                         latestUser = res?.data || null;
                         if (!isActive) return;
                         setPublicUser(latestUser);
+                        setPublicUserError(null);
                         syncCachedProfile();
                         break;
                     } catch (error) {
                         lastError = error;
-                        retries -= 1;
-                        if (retries > 0) await new Promise(r => setTimeout(r, 1200));
+                        const status = error?.response?.status;
+                        if (status === 404) {
+                            isRealNotFound = true;
+                            break;
+                        }
+                        // Transient Render cold-start / network / 502 / 503 / 504: wake & keep retrying!
+                        wakeBackend({ force: true }).catch(() => {});
+                        if (attempt < maxAttempts - 1 && isActive) {
+                            const waitMs = Math.min(2000 + attempt * 1500, 7000);
+                            await new Promise(r => setTimeout(r, waitMs));
+                        }
                     }
                 }
 
                 if (isActive && !latestUser && lastError) {
                     console.error("Failed to load public profile:", lastError);
                     setPublicUser(null);
+                    setPublicUserError(isRealNotFound ? 'not_found' : 'server_waking');
                 }
 
                 if (isActive) setPublicUserLoading(false);
             };
 
             const loadPosts = async () => {
-                for (let attempt = 0; attempt <= 2 && isActive; attempt += 1) {
+                for (let attempt = 0; attempt < 5 && isActive; attempt += 1) {
                     try {
-                        const res = await axios.get(`/users/public/posts/${encodeURIComponent(normalizedUsername)}?t=${Date.now()}`, { timeout: 60000 });
+                        const res = await axios.get(`/users/public/posts/${encodeURIComponent(normalizedUsername)}?t=${Date.now()}`, {
+                            timeout: 35000,
+                            _disableAutoRetry: true,
+                        });
                         if (!isActive) return;
                         const nextPosts = Array.isArray(res?.data)
                             ? res.data.filter(p => p.isStory !== true && String(p.isStory) !== 'true')
@@ -10571,13 +10665,16 @@ const App = () => {
                         syncCachedProfile();
                         break;
                     } catch (error) {
-                        if (attempt === 2) {
-                            if (isActive) {
-                                console.error("Failed to load public posts:", error);
-                                if (!latestPosts.length) setPublicPosts([]);
-                            }
-                        } else {
-                            await new Promise(r => setTimeout(r, 900));
+                        const status = error?.response?.status;
+                        if (status === 403 || status === 404) {
+                            if (isActive && !latestPosts.length) setPublicPosts([]);
+                            break;
+                        }
+                        if (attempt < 4 && isActive) {
+                            await new Promise(r => setTimeout(r, Math.min(2000 + attempt * 1500, 6500)));
+                        } else if (isActive) {
+                            console.error("Failed to load public posts:", error);
+                            if (!latestPosts.length) setPublicPosts([]);
                         }
                     }
                 }
@@ -10596,7 +10693,7 @@ const App = () => {
         return () => {
             isActive = false;
         };
-    }, [publicProfileUsername, publicSiteUsername]);
+    }, [publicProfileUsername, publicSiteUsername, publicProfileRetryTick]);
 
     const isPublicExperience = Boolean(publicProfileUsername || viewPostId || publicSiteUsername);
     const [user, setUser] = useState(null);
@@ -12794,28 +12891,36 @@ const App = () => {
             setIsProfileOpen(true);
         });
 
-        // Background targeted resolve to ensure 100% full profile data for all users
+        // Background targeted resolve with cold-start retry & fallback between ID and username lookup
         try {
+            let resolvedData = null;
             if (uid) {
-                const res = await axios.get(`/users/find/${uid}?t=${Date.now()}`);
-                if (res.data) {
-                    setUsers(prev => {
-                        const exists = prev.find(x => isSameId(x._id, res.data._id));
-                        if (exists) return prev.map(x => isSameId(x._id, res.data._id) ? { ...exists, ...res.data } : x);
-                        return [...prev, res.data];
-                    });
-                    setProfileUser(prev => (prev && (!prev._id || isSameId(prev._id, res.data._id))) ? { ...prev, ...res.data } : prev);
+                try {
+                    const res = await axios.get(`/users/find/${uid}?t=${Date.now()}`, { timeout: 35000, _maxRetries: 4 });
+                    resolvedData = res?.data || null;
+                } catch (idErr) {
+                    if (uname) {
+                        const res = await axios.get(`/users/username/${encodeURIComponent(uname)}?t=${Date.now()}`, { timeout: 35000, _maxRetries: 4 });
+                        resolvedData = res?.data || null;
+                    } else {
+                        throw idErr;
+                    }
                 }
             } else if (uname) {
-                const res = await axios.get(`/users/username/${encodeURIComponent(uname)}?t=${Date.now()}`);
-                if (res.data) {
-                    setUsers(prev => {
-                        const exists = prev.find(x => isSameId(x._id, res.data._id));
-                        if (exists) return prev.map(x => isSameId(x._id, res.data._id) ? { ...exists, ...res.data } : x);
-                        return [...prev, res.data];
-                    });
-                    setProfileUser(prev => (prev && (!prev._id || isSameId(prev._id, res.data._id) || (prev.username || '').toLowerCase() === uname.toLowerCase())) ? { ...prev, ...res.data } : prev);
-                }
+                const res = await axios.get(`/users/username/${encodeURIComponent(uname)}?t=${Date.now()}`, { timeout: 35000, _maxRetries: 4 });
+                resolvedData = res?.data || null;
+            }
+            if (resolvedData && resolvedData._id) {
+                setUsers(prev => {
+                    const exists = prev.find(x => isSameId(x._id, resolvedData._id));
+                    if (exists) return prev.map(x => isSameId(x._id, resolvedData._id) ? { ...exists, ...resolvedData } : x);
+                    return [...prev, resolvedData];
+                });
+                setProfileUser(prev => (
+                    prev && (!prev._id || isSameId(prev._id, resolvedData._id) || (uname && (prev.username || '').toLowerCase() === uname.toLowerCase()))
+                        ? { ...prev, ...resolvedData }
+                        : prev
+                ));
             }
         } catch (err) {
             console.error("Targeted profile fetch error:", err);
@@ -12828,6 +12933,27 @@ const App = () => {
             delete window.__legacyViewProfile;
         };
     }, [viewProfile]);
+
+    // Keep Render backend warm while the app is open & wake immediately on tab focus
+    useEffect(() => {
+        if (typeof window === 'undefined' || typeof document === 'undefined') return undefined;
+        wakeBackend().catch(() => {});
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') {
+                wakeBackend({ force: true }).catch(() => {});
+            }
+        };
+        const keepWarmTimer = setInterval(() => {
+            if (document.visibilityState === 'visible') {
+                wakeBackend({ force: true }).catch(() => {});
+            }
+        }, 8 * 60 * 1000);
+        document.addEventListener('visibilitychange', onVisible);
+        return () => {
+            clearInterval(keepWarmTimer);
+            document.removeEventListener('visibilitychange', onVisible);
+        };
+    }, []);
 
     // UNIFIED LANGUAGE SYNC (Single source of truth — prevents competing urlLang vs userLang loops)
     useEffect(() => {
@@ -13003,6 +13129,8 @@ const App = () => {
                 loadingUser={publicUserLoading}
                 loadingPosts={publicPostsLoading}
                 postsReady={publicPostsReady}
+                userError={publicUserError}
+                onRetry={() => setPublicProfileRetryTick(n => n + 1)}
                 user={user}
                 onClose={() => {
                     const params = new URLSearchParams(window.location.search);

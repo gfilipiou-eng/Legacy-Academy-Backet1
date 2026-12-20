@@ -847,5 +847,9 @@
   "PEOPLE_TAB": "Άτομα",
   "NO_POSTS_IN_TOPIC": "Εν έχει ακόμα δημοσιεύσεις δαμέ.",
   "NO_MEDIA_IN_TOPIC": "Εν έχει ακόμα φωτογραφίες ή βίντεο.",
-  "BE_FIRST_TO_POST_TAG": "Ξεκίνα πρώτος"
+  "BE_FIRST_TO_POST_TAG": "Ξεκίνα πρώτος",
+  "WAKING_SERVER": "Ξεκινά ο server... Περίμενε λία δευτερόλεπτα.",
+  "SERVER_UNREACHABLE": "Ο server ξυπνά",
+  "SERVER_WAKING_DESC": "Ο server άργησε να απαντήσει. Πάτα ξανά για να φορτώσει το προφίλ.",
+  "RETRY": "Ξαναπροσπάθησε"
 }

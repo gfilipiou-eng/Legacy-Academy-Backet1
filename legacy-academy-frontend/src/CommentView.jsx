@@ -781,7 +781,7 @@ const CommentView = ({
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         ...(viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : {})
       }}
-      onClick={() => setReactPickerId(null)}
+      onClick={() => setReactPicker({ id: null, anchorEl: null })}
     >
       {content}
       {toastMsg && (
@@ -878,7 +878,7 @@ const CommentView = ({
     return (
       <div
         key={c._id}
-        className={`relative flex gap-2.5 sm:gap-3 ${isReply ? 'pt-2.5 pb-1' : 'py-3.5 px-4 sm:px-5 border-b border-[var(--app-border)]'} ${activeMenuId === c._id || reactPickerId === c._id ? 'z-30' : 'z-10'}`}
+        className={`relative flex gap-2.5 sm:gap-3 ${isReply ? 'pt-2.5 pb-1' : 'py-3.5 px-4 sm:px-5 border-b border-[var(--app-border)]'} ${activeMenuId === c._id || reactPicker.id === c._id ? 'z-30' : 'z-10'}`}
         onClick={() => {
           if (!readOnly && editingCommentId !== c._id) {
             triggerDoubleTapLike(`c-${c._id}`, () => {

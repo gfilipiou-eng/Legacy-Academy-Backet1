@@ -448,12 +448,10 @@ button:active {
 }
 
 .nav-drawer-panel {
-  background: 
-    linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 60%, rgba(0, 0, 0, 0.0) 100%),
-    rgba(10, 10, 14, 0.82);
-  backdrop-filter: blur(40px) saturate(220%);
-  -webkit-backdrop-filter: blur(40px) saturate(220%);
-  box-shadow: 12px 0 48px rgba(0, 0, 0, 0.6);
+  background: #0a0a0a;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 12px 0 42px rgba(0, 0, 0, 0.7);
 }
 
 .nav-drawer-profile {
@@ -462,12 +460,8 @@ button:active {
 }
 
 .nav-drawer-item {
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
   -webkit-tap-highlight-color: transparent;
-}
-
-.nav-drawer-item:active {
-  transform: scale(0.97);
 }
 
 .nav-drawer-item-icon {
@@ -2984,11 +2978,11 @@ textarea:focus {
 /* Bottom nav glass β€” stronger refraction */
 
 
-/* Nav drawer — Fire Red dark canvas (no pink, no glow) */
+/* Nav drawer — clean neutral dark canvas like every major platform */
 .nav-drawer-panel {
-  background: linear-gradient(175deg, rgba(175, 16, 16, 0.28) 0%, rgba(28, 4, 4, 0.96) 36%, #070202 100%) !important;
-  backdrop-filter: blur(40px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(40px) saturate(180%) !important;
+  background: #0a0a0a !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
   box-shadow: 12px 0 42px rgba(0, 0, 0, 0.72) !important;
 }
 
@@ -3847,11 +3841,10 @@ body.bg-light .cyber-link-card:hover {
   animation: legacy-logo-emerge 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Fire Graffiti Menu Typography (Mixed-Case Rubik Burned + Playpen Sans bold Greek fallback, NO All-Caps, NO Cursive Calligraphy) */
+/* Clean plain platform typography for menu labels */
 .menu-graffiti-text {
-  font-family: 'Rubik Burned', 'Playpen Sans', cursive, sans-serif;
-  font-weight: 800;
-  font-synthesis: none;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 500;
   text-transform: none !important;
   font-style: normal;
 }

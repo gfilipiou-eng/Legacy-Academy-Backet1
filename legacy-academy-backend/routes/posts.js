@@ -277,17 +277,20 @@ router.post("/", verifyToken, upload.fields([{ name: 'image', maxCount: 1 }, { n
     }
 });
 
-// LIKE POST
-router.put("/:id/like", verifyToken, async (req, res) => {
+const ALLOWED_REACTION_EMOJIS = ['❤️', '🔥', '😂', '😮', '👏', '💯'];
+
+// LIKE POST (PUT + POST)
+const handleLikePost = async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
         const currentPost = await Post.findById(req.params.id);
         if (!currentPost) return res.status(404).json("Post not found");
 
         const userId = String(req.user.id);
-        const isLiking = !currentPost.likes.some(id => String(id) === userId);
+        const isLiking = !(currentPost.likes || []).some(id => String(id) === userId);
 
-        let newLikes = currentPost.likes.map(id => String(id));
-        let newDislikes = currentPost.dislikes.map(id => String(id));
+        let newLikes = (currentPost.likes || []).map(id => String(id));
+        let newDislikes = (currentPost.dislikes || []).map(id => String(id));
 
         if (isLiking) {
             newLikes.push(userId);
@@ -308,7 +311,6 @@ router.put("/:id/like", verifyToken, async (req, res) => {
             io.emit('post.liked', { postId: req.params.id, likes: updatedPost.likes, dislikes: updatedPost.dislikes });
 
             if (isLiking && String(updatedPost.author) !== userId) {
-                // Fetch real actor info
                 const actor = await User.findById(userId).select('username profilePic role profileDescriptor').lean();
                 const fromUsername = actor?.username || 'Unknown';
                 const fromProfilePic = actor?.profilePic || '';
@@ -331,19 +333,22 @@ router.put("/:id/like", verifyToken, async (req, res) => {
     } catch (err) {
         res.status(500).json(err);
     }
-});
+};
+router.put("/:id/like", verifyToken, handleLikePost);
+router.post("/:id/like", verifyToken, handleLikePost);
 
-// DISLIKE POST
-router.put("/:id/dislike", verifyToken, async (req, res) => {
+// DISLIKE POST (PUT + POST)
+const handleDislikePost = async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
         const currentPost = await Post.findById(req.params.id);
         if (!currentPost) return res.status(404).json("Post not found");
 
         const userId = String(req.user.id);
-        const isDisliking = !currentPost.dislikes.some(id => String(id) === userId);
+        const isDisliking = !(currentPost.dislikes || []).some(id => String(id) === userId);
 
-        let newLikes = currentPost.likes.map(id => String(id));
-        let newDislikes = currentPost.dislikes.map(id => String(id));
+        let newLikes = (currentPost.likes || []).map(id => String(id));
+        let newDislikes = (currentPost.dislikes || []).map(id => String(id));
 
         if (isDisliking) {
             newDislikes.push(userId);
@@ -364,7 +369,6 @@ router.put("/:id/dislike", verifyToken, async (req, res) => {
             io.emit('post.liked', { postId: req.params.id, likes: updatedPost.likes, dislikes: updatedPost.dislikes });
 
             if (isDisliking && String(updatedPost.author) !== userId) {
-                // Fetch real actor info
                 const actor = await User.findById(userId).select('username profilePic role profileDescriptor').lean();
                 const fromUsername = actor?.username || 'Unknown';
                 const fromProfilePic = actor?.profilePic || '';
@@ -387,19 +391,132 @@ router.put("/:id/dislike", verifyToken, async (req, res) => {
     } catch (err) {
         res.status(500).json(err);
     }
+};
+router.put("/:id/dislike", verifyToken, handleDislikePost);
+router.post("/:id/dislike", verifyToken, handleDislikePost);
+
+// SAVE / BOOKMARK POST TOGGLE
+router.post("/:id/save", verifyToken, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
+        const post = await Post.findById(req.params.id);
+        if (!post) return res.status(404).json("Post not found");
+
+        const userId = String(req.user.id || req.user.userId);
+        const saves = Array.isArray(post.saves) ? post.saves.map(id => String(id)) : [];
+        const alreadySaved = saves.includes(userId);
+        const updatedPost = await Post.findByIdAndUpdate(
+            req.params.id,
+            alreadySaved ? { $pull: { saves: userId } } : { $addToSet: { saves: userId } },
+            { new: true }
+        ).lean();
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('post.saved', { postId: req.params.id, saves: updatedPost.saves || [] });
+        }
+        res.status(200).json({ saved: !alreadySaved, saves: updatedPost.saves || [] });
+    } catch (err) {
+        console.error("SAVE POST ERROR:", err);
+        res.status(500).json(err);
+    }
+});
+
+// REACT TO POST (Facebook-style multi-emoji reactions)
+router.post("/:id/react", verifyToken, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
+        const { emoji } = req.body || {};
+        if (!ALLOWED_REACTION_EMOJIS.includes(emoji)) return res.status(400).json("Unsupported reaction");
+
+        const post = await Post.findById(req.params.id);
+        if (!post) return res.status(404).json("Post not found");
+        const userId = String(req.user.id || req.user.userId);
+
+        const reactions = { ...(post.reactions && typeof post.reactions === 'object' ? post.reactions : {}) };
+        const currentList = Array.isArray(reactions[emoji]) ? reactions[emoji].map(String) : [];
+        const hasReacted = currentList.includes(userId);
+
+        for (const key of Object.keys(reactions)) {
+            if (Array.isArray(reactions[key])) {
+                reactions[key] = reactions[key].map(String).filter(id => id !== userId);
+                if (reactions[key].length === 0) delete reactions[key];
+            }
+        }
+        if (!hasReacted) {
+            reactions[emoji] = [...(reactions[emoji] || []), userId];
+        }
+
+        const updatedPost = await Post.findByIdAndUpdate(
+            req.params.id,
+            { $set: { reactions } },
+            { new: true }
+        ).lean();
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('post.reacted', { postId: req.params.id, reactions: updatedPost?.reactions || {} });
+        }
+        res.status(200).json({ reactions: updatedPost?.reactions || {} });
+    } catch (err) {
+        console.error("POST REACT ERROR:", err);
+        res.status(500).json(err);
+    }
+});
+
+// SHARE POST
+router.post("/:id/share", verifyToken, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
+        const userId = String(req.user.id || req.user.userId);
+        const post = await Post.findByIdAndUpdate(
+            req.params.id,
+            { $addToSet: { shares: userId } },
+            { new: true }
+        );
+        if (!post) return res.status(404).json("Post not found");
+        res.status(200).json({ shares: post.shares || [] });
+    } catch (err) {
+        res.status(500).json(err);
+    }
 });
 
 
 // COMMENT ON POST
 router.post("/:id/comment", verifyToken, upload.single("file"), async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
         const post = await Post.findById(req.params.id);
         if (!post) return res.status(404).json("Post not found");
 
         let audioUrl = "";
         if (req.file) { audioUrl = req.file.path; }
 
-        const comment = { user: req.user.id, text: req.body.text || "", audioUrl, createdAt: new Date() };
+        const body = req.body || {};
+        const parentCommentId = body.parentCommentId ? String(body.parentCommentId).trim() : null;
+        const replyToUsername = body.replyToUsername ? String(body.replyToUsername).trim() : '';
+        const text = typeof body.text === 'string' ? body.text.trim() : '';
+
+        if (!text && !audioUrl) {
+            return res.status(400).json("Comment cannot be empty");
+        }
+
+        const actor = await User.findById(req.user.id).select('username profilePic role profileDescriptor').lean();
+        const comment = {
+            user: req.user.id,
+            authorId: req.user.id,
+            authorName: actor?.username || req.user.username || 'Agent',
+            authorProfilePic: actor?.profilePic || '',
+            text,
+            audioUrl,
+            parentCommentId: parentCommentId || null,
+            replyToUsername,
+            likes: [],
+            reactions: {},
+            isPinned: false,
+            editedAt: null,
+            createdAt: new Date()
+        };
         await post.updateOne({ $push: { comments: comment } });
 
         const updatedPost = await Post.findById(req.params.id).populate("comments.user", "username profilePic role settings");
@@ -408,14 +525,14 @@ router.post("/:id/comment", verifyToken, upload.single("file"), async (req, res)
         if (io) {
             io.emit('comment.added', { postId: req.params.id, comments: updatedPost.comments });
 
-            if (String(post.author) !== String(req.user.id)) {
-                // Fetch real actor info
-                const actor = await User.findById(req.user.id).select('username profilePic role profileDescriptor').lean();
-                const fromUsername = actor?.username || 'Unknown';
-                const fromProfilePic = actor?.profilePic || '';
-                const fromRole = actor?.role || 'User';
-                const fromDescriptor = actor?.profileDescriptor || '';
+            const fromUsername = actor?.username || 'Unknown';
+            const fromProfilePic = actor?.profilePic || '';
+            const fromRole = actor?.role || 'User';
+            const fromDescriptor = actor?.profileDescriptor || '';
 
+            const notifiedIds = new Set();
+            if (String(post.author) !== String(req.user.id)) {
+                notifiedIds.add(String(post.author));
                 await User.findByIdAndUpdate(post.author, {
                     $push: {
                         notifications: {
@@ -429,14 +546,140 @@ router.post("/:id/comment", verifyToken, upload.single("file"), async (req, res)
                 sendWebPushNotification(post.author, {
                     title: "New Comment",
                     body: `${fromUsername} commented on your post`,
-                    url: `/?post=${post._id}`
+                    url: `/?postId=${post._id}`
                 });
+            }
+
+            if (parentCommentId) {
+                const parentComment = (post.comments || []).find(c => String(c._id) === String(parentCommentId));
+                const parentAuthorId = parentComment?.authorId || parentComment?.user;
+                if (parentAuthorId && String(parentAuthorId) !== String(req.user.id) && !notifiedIds.has(String(parentAuthorId))) {
+                    await User.findByIdAndUpdate(parentAuthorId, {
+                        $push: {
+                            notifications: {
+                                $each: [{ type: 'comment', from: req.user.id, fromUsername, fromProfilePic, fromRole, fromDescriptor, post: post._id, read: false, createdAt: new Date() }],
+                                $position: 0
+                            }
+                        }
+                    });
+                    io.to(String(parentAuthorId)).emit('notification.received', { type: 'comment', fromUsername, fromProfilePic, fromRole, fromDescriptor, postId: post._id });
+                }
             }
         }
 
         res.status(200).json(updatedPost.comments);
     } catch (err) {
         console.error("Comment Error:", err);
+        res.status(500).json(err);
+    }
+});
+
+// LIKE / UNLIKE COMMENT
+router.post("/:id/comment/:commentId/like", verifyToken, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
+        const post = await Post.findById(req.params.id);
+        if (!post) return res.status(404).json("Post not found");
+
+        const comment = post.comments.find(c => String(c._id) === String(req.params.commentId));
+        if (!comment) return res.status(404).json("Comment not found");
+
+        const userId = String(req.user.id || req.user.userId);
+        const likes = Array.isArray(comment.likes) ? comment.likes.map(String) : [];
+        const hasLiked = likes.includes(userId);
+        comment.likes = hasLiked ? likes.filter(id => id !== userId) : [...likes, userId];
+
+        await post.save();
+        const updated = await Post.findById(req.params.id).populate("comments.user", "username profilePic role settings");
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('comment.updated', { postId: req.params.id, comments: updated?.comments || [] });
+        }
+        res.status(200).json(updated?.comments || []);
+    } catch (err) {
+        console.error("Comment Like Error:", err);
+        res.status(500).json(err);
+    }
+});
+
+// REACT TO COMMENT
+router.post("/:id/comment/:commentId/react", verifyToken, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
+        const { emoji } = req.body || {};
+        if (!ALLOWED_REACTION_EMOJIS.includes(emoji)) return res.status(400).json("Unsupported reaction");
+
+        const post = await Post.findById(req.params.id);
+        if (!post) return res.status(404).json("Post not found");
+
+        const comment = post.comments.find(c => String(c._id) === String(req.params.commentId));
+        if (!comment) return res.status(404).json("Comment not found");
+
+        const userId = String(req.user.id || req.user.userId);
+        const reactions = { ...(comment.reactions && typeof comment.reactions === 'object' ? comment.reactions : {}) };
+        const currentList = Array.isArray(reactions[emoji]) ? reactions[emoji].map(String) : [];
+        const hasReacted = currentList.includes(userId);
+
+        for (const key of Object.keys(reactions)) {
+            if (Array.isArray(reactions[key])) {
+                reactions[key] = reactions[key].map(String).filter(id => id !== userId);
+                if (reactions[key].length === 0) delete reactions[key];
+            }
+        }
+        if (!hasReacted) {
+            reactions[emoji] = [...(reactions[emoji] || []), userId];
+        }
+
+        await Post.updateOne(
+            { _id: req.params.id, "comments._id": req.params.commentId },
+            { $set: { "comments.$.reactions": reactions } }
+        );
+
+        const updated = await Post.findById(req.params.id).populate("comments.user", "username profilePic role settings");
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('comment.updated', { postId: req.params.id, comments: updated?.comments || [] });
+        }
+        res.status(200).json(updated?.comments || []);
+    } catch (err) {
+        console.error("Comment React Error:", err);
+        res.status(500).json(err);
+    }
+});
+
+// PIN / UNPIN COMMENT (Post author or Founder only)
+router.post("/:id/comment/:commentId/pin", verifyToken, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json("Invalid Post ID");
+        const post = await Post.findById(req.params.id);
+        if (!post) return res.status(404).json("Post not found");
+
+        const userId = String(req.user.id || req.user.userId);
+        const isOwner = String(post.author) === userId;
+        const isFounder = req.user.role === 'Founder';
+        if (!isOwner && !isFounder) {
+            return res.status(403).json("Only the post author can pin comments");
+        }
+
+        const target = post.comments.find(c => String(c._id) === String(req.params.commentId));
+        if (!target) return res.status(404).json("Comment not found");
+
+        const nextPinned = !target.isPinned;
+        post.comments.forEach(c => {
+            c.isPinned = String(c._id) === String(req.params.commentId) ? nextPinned : false;
+        });
+        await post.save();
+
+        const updated = await Post.findById(req.params.id).populate("comments.user", "username profilePic role settings");
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('comment.updated', { postId: req.params.id, comments: updated?.comments || [] });
+        }
+        res.status(200).json(updated?.comments || []);
+    } catch (err) {
+        console.error("Comment Pin Error:", err);
         res.status(500).json(err);
     }
 });
@@ -487,7 +730,7 @@ router.put("/:id/comment/:commentId", verifyToken, async (req, res) => {
             // We need to update a specific item in the array. 
             await Post.updateOne(
                 { _id: req.params.id, "comments._id": req.params.commentId },
-                { $set: { "comments.$.text": req.body.text } }
+                { $set: { "comments.$.text": req.body.text, "comments.$.editedAt": new Date() } }
             );
 
             // Fetch the updated post to return correct comments array
@@ -599,6 +842,7 @@ router.delete("/:id", verifyToken, async (req, res) => {
 // GET POST BY ID
 router.get("/find/:id", verifyToken, async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(404).json("Post not found");
         const post = await Post.findById(req.params.id)
             .populate("author", "username profilePic role isPrivate isFollowersOnly followers settings")
             .populate("repostedBy", "username profilePic role isPrivate isFollowersOnly followers settings")

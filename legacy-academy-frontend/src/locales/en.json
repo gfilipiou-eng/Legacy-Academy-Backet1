@@ -847,5 +847,9 @@
   "PEOPLE_TAB": "People",
   "NO_POSTS_IN_TOPIC": "No posts in this hashtag yet.",
   "NO_MEDIA_IN_TOPIC": "No photos or videos under this hashtag yet.",
-  "BE_FIRST_TO_POST_TAG": "Start the conversation"
+  "BE_FIRST_TO_POST_TAG": "Start the conversation",
+  "WAKING_SERVER": "Waking up server... Please hold on a few seconds.",
+  "SERVER_UNREACHABLE": "Server is waking up",
+  "SERVER_WAKING_DESC": "The server took longer than usual to respond. Tap retry to load this profile.",
+  "RETRY": "Retry"
 }
