@@ -71,9 +71,6 @@ const ASSET_PATHS = {
 };
 const PUBLIC_PROFILE_CACHE_PREFIX = 'public-profile-cache-v3:';
 
-// Ancient Greek meander (key) frieze — used to frame the auth / Parthenon screens
-const GREEK_KEY_GOLD = "url(\"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='24'%20viewBox='0%200%2040%2024'%3E%3Cpath%20d='M0%2020%20V4%20H36%20V16%20H8%20V8%20H28%20V20%20H40'%20fill='none'%20stroke='%23d4af37'%20stroke-width='1.5'/%3E%3C/svg%3E\")";
-
 // Wake up Render.com backend immediately
 if (typeof window !== 'undefined') {
     wakeBackend({ force: true }).catch(() => {});
@@ -13863,80 +13860,31 @@ const App = () => {
                     >
                     {/* CINEMATIC ANCIENT GREEK BACKGROUND */}
                     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 bg-[var(--app-bg)]">
-                        {/* High-res Parthenon Image with slow zoom (Ken Burns) */}
-                        <img 
-                            src="https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=2000&q=80"
-                            className="absolute inset-0 w-full h-full object-cover object-top"
-                            style={{ 
-                                animation: 'kenburns 40s infinite alternate ease-in-out',
-                                transformOrigin: 'top center',
-                                opacity: 0.92
-                            }}
-                            alt="Ancient Greece Background"
-                        />
-                        {/* Soft cinematic vignette — keeps the temple clearly visible, no red glow */}
+                        {/* Live Santorini (Greece) looping video background */}
+                        <video
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            preload="auto"
+                            poster="https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=2000&q=80"
+                            className="absolute inset-0 w-full h-full object-cover"
+                        >
+                            <source src="https://cdn.pixabay.com/video/2020/06/27/43232-435970476_large.mp4" type="video/mp4" />
+                        </video>
+                        {/* Soft readability scrim — no colour cast, no glow */}
                         <div
                             className="absolute inset-0"
-                            style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.28) 48%, rgba(0,0,0,0.85) 100%)' }}
+                            style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.56) 0%, rgba(0,0,0,0.36) 46%, rgba(0,0,0,0.86) 100%)' }}
                         />
-                        {/* Cool marble dust haze */}
-                        <div
-                            className="absolute inset-0 opacity-[0.1]"
-                            style={{ backgroundImage: 'radial-gradient(circle at 20% 14%, rgba(233,238,245,0.55), transparent 46%), radial-gradient(circle at 82% 62%, rgba(214,222,235,0.35), transparent 50%)' }}
-                        />
-                        {/* Flanking Doric columns (temple front) */}
-                        <svg viewBox="0 0 44 600" preserveAspectRatio="none" className="absolute left-0 top-0 h-full w-[18px] sm:w-[42px] text-[#eae0cc]" style={{ opacity: 0.09 }} aria-hidden="true">
-                            <rect x="2" y="0" width="40" height="14" fill="currentColor" />
-                            <rect x="7" y="14" width="30" height="10" fill="currentColor" />
-                            <rect x="11" y="24" width="22" height="546" fill="currentColor" opacity="0.7" />
-                            <g stroke="rgba(0,0,0,0.45)" strokeWidth="1">
-                                <line x1="15" y1="24" x2="15" y2="570" />
-                                <line x1="19" y1="24" x2="19" y2="570" />
-                                <line x1="23" y1="24" x2="23" y2="570" />
-                                <line x1="27" y1="24" x2="27" y2="570" />
-                                <line x1="31" y1="24" x2="31" y2="570" />
-                            </g>
-                            <rect x="7" y="570" width="30" height="12" fill="currentColor" />
-                            <rect x="2" y="582" width="40" height="18" fill="currentColor" />
-                        </svg>
-                        <svg viewBox="0 0 44 600" preserveAspectRatio="none" className="absolute right-0 top-0 h-full w-[18px] sm:w-[42px] text-[#eae0cc]" style={{ opacity: 0.09, transform: 'scaleX(-1)' }} aria-hidden="true">
-                            <rect x="2" y="0" width="40" height="14" fill="currentColor" />
-                            <rect x="7" y="14" width="30" height="10" fill="currentColor" />
-                            <rect x="11" y="24" width="22" height="546" fill="currentColor" opacity="0.7" />
-                            <g stroke="rgba(0,0,0,0.45)" strokeWidth="1">
-                                <line x1="15" y1="24" x2="15" y2="570" />
-                                <line x1="19" y1="24" x2="19" y2="570" />
-                                <line x1="23" y1="24" x2="23" y2="570" />
-                                <line x1="27" y1="24" x2="27" y2="570" />
-                                <line x1="31" y1="24" x2="31" y2="570" />
-                            </g>
-                            <rect x="7" y="570" width="30" height="12" fill="currentColor" />
-                            <rect x="2" y="582" width="40" height="18" fill="currentColor" />
-                        </svg>
-                        {/* Golden meander frieze — top & bottom */}
-                        <div className="absolute top-0 inset-x-0 h-[15px] opacity-40" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '30px 18px' }} />
-                        <div className="absolute bottom-0 inset-x-0 h-[15px] opacity-40" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '30px 18px' }} />
                     </div>
 
-                    {/* MAIN AUTH CARD (liquid-glass over the temple, no glow) */}
+                    {/* MAIN AUTH CARD (clean liquid glass over the live view) */}
                     <div className="relative w-full max-w-[432px] mx-auto z-10 my-auto">
                         <div
-                            className="relative border border-[#b79448]/35 rounded-[26px] overflow-hidden backdrop-blur-2xl"
-                            style={{ background: 'linear-gradient(165deg, rgba(18,15,12,0.62) 0%, rgba(9,8,11,0.70) 48%, rgba(4,4,7,0.84) 100%)' }}
+                            className="relative rounded-[26px] overflow-hidden border border-white/12 backdrop-blur-2xl"
+                            style={{ background: 'linear-gradient(165deg, rgba(22,22,26,0.52) 0%, rgba(10,10,13,0.66) 50%, rgba(4,4,6,0.82) 100%)' }}
                         >
-                            {/* Subtle polished-marble veining (neutral — no glow) */}
-                            <div
-                                className="absolute inset-0 opacity-[0.05] pointer-events-none"
-                                style={{ backgroundImage: 'repeating-linear-gradient(115deg, rgba(255,255,255,0.6) 0px, rgba(255,255,255,0.6) 1px, transparent 1px, transparent 30px), repeating-linear-gradient(72deg, rgba(255,255,255,0.35) 0px, rgba(255,255,255,0.35) 1px, transparent 1px, transparent 44px)' }}
-                            />
-                            {/* Gold HUD corner brackets (game-frame) */}
-                            <span className="pointer-events-none absolute left-2.5 top-2.5 w-4 h-4 border-l border-t border-[#d4af37]/55 rounded-tl-[7px]" />
-                            <span className="pointer-events-none absolute right-2.5 top-2.5 w-4 h-4 border-r border-t border-[#d4af37]/55 rounded-tr-[7px]" />
-                            <span className="pointer-events-none absolute left-2.5 bottom-2.5 w-4 h-4 border-l border-b border-[#d4af37]/55 rounded-bl-[7px]" />
-                            <span className="pointer-events-none absolute right-2.5 bottom-2.5 w-4 h-4 border-r border-b border-[#d4af37]/55 rounded-br-[7px]" />
-                            {/* Marble-gold temple pediment band */}
-                            <div className="relative h-[2px] w-full bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
-                            <div className="relative h-[13px] w-full opacity-70" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '24px 14px', backgroundColor: '#0c0b0e' }} />
 
                             <div
                                 className="relative p-5 sm:p-7 pb-6 overflow-y-auto no-scrollbar"
@@ -13956,23 +13904,12 @@ const App = () => {
                                             loading="eager"
                                         />
                                     </div>
-                                    <div className="mt-2.5 flex items-center gap-2.5 w-full justify-center">
-                                        <svg viewBox="0 0 70 24" className="h-[18px] w-auto shrink-0" style={{ transform: 'scaleX(-1)' }} aria-hidden="true">
-                                            <path d="M2 21 C24 20 44 15 68 4" fill="none" stroke="#d4af37" strokeWidth="1.3" strokeLinecap="round" opacity="0.9" />
-                                            {[[16, 19, -40], [26, 17, -34], [36, 14, -28], [46, 11, -22], [56, 7, -16]].map(([x, y, r], i) => (
-                                                <ellipse key={i} cx={x} cy={y} rx="5" ry="2.2" fill="#d4af37" opacity="0.85" transform={`rotate(${r} ${x} ${y})`} />
-                                            ))}
-                                        </svg>
-                                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/60 border border-[#d4af37]/55 text-[10px] font-bold uppercase tracking-[0.26em] text-[#f2e2b8]">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37]" />
-                                            {authMode === 'login' ? 'SIGN IN' : authMode === 'register' ? 'CREATE ACCOUNT' : authMode === 'forgot' ? 'RESET ACCESS' : 'NEW PASSWORD'}
+                                    <div className="mt-3 flex items-center justify-center gap-2.5 w-full">
+                                        <span className="h-[1px] w-6 bg-white/15" />
+                                        <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-white/55">
+                                            {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Reset access' : 'New password'}
                                         </span>
-                                        <svg viewBox="0 0 70 24" className="h-[18px] w-auto shrink-0" aria-hidden="true">
-                                            <path d="M2 21 C24 20 44 15 68 4" fill="none" stroke="#d4af37" strokeWidth="1.3" strokeLinecap="round" opacity="0.9" />
-                                            {[[16, 19, -40], [26, 17, -34], [36, 14, -28], [46, 11, -22], [56, 7, -16]].map(([x, y, r], i) => (
-                                                <ellipse key={i} cx={x} cy={y} rx="5" ry="2.2" fill="#d4af37" opacity="0.85" transform={`rotate(${r} ${x} ${y})`} />
-                                            ))}
-                                        </svg>
+                                        <span className="h-[1px] w-6 bg-white/15" />
                                     </div>
                                 </div>
 
@@ -13980,21 +13917,21 @@ const App = () => {
                                     {authMode === 'login' && (
                                         <form onSubmit={(e) => { e.preventDefault(); /* login logic handled by button onClick */ }}>
                                             <div className="relative group mb-3">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#b58a8c] group-focus-within:text-[#c91c22] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3.5 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-[#8f7173] transition-colors duration-150 z-10" />
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45 group-focus-within:text-white/80 transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
                                             </div>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#b58a8c] group-focus-within:text-[#c91c22] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3.5 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-[#8f7173] transition-colors duration-150 z-10" />
-                                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#a88284] hover:text-white transition-colors z-20 cursor-pointer">
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45 group-focus-within:text-white/80 transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
+                                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
                                             
                                             {authError && (
-                                                <div className="mb-3 p-3 rounded-[10px] bg-[#5c0508]/35 border border-[#b91c1c]/60 flex items-center gap-3">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-[#e03a3e] shrink-0" />
-                                                    <span className="text-[#f3b6b8] text-[10.5px] font-bold uppercase tracking-wider leading-tight">{authError}</span>
+                                                <div className="mb-3 p-3 rounded-[10px] bg-white/[0.06] border border-white/12 flex items-center gap-3">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-white/80 shrink-0" />
+                                                    <span className="text-white/70 text-[10.5px] font-bold uppercase tracking-wider leading-tight">{authError}</span>
                                                 </div>
                                             )}
 
@@ -14080,7 +14017,7 @@ const App = () => {
 
                                             <div className="space-y-2.5">
                                                 <div className="relative group">
-                                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#b58a8c] group-focus-within:text-[#ef4444] font-mono text-[14.5px] pointer-events-none transition-colors">@</span>
+                                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/45 group-focus-within:text-white/80 font-mono text-[14.5px] pointer-events-none transition-colors">@</span>
                                                     <input
                                                         type="text"
                                                         placeholder="Username"
@@ -14090,15 +14027,15 @@ const App = () => {
                                                         value={formData.username}
                                                         maxLength={19}
                                                         onChange={(e) => { if (e.target.value.length <= 19) handleAuthInputChange(e); }}
-                                                        className="w-full bg-[#1a0f12] hover:bg-[#211216] focus:bg-[#221318] border border-[#5c1c20] focus:border-[#dc2626] rounded-[12px] py-3 pl-9 pr-12 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-[#9c7d7f] transition-colors duration-150"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3 pl-9 pr-12 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150"
                                                     />
-                                                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10.5px] font-mono text-[#9c7d7f] tabular-nums pointer-events-none">
+                                                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10.5px] font-mono text-white/35 tabular-nums pointer-events-none">
                                                         {(formData.username || '').length}/19
                                                     </span>
                                                 </div>
 
                                                 <div className="relative group">
-                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#b58a8c] group-focus-within:text-[#ef4444] transition-colors duration-150 pointer-events-none" />
+                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45 group-focus-within:text-white/80 transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type="email"
                                                         placeholder="Email address"
@@ -14107,12 +14044,12 @@ const App = () => {
                                                         aria-label="Email address"
                                                         value={formData.email}
                                                         onChange={handleAuthInputChange}
-                                                        className="w-full bg-[#1a0f12] hover:bg-[#211216] focus:bg-[#221318] border border-[#5c1c20] focus:border-[#dc2626] rounded-[12px] py-3 pl-10 pr-4 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-[#9c7d7f] transition-colors duration-150"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3 pl-10 pr-4 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150"
                                                     />
                                                 </div>
 
                                                 <div className="relative group">
-                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#b58a8c] group-focus-within:text-[#ef4444] transition-colors duration-150 pointer-events-none" />
+                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45 group-focus-within:text-white/80 transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type={showPassword ? "text" : "password"}
                                                         placeholder="Password"
@@ -14121,9 +14058,9 @@ const App = () => {
                                                         aria-label="Password"
                                                         value={formData.password}
                                                         onChange={handleAuthInputChange}
-                                                        className="w-full bg-[#1a0f12] hover:bg-[#211216] focus:bg-[#221318] border border-[#5c1c20] focus:border-[#dc2626] rounded-[12px] py-3 pl-10 pr-11 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-[#9c7d7f] transition-colors duration-150"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3 pl-10 pr-11 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150"
                                                     />
-                                                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#b58a8c] hover:text-white transition-colors cursor-pointer">
+                                                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/45 hover:text-white transition-colors cursor-pointer">
                                                         {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                     </button>
                                                 </div>
@@ -14137,9 +14074,9 @@ const App = () => {
                                                         value={formData.bio || ''}
                                                         onChange={handleAuthInputChange}
                                                         maxLength={500}
-                                                        className="w-full bg-[#1a0f12] hover:bg-[#211216] focus:bg-[#221318] border border-[#5c1c20] focus:border-[#dc2626] rounded-[12px] py-2.5 px-3.5 pb-6 text-white text-[14.5px] sm:text-[13.5px] font-normal outline-none placeholder:text-[#9c7d7f] resize-none h-[72px] transition-colors duration-150 leading-[1.45]"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-2.5 px-3.5 pb-6 text-white text-[14.5px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/40 resize-none h-[72px] transition-colors duration-150 leading-[1.45]"
                                                     />
-                                                    <div className="absolute bottom-2 right-3 text-[10px] font-mono text-[#9c7d7f] tabular-nums pointer-events-none">{(formData.bio || '').length}/500</div>
+                                                    <div className="absolute bottom-2 right-3 text-[10px] font-mono text-white/35 tabular-nums pointer-events-none">{(formData.bio || '').length}/500</div>
                                                 </div>
                                             </div>
 
@@ -14166,8 +14103,8 @@ const App = () => {
                                                             }}
                                                             className={`flex flex-col items-center justify-center py-2 px-1 rounded-[12px] border transition-all duration-150 cursor-pointer active:scale-95 ${
                                                                 formData.language === lang.code
-                                                                    ? 'border-[#dc2626] bg-[#dc2626] text-white shadow-sm'
-                                                                    : 'border-[#4a1a1d] bg-[#1a0f12] text-[#d6bcbc] hover:bg-[#241418] hover:text-white'
+                                                                    ? 'border-[#ef4444]/70 bg-[#dc2626] text-white'
+                                                                    : 'border-white/12 bg-white/[0.06] text-white/70 hover:bg-white/[0.12] hover:text-white'
                                                             }`}
                                                         >
                                                             <span className="text-[11px] font-bold tracking-wider">{lang.label}</span>
@@ -14178,9 +14115,9 @@ const App = () => {
                                             </div>
 
                                             {authError && (
-                                                <div className="p-3 rounded-[12px] bg-[#450a0a] border border-[#dc2626]/60 flex items-center gap-2.5">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-                                                    <span className="text-red-300 text-[12px] font-medium leading-snug">{authError}</span>
+                                                <div className="p-3 rounded-[12px] bg-white/[0.06] border border-white/12 flex items-center gap-2.5">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-white/80 shrink-0" />
+                                                    <span className="text-white/70 text-[12px] font-medium leading-snug">{authError}</span>
                                                 </div>
                                             )}
 
@@ -14238,13 +14175,13 @@ const App = () => {
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your email address to receive a secure password reset link.</p>
                                             <div className="relative group mb-3">
                                                 <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type="email" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
+                                                <input type="email" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
                                             </div>
 
                                             {authError && (
-                                                <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-                                                    <span className="text-red-400 text-[10px] font-black uppercase tracking-widest leading-tight">{authError}</span>
+                                                <div className="mb-3 p-3 rounded-xl bg-white/[0.06] border border-white/12 flex items-center gap-3">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-white/80 shrink-0" />
+                                                    <span className="text-white/70 text-[10px] font-black uppercase tracking-widest leading-tight">{authError}</span>
                                                 </div>
                                             )}
 
@@ -14281,16 +14218,16 @@ const App = () => {
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your new clearance codes.</p>
                                             <div className="relative group mb-3">
                                                 <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
+                                                <input type={showPassword ? "text" : "password"} placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
                                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-20">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
 
                                             {authError && (
-                                                <div className="mb-3 p-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
-                                                    <span className="text-red-400 text-[10px] font-black uppercase tracking-widest leading-tight">{authError}</span>
+                                                <div className="mb-3 p-3 rounded-xl bg-white/[0.06] border border-white/12 flex items-center gap-3">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-white/80 shrink-0" />
+                                                    <span className="text-white/70 text-[10px] font-black uppercase tracking-widest leading-tight">{authError}</span>
                                                 </div>
                                             )}
 
@@ -14321,18 +14258,15 @@ const App = () => {
                                     )}
                                 </div>
 
-                                {/* Ancient Greek meander divider */}
-                                <div className="mt-4 h-[12px] opacity-45" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '22px 13px' }} />
-
                                 {/* IPHONE / IOS PWA INSTALL BANNER BUTTON */}
-                                <div className="mt-3 pt-3 border-t border-[#5c161a]/50 flex flex-col items-center">
+                                <div className="mt-4 pt-4 border-t border-white/10 flex flex-col items-center">
                                     <button
                                         type="button"
                                         onClick={() => { playCyberSFX('cyber_open'); setShowIosInstallModal(true); }}
-                                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[12px] bg-[#140b0d] hover:bg-[#1c0f12] border border-[#5c161a]/65 hover:border-[#9e0b0f]/75 transition-colors duration-150 group cursor-pointer"
+                                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[12px] bg-white/[0.05] hover:bg-white/[0.09] border border-white/12 hover:border-white/25 transition-colors duration-150 group cursor-pointer"
                                     >
                                         <div className="flex items-center gap-2.5">
-                                            <div className="w-8 h-8 rounded-[9px] bg-[#6e0508]/45 border border-[#9e0b0f]/55 text-[#f0d8d9] flex items-center justify-center shrink-0">
+                                            <div className="w-8 h-8 rounded-[9px] bg-white/[0.08] border border-white/15 text-white/80 flex items-center justify-center shrink-0">
                                                 {/* Plus Icon */}
                                                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                                                     <line x1="12" y1="5" x2="12" y2="19" />
