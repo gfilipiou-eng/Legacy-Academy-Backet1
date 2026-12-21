@@ -790,22 +790,28 @@ const isUserOnline = (u, currentUser) => {
     // Rule: You are always online to yourself (instant feedback)
     if (currentUser && isSameId(u, currentUser)) return true;
 
-    // Authoritative foreground socket status from backend (prevents stale DB phantom "Online" dots)
-    if (typeof u.isOnline === 'boolean') {
-        return u.isOnline;
+    const lastSeen = u?.lastSeen;
+    let freshLastSeen = false;
+    if (lastSeen) {
+        try {
+            const ts = new Date(lastSeen).getTime();
+            if (Number.isFinite(ts) && ts > 0) {
+                const diff = getServerNow() - ts;
+                // Match original working 60s window & tolerate phone clocks running behind UTC server
+                freshLastSeen = diff < 60000;
+            }
+        } catch {
+            freshLastSeen = false;
+        }
     }
 
-    const lastSeen = u?.lastSeen;
-    if (!lastSeen) return false;
-    try {
-        const ts = new Date(lastSeen).getTime();
-        if (!Number.isFinite(ts) || ts <= 0) return false;
-        const diff = getServerNow() - ts;
-        // Strict window with small clock-jitter guard (skewed phone clocks can no longer show false online)
-        return diff >= -10000 && diff < 45000;
-    } catch {
-        return false;
+    // Prefer fresh real-time status from backend, but never lock an actively heartbeating user offline
+    if (typeof u.isOnline === 'boolean') {
+        if (u.isOnline) return true;
+        return freshLastSeen;
     }
+
+    return freshLastSeen;
 };
 
 const getLocaleForLang = (lang) => {
@@ -12097,7 +12103,10 @@ const App = () => {
         };
 
         const onUserStatus = (data) => {
-            const isOnlineNow = data.status === 'online' || data.isOnline === true;
+            const isSelf = user && isSameId(user._id, data.userId);
+            const rawOnline = data.status === 'online' || data.isOnline === true;
+            // Never mark our own foreground session as offline if another tab/reconnect hiccups
+            const isOnlineNow = (isSelf && document.visibilityState === 'visible') ? true : rawOnline;
             const nextLastSeen = isOnlineNow
                 ? (data.lastSeen || new Date().toISOString())
                 : (data.lastSeen || new Date(Date.now() - 600000).toISOString());
