@@ -8145,7 +8145,7 @@ const ProfileModal = ({
         const el = bioTextareaRef.current;
         if (!el) return;
         el.style.height = 'auto';
-        el.style.height = `${Math.max(el.scrollHeight, 88)}px`;
+        el.style.height = `${Math.max(el.scrollHeight + 4, 88)}px`;
     }, [bio, isEditing]);
 
     const handleProfileSave = useCallback(async () => {
@@ -8543,33 +8543,32 @@ const ProfileModal = ({
                             {/* Live Cover Banner + Overlapping Avatar Studio (pure obsidian matching New Post) */}
                             <div className="relative w-full">
                                 <div className="relative w-full h-[156px] sm:h-[188px] overflow-hidden bg-black">
-                                    {displayUser?.coverPic && !coverPicError ? (
+                                    {/* Pure obsidian base with subtle grid + radial sheen */}
+                                    <div
+                                        className="absolute inset-0 opacity-50"
+                                        style={{
+                                            backgroundImage:
+                                                'radial-gradient(circle at 25% 25%, rgba(255,255,255,0.09), transparent 55%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.05), transparent 50%), linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
+                                            backgroundSize: '100% 100%, 100% 100%, 28px 28px, 28px 28px',
+                                        }}
+                                    />
+                                    {displayUser?.coverPic && !coverPicError && (
                                         displayUser.coverPic.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
                                             <video
                                                 src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)}
                                                 autoPlay loop muted playsInline preload="metadata"
-                                                className="w-full h-full object-cover opacity-90"
+                                                className="absolute inset-0 w-full h-full object-cover opacity-90"
                                                 onError={() => setCoverPicError(true)}
                                             />
                                         ) : (
                                             <img
                                                 src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)}
-                                                className="w-full h-full object-cover opacity-90"
+                                                className="absolute inset-0 w-full h-full object-cover opacity-90"
                                                 alt=""
                                                 onError={() => setCoverPicError(true)}
                                             />
                                         )
-                                    ) : (
-                                        <div
-                                            className="absolute inset-0 opacity-50"
-                                            style={{
-                                                backgroundImage:
-                                                    'radial-gradient(circle at 25% 25%, rgba(255,255,255,0.09), transparent 55%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.05), transparent 50%), linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
-                                                backgroundSize: '100% 100%, 100% 100%, 28px 28px, 28px 28px',
-                                            }}
-                                        />
                                     )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
 
                                     {/* Floating Cover Controls */}
                                     <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-2 z-10">
@@ -8775,19 +8774,19 @@ const ProfileModal = ({
                                             <span className={`shrink-0 text-[11px] font-mono tabular-nums ${(bio?.length || 0) > 450 ? 'text-amber-400' : 'text-white/35'}`}>{bio?.length || 0}/500</span>
                                         </div>
                                         <div className="relative w-full max-w-full box-border p-[1px] rounded-[16px] bg-gradient-to-br from-[var(--gold-primary,#ff2a00)]/25 via-transparent to-[var(--gold-primary,#ff2a00)]/10">
-                                            <div className="relative w-full box-border rounded-[15px] bg-black/50 backdrop-blur-xl border border-white/[0.08] px-3.5 py-3 overflow-hidden transition-colors duration-150 focus-within:border-white/30">
+                                            <div className="relative w-full box-border rounded-[15px] bg-black/50 backdrop-blur-xl border border-white/[0.08] px-3.5 py-3 transition-colors duration-150 focus-within:border-white/30">
                                                 <textarea
                                                     ref={bioTextareaRef}
                                                     value={bio}
                                                     onChange={e => {
                                                         setBio(e.target.value);
                                                         e.target.style.height = 'auto';
-                                                        e.target.style.height = `${Math.max(e.target.scrollHeight, 88)}px`;
+                                                        e.target.style.height = `${Math.max(e.target.scrollHeight + 4, 88)}px`;
                                                     }}
                                                     maxLength={500}
                                                     spellCheck={false}
                                                     rows={3}
-                                                    className="w-full block box-border bg-transparent border-0 outline-none ring-0 resize-none overflow-hidden text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
+                                                    className="w-full block box-border bg-transparent border-0 outline-none ring-0 resize-none overflow-hidden min-h-[76px] text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
                                                     placeholder={t('BIO_PH')}
                                                 />
                                             </div>
