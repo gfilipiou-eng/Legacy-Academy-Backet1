@@ -9,6 +9,14 @@ import ImageLightbox from './components/ImageLightbox';
 import VerifiedBadge from './components/VerifiedBadge';
 import EmojiReactionTray from './components/EmojiReactionTray';
 import { playCyberSFX } from './utils/sounds';
+import {
+  requestMicStream,
+  createSafeMediaRecorder,
+  createAudioBlob,
+  getAudioFilename,
+  releaseMicStream,
+  showMicError,
+} from './utils/mic';
 
 const BASE_URL = axios.defaults.baseURL.replace('/api', '');
 const REACTION_EMOJIS = ['❤️', '🔥', '😂', '😮', '👏', '💯'];
@@ -668,7 +676,7 @@ const CommentView = ({
   const handleAudioSubmit = () => {
     if (!commentAudio) return;
     const fd = new FormData();
-    fd.append('file', commentAudio, 'voice.webm');
+    fd.append('file', commentAudio, getAudioFilename(commentAudio));
     if (commentText.trim()) fd.append('text', commentText.trim());
     submitComment(fd);
   };
@@ -677,42 +685,52 @@ const CommentView = ({
     discardRef.current = shouldDiscard;
     if (commentRecorderRef.current && commentRecorderRef.current.state === 'recording') {
       commentRecorderRef.current.stop();
-    } else if (shouldDiscard) {
-      setCommentAudio(null);
-      setIsRecordingComment(false);
-    }
-    if (commentStreamRef.current) {
-      commentStreamRef.current.getTracks().forEach(track => track.stop());
-      commentStreamRef.current = null;
-    }
-    if (!commentRecorderRef.current || commentRecorderRef.current.state !== 'recording') {
+    } else {
+      if (commentStreamRef.current) {
+        releaseMicStream(commentStreamRef.current);
+        commentStreamRef.current = null;
+      } else {
+        releaseMicStream(null);
+      }
+      if (shouldDiscard) {
+        setCommentAudio(null);
+      }
       setIsRecordingComment(false);
     }
   };
 
   const startCommentRecording = async () => {
+    let stream = null;
     try {
       discardRef.current = false;
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await requestMicStream();
       commentStreamRef.current = stream;
-      commentRecorderRef.current = new MediaRecorder(stream);
+      const { recorder, mimeType } = createSafeMediaRecorder(stream);
+      commentRecorderRef.current = recorder;
       const chunks = [];
-      commentRecorderRef.current.ondataavailable = e => chunks.push(e.data);
-      commentRecorderRef.current.onstop = () => {
-        if (discardRef.current) {
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        releaseMicStream(stream);
+        if (commentStreamRef.current === stream) commentStreamRef.current = null;
+        if (discardRef.current || chunks.length === 0) {
           setCommentAudio(null);
         } else {
-          setCommentAudio(new Blob(chunks, { type: 'audio/webm' }));
+          setCommentAudio(createAudioBlob(chunks, recorder, mimeType));
         }
         setIsRecordingComment(false);
       };
-      commentRecorderRef.current.start();
+      recorder.start(250);
       setIsRecordingComment(true);
       setTimeout(() => {
         if (commentRecorderRef.current?.state === 'recording') stopRecording();
       }, 60000);
     } catch (e) {
-      alert('Mic denied');
+      releaseMicStream(stream);
+      if (commentStreamRef.current === stream) commentStreamRef.current = null;
+      setIsRecordingComment(false);
+      showMicError(e, t);
     }
   };
 

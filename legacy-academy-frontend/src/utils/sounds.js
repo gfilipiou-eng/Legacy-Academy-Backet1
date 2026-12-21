@@ -7,6 +7,7 @@ let listenersAttached = false;
 let globalTapInstalled = false;
 let lastSfxAt = 0;
 let iosUnlocked = false;
+let isRecordingSession = false;
 const typeCooldowns = new Map();
 
 if (typeof window !== 'undefined') {
@@ -148,9 +149,20 @@ function routeToSpatialBus(ctx, sourceNode, { pan = 0, wetSend = 0.05, t0 = ctx.
     }
 }
 
+export const setAudioSessionForRecording = (active) => {
+    isRecordingSession = Boolean(active);
+    try {
+        if (typeof navigator !== 'undefined' && navigator.audioSession) {
+            navigator.audioSession.type = isRecordingSession ? 'play-and-record' : 'ambient';
+        }
+    } catch {
+        // Ignore unsupported audioSession overrides
+    }
+};
+
 export const unlockAudio = () => {
     try {
-        if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'ambient') {
+        if (!isRecordingSession && typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'ambient') {
             try {
                 navigator.audioSession.type = 'ambient';
             } catch {

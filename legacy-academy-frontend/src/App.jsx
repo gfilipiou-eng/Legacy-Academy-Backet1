@@ -33,6 +33,7 @@ import { VoiceNotePlayer } from './components/VoiceNotePlayer';
 import { useTranslation } from './translations';
 import { applyAppLanguage, getRecentManualLanguageSwitch, normalizeLanguageCode as normalizeAppLanguageCode, SUPPORTED_LANGUAGES } from './i18n';
 import { playSound, playCyberSFX, setCyberAudioEnabled, getLastSfxAt, explodeEffect, cyberDeleteEffect } from './utils/sounds';
+import { requestMicStream, createSafeMediaRecorder, createAudioBlob, getAudioFilename, releaseMicStream, showMicError } from './utils/mic';
 import CommentView from './CommentView';
 import ImageLightbox from './components/ImageLightbox';
 import VerifiedBadge, { AvatarFounderBadge } from './components/VerifiedBadge';
@@ -939,27 +940,43 @@ const clearLargeCaches = () => {
 const CommentComposeModal = ({ isOpen, onClose, onSubmit, value, onChange, onAudioSubmit, t, loading }) => {
     const [isRecording, setIsRecording] = useState(false);
     const mediaRecorder = useRef(null);
+    const mediaStreamRef = useRef(null);
     const [audioBlob, setAudioBlob] = useState(null);
 
     const startRecording = async () => {
+        let stream = null;
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder.current = new MediaRecorder(stream);
+            stream = await requestMicStream();
+            mediaStreamRef.current = stream;
+            const { recorder, mimeType } = createSafeMediaRecorder(stream);
+            mediaRecorder.current = recorder;
             const chunks = [];
-            mediaRecorder.current.ondataavailable = e => chunks.push(e.data);
-            mediaRecorder.current.onstop = () => {
-                const blob = new Blob(chunks, { type: 'audio/webm' });
-                setAudioBlob(blob);
+            recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            recorder.onstop = () => {
+                releaseMicStream(stream);
+                if (mediaStreamRef.current === stream) mediaStreamRef.current = null;
+                if (chunks.length > 0) {
+                    setAudioBlob(createAudioBlob(chunks, recorder, mimeType));
+                }
                 setIsRecording(false);
             };
-            mediaRecorder.current.start();
+            recorder.start(250);
             setIsRecording(true);
-        } catch (e) { alert("Mic required"); }
+        } catch (e) {
+            releaseMicStream(stream);
+            if (mediaStreamRef.current === stream) mediaStreamRef.current = null;
+            setIsRecording(false);
+            showMicError(e, t);
+        }
     };
 
     const stopRecording = () => {
         if (mediaRecorder.current && mediaRecorder.current.state === 'recording') {
             mediaRecorder.current.stop();
+        } else {
+            releaseMicStream(mediaStreamRef.current);
+            mediaStreamRef.current = null;
+            setIsRecording(false);
         }
     };
 
@@ -1849,40 +1866,46 @@ const PostDetailModal = ({
         discardRef.current = shouldDiscard;
         if (commentRecorderRef.current && commentRecorderRef.current.state === 'recording') {
             commentRecorderRef.current.stop();
-        } else if (shouldDiscard) {
-            setCommentAudio(null);
-            setIsRecordingComment(false);
-        }
-        if (commentStreamRef.current) {
-            commentStreamRef.current.getTracks().forEach(track => track.stop());
+        } else {
+            releaseMicStream(commentStreamRef.current);
             commentStreamRef.current = null;
-        }
-        if (!commentRecorderRef.current || commentRecorderRef.current.state !== 'recording') {
+            if (shouldDiscard) {
+                setCommentAudio(null);
+            }
             setIsRecordingComment(false);
         }
     };
 
     const startCommentRecording = async () => {
+        let stream = null;
         try {
             discardRef.current = false;
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream = await requestMicStream();
             commentStreamRef.current = stream;
-            commentRecorderRef.current = new MediaRecorder(stream);
+            const { recorder, mimeType } = createSafeMediaRecorder(stream);
+            commentRecorderRef.current = recorder;
             const chunks = [];
-            commentRecorderRef.current.ondataavailable = e => chunks.push(e.data);
-            commentRecorderRef.current.onstop = () => {
-                if (discardRef.current) {
+            recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            recorder.onstop = () => {
+                releaseMicStream(stream);
+                if (commentStreamRef.current === stream) commentStreamRef.current = null;
+                if (discardRef.current || chunks.length === 0) {
                     setCommentAudio(null);
                 } else {
-                    const blob = new Blob(chunks, { type: 'audio/webm' });
+                    const blob = createAudioBlob(chunks, recorder, mimeType);
                     setCommentAudio(blob);
                 }
                 setIsRecordingComment(false);
             };
-            commentRecorderRef.current.start();
+            recorder.start(250);
             setIsRecordingComment(true);
             setTimeout(() => { if (commentRecorderRef.current?.state === 'recording') { stopRecording(); } }, 60000); // 1 min max
-        } catch (e) { alert("Mic denied"); }
+        } catch (e) {
+            releaseMicStream(stream);
+            if (commentStreamRef.current === stream) commentStreamRef.current = null;
+            setIsRecordingComment(false);
+            showMicError(e, t);
+        }
     };
 
     const toggleCommentRecording = () => {
@@ -2402,7 +2425,7 @@ const PostDetailModal = ({
                                     <div className="flex items-center gap-3">
                                         <button type="button" onClick={() => setCommentAudio(null)} className="p-1 text-[var(--app-secondary)] hover:text-red-500 transition-colors"><Icons.Trash2 className="w-5 h-5" /></button>
                                         <button type="button" onClick={() => {
-                                            const fd = new FormData(); fd.append('file', commentAudio, 'voice.webm');
+                                            const fd = new FormData(); fd.append('file', commentAudio, getAudioFilename(commentAudio));
                                             if (commentText.trim()) fd.append('text', commentText.trim());
                                             if (replyTarget?.rootId) {
                                                 fd.append('parentCommentId', replyTarget.rootId);
@@ -3205,40 +3228,46 @@ const PostCommentInput = forwardRef(({ post, user, t, onComment }, ref) => {
         discardRef.current = shouldDiscard;
         if (commentRecorderRef.current && commentRecorderRef.current.state === 'recording') {
             commentRecorderRef.current.stop();
-        } else if (shouldDiscard) {
-            setCommentAudio(null);
-            setIsRecordingComment(false);
-        }
-        if (commentStreamRef.current) {
-            commentStreamRef.current.getTracks().forEach(track => track.stop());
+        } else {
+            releaseMicStream(commentStreamRef.current);
             commentStreamRef.current = null;
-        }
-        if (!commentRecorderRef.current || commentRecorderRef.current.state !== 'recording') {
+            if (shouldDiscard) {
+                setCommentAudio(null);
+            }
             setIsRecordingComment(false);
         }
     };
 
     const startCommentRecording = async () => {
+        let stream = null;
         try {
             discardRef.current = false;
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream = await requestMicStream();
             commentStreamRef.current = stream;
-            commentRecorderRef.current = new MediaRecorder(stream);
+            const { recorder, mimeType } = createSafeMediaRecorder(stream);
+            commentRecorderRef.current = recorder;
             const chunks = [];
-            commentRecorderRef.current.ondataavailable = e => chunks.push(e.data);
-            commentRecorderRef.current.onstop = () => {
-                if (discardRef.current) {
+            recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            recorder.onstop = () => {
+                releaseMicStream(stream);
+                if (commentStreamRef.current === stream) commentStreamRef.current = null;
+                if (discardRef.current || chunks.length === 0) {
                     setCommentAudio(null);
                 } else {
-                    const blob = new Blob(chunks, { type: 'audio/webm' });
+                    const blob = createAudioBlob(chunks, recorder, mimeType);
                     setCommentAudio(blob);
                 }
                 setIsRecordingComment(false);
             };
-            commentRecorderRef.current.start();
+            recorder.start(250);
             setIsRecordingComment(true);
             setTimeout(() => { if (commentRecorderRef.current?.state === 'recording') { stopRecording(); } }, 60000);
-        } catch (e) { alert("Mic denied"); }
+        } catch (e) {
+            releaseMicStream(stream);
+            if (commentStreamRef.current === stream) commentStreamRef.current = null;
+            setIsRecordingComment(false);
+            showMicError(e, t);
+        }
     };
 
     const toggleCommentRecording = () => {
@@ -3274,7 +3303,7 @@ const PostCommentInput = forwardRef(({ post, user, t, onComment }, ref) => {
                             type="button"
                             onClick={() => {
                                 const fd = new FormData();
-                                fd.append('file', commentAudio, 'voice.webm');
+                                fd.append('file', commentAudio, getAudioFilename(commentAudio));
                                 if (commentText.trim()) fd.append('text', commentText.trim());
                                 onComment(post._id, fd);
                                 setCommentAudio(null);
@@ -4192,7 +4221,7 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
             const encryptedText = encryptMessageText(inputText.trim(), user?._id, targetId);
             fd.append('text', encryptedText);
         }
-        if (audioBlob) fd.append('file', audioBlob, 'voice.webm');
+        if (audioBlob) fd.append('file', audioBlob, getAudioFilename(audioBlob));
         if (imageFile) fd.append('file', imageFile, imageFile.name);
 
         const tempText = inputText;
@@ -4219,17 +4248,20 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
     };
 
     const startRecording = async () => {
+        let stream = null;
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder.current = new MediaRecorder(stream);
+            stream = await requestMicStream();
+            const { recorder, mimeType } = createSafeMediaRecorder(stream);
+            mediaRecorder.current = recorder;
             audioChunks.current = [];
-            mediaRecorder.current.ondataavailable = e => audioChunks.current.push(e.data);
-            mediaRecorder.current.onstop = () => {
+            recorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.current.push(e.data); };
+            recorder.onstop = () => {
+                releaseMicStream(stream);
                 if (audioChunks.current.length === 0) {
                     setIsRecording(false);
                     return;
                 }
-                const blob = new Blob(audioChunks.current, { type: 'audio/webm' });
+                const blob = createAudioBlob(audioChunks.current, recorder, mimeType);
                 // Safety: Avoid sending empty or corrupt tiny blobs ( < 500 bytes is usually just silence/header error)
                 if (blob.size < 500) {
                     setIsRecording(false);
@@ -4238,17 +4270,22 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                 }
                 handleSend(blob);
             };
-            mediaRecorder.current.start();
+            recorder.start(250);
             setIsRecording(true);
-
-        } catch (e) { alert(t('MIC_REQUIRED')); }
+        } catch (e) {
+            releaseMicStream(stream);
+            setIsRecording(false);
+            showMicError(e, t);
+        }
     };
 
     const stopRecording = () => {
-        if (mediaRecorder.current && isRecording) {
+        if (mediaRecorder.current && mediaRecorder.current.state === 'recording') {
             mediaRecorder.current.stop();
             setIsRecording(false);
-            mediaRecorder.current.stream.getTracks().forEach(t => t.stop());
+        } else {
+            releaseMicStream(mediaRecorder.current?.stream);
+            setIsRecording(false);
         }
     };
 
@@ -9059,6 +9096,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
     const [audioBlob, setAudioBlob] = useState(null);
     const [isRecording, setIsRecording] = useState(false);
     const mediaRecorderRef = useRef(null);
+    const mediaStreamRef = useRef(null);
     const { viewportBounds, resyncViewportSoon } = useVisualViewportBounds(isOpen);
 
     if (!isOpen) return null;
@@ -9089,22 +9127,38 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
     };
 
     const startRecording = async () => {
+        let stream = null;
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorderRef.current = new MediaRecorder(stream);
+            stream = await requestMicStream();
+            mediaStreamRef.current = stream;
+            const { recorder, mimeType } = createSafeMediaRecorder(stream);
+            mediaRecorderRef.current = recorder;
             const chunks = [];
-            mediaRecorderRef.current.ondataavailable = e => chunks.push(e.data);
-            mediaRecorderRef.current.onstop = () => {
-                const blob = new Blob(chunks, { type: 'audio/webm' });
-                setAudioBlob(blob);
+            recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            recorder.onstop = () => {
+                releaseMicStream(stream);
+                if (mediaStreamRef.current === stream) mediaStreamRef.current = null;
+                if (chunks.length > 0) {
+                    setAudioBlob(createAudioBlob(chunks, recorder, mimeType));
+                }
             };
-            mediaRecorderRef.current.start();
+            recorder.start(250);
             setIsRecording(true);
-        } catch (e) { alert("Microphone access denied."); }
+        } catch (e) {
+            releaseMicStream(stream);
+            if (mediaStreamRef.current === stream) mediaStreamRef.current = null;
+            setIsRecording(false);
+            showMicError(e, t);
+        }
     };
 
     const stopRecording = () => {
-        if (mediaRecorderRef.current) mediaRecorderRef.current.stop();
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+            mediaRecorderRef.current.stop();
+        } else {
+            releaseMicStream(mediaStreamRef.current);
+            mediaStreamRef.current = null;
+        }
         setIsRecording(false);
     };
 
