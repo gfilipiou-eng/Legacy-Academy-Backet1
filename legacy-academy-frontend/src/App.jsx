@@ -71,6 +71,9 @@ const ASSET_PATHS = {
 };
 const PUBLIC_PROFILE_CACHE_PREFIX = 'public-profile-cache-v3:';
 
+// Ancient Greek meander (key) frieze — used to frame the auth / Parthenon screens
+const GREEK_KEY_GOLD = "url(\"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='24'%20viewBox='0%200%2040%2024'%3E%3Cpath%20d='M0%2020%20V4%20H36%20V16%20H8%20V8%20H28%20V20%20H40'%20fill='none'%20stroke='%23d4af37'%20stroke-width='1.5'/%3E%3C/svg%3E\")";
+
 // Wake up Render.com backend immediately
 if (typeof window !== 'undefined') {
     wakeBackend({ force: true }).catch(() => {});
@@ -13842,22 +13845,60 @@ const App = () => {
                         {/* Deep blood-crimson matte vignette over Parthenon (solid CSS gradient) */}
                         <div
                             className="absolute inset-0"
-                            style={{ background: 'linear-gradient(to bottom, rgba(26, 2, 4, 0.84) 0%, rgba(0, 0, 0, 0.68) 50%, rgba(10, 1, 2, 0.96) 100%)' }}
+                            style={{ background: 'linear-gradient(to bottom, rgba(26, 2, 4, 0.82) 0%, rgba(0, 0, 0, 0.66) 48%, rgba(10, 1, 2, 0.97) 100%)' }}
+                        />
+                        {/* Marble dust haze */}
+                        <div
+                            className="absolute inset-0 opacity-[0.12]"
+                            style={{ backgroundImage: 'radial-gradient(circle at 20% 14%, rgba(255,246,224,0.6), transparent 44%), radial-gradient(circle at 82% 60%, rgba(255,236,200,0.4), transparent 48%)' }}
                         />
                         <div
                             className="absolute inset-0 opacity-20"
                             style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(139,0,0,0.18) 0px, rgba(139,0,0,0.18) 1px, transparent 1px, transparent 14px)' }}
                         />
+                        {/* Flanking Doric columns (temple front) */}
+                        <svg viewBox="0 0 44 600" preserveAspectRatio="none" className="hidden sm:block absolute left-0 top-0 h-full w-[42px] text-[#f6ead2]" style={{ opacity: 0.1 }} aria-hidden="true">
+                            <rect x="2" y="0" width="40" height="14" fill="currentColor" />
+                            <rect x="7" y="14" width="30" height="10" fill="currentColor" />
+                            <rect x="11" y="24" width="22" height="546" fill="currentColor" opacity="0.7" />
+                            <g stroke="rgba(0,0,0,0.45)" strokeWidth="1">
+                                <line x1="15" y1="24" x2="15" y2="570" />
+                                <line x1="19" y1="24" x2="19" y2="570" />
+                                <line x1="23" y1="24" x2="23" y2="570" />
+                                <line x1="27" y1="24" x2="27" y2="570" />
+                                <line x1="31" y1="24" x2="31" y2="570" />
+                            </g>
+                            <rect x="7" y="570" width="30" height="12" fill="currentColor" />
+                            <rect x="2" y="582" width="40" height="18" fill="currentColor" />
+                        </svg>
+                        <svg viewBox="0 0 44 600" preserveAspectRatio="none" className="hidden sm:block absolute right-0 top-0 h-full w-[42px] text-[#f6ead2]" style={{ opacity: 0.1, transform: 'scaleX(-1)' }} aria-hidden="true">
+                            <rect x="2" y="0" width="40" height="14" fill="currentColor" />
+                            <rect x="7" y="14" width="30" height="10" fill="currentColor" />
+                            <rect x="11" y="24" width="22" height="546" fill="currentColor" opacity="0.7" />
+                            <g stroke="rgba(0,0,0,0.45)" strokeWidth="1">
+                                <line x1="15" y1="24" x2="15" y2="570" />
+                                <line x1="19" y1="24" x2="19" y2="570" />
+                                <line x1="23" y1="24" x2="23" y2="570" />
+                                <line x1="27" y1="24" x2="27" y2="570" />
+                                <line x1="31" y1="24" x2="31" y2="570" />
+                            </g>
+                            <rect x="7" y="570" width="30" height="12" fill="currentColor" />
+                            <rect x="2" y="582" width="40" height="18" fill="currentColor" />
+                        </svg>
+                        {/* Golden meander frieze — top & bottom */}
+                        <div className="absolute top-0 inset-x-0 h-[15px] opacity-40" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '30px 18px' }} />
+                        <div className="absolute bottom-0 inset-x-0 h-[15px] opacity-40" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '30px 18px' }} />
                     </div>
 
                     {/* MAIN AUTH CARD (solid rich obsidian-crimson, NOT transparent) */}
                     <div className="relative w-full max-w-[432px] mx-auto z-10 my-auto">
                         <div
                             className="relative border border-[#7f1d1d]/60 rounded-[26px] overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.88)]"
-                            style={{ background: 'linear-gradient(165deg, #170a0d 0%, #0e080b 48%, #090608 100%)' }}
+                            style={{ background: 'radial-gradient(120% 55% at 50% -8%, rgba(212,175,55,0.16), transparent 62%), linear-gradient(165deg, #170a0d 0%, #0e080b 48%, #090608 100%)' }}
                         >
-                            {/* Rich crimson top accent bar */}
-                            <div className="h-[3px] w-full bg-gradient-to-r from-[#4a0305] via-[#dc2626] to-[#4a0305]" />
+                            {/* Marble-gold temple pediment band */}
+                            <div className="h-[2px] w-full bg-gradient-to-r from-[#4a0305] via-[#dc2626] to-[#4a0305]" />
+                            <div className="h-[13px] w-full opacity-80" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '24px 14px', backgroundColor: '#12070a' }} />
 
                             <div
                                 className="relative p-5 sm:p-7 pb-6 overflow-y-auto no-scrollbar"
@@ -13878,12 +13919,22 @@ const App = () => {
                                         />
                                     </div>
                                     <div className="mt-2.5 flex items-center gap-2.5 w-full justify-center">
-                                        <div className="h-[1px] flex-1 max-w-[68px] bg-gradient-to-r from-transparent to-[#b91c1c]" />
-                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#450a0a] border border-[#991b1b]/70 text-[10px] font-bold uppercase tracking-[0.22em] text-[#f5e1e1]">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-[#ef4444]" />
+                                        <svg viewBox="0 0 70 24" className="h-[18px] w-auto shrink-0" style={{ transform: 'scaleX(-1)' }} aria-hidden="true">
+                                            <path d="M2 21 C24 20 44 15 68 4" fill="none" stroke="#d4af37" strokeWidth="1.3" strokeLinecap="round" opacity="0.9" />
+                                            {[[16, 19, -40], [26, 17, -34], [36, 14, -28], [46, 11, -22], [56, 7, -16]].map(([x, y, r], i) => (
+                                                <ellipse key={i} cx={x} cy={y} rx="5" ry="2.2" fill="#d4af37" opacity="0.85" transform={`rotate(${r} ${x} ${y})`} />
+                                            ))}
+                                        </svg>
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#450a0a] border border-[#b08d3a]/60 text-[10px] font-bold uppercase tracking-[0.22em] text-[#f5e1e1]">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37]" />
                                             {authMode === 'login' ? 'SIGN IN' : authMode === 'register' ? 'CREATE ACCOUNT' : authMode === 'forgot' ? 'RESET ACCESS' : 'NEW PASSWORD'}
                                         </span>
-                                        <div className="h-[1px] flex-1 max-w-[68px] bg-gradient-to-l from-transparent to-[#b91c1c]" />
+                                        <svg viewBox="0 0 70 24" className="h-[18px] w-auto shrink-0" aria-hidden="true">
+                                            <path d="M2 21 C24 20 44 15 68 4" fill="none" stroke="#d4af37" strokeWidth="1.3" strokeLinecap="round" opacity="0.9" />
+                                            {[[16, 19, -40], [26, 17, -34], [36, 14, -28], [46, 11, -22], [56, 7, -16]].map(([x, y, r], i) => (
+                                                <ellipse key={i} cx={x} cy={y} rx="5" ry="2.2" fill="#d4af37" opacity="0.85" transform={`rotate(${r} ${x} ${y})`} />
+                                            ))}
+                                        </svg>
                                     </div>
                                 </div>
 
@@ -14231,6 +14282,9 @@ const App = () => {
                                         </form>
                                     )}
                                 </div>
+
+                                {/* Ancient Greek meander divider */}
+                                <div className="mt-4 h-[12px] opacity-45" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '22px 13px' }} />
 
                                 {/* IPHONE / IOS PWA INSTALL BANNER BUTTON */}
                                 <div className="mt-3 pt-3 border-t border-[#5c161a]/50 flex flex-col items-center">
