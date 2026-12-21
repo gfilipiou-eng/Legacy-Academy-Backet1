@@ -659,7 +659,9 @@ const fetchFounderAffiliationUser = async (username) => {
     return request;
 };
 
-const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className = '', maxTextWidth, iconOnly = false, onViewProfile, onClick }) => {
+const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className = '', maxTextWidth, iconOnly = false, onViewProfile, onClick, t: propT }) => {
+    const { t: hookT } = useTranslation();
+    const t = propT || hookT;
     const normalizedUsername = sanitizeAffiliation(username);
 
     const [resolvedLinkedUser, setResolvedLinkedUser] = useState(() => {
@@ -735,18 +737,18 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                 window.location.href = founderAffiliationHref(normalizedUsername);
             }}
             style={{ WebkitTapHighlightColor: 'transparent' }}
-            className={`founder-affiliation-badge inline-flex items-center ${size === 'lg' ? 'gap-2 text-[var(--app-text)]' : 'gap-1.5 text-[var(--app-text)]/90'} hover:text-[var(--app-text)] cursor-pointer select-none max-w-full touch-manipulation transition-colors ${className}`}
-            title={`Affiliated with @${normalizedUsername}`}
+            className={`founder-affiliation-badge inline-flex items-center gap-2.5 cursor-pointer select-none max-w-full touch-manipulation group transition-opacity hover:opacity-90 ${className}`}
+            title={`${t('AFFILIATED_WITH', 'In partnership with')} @${normalizedUsername}`}
         >
-            <div className={`relative rounded-full shrink-0 overflow-hidden bg-neutral-900 ${size === 'lg' ? 'w-6 h-6 sm:w-7 sm:h-7 border border-white/20' : 'w-5 h-5 border border-[var(--app-border)]'}`}>
+            <div className={`relative rounded-full shrink-0 overflow-hidden bg-neutral-900 ${size === 'lg' ? 'w-8 h-8 sm:w-9 sm:h-9 border border-white/25' : 'w-7 h-7 sm:w-8 sm:h-8 border border-[var(--app-border)]'}`}>
                 {isLoading ? (
                     <div className="w-full h-full flex items-center justify-center bg-white/10">
-                        <Icons.Loader className="w-3 h-3 text-white/80" />
+                        <Icons.Loader className="w-3.5 h-3.5 text-white/80" />
                     </div>
                 ) : resolvedProfilePic && !imgError ? (
                     <img 
                         src={resolvedProfilePic} 
-                        alt="" 
+                        alt={normalizedUsername} 
                         className="w-full h-full object-cover rounded-full" 
                         loading="lazy" 
                         decoding="async"
@@ -755,16 +757,21 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center bg-white/10">
-                        <span className={`${size === 'lg' ? 'text-[11px]' : 'text-[10px]'} font-bold text-[var(--app-text,#ffffff)]`}>
+                        <span className={`${size === 'lg' ? 'text-[13px]' : 'text-[12px]'} font-bold text-[var(--app-text,#ffffff)]`}>
                             {(resolvedLinkedUser?.username || normalizedUsername)[0]?.toUpperCase() || '@'}
                         </span>
                     </div>
                 )}
             </div>
             
-            <span className={`min-w-0 ${size === 'lg' ? 'text-[14px] sm:text-[15px] font-semibold' : 'text-[13px] font-medium'} truncate leading-[1.45] py-0.5`}>
-                @{normalizedUsername}
-            </span>
+            <div className="flex flex-col min-w-0 text-left">
+                <span className="text-[10.5px] sm:text-[11px] font-medium text-[var(--app-secondary)] leading-[1.3] truncate">
+                    {t('AFFILIATED_WITH', 'In partnership with')}
+                </span>
+                <span className={`min-w-0 ${size === 'lg' ? 'text-[14.5px] sm:text-[15.5px]' : 'text-[14px]'} font-bold text-[var(--app-text)] group-hover:underline truncate leading-[1.4] pb-[1px]`}>
+                    @{normalizedUsername}
+                </span>
+            </div>
         </div>
     );
 };
@@ -8456,9 +8463,10 @@ const ProfileModal = ({
                                                 const cu = sanitizeAffiliation(u?.username).toLowerCase();
                                                 return cu && (cu === target || cu.replace(/\s+/g, '') === target.replace(/\s+/g, ''));
                                             }) || null}
-                                            size="sm"
+                                            size="lg"
                                             maxTextWidth="max-w-none"
                                             className="max-w-full"
+                                            t={t}
                                             onViewProfile={(u) => onViewProfile && onViewProfile(u)}
                                         />
                                     ) : null}
@@ -10086,6 +10094,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     linkedUser={(user && (sanitizeAffiliation(user.username).toLowerCase() === sanitizeAffiliation(publicFounderAffiliation).toLowerCase() || sanitizeAffiliation(user.username).toLowerCase().replace(/\s+/g, '') === sanitizeAffiliation(publicFounderAffiliation).toLowerCase().replace(/\s+/g, ''))) ? user : null}
                                     size="lg"
                                     maxTextWidth="max-w-none"
+                                    t={t}
                                     onClick={() => onNavigateProfile?.(publicFounderAffiliation)}
                                 />
                             ) : null
