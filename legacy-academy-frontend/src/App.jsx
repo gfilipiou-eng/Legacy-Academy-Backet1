@@ -13834,29 +13834,31 @@ const App = () => {
                         {/* High-res Parthenon Image with slow zoom (Ken Burns) */}
                         <img 
                             src="https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=2000&q=80"
-                            className="absolute inset-0 w-full h-full object-cover object-top opacity-80"
+                            className="absolute inset-0 w-full h-full object-cover object-top opacity-[0.6]"
                             style={{ 
                                 animation: 'kenburns 40s infinite alternate ease-in-out',
-                                transformOrigin: 'top center'
+                                transformOrigin: 'top center',
+                                filter: 'saturate(0.55) brightness(0.82)'
                             }}
                             alt="Ancient Greece Background"
                         />
-                        {/* Deep blood-crimson matte vignette over Parthenon (solid CSS gradient) */}
+                        {/* Cinematic obsidian vignette (neutral — no crimson / red glow) */}
                         <div
                             className="absolute inset-0"
-                            style={{ background: 'linear-gradient(to bottom, rgba(26, 2, 4, 0.82) 0%, rgba(0, 0, 0, 0.66) 48%, rgba(10, 1, 2, 0.97) 100%)' }}
+                            style={{ background: 'linear-gradient(to bottom, rgba(7,7,8,0.70) 0%, rgba(3,3,4,0.62) 46%, rgba(0,0,0,0.98) 100%)' }}
                         />
-                        {/* Marble dust haze */}
+                        {/* Cool marble dust haze */}
                         <div
-                            className="absolute inset-0 opacity-[0.12]"
-                            style={{ backgroundImage: 'radial-gradient(circle at 20% 14%, rgba(255,246,224,0.6), transparent 44%), radial-gradient(circle at 82% 60%, rgba(255,236,200,0.4), transparent 48%)' }}
+                            className="absolute inset-0 opacity-[0.1]"
+                            style={{ backgroundImage: 'radial-gradient(circle at 20% 14%, rgba(233,238,245,0.55), transparent 46%), radial-gradient(circle at 82% 62%, rgba(214,222,235,0.35), transparent 50%)' }}
                         />
+                        {/* Polished stone sheen from the top (no colour cast) */}
                         <div
-                            className="absolute inset-0 opacity-20"
-                            style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(139,0,0,0.18) 0px, rgba(139,0,0,0.18) 1px, transparent 1px, transparent 14px)' }}
+                            className="absolute inset-x-0 top-0 h-[42%]"
+                            style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0.045), transparent)' }}
                         />
                         {/* Flanking Doric columns (temple front) */}
-                        <svg viewBox="0 0 44 600" preserveAspectRatio="none" className="hidden sm:block absolute left-0 top-0 h-full w-[42px] text-[#f6ead2]" style={{ opacity: 0.1 }} aria-hidden="true">
+                        <svg viewBox="0 0 44 600" preserveAspectRatio="none" className="absolute left-0 top-0 h-full w-[18px] sm:w-[42px] text-[#eae0cc]" style={{ opacity: 0.09 }} aria-hidden="true">
                             <rect x="2" y="0" width="40" height="14" fill="currentColor" />
                             <rect x="7" y="14" width="30" height="10" fill="currentColor" />
                             <rect x="11" y="24" width="22" height="546" fill="currentColor" opacity="0.7" />
@@ -13870,7 +13872,7 @@ const App = () => {
                             <rect x="7" y="570" width="30" height="12" fill="currentColor" />
                             <rect x="2" y="582" width="40" height="18" fill="currentColor" />
                         </svg>
-                        <svg viewBox="0 0 44 600" preserveAspectRatio="none" className="hidden sm:block absolute right-0 top-0 h-full w-[42px] text-[#f6ead2]" style={{ opacity: 0.1, transform: 'scaleX(-1)' }} aria-hidden="true">
+                        <svg viewBox="0 0 44 600" preserveAspectRatio="none" className="absolute right-0 top-0 h-full w-[18px] sm:w-[42px] text-[#eae0cc]" style={{ opacity: 0.09, transform: 'scaleX(-1)' }} aria-hidden="true">
                             <rect x="2" y="0" width="40" height="14" fill="currentColor" />
                             <rect x="7" y="14" width="30" height="10" fill="currentColor" />
                             <rect x="11" y="24" width="22" height="546" fill="currentColor" opacity="0.7" />
@@ -13889,15 +13891,25 @@ const App = () => {
                         <div className="absolute bottom-0 inset-x-0 h-[15px] opacity-40" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '30px 18px' }} />
                     </div>
 
-                    {/* MAIN AUTH CARD (solid rich obsidian-crimson, NOT transparent) */}
+                    {/* MAIN AUTH CARD (obsidian "game menu" tablet, NOT transparent) */}
                     <div className="relative w-full max-w-[432px] mx-auto z-10 my-auto">
                         <div
-                            className="relative border border-[#7f1d1d]/60 rounded-[26px] overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.88)]"
-                            style={{ background: 'radial-gradient(120% 55% at 50% -8%, rgba(212,175,55,0.16), transparent 62%), linear-gradient(165deg, #170a0d 0%, #0e080b 48%, #090608 100%)' }}
+                            className="relative border border-[#b79448]/30 rounded-[26px] overflow-hidden"
+                            style={{ background: 'linear-gradient(165deg, #16130f 0%, #0c0b0e 48%, #07070a 100%)' }}
                         >
+                            {/* Subtle polished-marble veining (neutral — no glow) */}
+                            <div
+                                className="absolute inset-0 opacity-[0.05] pointer-events-none"
+                                style={{ backgroundImage: 'repeating-linear-gradient(115deg, rgba(255,255,255,0.6) 0px, rgba(255,255,255,0.6) 1px, transparent 1px, transparent 30px), repeating-linear-gradient(72deg, rgba(255,255,255,0.35) 0px, rgba(255,255,255,0.35) 1px, transparent 1px, transparent 44px)' }}
+                            />
+                            {/* Gold HUD corner brackets (game-frame) */}
+                            <span className="pointer-events-none absolute left-2.5 top-2.5 w-4 h-4 border-l border-t border-[#d4af37]/55 rounded-tl-[7px]" />
+                            <span className="pointer-events-none absolute right-2.5 top-2.5 w-4 h-4 border-r border-t border-[#d4af37]/55 rounded-tr-[7px]" />
+                            <span className="pointer-events-none absolute left-2.5 bottom-2.5 w-4 h-4 border-l border-b border-[#d4af37]/55 rounded-bl-[7px]" />
+                            <span className="pointer-events-none absolute right-2.5 bottom-2.5 w-4 h-4 border-r border-b border-[#d4af37]/55 rounded-br-[7px]" />
                             {/* Marble-gold temple pediment band */}
-                            <div className="h-[2px] w-full bg-gradient-to-r from-[#4a0305] via-[#dc2626] to-[#4a0305]" />
-                            <div className="h-[13px] w-full opacity-80" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '24px 14px', backgroundColor: '#12070a' }} />
+                            <div className="relative h-[2px] w-full bg-gradient-to-r from-transparent via-[#d4af37] to-transparent" />
+                            <div className="relative h-[13px] w-full opacity-70" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '24px 14px', backgroundColor: '#0c0b0e' }} />
 
                             <div
                                 className="relative p-5 sm:p-7 pb-6 overflow-y-auto no-scrollbar"
@@ -13924,7 +13936,7 @@ const App = () => {
                                                 <ellipse key={i} cx={x} cy={y} rx="5" ry="2.2" fill="#d4af37" opacity="0.85" transform={`rotate(${r} ${x} ${y})`} />
                                             ))}
                                         </svg>
-                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#450a0a] border border-[#b08d3a]/60 text-[10px] font-bold uppercase tracking-[0.22em] text-[#f5e1e1]">
+                                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/60 border border-[#d4af37]/55 text-[10px] font-bold uppercase tracking-[0.26em] text-[#f2e2b8]">
                                             <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37]" />
                                             {authMode === 'login' ? 'SIGN IN' : authMode === 'register' ? 'CREATE ACCOUNT' : authMode === 'forgot' ? 'RESET ACCESS' : 'NEW PASSWORD'}
                                         </span>
@@ -14181,7 +14193,7 @@ const App = () => {
                                                     setAuthError(e.response?.data?.message || e.response?.data || 'Account creation failed.');
                                                     setAuthLoading(false);
                                                 } 
-                                            }} className="mt-1 w-full rounded-full py-3.5 flex items-center justify-center gap-2 font-bold text-[14px] tracking-[-0.01em] disabled:opacity-40 bg-gradient-to-b from-[#dc2626] to-[#991b1b] hover:from-[#ef4444] hover:to-[#b91c1c] text-white border border-white/15 active:scale-[0.985] transition-all duration-150 cursor-pointer shadow-[0_8px_24px_rgba(220,38,38,0.28)]">
+                                            }} className="mt-1 w-full rounded-full py-3.5 flex items-center justify-center gap-2 font-bold text-[14px] tracking-[-0.01em] disabled:opacity-40 bg-gradient-to-b from-[#dc2626] to-[#991b1b] hover:from-[#ef4444] hover:to-[#b91c1c] text-white border border-white/15 active:scale-[0.985] transition-all duration-150 cursor-pointer">
                                                 {authLoading ? (
                                                     <Icons.Loader className="w-5 h-5 text-white animate-spin" />
                                                 ) : (
