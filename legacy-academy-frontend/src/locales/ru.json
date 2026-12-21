@@ -130,7 +130,7 @@
   "FOUNDER_BADGE": "ОСНОВАТЕЛЬ LEGACY",
   "MEMBER_BADGE": "УЧАСТНИК",
   "TERMINATE_CONFIRM": "Удалить публикацию?",
-  "NO_COMMENTS": "Обсуждений пока нет.",
+  "NO_COMMENTS": "Комментариев пока нет.",
   "ENGAGE": "Написать...",
   "NOTIF_FOLLOW": "подписался на вас",
   "NOTIF_LIKE": "оценил вашу публикацию",
@@ -713,7 +713,7 @@
   "PUBLIC_THREAD": "Отвечать могут все",
   "SAVING": "Сохранение",
   "NO_COMMENTS_TITLE": "Комментариев пока нет",
-  "BE_FIRST_COMMENT": "Будьте первым, кто поделится мыслями!",
+  "BE_FIRST_COMMENT": "Будьте первым, кто оставит комментарий!",
   "SEND": "Отправить",
   "MEDIA_EXPIRED": "Медиа устарело",
   "BAN_DAYS": "БАН (ВЫБРАТЬ)",
@@ -770,7 +770,7 @@
   "ERROR_DELETING": "Ошибка удаления.",
   "LOADING": "Загрузка...",
   "BACK_TO_HQ": "Назад",
-  "ZERO_COMMENTS": "Ответов пока нет",
+  "ZERO_COMMENTS": "Комментариев пока нет",
   "COMMENTS_DISABLED": "Комментарии доступны только для чтения по общим ссылкам",
   "wb_saveDraft": "Сохранить черновик",
   "wb_publishing": "Публикация...",
@@ -881,5 +881,10 @@
   "NEW_POST_CTA": "Новый Пост",
   "AFFILIATED_USERNAME_PH": "связанное_имя",
   "MEMBERS_LABEL": "Участники",
-  "AFFILIATED_WITH": "В партнёрстве с"
+  "AFFILIATED_WITH": "В партнёрстве с",
+  "COMMENT_SINGULAR": "комментарий",
+  "COMMENTS_PLURAL": "комментариев",
+  "SELECT_ALL": "Выбрать все",
+  "DESELECT_ALL": "Снять выбор",
+  "SELECTED_COUNT": "выбрано"
 }

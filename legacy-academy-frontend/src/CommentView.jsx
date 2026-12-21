@@ -1257,9 +1257,9 @@ const CommentView = ({
             <Icons.Back className="w-5 h-5 text-[var(--app-text)]" />
           </button>
           <div className="flex flex-col items-center">
-            <h1 className="text-[16px] font-bold text-[var(--app-text)] tracking-tight leading-none">{t('COMMENTS', 'Replies')}</h1>
+            <h1 className="text-[16px] font-bold text-[var(--app-text)] tracking-tight leading-none">{t('COMMENTS', 'Comments')}</h1>
             <span className="text-[11px] text-[var(--app-secondary)] font-medium mt-0.5 tabular-nums">
-              {post.comments?.length || 0} {t('REPLIES_LABEL', 'replies')}
+              {post.comments?.length || 0} {(post.comments?.length || 0) === 1 ? t('COMMENT_SINGULAR', 'comment') : t('COMMENTS_PLURAL', 'comments')}
             </span>
           </div>
           <div className="w-9 h-9 -mr-1" aria-hidden="true" />
@@ -1488,8 +1488,8 @@ const CommentView = ({
             {rootComments.length === 0 ? (
               <div className="py-16 text-center px-4">
                 <Icons.MessageCircle className="w-10 h-10 text-[var(--app-secondary)]/50 mx-auto mb-3" />
-                <p className="text-[var(--app-text)] text-[15px] font-semibold mb-1">{t('ZERO_COMMENTS', 'No replies yet')}</p>
-                <p className="text-[var(--app-secondary)] text-[13px]">{t('BE_FIRST_COMMENT', 'Start the conversation!')}</p>
+                <p className="text-[var(--app-text)] text-[15px] font-semibold mb-1">{t('ZERO_COMMENTS', 'No comments yet')}</p>
+                <p className="text-[var(--app-secondary)] text-[13px]">{t('BE_FIRST_COMMENT', 'Be the first to comment!')}</p>
               </div>
             ) : (
               rootComments.map((rootComment) => {

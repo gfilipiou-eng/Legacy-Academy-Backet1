@@ -130,7 +130,7 @@
   "FOUNDER_BADGE": "FONDATOR LEGACY",
   "MEMBER_BADGE": "MEMBRU",
   "TERMINATE_CONFIRM": "Terminați pachetul Intel?",
-  "NO_COMMENTS": "Nicio discuție strategică încă.",
+  "NO_COMMENTS": "Niciun comentariu încă.",
   "ENGAGE": "Implică-te...",
   "NOTIF_FOLLOW": "te-am urmat",
   "NOTIF_LIKE": "mi-a placut postarea ta",
@@ -713,7 +713,7 @@
   "PUBLIC_THREAD": "Oricine poate răspunde",
   "SAVING": "Se salvează",
   "NO_COMMENTS_TITLE": "Niciun comentariu încă",
-  "BE_FIRST_COMMENT": "Fii primul care își spune părerea!",
+  "BE_FIRST_COMMENT": "Fii primul care comentează!",
   "SEND": "Trimite",
   "MEDIA_EXPIRED": "Media a expirat",
   "BAN_DAYS": "INTERZICERE (ALEGE)",
@@ -770,7 +770,7 @@
   "ERROR_DELETING": "Ștergerea a eșuat.",
   "LOADING": "Se încarcă...",
   "BACK_TO_HQ": "Înapoi",
-  "ZERO_COMMENTS": "Niciun răspuns încă",
+  "ZERO_COMMENTS": "Niciun comentariu încă",
   "COMMENTS_DISABLED": "Comentariile sunt doar pentru citire pe linkurile partajate",
   "wb_saveDraft": "Salvează Ciorna",
   "wb_publishing": "Se publică...",
@@ -881,5 +881,10 @@
   "NEW_POST_CTA": "Postare Nouă",
   "AFFILIATED_USERNAME_PH": "nume_afiliat",
   "MEMBERS_LABEL": "Membri",
-  "AFFILIATED_WITH": "În parteneriat cu"
+  "AFFILIATED_WITH": "În parteneriat cu",
+  "COMMENT_SINGULAR": "comentariu",
+  "COMMENTS_PLURAL": "comentarii",
+  "SELECT_ALL": "Selectează tot",
+  "DESELECT_ALL": "Deselectează",
+  "SELECTED_COUNT": "selectate"
 }

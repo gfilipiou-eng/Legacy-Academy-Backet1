@@ -2226,7 +2226,7 @@ const PostDetailModal = ({
                                     <Icons.MessageSquare className="w-7 h-7" />
                                 </div>
                                 <h3 className="text-[var(--app-text)] font-semibold text-[16px] mb-1">{t('NO_COMMENTS_TITLE', 'No comments yet')}</h3>
-                                <p className="text-[var(--app-secondary)] text-[14px]">{t('BE_FIRST_COMMENT', 'Be the first to share your thoughts!')}</p>
+                                <p className="text-[var(--app-secondary)] text-[14px]">{t('BE_FIRST_COMMENT', 'Be the first to comment!')}</p>
                             </div>
                         ) : (() => {
                             const all = Array.isArray(post.comments) ? post.comments : [];
@@ -2876,8 +2876,12 @@ const NeuralVideoPlayer = memo(({ src, poster, className, onExpand, forcePause }
 });
 
 // Notification item component for Alerts tab
-const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, onAcceptRequest, onRejectRequest, t, lang, isSelected, onToggleSelect }) => {
+const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, onAcceptRequest, onRejectRequest, t, lang, isSelected, selectionMode = false, onToggleSelect }) => {
     const handleClick = () => {
+        if (selectionMode && onToggleSelect && note._id) {
+            onToggleSelect(note._id);
+            return;
+        }
         if (note.type === 'message') onOpenChat(note.sender);
         else if (note.type === 'follow_request') onViewProfile(note.sender);
         else if (note.type === 'security_alert') onOpenPost(note.post || note.postId);
@@ -2887,73 +2891,69 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
 
     const isFounderSender = note?.sender?.role === 'Founder' || note?.fromRole === 'Founder';
 
-    // Rich colors for different notification types
     const getTypeConfig = () => {
         switch(note.type) {
-            case 'like': return { color: 'bg-red-600', glow: 'from-red-600/10', icon: Icons.Heart, textClass: 'text-red-500' };
-            case 'dislike': return { color: 'bg-orange-500', glow: 'from-orange-500/10', icon: Icons.ThumbsDown, textClass: 'text-orange-400' };
-            case 'repost': return { color: 'bg-emerald-600', glow: 'from-emerald-600/10', icon: Icons.Repost, textClass: 'text-emerald-400' };
+            case 'like': return { color: 'bg-red-600', accentBar: 'bg-red-600', icon: Icons.Heart, textClass: 'text-red-400' };
+            case 'dislike': return { color: 'bg-orange-500', accentBar: 'bg-orange-500', icon: Icons.ThumbsDown, textClass: 'text-orange-400' };
+            case 'repost': return { color: 'bg-emerald-600', accentBar: 'bg-emerald-500', icon: Icons.Repost, textClass: 'text-emerald-400' };
             case 'reaction':
-            case 'comment_reaction': return { color: 'bg-red-600', glow: 'from-red-600/10', icon: Icons.Sparkles, textClass: 'text-red-400' };
+            case 'comment_reaction': return { color: 'bg-red-600', accentBar: 'bg-red-600', icon: Icons.Sparkles, textClass: 'text-red-400' };
             case 'comment':
-            case 'reply': return { color: 'bg-blue-500', glow: 'from-blue-500/10', icon: Icons.MessageSquare, textClass: 'text-blue-400' };
-            case 'comment_like': return { color: 'bg-red-600', glow: 'from-red-600/10', icon: Icons.Heart, textClass: 'text-red-400' };
-            case 'comment_pin': return { color: 'bg-amber-500', glow: 'from-amber-500/10', icon: Icons.Sparkles, textClass: 'text-amber-400' };
-            case 'message': return { color: 'bg-green-500', glow: 'from-green-500/10', icon: Icons.Mail, textClass: 'text-green-400' };
+            case 'reply': return { color: 'bg-blue-500', accentBar: 'bg-blue-500', icon: Icons.MessageSquare, textClass: 'text-blue-400' };
+            case 'comment_like': return { color: 'bg-red-600', accentBar: 'bg-red-600', icon: Icons.Heart, textClass: 'text-red-400' };
+            case 'comment_pin': return { color: 'bg-red-600', accentBar: 'bg-red-600', icon: Icons.Sparkles, textClass: 'text-red-400' };
+            case 'message': return { color: 'bg-emerald-600', accentBar: 'bg-emerald-500', icon: Icons.Mail, textClass: 'text-emerald-400' };
             case 'follow':
-            case 'follow_accepted': return { color: 'bg-[var(--gold-primary)]', glow: 'from-[var(--gold-primary)]/10', icon: Icons.UserPlus, textClass: 'text-[var(--gold-primary)]' };
-            case 'follow_request': return { color: 'bg-purple-500', glow: 'from-purple-500/10', icon: Icons.Shield, textClass: 'text-purple-400' };
-            case 'security_alert': return { color: 'bg-orange-500', glow: 'from-orange-500/10', icon: Icons.ShieldCheck, textClass: 'text-orange-400' };
-            case 'mention': return { color: 'bg-cyan-500', glow: 'from-cyan-500/10', icon: Icons.AtSign, textClass: 'text-cyan-400' };
-            default: return { color: 'bg-gray-500', glow: 'from-gray-500/10', icon: Icons.Bell, textClass: 'text-gray-400' };
+            case 'follow_accepted': return { color: 'bg-white text-black', accentBar: 'bg-white', icon: Icons.UserPlus, textClass: 'text-white/90' };
+            case 'follow_request': return { color: 'bg-purple-500', accentBar: 'bg-purple-500', icon: Icons.Shield, textClass: 'text-purple-400' };
+            case 'security_alert': return { color: 'bg-orange-500', accentBar: 'bg-orange-500', icon: Icons.ShieldCheck, textClass: 'text-orange-400' };
+            case 'mention': return { color: 'bg-cyan-500', accentBar: 'bg-cyan-500', icon: Icons.AtSign, textClass: 'text-cyan-400' };
+            default: return { color: 'bg-neutral-600', accentBar: 'bg-neutral-500', icon: Icons.Bell, textClass: 'text-white/70' };
         }
     };
     
     const config = getTypeConfig();
+    const isLightBadge = note.type === 'follow' || note.type === 'follow_accepted';
 
     return (
         <div
-            initial={{ opacity: 0, y: 10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            className={`relative flex items-start gap-4 p-4 rounded-2xl cursor-pointer border backdrop-blur-md transition-all duration-300 mb-3 group overflow-hidden ${
-                note.read 
-                    ? 'bg-black/40 border-white/5 hover:bg-white/5 hover:border-white/20' 
-                    : 'bg-white/[0.02] border-white/10 hover:border-white/30 shadow-[0_4px_30px_rgba(0,0,0,0.1)]'
+            className={`relative flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl cursor-pointer border transition-colors duration-150 mb-2.5 group overflow-hidden ${
+                isSelected
+                    ? 'bg-red-600/[0.08] border-red-600/55'
+                    : note.read 
+                        ? 'bg-[#09090b] border-white/[0.06] sm:hover:bg-white/[0.03] sm:hover:border-white/[0.14]' 
+                        : 'bg-white/[0.03] border-white/[0.14] sm:hover:border-white/[0.24]'
             }`}
             onClick={handleClick}
         >
-            {/* Ambient Background Glow based on type */}
-            <div className={`absolute inset-0 bg-gradient-to-r ${config.glow} to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`} />
-            {!note.read && (
-                <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${config.glow.replace('from-', 'from-').replace('/10', '/50')} to-transparent`} />
+            {!note.read && !isSelected && (
+                <div className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full ${config.accentBar}`} />
             )}
 
-            <div className="relative shrink-0 mt-1">
-                <div className="w-12 h-12 rounded-full overflow-hidden border border-white/10 relative transition-transform duration-300">
+            <div className="relative shrink-0 mt-0.5">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-white/10 relative">
                     <ProfileAvatar user={{ username: note.fromUsername, profilePic: note.fromProfilePic }} />
                 </div>
-                <div className={`absolute -bottom-1 -right-1 ${config.color} rounded-full p-1 border-2 border-black shadow-lg z-10`}>
-                    <config.icon className="w-3 h-3 text-white fill-current" />
+                <div className={`absolute -bottom-0.5 -right-0.5 ${config.color} rounded-full p-1 border-2 border-black z-10`}>
+                    <config.icon className={`w-2.5 h-2.5 ${isLightBadge ? 'text-black' : 'text-white'} fill-current`} />
                 </div>
             </div>
 
             <div className="flex-1 min-w-0 text-left relative z-10">
-                <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-black text-white uppercase tracking-tight text-xs sm:text-sm group-hover:text-[var(--gold-primary)] transition-colors duration-200">
-                            {(note.fromUsername && note.fromUsername !== 'Unknown' && note.fromUsername !== 'Someone') ? note.fromUsername : 'Agent'}
-                        </span>
-                        <VerifiedBadge isFounder={isFounderSender} isUser={!isFounderSender} className="w-3.5 h-3.5" user={note.sender} />
-                        {getActiveStreak(note?.sender) > 0 && (
-                            <span className="text-orange-500 font-bold text-[11px] shrink-0 flex items-center"><Icons.Streak className="w-[1.2em] h-[1.2em] shrink-0" />{getActiveStreak(note?.sender)}</span>
-                        )}
-                        {!note.read && (
-                            <div className="w-2 h-2 ml-1 rounded-full bg-[var(--gold-primary)] animate-pulse shadow-[0_0_10px_var(--gold-primary)] shrink-0" />
-                        )}
-                    </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-bold text-white tracking-tight text-[13.5px] sm:text-[14px] truncate">
+                        {(note.fromUsername && note.fromUsername !== 'Unknown' && note.fromUsername !== 'Someone') ? note.fromUsername : 'Agent'}
+                    </span>
+                    <VerifiedBadge isFounder={isFounderSender} isUser={!isFounderSender} className="w-3.5 h-3.5 shrink-0" user={note.sender} />
+                    {getActiveStreak(note?.sender) > 0 && (
+                        <span className="text-red-500 font-bold text-[11px] shrink-0 flex items-center"><Icons.Streak className="w-[1.2em] h-[1.2em] shrink-0" />{getActiveStreak(note?.sender)}</span>
+                    )}
+                    {!note.read && (
+                        <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
+                    )}
                 </div>
 
-                <div className={`text-[11px] sm:text-xs mt-1 uppercase font-black tracking-wider leading-snug ${config.textClass}`}>
+                <div className={`text-[12px] mt-0.5 font-semibold leading-snug ${config.textClass}`}>
                     {note.type === 'follow' ? t('NOTIF_FOLLOW', 'Started following you') :
                         note.type === 'follow_accepted' ? t('NOTIF_FOLLOW_ACCEPTED', 'Accepted your follow request') :
                         note.type === 'like' ? t('NOTIF_LIKE', 'Liked your post') :
@@ -2972,25 +2972,25 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
                 </div>
 
                 {note.text && (
-                    <div className="text-xs text-gray-300 mt-2 p-2.5 bg-black/40 border border-white/5 rounded-xl font-medium max-w-full line-clamp-2 leading-relaxed shadow-inner">
-                        <span className="opacity-50 italic">"</span>{note.text}<span className="opacity-50 italic">"</span>
+                    <div className="text-[12.5px] text-white/75 mt-1.5 px-2.5 py-2 bg-black/50 border border-white/[0.06] rounded-xl font-normal max-w-full line-clamp-2 leading-relaxed">
+                        {note.text}
                     </div>
                 )}
 
-                <div className="flex items-center gap-3 mt-2.5">
+                <div className="flex items-center gap-3 mt-1.5">
                     <CyberDate date={note.createdAt} t={t} lang={lang} />
                 </div>
 
                 {note.type === 'follow_request' && (
-                    <div className="flex gap-2 mt-3" onClick={e => e.stopPropagation()}>
-                        <button onClick={() => onAcceptRequest(note.sender?._id || note.from, note._id)} className="flex-1 py-2 bg-[var(--gold-primary)] text-black text-[10px] font-black rounded-xl hover:scale-[1.02] active:scale-[0.98] transition-transform uppercase tracking-widest shadow-[0_0_15px_rgba(212,175,55,0.3)]">{t('ACCEPT')}</button>
-                        <button onClick={() => onRejectRequest(note.sender?._id || note.from, note._id)} className="flex-1 py-2 bg-white/5 text-white text-[10px] font-black rounded-xl hover:bg-white/10 uppercase tracking-widest">{t('REJECT')}</button>
+                    <div className="flex gap-2 mt-2.5" onClick={e => e.stopPropagation()}>
+                        <button type="button" onClick={() => onAcceptRequest(note.sender?._id || note.from, note._id)} className="flex-1 py-2 bg-white text-black text-[12px] font-bold rounded-xl hover:bg-white/90 active:scale-[0.98] transition-all cursor-pointer">{t('ACCEPT')}</button>
+                        <button type="button" onClick={() => onRejectRequest(note.sender?._id || note.from, note._id)} className="flex-1 py-2 bg-white/[0.08] border border-white/10 text-white text-[12px] font-bold rounded-xl hover:bg-white/[0.14] active:scale-[0.98] transition-all cursor-pointer">{t('REJECT')}</button>
                     </div>
                 )}
             </div>
 
             {note.postImage && (
-                <div className="w-14 h-14 rounded-xl border border-white/10 overflow-hidden shrink-0 shadow-lg group-hover:scale-105 transition-transform duration-300">
+                <div className="w-12 h-12 rounded-xl border border-white/10 overflow-hidden shrink-0 self-center">
                     <img 
                         src={resolveMediaUrl(note.postImage)} 
                         className="w-full h-full object-cover" 
@@ -3000,19 +3000,26 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
                 </div>
             )}
 
-            <div 
-                className="absolute top-2 right-2 z-20 p-2 cursor-pointer" 
+            <button
+                type="button"
+                aria-label={isSelected ? t('DESELECT_ALL', 'Deselect') : t('SELECT_ALL', 'Select')}
+                aria-pressed={isSelected}
+                className="w-9 h-9 -mr-1.5 shrink-0 self-center rounded-full flex items-center justify-center cursor-pointer touch-manipulation bg-transparent border-none outline-none"
                 onClick={(e) => {
                     e.stopPropagation();
-                    if (onToggleSelect) onToggleSelect(note._id);
+                    if (onToggleSelect && note._id) onToggleSelect(note._id);
                 }}
             >
-                <div
-                    className={`w-6 h-6 rounded-full border ${isSelected ? 'bg-[var(--gold-primary)] border-[var(--gold-primary)]' : 'border-white/30 bg-black/40'} flex items-center justify-center transition-colors`}
+                <span
+                    className={`w-[22px] h-[22px] rounded-full border-2 flex items-center justify-center transition-colors duration-150 ${
+                        isSelected
+                            ? 'bg-red-600 border-red-600 text-white'
+                            : 'border-white/25 bg-black/30 sm:hover:border-white/55'
+                    }`}
                 >
-                    {isSelected && <Icons.Check className="w-4 h-4 text-black" />}
-                </div>
-            </div>
+                    {isSelected && <Icons.Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+                </span>
+            </button>
         </div>
     );
 });
@@ -3848,7 +3855,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                             onClick={openComments}
                                             className="text-[12.5px] font-medium text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors cursor-pointer block"
                                         >
-                                            {t('VIEW_ALL_COMMENTS', 'View all')} {allC.length} {t('REPLIES_LABEL', 'replies')}
+                                            {t('VIEW_ALL_COMMENTS', 'View all')} {allC.length} {allC.length === 1 ? t('COMMENT_SINGULAR', 'comment') : t('COMMENTS_PLURAL', 'comments')}
                                         </button>
                                     )}
                                     {previewComments.map((c, idx) => {
@@ -13504,7 +13511,7 @@ const App = () => {
         window.location.replace('/');
     };
 
-    const deleteNotifications = async () => { try { await axios.delete('/users/notifications'); setAlerts([]); const u = { ...user, notifications: [] }; setUser(u); localStorage.setItem('user', JSON.stringify(u)); cyberDeleteEffect(); } catch (e) { } };
+    const deleteNotifications = async () => { try { await axios.delete('/users/notifications'); setAlerts([]); setSelectedNotifs([]); const u = { ...user, notifications: [] }; setUser(u); localStorage.setItem('user', JSON.stringify(u)); cyberDeleteEffect(); } catch (e) { } };
     const deleteSingleNotification = async (notifId, e) => {
         if (e) { e.stopPropagation(); e.preventDefault(); }
         try {
@@ -14378,44 +14385,77 @@ const App = () => {
                                 </div>
                             ) : activeTab === 'alerts' ? (
                                 <div className="animate-fade-in p-4 sm:p-8">
-                                    <div className="mb-6 px-2">
-                                        <div className="flex items-start justify-between gap-3">
+                                    <div className="mb-5 px-1">
+                                        <div className="flex items-center justify-between gap-3">
                                             <div className="flex flex-col min-w-0">
-                                                <h2 className="text-xl font-black text-white uppercase tracking-widest">{t('NOTIFICATIONS_TITLE')}</h2>
-                                                <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">{t('INTELLIGENCE_ALERTS', 'Intelligence Alerts')}</div>
+                                                <h2 className="text-[19px] font-bold text-white tracking-tight truncate">{t('NOTIFICATIONS_TITLE')}</h2>
+                                                <div className="text-[11px] text-white/45 font-medium mt-0.5 truncate">{t('INTELLIGENCE_ALERTS', 'Intelligence Alerts')}</div>
                                             </div>
-                                            <div className="flex gap-2 shrink-0">
-                                                {alerts.length > 0 && (
-                                                    <>
-                                                        {selectedNotifs.length > 0 && (
-                                                            <button
-                                                                onClick={deleteSelectedNotifications}
-                                                                title={t('DELETE_SELECTED') || `DELETE (${selectedNotifs.length})`}
-                                                                className="w-8 h-8 sm:w-auto sm:px-3 bg-red-500 text-white text-[9px] font-black uppercase tracking-widest rounded-full flex items-center justify-center gap-0 group hover:scale-105 active:scale-95 transition-all"
-                                                            >
-                                                                <Icons.Trash className="w-3.5 h-3.5 group-hover:scale-110" />
-                                                            </button>
+                                            {alerts.length > 0 && (
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                    {/* Slot 1 (ALWAYS left): Mark all read */}
+                                                    <button
+                                                        type="button"
+                                                        onClick={markAllNotificationsRead}
+                                                        title={t('MARK_ALL_READ', 'Mark all as read')}
+                                                        aria-label={t('MARK_ALL_READ', 'Mark all as read')}
+                                                        className="h-9 min-w-[36px] px-2.5 sm:px-3.5 rounded-full bg-white/[0.07] border border-white/[0.12] text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 sm:hover:bg-white/[0.14] active:scale-95 transition-colors cursor-pointer touch-manipulation shrink-0"
+                                                    >
+                                                        <Icons.Check className="w-4 h-4 text-emerald-400 shrink-0" strokeWidth={2.4} />
+                                                        <span className="hidden sm:inline whitespace-nowrap">{t('MARK_ALL_READ', 'Mark all as read')}</span>
+                                                    </button>
+                                                    {/* Slot 2 (ALWAYS right): Delete selected (when ticked) OR Clear all */}
+                                                    <button
+                                                        type="button"
+                                                        onClick={selectedNotifs.length > 0 ? deleteSelectedNotifications : deleteNotifications}
+                                                        title={selectedNotifs.length > 0 ? `${t('DELETE_SELECTED', 'Delete Selected')} (${selectedNotifs.length})` : t('CLEAR_ALL', 'Clear all')}
+                                                        aria-label={selectedNotifs.length > 0 ? `${t('DELETE_SELECTED', 'Delete Selected')} (${selectedNotifs.length})` : t('CLEAR_ALL', 'Clear all')}
+                                                        className={`h-9 min-w-[36px] px-2.5 sm:px-3.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-colors cursor-pointer touch-manipulation shrink-0 ${
+                                                            selectedNotifs.length > 0
+                                                                ? 'bg-red-600 border border-red-600 text-white sm:hover:bg-red-500'
+                                                                : 'bg-red-500/10 border border-red-500/25 text-red-400 sm:hover:bg-red-500/20'
+                                                        }`}
+                                                    >
+                                                        <Icons.Trash className="w-4 h-4 shrink-0" />
+                                                        {selectedNotifs.length > 0 ? (
+                                                            <span className="tabular-nums font-bold">{selectedNotifs.length}</span>
+                                                        ) : (
+                                                            <span className="hidden sm:inline whitespace-nowrap">{t('CLEAR_ALL', 'Clear all')}</span>
                                                         )}
-                                                        <button
-                                                            onClick={markAllNotificationsRead}
-                                                            title={t('MARK_ALL_READ', 'Mark all as read')}
-                                                            className="w-8 h-8 sm:w-auto sm:px-3 bg-green-500/10 rounded-full text-green-500 text-[9px] font-black uppercase tracking-widest border border-green-500/20 flex items-center justify-center gap-0 group shadow-lg"
-                                                        >
-                                                            <Icons.Check className="w-3.5 h-3.5 group-hover:scale-110" />
-                                                        </button>
-                                                        {selectedNotifs.length === 0 && (
-                                                            <button
-                                                                onClick={deleteNotifications}
-                                                                title={t('CLEAR_ALL')}
-                                                                className="w-8 h-8 sm:w-auto sm:px-3 bg-red-500/10 rounded-full text-red-500 text-[9px] font-black uppercase tracking-widest border border-red-500/20 flex items-center justify-center gap-0 group shadow-lg"
-                                                            >
-                                                                <Icons.Trash className="w-3.5 h-3.5 group-hover:scale-110" />
-                                                            </button>
-                                                        )}
-                                                    </>
-                                                )}
-                                            </div>
+                                                    </button>
+                                                </div>
+                                            )}
                                         </div>
+
+                                        {alerts.length > 0 && selectedNotifs.length > 0 && (
+                                            <div className="mt-3 px-3 py-2 rounded-2xl bg-[#111114] border border-white/[0.1] flex items-center justify-between gap-2">
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const allIds = alerts.map(a => a._id).filter(Boolean);
+                                                            setSelectedNotifs(prev => prev.length === allIds.length ? [] : allIds);
+                                                        }}
+                                                        className="px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.12] text-white text-[12px] font-semibold hover:bg-white/[0.14] active:scale-95 transition-colors cursor-pointer whitespace-nowrap"
+                                                    >
+                                                        {selectedNotifs.length === alerts.filter(a => a._id).length
+                                                            ? t('DESELECT_ALL', 'Clear selection')
+                                                            : t('SELECT_ALL', 'Select all')}
+                                                    </button>
+                                                    <span className="text-[12px] text-white/70 font-medium tabular-nums truncate">
+                                                        {selectedNotifs.length} {t('SELECTED_COUNT', 'selected')}
+                                                    </span>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedNotifs([])}
+                                                    aria-label={t('CANCEL', 'Cancel')}
+                                                    className="w-8 h-8 rounded-full bg-white/[0.06] text-white/75 flex items-center justify-center sm:hover:bg-white/[0.14] sm:hover:text-white active:scale-95 transition-colors cursor-pointer shrink-0"
+                                                >
+                                                    <Icons.X className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        )}
 
                                         {typeof Notification !== 'undefined' && Notification.permission !== 'granted' && Notification.permission !== 'denied' && (
                                             <button
@@ -14431,7 +14471,7 @@ const App = () => {
                                         )}
                                     </div>
                                     {alerts.length === 0 ? (
-                                        <div className="text-center text-gray-500 py-10 font-bold uppercase tracking-widest text-xs">{t('NO_NOTIFS')}</div>
+                                        <div className="text-center text-white/45 py-12 font-semibold text-xs">{t('NO_NOTIFS')}</div>
                                     ) : (
                                         alerts.map((n, i) => {
                                             const resolvedSender = users?.find(u => isSameId(u._id, n.from)) || n.sender;
@@ -14446,6 +14486,7 @@ const App = () => {
                                                     onRejectRequest={handleRejectRequest}
                                                     onOpenPost={(id) => { const p = posts.find(p => p._id === id); if (p) setSelectedPost(p); }}
                                                     isSelected={selectedNotifs.includes(n._id)}
+                                                    selectionMode={selectedNotifs.length > 0}
                                                     onToggleSelect={(id) => {
                                                         setSelectedNotifs(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
                                                     }}

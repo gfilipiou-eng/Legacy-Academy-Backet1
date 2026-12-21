@@ -144,7 +144,7 @@
   "FOUNDER_BADGE": "GRÜNDER",
   "MEMBER_BADGE": "MITGLIED",
   "TERMINATE_CONFIRM": "Intel-Paket beenden?",
-  "NO_COMMENTS": "Noch keine strategische Diskussion.",
+  "NO_COMMENTS": "Noch keine Kommentare.",
   "ENGAGE": "Interagieren...",
   "NOTIF_FOLLOW": "folgt dir jetzt",
   "NOTIF_LIKE": "hat dein Post geliked",
@@ -713,7 +713,7 @@
   "PUBLIC_THREAD": "Jeder kann antworten",
   "SAVING": "Speichern",
   "NO_COMMENTS_TITLE": "Noch keine Kommentare",
-  "BE_FIRST_COMMENT": "Teile als Erster deine Gedanken!",
+  "BE_FIRST_COMMENT": "Sei der Erste, der kommentiert!",
   "SEND": "Senden",
   "MEDIA_EXPIRED": "Medien abgelaufen",
   "BAN_DAYS": "SPERREN (AUSWAHL)",
@@ -770,7 +770,7 @@
   "ERROR_DELETING": "Löschen fehlgeschlagen.",
   "LOADING": "Wird geladen...",
   "BACK_TO_HQ": "Zurück",
-  "ZERO_COMMENTS": "Noch keine Antworten",
+  "ZERO_COMMENTS": "Noch keine Kommentare",
   "COMMENTS_DISABLED": "Kommentare sind bei geteilten Links schreibgeschützt",
   "wb_saveDraft": "Entwurf speichern",
   "wb_publishing": "Veröffentlichen...",
@@ -881,5 +881,10 @@
   "NEW_POST_CTA": "Neuer Beitrag",
   "AFFILIATED_USERNAME_PH": "verknüpfter_name",
   "MEMBERS_LABEL": "Mitglieder",
-  "AFFILIATED_WITH": "In Partnerschaft mit"
+  "AFFILIATED_WITH": "In Partnerschaft mit",
+  "COMMENT_SINGULAR": "Kommentar",
+  "COMMENTS_PLURAL": "Kommentare",
+  "SELECT_ALL": "Alle auswählen",
+  "DESELECT_ALL": "Auswahl aufheben",
+  "SELECTED_COUNT": "ausgewählt"
 }

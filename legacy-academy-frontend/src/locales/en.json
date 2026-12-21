@@ -146,7 +146,7 @@
   "FOUNDER_BADGE": "LEGACY FOUNDER",
   "MEMBER_BADGE": "MEMBER",
   "TERMINATE_CONFIRM": "Terminate intel packet?",
-  "NO_COMMENTS": "No strategic discussion yet.",
+  "NO_COMMENTS": "No comments yet.",
   "ENGAGE": "Engage...",
   "NOTIF_FOLLOW": "followed you",
   "NOTIF_LIKE": "liked your post",
@@ -713,7 +713,7 @@
   "PUBLIC_THREAD": "Anyone can reply",
   "SAVING": "Saving",
   "NO_COMMENTS_TITLE": "No comments yet",
-  "BE_FIRST_COMMENT": "Be the first to share your thoughts!",
+  "BE_FIRST_COMMENT": "Be the first to comment!",
   "SEND": "Send",
   "MEDIA_EXPIRED": "Media expired",
   "BAN_DAYS": "BAN (SELECT)",
@@ -770,7 +770,7 @@
   "ERROR_DELETING": "Deletion failed.",
   "LOADING": "Loading...",
   "BACK_TO_HQ": "Back",
-  "ZERO_COMMENTS": "No replies yet",
+  "ZERO_COMMENTS": "No comments yet",
   "COMMENTS_DISABLED": "Comments are read-only for shared links",
   "wb_saveDraft": "Save Draft",
   "wb_publishing": "Publishing...",
@@ -887,5 +887,10 @@
   "NEW_POST_CTA": "New Post",
   "AFFILIATED_USERNAME_PH": "affiliated_username",
   "MEMBERS_LABEL": "Members",
-  "AFFILIATED_WITH": "In partnership with"
+  "AFFILIATED_WITH": "In partnership with",
+  "COMMENT_SINGULAR": "comment",
+  "COMMENTS_PLURAL": "comments",
+  "SELECT_ALL": "Select all",
+  "DESELECT_ALL": "Clear selection",
+  "SELECTED_COUNT": "selected"
 }

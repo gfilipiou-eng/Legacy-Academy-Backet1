@@ -146,7 +146,7 @@
   "FOUNDER_BADGE": "LEGACY ΙΔΡΥΤΗΣ",
   "MEMBER_BADGE": "ΜΕΛΟΣ",
   "TERMINATE_CONFIRM": "Διαγραφή πληροφοριών;",
-  "NO_COMMENTS": "Καμία συζήτηση ακόμα.",
+  "NO_COMMENTS": "Κανένα σχόλιο ακόμα.",
   "ENGAGE": "Σχολιάστε...",
   "NOTIF_FOLLOW": "σε ακολούθησε",
   "NOTIF_LIKE": "του άρεσε η δημοσίευση",
@@ -770,7 +770,7 @@
   "ERROR_DELETING": "Αποτυχία διαγραφής.",
   "LOADING": "Φόρτωση...",
   "BACK_TO_HQ": "Πίσω",
-  "ZERO_COMMENTS": "Καμία απάντηση ακόμα",
+  "ZERO_COMMENTS": "Κανένα σχόλιο ακόμα",
   "COMMENTS_DISABLED": "Τα σχόλια είναι μόνο για ανάγνωση σε κοινόχρηστους συνδέσμους",
   "wb_saveDraft": "Αποθήκευση Προχείρου",
   "wb_publishing": "Δημοσίευση...",
@@ -822,7 +822,7 @@
   "REPLY_SINGULAR": "απάντηση",
   "REPLIES_PLURAL": "απαντήσεις",
   "REPLIES_LABEL": "απαντήσεις",
-  "VIEW_ALL_COMMENTS": "Δείτε όλες τις",
+  "VIEW_ALL_COMMENTS": "Δείτε όλα τα",
   "COPY_TEXT": "Αντιγραφή κειμένου",
   "SAVE_POST": "Αποθήκευση",
   "UNSAVE_POST": "Αφαίρεση από αποθηκευμένα",
@@ -887,5 +887,10 @@
   "NEW_POST_CTA": "Νέα Δημοσίευση",
   "AFFILIATED_USERNAME_PH": "συνδεδεμένο_όνομα",
   "MEMBERS_LABEL": "Μέλη",
-  "AFFILIATED_WITH": "Σε συνεργασία με"
+  "AFFILIATED_WITH": "Σε συνεργασία με",
+  "COMMENT_SINGULAR": "σχόλιο",
+  "COMMENTS_PLURAL": "σχόλια",
+  "SELECT_ALL": "Επιλογή όλων",
+  "DESELECT_ALL": "Αποεπιλογή",
+  "SELECTED_COUNT": "επιλεγμένα"
 }

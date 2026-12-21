@@ -130,7 +130,7 @@
   "FOUNDER_BADGE": "LEGACY KURUCU",
   "MEMBER_BADGE": "ÜYE",
   "TERMINATE_CONFIRM": "Gönderiyi sil?",
-  "NO_COMMENTS": "Henüz stratejik tartışma yok.",
+  "NO_COMMENTS": "Henüz yorum yok.",
   "ENGAGE": "Katıl...",
   "NOTIF_FOLLOW": "seni takip etti",
   "NOTIF_LIKE": "gönderini beğendi",
@@ -713,7 +713,7 @@
   "PUBLIC_THREAD": "Herkes yanıtlayabilir",
   "SAVING": "Kaydediliyor",
   "NO_COMMENTS_TITLE": "Henüz yorum yok",
-  "BE_FIRST_COMMENT": "Düşüncelerini paylaşan ilk kişi ol!",
+  "BE_FIRST_COMMENT": "İlk yorum yapan sen ol!",
   "SEND": "Gönder",
   "MEDIA_EXPIRED": "Medya süresi doldu",
   "BAN_DAYS": "ENGELLE (SEÇ)",
@@ -770,7 +770,7 @@
   "ERROR_DELETING": "Silme başarısız.",
   "LOADING": "Yükleniyor...",
   "BACK_TO_HQ": "Geri",
-  "ZERO_COMMENTS": "Henüz yanıt yok",
+  "ZERO_COMMENTS": "Henüz yorum yok",
   "COMMENTS_DISABLED": "Paylaşılan bağlantılarda yorumlar salt okunurdur",
   "wb_saveDraft": "Taslağı Kaydet",
   "wb_publishing": "Yayınlanıyor...",
@@ -881,5 +881,10 @@
   "NEW_POST_CTA": "Yeni Gönderi",
   "AFFILIATED_USERNAME_PH": "bagli_kullanici",
   "MEMBERS_LABEL": "Üyeler",
-  "AFFILIATED_WITH": "İş birliğiyle"
+  "AFFILIATED_WITH": "İş birliğiyle",
+  "COMMENT_SINGULAR": "yorum",
+  "COMMENTS_PLURAL": "yorum",
+  "SELECT_ALL": "Tümünü seç",
+  "DESELECT_ALL": "Seçimi kaldır",
+  "SELECTED_COUNT": "seçili"
 }
