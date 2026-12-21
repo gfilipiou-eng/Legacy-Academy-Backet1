@@ -80,7 +80,7 @@ const PlayerCardHeader = ({
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap backdrop-blur-sm ${
                                 isOnline
                                     ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
-                                    : 'bg-black/45 border-white/14 text-[var(--app-secondary)]'
+                                    : 'bg-black/45 border-white/[0.14] text-[var(--app-secondary)]'
                             }`}
                         >
                             <span
@@ -154,7 +154,7 @@ const PlayerCardHeader = ({
 
             {/* Bio — open breathable text directly over background (zero box covering wallpaper) */}
             {bioNode && (
-                <div className="mt-3 text-[14px] sm:text-[15px] text-[var(--app-text)]/92 font-normal leading-[1.52] whitespace-pre-wrap break-words max-w-[62ch]">
+                <div className="mt-3 text-[14px] sm:text-[15px] text-[var(--app-text)]/[0.92] font-normal leading-[1.52] whitespace-pre-wrap break-words max-w-[62ch]">
                     {bioNode}
                 </div>
             )}

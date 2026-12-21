@@ -1458,7 +1458,7 @@ const CommentItem = memo(({
             {/* Body */}
             <div className="x-comment__body pr-7">
                 {comment.isPinned && !isReply && (
-                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-red-600/12 border border-red-600/25 text-[10px] font-bold uppercase tracking-[0.08em] text-red-500 mb-1">
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-red-600/15 border border-red-600/25 text-[10px] font-bold uppercase tracking-[0.08em] text-red-500 mb-1">
                         <Icons.Sparkles className="w-3 h-3" />
                         <span>{t('PINNED_COMMENT', 'Pinned by author')}</span>
                     </div>
@@ -3570,7 +3570,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                                     e.stopPropagation();
                                                                     onHashtagClick?.(tag);
                                                                 }}
-                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-red-600/10 border border-red-600/22 text-red-500 text-[11.5px] font-semibold sm:hover:bg-red-600/18 transition-colors cursor-pointer"
+                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-red-600/10 border border-red-600/25 text-red-500 text-[11.5px] font-semibold sm:hover:bg-red-600/20 transition-colors cursor-pointer"
                                                             >
                                                                 <span>{tag}</span>
                                                             </button>
@@ -6442,7 +6442,7 @@ const SubscriptionModal = ({ isOpen, onClose, user, onUpdateUser }) => {
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
 
                 {showPaymentSelector && (
-                    <div className="absolute inset-0 bg-black/98 z-[3050] flex flex-col p-5 sm:p-7 justify-between rounded-[32px] animate-fade-in border border-amber-500/10 overflow-y-auto no-scrollbar">
+                    <div className="absolute inset-0 bg-black/[0.98] z-[3050] flex flex-col p-5 sm:p-7 justify-between rounded-[32px] animate-fade-in border border-amber-500/10 overflow-y-auto no-scrollbar">
                         <div className="flex-1 flex flex-col justify-between min-h-full">
                             <div>
                                 <div className="flex justify-between items-center mb-5">
@@ -7602,7 +7602,7 @@ const MissionsLeaderboardModal = ({ isOpen, onClose, t, currentUser }) => {
                                         initial={{ opacity: 0, x: -20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         transition={{ delay: idx * 0.05 }}
-                                        className={`p-4 rounded-2xl flex items-center gap-4 transition-all ${u._id === currentUser?._id ? 'bg-gradient-to-r from-[#bf953f]/15 to-[#bf953f]/5 border-2 border-[#bf953f]/40 scale-[1.01]' : 'bg-gradient-to-r from-white/5 to-white/2 border border-white/10 hover:border-white/20 hover:scale-[1.01]'}`}
+                                        className={`p-4 rounded-2xl flex items-center gap-4 transition-all ${u._id === currentUser?._id ? 'bg-gradient-to-r from-[#bf953f]/15 to-[#bf953f]/5 border-2 border-[#bf953f]/40 scale-[1.01]' : 'bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10 hover:border-white/20 hover:scale-[1.01]'}`}
                                     >
                                         <div className="w-10 h-10 shrink-0 flex items-center justify-center font-black text-xl text-white/40">
                                             #{rank}
@@ -8797,7 +8797,7 @@ const ProfileModal = ({
                                                     e.stopPropagation();
                                                     setProfileDescriptor('');
                                                 }}
-                                                className="shrink-0 rounded-full border border-white/12 bg-white/[0.06] text-[10.5px] font-semibold text-white/70 hover:text-white hover:bg-white/[0.12] cursor-pointer touch-manipulation px-3 py-1 transition-colors"
+                                                className="shrink-0 rounded-full border border-white/[0.12] bg-white/[0.06] text-[10.5px] font-semibold text-white/70 hover:text-white hover:bg-white/[0.12] cursor-pointer touch-manipulation px-3 py-1 transition-colors"
                                             >
                                                 {t('CLEAR', 'Clear')}
                                             </button>
@@ -8818,7 +8818,7 @@ const ProfileModal = ({
                                                     className={`w-full text-left p-3 rounded-[14px] flex items-center gap-3 min-h-[56px] border transition-all duration-150 cursor-pointer active:scale-[0.985] ${
                                                         isSelected
                                                             ? 'bg-white/[0.1] border-white/35 text-white shadow-[0_6px_20px_rgba(0,0,0,0.3)]'
-                                                            : 'bg-black/30 border-white/[0.08] text-white/75 hover:bg-white/[0.06] hover:border-white/18'
+                                                            : 'bg-black/30 border-white/[0.08] text-white/75 hover:bg-white/[0.06] hover:border-white/[0.18]'
                                                     }`}
                                                 >
                                                     <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${option.accentClass} ${isSelected ? 'opacity-100' : 'opacity-75'}`}>
@@ -8851,7 +8851,7 @@ const ProfileModal = ({
                                                             e.stopPropagation();
                                                             setFounderAffiliation('');
                                                         }}
-                                                        className="shrink-0 rounded-full border border-white/12 bg-white/[0.05] text-[10px] font-semibold text-white/65 hover:text-white px-2.5 py-0.5 cursor-pointer"
+                                                        className="shrink-0 rounded-full border border-white/[0.12] bg-white/[0.05] text-[10px] font-semibold text-white/65 hover:text-white px-2.5 py-0.5 cursor-pointer"
                                                     >
                                                         {t('CLEAR', 'Clear')}
                                                     </button>
@@ -9120,7 +9120,7 @@ const ProfileModal = ({
                                                         className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} group flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer`}
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/18 border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/12 text-[var(--app-text)]/85'}`}>
+                                                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/[0.18] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
                                                                 <Icons.Globe className="w-[18px] h-[18px]" />
                                                             </div>
                                                             <div className="min-w-0 flex-1">
@@ -9129,7 +9129,7 @@ const ProfileModal = ({
                                                                         {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
                                                                     </h4>
                                                                     {site.isDraft ? (
-                                                                        <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/5 border border-white/12 text-[var(--app-secondary)]">
+                                                                        <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/5 border border-white/[0.12] text-[var(--app-secondary)]">
                                                                             {t('DRAFT', 'Draft')}
                                                                         </span>
                                                                     ) : (
@@ -9160,7 +9160,7 @@ const ProfileModal = ({
                                                     className="cyber-link-card hype-link-row group flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer"
                                                 >
                                                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                        <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/12 flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
+                                                        <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.12] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
                                                             <Icons.Link className="w-[18px] h-[18px]" />
                                                         </div>
                                                         <div className="min-w-0 flex-1">
@@ -10680,7 +10680,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                             className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} group flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer`}
                                         >
                                             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/18 border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/12 text-[var(--app-text)]/85'}`}>
+                                                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/[0.18] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
                                                     <Icons.Globe className="w-5 h-5" />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
@@ -10714,7 +10714,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         className="cyber-link-card hype-link-row group flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer"
                                     >
                                         <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                            <div className="w-11 h-11 rounded-2xl border border-white/12 bg-white/[0.06] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
+                                            <div className="w-11 h-11 rounded-2xl border border-white/[0.12] bg-white/[0.06] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
                                                 <Icons.Link className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -13825,19 +13825,25 @@ const App = () => {
                             }}
                             alt="Ancient Greece Background"
                         />
-                        {/* Deep blood-crimson matte vignette over Parthenon (zero glow) */}
-                        <div className="absolute inset-0 bg-gradient-to-b from-[#1a0204]/82 via-black/68 to-[#0a0102]/96" />
+                        {/* Deep blood-crimson matte vignette over Parthenon (solid CSS gradient) */}
+                        <div
+                            className="absolute inset-0"
+                            style={{ background: 'linear-gradient(to bottom, rgba(26, 2, 4, 0.84) 0%, rgba(0, 0, 0, 0.68) 50%, rgba(10, 1, 2, 0.96) 100%)' }}
+                        />
                         <div
                             className="absolute inset-0 opacity-20"
                             style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(139,0,0,0.18) 0px, rgba(139,0,0,0.18) 1px, transparent 1px, transparent 14px)' }}
                         />
                     </div>
 
-                    {/* MAIN AUTH CARD (sleek modern obsidian editorial) */}
+                    {/* MAIN AUTH CARD (solid rich obsidian-crimson, NOT transparent) */}
                     <div className="relative w-full max-w-[432px] mx-auto z-10 my-auto">
-                        <div className="relative bg-[#090608]/88 backdrop-blur-xl border border-white/[0.12] rounded-[28px] overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.72)]">
-                            {/* Subtle crimson-to-white top specular hairline */}
-                            <div className="h-[1.5px] w-full bg-gradient-to-r from-transparent via-[#dc2626] to-transparent" />
+                        <div
+                            className="relative border border-[#7f1d1d]/60 rounded-[26px] overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.88)]"
+                            style={{ background: 'linear-gradient(165deg, #170a0d 0%, #0e080b 48%, #090608 100%)' }}
+                        >
+                            {/* Rich crimson top accent bar */}
+                            <div className="h-[3px] w-full bg-gradient-to-r from-[#4a0305] via-[#dc2626] to-[#4a0305]" />
 
                             <div
                                 className="relative p-5 sm:p-7 pb-6 overflow-y-auto no-scrollbar"
@@ -13847,7 +13853,7 @@ const App = () => {
                             >
                                 {/* LOGO & HEADER */}
                                 <div className="flex flex-col items-center mb-5 relative">
-                                    <div className="relative flex justify-center items-center w-full h-14 sm:h-16 overflow-hidden">
+                                    <div className="relative flex justify-center items-center w-full h-14 sm:h-16 overflow-hidden mb-1">
                                         <img
                                             src={ASSET_PATHS.logo}
                                             alt="Legacy"
@@ -13857,27 +13863,14 @@ const App = () => {
                                             loading="eager"
                                         />
                                     </div>
-                                    <h1
-                                        className="mt-2 text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.03em] leading-tight text-center"
-                                        style={{ fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif' }}
-                                    >
-                                        {authMode === 'login'
-                                            ? 'Welcome back'
-                                            : authMode === 'register'
-                                                ? 'Create your profile'
-                                                : authMode === 'forgot'
-                                                    ? 'Reset access'
-                                                    : 'New password'}
-                                    </h1>
-                                    <p className="mt-1 text-[12.5px] text-white/55 text-center">
-                                        {authMode === 'login'
-                                            ? 'Sign in to continue to Legacy'
-                                            : authMode === 'register'
-                                                ? 'Set up your identity in seconds'
-                                                : authMode === 'forgot'
-                                                    ? 'Recover your account securely'
-                                                    : 'Choose a strong new password'}
-                                    </p>
+                                    <div className="mt-2.5 flex items-center gap-2.5 w-full justify-center">
+                                        <div className="h-[1px] flex-1 max-w-[68px] bg-gradient-to-r from-transparent to-[#b91c1c]" />
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#450a0a] border border-[#991b1b]/70 text-[10px] font-bold uppercase tracking-[0.22em] text-[#f5e1e1]">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-[#ef4444]" />
+                                            {authMode === 'login' ? 'SIGN IN' : authMode === 'register' ? 'CREATE ACCOUNT' : authMode === 'forgot' ? 'RESET ACCESS' : 'NEW PASSWORD'}
+                                        </span>
+                                        <div className="h-[1px] flex-1 max-w-[68px] bg-gradient-to-l from-transparent to-[#b91c1c]" />
+                                    </div>
                                 </div>
 
                                 <div className="space-y-3">
@@ -13972,7 +13965,7 @@ const App = () => {
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white text-black border-[2.5px] border-[#090608] flex items-center justify-center shadow-md">
+                                                    <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white text-black border-[2.5px] border-[#11090c] flex items-center justify-center shadow-md">
                                                         <Icons.Camera className="w-3.5 h-3.5" />
                                                     </span>
                                                 </button>
@@ -13984,7 +13977,7 @@ const App = () => {
 
                                             <div className="space-y-2.5">
                                                 <div className="relative group">
-                                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 group-focus-within:text-white font-mono text-[14.5px] pointer-events-none transition-colors">@</span>
+                                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#b58a8c] group-focus-within:text-[#ef4444] font-mono text-[14.5px] pointer-events-none transition-colors">@</span>
                                                     <input
                                                         type="text"
                                                         placeholder="Username"
@@ -13994,15 +13987,15 @@ const App = () => {
                                                         value={formData.username}
                                                         maxLength={19}
                                                         onChange={(e) => { if (e.target.value.length <= 19) handleAuthInputChange(e); }}
-                                                        className="w-full bg-white/[0.05] hover:bg-white/[0.075] focus:bg-white/[0.08] border border-white/[0.1] focus:border-white/35 rounded-[14px] py-3 pl-9 pr-12 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/35 transition-colors duration-150"
+                                                        className="w-full bg-[#1a0f12] hover:bg-[#211216] focus:bg-[#221318] border border-[#5c1c20] focus:border-[#dc2626] rounded-[12px] py-3 pl-9 pr-12 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-[#9c7d7f] transition-colors duration-150"
                                                     />
-                                                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10.5px] font-mono text-white/30 tabular-nums pointer-events-none">
+                                                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10.5px] font-mono text-[#9c7d7f] tabular-nums pointer-events-none">
                                                         {(formData.username || '').length}/19
                                                     </span>
                                                 </div>
 
                                                 <div className="relative group">
-                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-150 pointer-events-none" />
+                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#b58a8c] group-focus-within:text-[#ef4444] transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type="email"
                                                         placeholder="Email address"
@@ -14011,12 +14004,12 @@ const App = () => {
                                                         aria-label="Email address"
                                                         value={formData.email}
                                                         onChange={handleAuthInputChange}
-                                                        className="w-full bg-white/[0.05] hover:bg-white/[0.075] focus:bg-white/[0.08] border border-white/[0.1] focus:border-white/35 rounded-[14px] py-3 pl-10 pr-4 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/35 transition-colors duration-150"
+                                                        className="w-full bg-[#1a0f12] hover:bg-[#211216] focus:bg-[#221318] border border-[#5c1c20] focus:border-[#dc2626] rounded-[12px] py-3 pl-10 pr-4 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-[#9c7d7f] transition-colors duration-150"
                                                     />
                                                 </div>
 
                                                 <div className="relative group">
-                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-150 pointer-events-none" />
+                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#b58a8c] group-focus-within:text-[#ef4444] transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type={showPassword ? "text" : "password"}
                                                         placeholder="Password"
@@ -14025,9 +14018,9 @@ const App = () => {
                                                         aria-label="Password"
                                                         value={formData.password}
                                                         onChange={handleAuthInputChange}
-                                                        className="w-full bg-white/[0.05] hover:bg-white/[0.075] focus:bg-white/[0.08] border border-white/[0.1] focus:border-white/35 rounded-[14px] py-3 pl-10 pr-11 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/35 transition-colors duration-150"
+                                                        className="w-full bg-[#1a0f12] hover:bg-[#211216] focus:bg-[#221318] border border-[#5c1c20] focus:border-[#dc2626] rounded-[12px] py-3 pl-10 pr-11 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-[#9c7d7f] transition-colors duration-150"
                                                     />
-                                                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors cursor-pointer">
+                                                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#b58a8c] hover:text-white transition-colors cursor-pointer">
                                                         {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                     </button>
                                                 </div>
@@ -14041,14 +14034,14 @@ const App = () => {
                                                         value={formData.bio || ''}
                                                         onChange={handleAuthInputChange}
                                                         maxLength={500}
-                                                        className="w-full bg-white/[0.05] hover:bg-white/[0.075] focus:bg-white/[0.08] border border-white/[0.1] focus:border-white/35 rounded-[14px] py-2.5 px-3.5 pb-6 text-white text-[14.5px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/35 resize-none h-[72px] transition-colors duration-150 leading-[1.45]"
+                                                        className="w-full bg-[#1a0f12] hover:bg-[#211216] focus:bg-[#221318] border border-[#5c1c20] focus:border-[#dc2626] rounded-[12px] py-2.5 px-3.5 pb-6 text-white text-[14.5px] sm:text-[13.5px] font-normal outline-none placeholder:text-[#9c7d7f] resize-none h-[72px] transition-colors duration-150 leading-[1.45]"
                                                     />
-                                                    <div className="absolute bottom-2 right-3 text-[10px] font-mono text-white/30 tabular-nums pointer-events-none">{(formData.bio || '').length}/500</div>
+                                                    <div className="absolute bottom-2 right-3 text-[10px] font-mono text-[#9c7d7f] tabular-nums pointer-events-none">{(formData.bio || '').length}/500</div>
                                                 </div>
                                             </div>
 
                                             <div className="pt-0.5 space-y-1.5">
-                                                <label className="text-[11px] font-semibold text-white/50 px-0.5 block">Language</label>
+                                                <label className="text-[11px] font-semibold text-white/60 px-0.5 block">Language</label>
                                                 <div className="grid grid-cols-4 gap-1.5">
                                                     {[
                                                         { code: 'en', label: 'EN', full: 'English' },
@@ -14070,19 +14063,19 @@ const App = () => {
                                                             }}
                                                             className={`flex flex-col items-center justify-center py-2 px-1 rounded-[12px] border transition-all duration-150 cursor-pointer active:scale-95 ${
                                                                 formData.language === lang.code
-                                                                    ? 'border-white bg-white text-black shadow-sm'
-                                                                    : 'border-white/[0.09] bg-white/[0.04] text-white/65 hover:bg-white/[0.08] hover:text-white'
+                                                                    ? 'border-[#dc2626] bg-[#dc2626] text-white shadow-sm'
+                                                                    : 'border-[#4a1a1d] bg-[#1a0f12] text-[#d6bcbc] hover:bg-[#241418] hover:text-white'
                                                             }`}
                                                         >
                                                             <span className="text-[11px] font-bold tracking-wider">{lang.label}</span>
-                                                            <span className="text-[8.5px] font-medium opacity-75 truncate max-w-full">{lang.full}</span>
+                                                            <span className="text-[8.5px] font-medium opacity-80 truncate max-w-full">{lang.full}</span>
                                                         </button>
                                                     ))}
                                                 </div>
                                             </div>
 
                                             {authError && (
-                                                <div className="p-3 rounded-[12px] bg-red-500/12 border border-red-500/30 flex items-center gap-2.5">
+                                                <div className="p-3 rounded-[12px] bg-[#450a0a] border border-[#dc2626]/60 flex items-center gap-2.5">
                                                     <Icons.AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
                                                     <span className="text-red-300 text-[12px] font-medium leading-snug">{authError}</span>
                                                 </div>
@@ -14332,7 +14325,7 @@ const App = () => {
                                 </div>
                                 
                                 {/* Price Card */}
-                                <div className="w-full border border-white/12 bg-white/[0.03] rounded-2xl p-3.5 sm:p-4 mb-4 sm:mb-5 shrink-0">
+                                <div className="w-full border border-white/[0.12] bg-white/[0.03] rounded-2xl p-3.5 sm:p-4 mb-4 sm:mb-5 shrink-0">
                                     <div className="text-xl sm:text-3xl font-bold text-white flex items-center justify-center gap-2">
                                         49€ 
                                         <span className="text-[10px] sm:text-[11px] text-white/50 uppercase tracking-widest mt-1">/ MONTH</span>
@@ -14455,7 +14448,7 @@ const App = () => {
                         )}
 
                         <main ref={mainScrollRef} className="flex-1 lg:max-w-[680px] overflow-y-auto no-scrollbar app-main-scroll p-0 relative z-10 overscroll-y-contain min-h-0 h-full w-full" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
-                        <header className="relative sm:sticky sm:top-0 w-full z-[35] bg-[var(--app-bg,#000000)]/92 backdrop-blur-xl text-[var(--app-text,#ffffff)] border-b border-[var(--app-border)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
+                        <header className="relative sm:sticky sm:top-0 w-full z-[35] bg-[var(--app-bg,#000000)]/[0.92] backdrop-blur-xl text-[var(--app-text,#ffffff)] border-b border-[var(--app-border)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
                             <div className="max-w-[620px] lg:max-w-[680px] mx-auto px-3 sm:px-4 h-[52px] sm:h-[56px] flex items-center justify-between">
                                 <div className="w-10 flex items-center justify-start lg:hidden">
                                     <EnhancedButton
