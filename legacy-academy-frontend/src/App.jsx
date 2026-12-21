@@ -8137,11 +8137,16 @@ const ProfileModal = ({
         }
     }, [isEditing]);
 
-    // Reliable auto-grow for the description textarea.
-    // iOS Safari's textarea.scrollHeight under-reports, which clipped the last line,
-    // so we measure with an off-screen mirror element that shares the exact typography.
+    // Reliable auto-grow for the description textarea (never clips the last line).
     const autosizeBio = useCallback((el) => {
         if (!el) return;
+        // Reset first so scrollHeight reflects the true content height.
+        el.style.height = 'auto';
+        const scrollH = el.scrollHeight;
+
+        // iOS Safari's textarea.scrollHeight can under-report and clip the last
+        // line, so we also measure an off-screen mirror that shares the exact
+        // typography/box model, then take the larger of the two.
         const cs = window.getComputedStyle(el);
         const mirror = document.createElement('div');
         mirror.textContent = (el.value || '') + '\u200b';
@@ -8166,24 +8171,48 @@ const ProfileModal = ({
         s.paddingLeft = cs.paddingLeft;
         s.paddingRight = cs.paddingRight;
         document.body.appendChild(mirror);
-        const next = mirror.scrollHeight + 2;
+        const mirrorH = mirror.scrollHeight;
         document.body.removeChild(mirror);
+
+        const next = Math.ceil(Math.max(scrollH, mirrorH)) + 4;
         el.style.height = `${Math.max(next, 88)}px`;
     }, []);
 
-    // Re-measure on mount and on layout changes (window resize / mobile keyboard).
+    // Re-measure on mount, typing, layout changes and keyboard/rotation events.
     useEffect(() => {
         const el = bioTextareaRef.current;
         if (!el) return;
-        autosizeBio(el);
-        const raf = requestAnimationFrame(() => autosizeBio(el));
-        const onResize = () => autosizeBio(el);
-        window.addEventListener('resize', onResize);
-        window.visualViewport?.addEventListener('resize', onResize);
+        const measure = () => autosizeBio(el);
+        measure();
+        const raf = requestAnimationFrame(measure);
+        const t1 = setTimeout(measure, 60);
+        const t2 = setTimeout(measure, 260);
+        window.addEventListener('resize', measure);
+        window.visualViewport?.addEventListener('resize', measure);
+        window.visualViewport?.addEventListener('scroll', measure);
+        let ro = null;
+        if (typeof ResizeObserver !== 'undefined') {
+            let lastW = el.clientWidth;
+            ro = new ResizeObserver((entries) => {
+                const w = entries[0]?.contentRect?.width || 0;
+                if (Math.abs(w - lastW) > 0.5) {
+                    lastW = w;
+                    measure();
+                }
+            });
+            ro.observe(el);
+        }
+        if (typeof document !== 'undefined' && document.fonts?.ready) {
+            document.fonts.ready.then(measure).catch(() => {});
+        }
         return () => {
             cancelAnimationFrame(raf);
-            window.removeEventListener('resize', onResize);
-            window.visualViewport?.removeEventListener('resize', onResize);
+            clearTimeout(t1);
+            clearTimeout(t2);
+            window.removeEventListener('resize', measure);
+            window.visualViewport?.removeEventListener('resize', measure);
+            window.visualViewport?.removeEventListener('scroll', measure);
+            ro?.disconnect();
         };
     }, [bio, isEditing, autosizeBio]);
 
