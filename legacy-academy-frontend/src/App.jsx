@@ -4033,7 +4033,6 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
 
     const [inputText, setInputText] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
-    const [isPhonetic, setIsPhonetic] = useState(false);
     const [isRecording, setIsRecording] = useState(false);
     const [recordingSec, setRecordingSec] = useState(0);
     const [imageFile, setImageFile] = useState(null);
@@ -4926,16 +4925,6 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                                 <Icons.Image className="w-[18px] h-[18px]" />
                                             </button>
 
-                                            <button
-                                                type="button"
-                                                onClick={() => setIsPhonetic(!isPhonetic)}
-                                                title={t('PHONETIC_KEYBOARD', 'Phonetic Greek keyboard')}
-                                                aria-label={t('PHONETIC_KEYBOARD', 'Phonetic Greek keyboard')}
-                                                className={`w-8 h-8 flex items-center justify-center rounded-full shrink-0 text-[10.5px] font-bold transition-colors cursor-pointer ${isPhonetic ? 'bg-red-600/20 text-red-400 border border-red-600/40' : 'text-white/55 sm:hover:text-white sm:hover:bg-white/[0.06]'}`}
-                                            >
-                                                GR
-                                            </button>
-
                                             <input
                                                 id="chat-input"
                                                 name="chat-message"
@@ -4948,14 +4937,7 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                                     setTimeout(() => scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 320);
                                                 }}
                                                 onChange={(e) => {
-                                                    let val = e.target.value;
-                                                    if (isPhonetic) {
-                                                        const pos = e.target.selectionStart;
-                                                        const char = val.slice(pos - 1, pos);
-                                                        if (GREEK_PHONETIC[char]) {
-                                                            val = val.slice(0, pos - 1) + GREEK_PHONETIC[char] + val.slice(pos);
-                                                        }
-                                                    }
+                                                    const val = e.target.value;
                                                     setInputText(val);
                                                     if (val.trim().length > 0) {
                                                         emitTypingState(true);
