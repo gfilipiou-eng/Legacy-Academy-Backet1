@@ -2748,8 +2748,15 @@ button:active,
   background: transparent;
   border: none;
   box-shadow: none;
+  text-decoration: none !important;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+.founder-affiliation-badge:hover,
+.founder-affiliation-badge:active,
+.founder-affiliation-badge:focus,
+.founder-affiliation-badge span {
+  text-decoration: none !important;
 }
 
 .founder-affiliation-badge img {

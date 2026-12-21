@@ -736,8 +736,8 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                 }
                 window.location.href = founderAffiliationHref(normalizedUsername);
             }}
-            style={{ WebkitTapHighlightColor: 'transparent' }}
-            className={`founder-affiliation-badge inline-flex items-center gap-2.5 cursor-pointer select-none max-w-full touch-manipulation group transition-opacity hover:opacity-90 ${className}`}
+            style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
+            className={`founder-affiliation-badge inline-flex items-center gap-2.5 cursor-pointer select-none max-w-full touch-manipulation ${className}`}
             title={`${t('AFFILIATED_WITH', 'In partnership with')} @${normalizedUsername}`}
         >
             <div className={`relative rounded-full shrink-0 overflow-hidden bg-neutral-900 ${size === 'lg' ? 'w-8 h-8 sm:w-9 sm:h-9 border border-white/25' : 'w-7 h-7 sm:w-8 sm:h-8 border border-[var(--app-border)]'}`}>
@@ -768,7 +768,7 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                 <span className="text-[10.5px] sm:text-[11px] font-medium text-[var(--app-secondary)] leading-[1.3] truncate">
                     {t('AFFILIATED_WITH', 'In partnership with')}
                 </span>
-                <span className={`min-w-0 ${size === 'lg' ? 'text-[14.5px] sm:text-[15.5px]' : 'text-[14px]'} font-bold text-[var(--app-text)] group-hover:underline truncate leading-[1.4] pb-[1px]`}>
+                <span className={`min-w-0 ${size === 'lg' ? 'text-[14.5px] sm:text-[15.5px]' : 'text-[14px]'} font-bold text-[var(--app-text)] no-underline truncate leading-[1.4] pb-[1px]`}>
                     @{normalizedUsername}
                 </span>
             </div>
