@@ -8142,7 +8142,7 @@ const ProfileModal = ({
         const el = bioTextareaRef.current;
         if (!el) return;
         el.style.height = 'auto';
-        el.style.height = `${el.scrollHeight}px`;
+        el.style.height = `${Math.max(el.scrollHeight, 88)}px`;
     }, [bio, isEditing]);
 
     const handleProfileSave = useCallback(async () => {
@@ -8480,17 +8480,18 @@ const ProfileModal = ({
                         if (activeList) setActiveList(null);
                         else if (isEditing) setIsEditing(false);
                         else onClose();
-                    }} className="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:bg-black/65 active:scale-95 text-white transition-all duration-150 flex items-center justify-center cursor-pointer">
+                    }} aria-label="Back" className="w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-xl border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer">
                         <Icons.Back className="w-5 h-5 text-white" />
                     </button>
-                    <div className="font-bold text-white leading-none flex items-center gap-1.5 justify-center px-3 py-1.5 rounded-full bg-black/35 backdrop-blur-sm border border-white/10">{activeList ? <span className="uppercase tracking-[0.2em] text-[11px]">{activeList === 'followers' ? t('FOLLOWERS') : t('FOLLOWING')}</span> : (isEditing ? <span className="uppercase tracking-[0.2em] text-[11px]">{t('EDIT_PROFILE')}</span> : <><span className="text-[13.5px] sm:text-[14.5px] tracking-tight truncate max-w-[160px] sm:max-w-[240px]">{displayUser?.username}</span>
+                    <div className="font-bold text-white leading-none flex items-center gap-1.5 justify-center px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 min-w-0">{activeList ? <span className="uppercase tracking-[0.2em] text-[11px]">{activeList === 'followers' ? t('FOLLOWERS') : t('FOLLOWING')}</span> : (isEditing ? <span className="uppercase tracking-[0.2em] text-[11px]">{t('EDIT_PROFILE')}</span> : <><span className="text-[13.5px] sm:text-[14.5px] tracking-tight truncate max-w-[160px] sm:max-w-[240px]">{displayUser?.username}</span>
     {getActiveStreak(displayUser) > 0 && <span className="text-orange-400 font-bold text-[12px] flex items-center gap-0.5"><Icons.Streak className="w-[1.15em] h-[1.15em] shrink-0" />{getActiveStreak(displayUser)}</span>}</>)}</div>
                     {!activeList && !isEditing && canShowProfileShareButton ? (
                         <button
                             onClick={async () => {
                                 if (onShareProfile) onShareProfile(displayUser);
                             }}
-                            className="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/15 hover:bg-black/65 active:scale-95 text-white transition-all duration-150 flex items-center justify-center cursor-pointer"
+                            aria-label="Share profile"
+                            className="w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-xl border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>
                         </button>
@@ -8535,10 +8536,10 @@ const ProfileModal = ({
                             ))}
                         </div>
                     ) : isEditing ? (
-                        <div className="relative w-full max-w-full box-border profile-edit-form bg-[#070709] pb-20 animate-fade-in">
+                        <div className="relative w-full max-w-full box-border profile-edit-form bg-black pb-20 animate-fade-in">
                             {/* Live Cover Banner + Overlapping Avatar Studio (pure obsidian matching New Post) */}
                             <div className="relative w-full">
-                                <div className="relative w-full h-[156px] sm:h-[188px] overflow-hidden bg-[#0e0e12]">
+                                <div className="relative w-full h-[156px] sm:h-[188px] overflow-hidden bg-black">
                                     {displayUser?.coverPic && !coverPicError ? (
                                         displayUser.coverPic.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
                                             <video
@@ -8565,7 +8566,7 @@ const ProfileModal = ({
                                             }}
                                         />
                                     )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/30 to-transparent" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
 
                                     {/* Floating Cover Controls */}
                                     <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-2 z-10">
@@ -8619,7 +8620,7 @@ const ProfileModal = ({
                                 <div className="px-4 sm:px-6 -mt-12 relative z-10 flex items-end justify-between gap-3">
                                     <div className="relative group shrink-0">
                                         <div className="w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] rounded-full p-[2px] bg-white/20 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
-                                            <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 ring-[3px] ring-[#070709] relative">
+                                            <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 ring-[3px] ring-black relative">
                                                 {profileUploading ? (
                                                     <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
                                                         <Icons.Loader className="w-6 h-6 text-white animate-spin" />
@@ -8631,7 +8632,7 @@ const ProfileModal = ({
                                         </div>
                                         <label
                                             htmlFor="profile-pic-input"
-                                            className="absolute bottom-0.5 right-0.5 w-9 h-9 rounded-full bg-white hover:bg-neutral-200 text-black border-[3px] border-[#070709] cursor-pointer flex items-center justify-center transition-transform active:scale-95 shadow-lg"
+                                            className="absolute bottom-0.5 right-0.5 w-9 h-9 rounded-full bg-white hover:bg-neutral-200 text-black border-[3px] border-black cursor-pointer flex items-center justify-center transition-transform active:scale-95 shadow-lg"
                                             title={t('CHANGE_PROFILE_PIC') || 'Change profile picture'}
                                         >
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
@@ -8737,7 +8738,7 @@ const ProfileModal = ({
                             {/* Clean Studio Form Fields */}
                             <div className="px-4 sm:px-6 pt-5 space-y-5">
                                 {/* Identity Fields */}
-                                <div className="space-y-3.5 rounded-[20px] bg-white/[0.035] border border-white/[0.09] p-4 sm:p-5">
+                                <div className="space-y-3.5 rounded-[20px] bg-black/40 backdrop-blur-xl border border-white/[0.08] p-4 sm:p-5">
                                     <div className="space-y-1.5">
                                         <div className="flex items-center justify-between px-0.5">
                                             <label htmlFor="edit-username" className="text-[12px] font-semibold text-white/65 tracking-[0.01em]">{t('USERNAME')}</label>
@@ -8757,7 +8758,7 @@ const ProfileModal = ({
                                                 spellCheck={false}
                                                 inputMode="text"
                                                 onChange={e => setEditUsername(e.target.value.substring(0, 19))}
-                                                className="w-full block box-border rounded-[14px] bg-black/45 border border-white/[0.1] focus:border-white/35 text-white font-semibold text-[15px] outline-none pl-8 pr-4 py-3 transition-colors duration-150 touch-manipulation placeholder:text-white/30"
+                                                className="w-full block box-border rounded-[14px] bg-black/60 border border-white/[0.1] focus:border-white/35 text-white font-semibold text-[16px] sm:text-[15px] outline-none pl-8 pr-4 py-3 transition-colors duration-150 touch-manipulation placeholder:text-white/30"
                                                 placeholder={t('USERNAME_PH')}
                                             />
                                         </div>
@@ -8765,30 +8766,34 @@ const ProfileModal = ({
 
                                     <div className="h-[1px] bg-white/[0.06]" />
 
-                                    <div className="space-y-1.5">
+                                    <div className="space-y-2">
                                         <div className="flex items-center justify-between gap-2 px-0.5 min-w-0">
                                             <label className="min-w-0 truncate text-[12px] font-semibold text-white/65 tracking-[0.01em]">{t('DESCRIPTION', 'Bio')}</label>
                                             <span className={`shrink-0 text-[11px] font-mono tabular-nums ${(bio?.length || 0) > 450 ? 'text-amber-400' : 'text-white/35'}`}>{bio?.length || 0}/500</span>
                                         </div>
-                                        <textarea
-                                            ref={bioTextareaRef}
-                                            value={bio}
-                                            onChange={e => {
-                                                setBio(e.target.value);
-                                                e.target.style.height = 'auto';
-                                                e.target.style.height = `${Math.max(e.target.scrollHeight, 88)}px`;
-                                            }}
-                                            maxLength={500}
-                                            spellCheck={false}
-                                            rows={3}
-                                            className="w-full block box-border rounded-[14px] bg-black/45 border border-white/[0.1] focus:border-white/35 text-white text-[14.5px] leading-[1.5] font-normal px-3.5 py-3 outline-none resize-none whitespace-pre-wrap touch-manipulation transition-colors duration-150 placeholder:text-white/30"
-                                            placeholder={t('BIO_PH')}
-                                        />
+                                        <div className="relative w-full max-w-full box-border p-[1px] rounded-[16px] bg-gradient-to-br from-[var(--gold-primary,#ff2a00)]/25 via-transparent to-[var(--gold-primary,#ff2a00)]/10">
+                                            <div className="relative w-full box-border rounded-[15px] bg-black/50 backdrop-blur-xl border border-white/[0.08] px-3.5 py-3 overflow-hidden transition-colors duration-150 focus-within:border-white/30">
+                                                <textarea
+                                                    ref={bioTextareaRef}
+                                                    value={bio}
+                                                    onChange={e => {
+                                                        setBio(e.target.value);
+                                                        e.target.style.height = 'auto';
+                                                        e.target.style.height = `${Math.max(e.target.scrollHeight, 88)}px`;
+                                                    }}
+                                                    maxLength={500}
+                                                    spellCheck={false}
+                                                    rows={3}
+                                                    className="w-full block box-border bg-transparent border-0 outline-none ring-0 resize-none overflow-hidden text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
+                                                    placeholder={t('BIO_PH')}
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
                                 {/* Profile Identity / Descriptor Picker */}
-                                <div className="rounded-[20px] bg-white/[0.035] border border-white/[0.09] p-4 sm:p-5 space-y-3.5 text-left">
+                                <div className="rounded-[20px] bg-black/40 backdrop-blur-xl border border-white/[0.08] p-4 sm:p-5 space-y-3.5 text-left">
                                     <div className="flex items-center justify-between gap-3">
                                         <label
                                             className="text-[13.5px] font-bold text-white tracking-[-0.01em]"
