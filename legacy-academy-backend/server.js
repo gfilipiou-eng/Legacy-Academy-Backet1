@@ -105,6 +105,16 @@ io.on('connection', (socket) => {
     }
   });
 
+  socket.on('whisper.typing', ({ to, isTyping }) => {
+    const fromId = userSocketMap.get(socket.id);
+    if (fromId && to) {
+      io.to(String(to)).emit('whisper.typing', {
+        from: String(fromId),
+        isTyping: Boolean(isTyping),
+      });
+    }
+  });
+
   socket.on('logout', async (userId) => {
     if (userId) {
       activeSocketsPerUser.set(userId, 0);

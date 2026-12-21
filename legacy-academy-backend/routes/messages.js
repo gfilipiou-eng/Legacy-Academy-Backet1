@@ -10,6 +10,63 @@ import { cleanupExpiredMessages, cleanupSnapchatMessages } from "../utils/messag
 
 const router = express.Router();
 
+export const WHISPER_BURN_MS = 8000;
+const scheduledBurns = new Map();
+
+const clearScheduledBurn = (messageId) => {
+    const key = String(messageId);
+    const existing = scheduledBurns.get(key);
+    if (existing) {
+        clearTimeout(existing);
+        scheduledBurns.delete(key);
+    }
+};
+
+const emitToParticipants = (io, senderId, recipientId, event, payload) => {
+    if (!io) return;
+    io.to(String(senderId)).emit(event, {
+        ...payload,
+        conversationWith: String(recipientId),
+    });
+    io.to(String(recipientId)).emit(event, {
+        ...payload,
+        conversationWith: String(senderId),
+    });
+};
+
+const scheduleWhisperBurn = (app, msg, burnAt) => {
+    if (!msg || msg.isLocked || !burnAt) return;
+    const key = String(msg._id);
+    if (scheduledBurns.has(key)) return;
+
+    const delayMs = Math.max(250, burnAt.getTime() - Date.now());
+    const timer = setTimeout(async () => {
+        scheduledBurns.delete(key);
+        try {
+            const message = await Message.findById(key);
+            if (!message || message.isLocked) return;
+            const mediaToDelete = [];
+            if (message.audio) mediaToDelete.push(message.audio);
+            if (message.image) mediaToDelete.push(message.image);
+            if (mediaToDelete.length > 0) {
+                const { deleteCloudinaryFiles } = await import("../utils/cloudinaryCleanup.js");
+                await deleteCloudinaryFiles(mediaToDelete).catch(() => {});
+            }
+            await Message.deleteOne({ _id: key });
+
+            const io = app.get("io");
+            emitToParticipants(io, message.sender, message.recipient, "message.deleted", {
+                messageId: String(message._id),
+                reason: "burned",
+            });
+        } catch (burnErr) {
+            console.error("[BURN PROTOCOL ERROR]", burnErr);
+        }
+    }, delayMs);
+
+    scheduledBurns.set(key, timer);
+};
+
 // Mark message as read
 const markMessageRead = async (req, res) => {
     try {
@@ -19,45 +76,42 @@ const markMessageRead = async (req, res) => {
         if (!msg) return res.status(200).json({ success: true, message: "Handshake completed: Message already archived." });
         if (String(msg.recipient) !== String(userId)) return res.status(403).json("Not authorized");
 
-        msg.isRead = true;
-        msg.readAt = new Date();
-        await msg.save();
-
-        // Snapchat Mode: If the message is not locked, schedule a 5-second burn timer
-        if (!msg.isLocked) {
-            setTimeout(async () => {
-                try {
-                    const message = await Message.findById(messageId);
-                    if (message && !message.isLocked) {
-                        const mediaToDelete = [];
-                        if (message.audio) mediaToDelete.push(message.audio);
-                        if (message.image) mediaToDelete.push(message.image);
-                        if (mediaToDelete.length > 0) {
-                            const { deleteCloudinaryFiles } = await import("../utils/cloudinaryCleanup.js");
-                            await deleteCloudinaryFiles(mediaToDelete).catch(() => { });
-                        }
-                        await Message.deleteOne({ _id: messageId });
-
-                        // Notify both users' clients to remove the message in real-time
-                        const io = req.app.get('io');
-                        if (io) {
-                            io.to(String(message.sender)).emit("message.deleted", {
-                                messageId: message._id,
-                                conversationWith: message.recipient,
-                            });
-                            io.to(String(message.recipient)).emit("message.deleted", {
-                                messageId: message._id,
-                                conversationWith: message.sender,
-                            });
-                        }
-                    }
-                } catch (burnErr) {
-                    console.error("[BURN PROTOCOL ERROR]", burnErr);
-                }
-            }, 5000);
+        let newlyRead = false;
+        if (!msg.isRead || !msg.readAt) {
+            msg.isRead = true;
+            msg.readAt = new Date();
+            await msg.save();
+            newlyRead = true;
         }
 
-        res.status(200).json({ success: true, isRead: true });
+        const burnAt = msg.isLocked ? null : new Date(msg.readAt.getTime() + WHISPER_BURN_MS);
+        const io = req.app.get("io");
+
+        if (!msg.isLocked && burnAt) {
+            scheduleWhisperBurn(req.app, msg, burnAt);
+        }
+
+        if (newlyRead && io) {
+            emitToParticipants(io, msg.sender, msg.recipient, "message.read", {
+                messageId: String(msg._id),
+                sender: String(msg.sender),
+                recipient: String(msg.recipient),
+                isRead: true,
+                isLocked: !!msg.isLocked,
+                readAt: msg.readAt.toISOString(),
+                burnAt: burnAt ? burnAt.toISOString() : null,
+                burnMs: WHISPER_BURN_MS,
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            isRead: true,
+            isLocked: !!msg.isLocked,
+            readAt: msg.readAt.toISOString(),
+            burnAt: burnAt ? burnAt.toISOString() : null,
+            burnMs: WHISPER_BURN_MS,
+        });
     } catch (err) {
         res.status(500).json(err);
     }
@@ -296,16 +350,41 @@ router.patch("/:messageId/lock", verifyToken, async (req, res) => {
         }
 
         msg.isLocked = locked;
+        let burnAt = null;
+        if (msg.isLocked) {
+            clearScheduledBurn(msg._id);
+        } else if (msg.isRead) {
+            msg.readAt = new Date();
+            burnAt = new Date(msg.readAt.getTime() + WHISPER_BURN_MS);
+        }
         await msg.save();
 
         const deletedMessages = !msg.isLocked
             ? await cleanupExpiredMessages({ app: req.app, query: { _id: msg._id } })
             : [];
 
+        const io = req.app.get("io");
+        if (deletedMessages.length === 0) {
+            if (!msg.isLocked && burnAt) {
+                scheduleWhisperBurn(req.app, msg, burnAt);
+            }
+            emitToParticipants(io, msg.sender, msg.recipient, "message.lock.updated", {
+                messageId: String(msg._id),
+                isLocked: msg.isLocked,
+                isRead: !!msg.isRead,
+                readAt: msg.readAt ? msg.readAt.toISOString() : null,
+                burnAt: burnAt ? burnAt.toISOString() : null,
+                burnMs: WHISPER_BURN_MS,
+            });
+        }
+
         res.status(200).json({
             success: true,
             isLocked: msg.isLocked,
             deleted: deletedMessages.length > 0,
+            readAt: msg.readAt ? msg.readAt.toISOString() : null,
+            burnAt: burnAt ? burnAt.toISOString() : null,
+            burnMs: WHISPER_BURN_MS,
         });
     } catch (err) {
         res.status(500).json(err);

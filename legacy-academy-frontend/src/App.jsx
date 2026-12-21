@@ -50,6 +50,14 @@ import LaunchSplash from './components/LaunchSplash';
 import EmojiReactionTray from './components/EmojiReactionTray';
 import HashtagHubModal from './components/HashtagHubModal';
 import PlayerCardHeader from './components/PlayerCardHeader';
+import './components/Whispers/whispers.css';
+import {
+    WHISPER_DEFAULT_BURN_MS,
+    WhisperBurnRing,
+    WhisperBurnBar,
+    WhisperEmberBurst,
+    WhisperTypingIndicator,
+} from './components/Whispers/WhisperBurnUI';
 // --- CONFIG ---
 const API_URL = axios.defaults.baseURL;
 const BASE_URL = API_URL.replace('/api', '');
@@ -3970,14 +3978,26 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
             // We use sender and recipient to recreate the shared key
             decryptedText = decryptMessageText(decryptedText, message.sender, message.recipient);
         }
+        const isRead = message?.isRead ?? message?.read ?? false;
+        const isLocked = message?.isLocked ?? false;
+        const burnMs = Number(message?.burnMs) || WHISPER_DEFAULT_BURN_MS;
+        let burnAt = message?.burnAt || null;
+        if (!burnAt && isRead && !isLocked && message?.readAt) {
+            const readMs = new Date(message.readAt).getTime();
+            if (!Number.isNaN(readMs)) {
+                burnAt = new Date(readMs + burnMs).toISOString();
+            }
+        }
         
         return {
             ...message,
             text: decryptedText,
             audio: message?.audio || message?.audioUrl || "",
             image: message?.image || "",
-            isRead: message?.isRead ?? message?.read ?? false,
-            isLocked: message?.isLocked ?? false
+            isRead,
+            isLocked,
+            burnMs,
+            burnAt
         };
     }, []);
 
@@ -4015,12 +4035,199 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
     const [searchQuery, setSearchQuery] = useState('');
     const [isPhonetic, setIsPhonetic] = useState(false);
     const [isRecording, setIsRecording] = useState(false);
+    const [recordingSec, setRecordingSec] = useState(0);
     const [imageFile, setImageFile] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
+    const [burningIds, setBurningIds] = useState({});
+    const [partnerTyping, setPartnerTyping] = useState(false);
+    const [burnNowMs, setBurnNowMs] = useState(() => Date.now());
+    const burningIdsRef = useRef({});
+    const burnRemoveTimersRef = useRef(new Map());
+    const typingStopTimerRef = useRef(null);
+    const partnerTypingTimerRef = useRef(null);
+    const lastTypingEmitRef = useRef(0);
     const mediaRecorder = useRef(null);
     const audioChunks = useRef([]);
     const scrollRef = useRef();
     const imageInputRef = useRef(null);
+
+    const triggerBurnRemove = useCallback((messageId) => {
+        if (!messageId) return;
+        const id = String(messageId);
+        if (burningIdsRef.current[id]) return;
+        burningIdsRef.current[id] = true;
+        setBurningIds(prev => (prev[id] ? prev : { ...prev, [id]: true }));
+        const timer = setTimeout(() => {
+            burnRemoveTimersRef.current.delete(id);
+            delete burningIdsRef.current[id];
+            setBurningIds(prev => {
+                if (!prev[id]) return prev;
+                const next = { ...prev };
+                delete next[id];
+                return next;
+            });
+            setMessages(prev => {
+                let changed = false;
+                const next = {};
+                Object.keys(prev).forEach(chatId => {
+                    const filtered = (prev[chatId] || []).filter(m => String(m._id) !== id);
+                    if (filtered.length !== (prev[chatId] || []).length) changed = true;
+                    next[chatId] = filtered;
+                });
+                return changed ? next : prev;
+            });
+        }, 380);
+        burnRemoveTimersRef.current.set(id, timer);
+    }, []);
+
+    const cancelBurnRemove = useCallback((messageId) => {
+        const id = String(messageId);
+        const timer = burnRemoveTimersRef.current.get(id);
+        if (timer) {
+            clearTimeout(timer);
+            burnRemoveTimersRef.current.delete(id);
+        }
+        if (burningIdsRef.current[id]) {
+            delete burningIdsRef.current[id];
+            setBurningIds(prev => {
+                if (!prev[id]) return prev;
+                const next = { ...prev };
+                delete next[id];
+                return next;
+            });
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!isRecording) {
+            setRecordingSec(0);
+            return;
+        }
+        const tId = setInterval(() => setRecordingSec(s => s + 1), 1000);
+        return () => clearInterval(tId);
+    }, [isRecording]);
+
+    useEffect(() => {
+        return () => {
+            burnRemoveTimersRef.current.forEach(clearTimeout);
+            burnRemoveTimersRef.current.clear();
+            if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
+            if (partnerTypingTimerRef.current) clearTimeout(partnerTypingTimerRef.current);
+        };
+    }, []);
+
+    const emitTypingState = useCallback((isTyping) => {
+        const targetId = activeChat?._id;
+        if (!targetId) return;
+        const now = Date.now();
+        if (isTyping && now - lastTypingEmitRef.current < 1400) return;
+        lastTypingEmitRef.current = isTyping ? now : 0;
+        try {
+            socket.emit('whisper.typing', { to: targetId, isTyping: Boolean(isTyping) });
+        } catch {
+            // Ignore socket errors
+        }
+    }, [activeChat?._id]);
+
+    const applyReadReceipt = useCallback((chatId, messageId, payload = {}) => {
+        const burnMs = Number(payload.burnMs) || WHISPER_DEFAULT_BURN_MS;
+        const readAt = payload.readAt || new Date().toISOString();
+        const isLocked = payload.isLocked;
+        const burnAt = isLocked
+            ? null
+            : (payload.burnAt || new Date(new Date(readAt).getTime() + burnMs).toISOString());
+
+        setMessages(prev => {
+            const list = prev[chatId];
+            if (!list) return prev;
+            let changed = false;
+            const nextList = list.map(msg => {
+                if (String(msg._id) !== String(messageId)) return msg;
+                const lockedVal = typeof isLocked === 'boolean' ? isLocked : msg.isLocked;
+                changed = true;
+                return {
+                    ...msg,
+                    isRead: true,
+                    readAt: msg.readAt || readAt,
+                    isLocked: lockedVal,
+                    burnMs,
+                    burnAt: lockedVal ? null : (msg.burnAt || burnAt),
+                };
+            });
+            return changed ? { ...prev, [chatId]: nextList } : prev;
+        });
+    }, []);
+
+    const markWhisperRead = useCallback((chatId, message) => {
+        if (!message?._id || message.isLocked || message.isRead) return;
+        const optimisticReadAt = new Date().toISOString();
+        const optimisticBurnAt = new Date(Date.now() + WHISPER_DEFAULT_BURN_MS).toISOString();
+        applyReadReceipt(chatId, message._id, {
+            readAt: optimisticReadAt,
+            burnAt: optimisticBurnAt,
+            burnMs: WHISPER_DEFAULT_BURN_MS,
+            isLocked: false,
+        });
+        axios.patch(`/messages/${message._id}/read`)
+            .then((res) => {
+                if (res?.data && res.data.burnAt) {
+                    setMessages(prev => {
+                        const list = prev[chatId];
+                        if (!list) return prev;
+                        return {
+                            ...prev,
+                            [chatId]: list.map(msg =>
+                                String(msg._id) === String(message._id)
+                                    ? {
+                                        ...msg,
+                                        isRead: true,
+                                        readAt: res.data.readAt || msg.readAt,
+                                        isLocked: Boolean(res.data.isLocked),
+                                        burnAt: res.data.isLocked ? null : res.data.burnAt,
+                                        burnMs: Number(res.data.burnMs) || WHISPER_DEFAULT_BURN_MS,
+                                    }
+                                    : msg
+                            ),
+                        };
+                    });
+                }
+            })
+            .catch(() => {});
+    }, [applyReadReceipt]);
+
+    const activeChatMessages = activeChat?._id ? (messages[activeChat._id] || []) : [];
+    const hasActiveBurns = activeChatMessages.some(m => m.isRead && !m.isLocked && m.burnAt);
+
+    useEffect(() => {
+        if (!isOpen || !activeChat?._id || !hasActiveBurns) return;
+        setBurnNowMs(Date.now());
+        const interval = setInterval(() => {
+            const now = Date.now();
+            setBurnNowMs(now);
+            const currentList = messages[activeChat._id] || [];
+            currentList.forEach(m => {
+                if (m.isRead && !m.isLocked && m.burnAt) {
+                    const targetMs = new Date(m.burnAt).getTime();
+                    if (!Number.isNaN(targetMs) && now >= targetMs) {
+                        triggerBurnRemove(m._id);
+                    }
+                }
+            });
+        }, 100);
+        return () => clearInterval(interval);
+    }, [isOpen, activeChat?._id, hasActiveBurns, messages, triggerBurnRemove]);
+
+    const nearestBurnMs = useMemo(() => {
+        if (!hasActiveBurns) return null;
+        let minRem = Infinity;
+        activeChatMessages.forEach(m => {
+            if (m.isRead && !m.isLocked && m.burnAt) {
+                const rem = new Date(m.burnAt).getTime() - burnNowMs;
+                if (rem < minRem) minRem = rem;
+            }
+        });
+        return minRem === Infinity ? null : Math.max(0, minRem);
+    }, [activeChatMessages, hasActiveBurns, burnNowMs]);
 
     const handleImageSelect = (e) => {
         const file = e.target.files[0];
@@ -4055,11 +4262,10 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                 return { ...prev, [otherUserId]: normalizedMessages };
             });
 
-            // <Icons.Streak className="w-[1.2em] h-[1.2em] shrink-0" /> WHISPERS: Auto-mark incoming messages as read (and trigger deletion on backend)
+            // WHISPERS: Auto-mark incoming messages as read & start synced live burn countdown
             const incomingUnread = normalizedMessages.filter(m => String(m.recipient) === String(user._id) && !m.isRead && !m.isLocked);
             if (incomingUnread.length > 0) {
-                // Trigger burn protocol
-                Promise.all(incomingUnread.map(m => axios.patch(`/messages/${m._id}/read`).catch(() => { })));
+                incomingUnread.forEach(m => markWhisperRead(otherUserId, m));
             }
                 
         } catch (e) { console.error('Failed to fetch messages', e); }
@@ -4118,7 +4324,10 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
             const isToCurrentTarget = isSameId(normalizedMessage.recipient, targetId);
 
             if (isFromCurrentTarget || isToCurrentTarget) {
-                console.log("📨 [SOCKET] New whisper received in current chat");
+                if (isFromCurrentTarget) {
+                    setPartnerTyping(false);
+                    if (partnerTypingTimerRef.current) clearTimeout(partnerTypingTimerRef.current);
+                }
                 setMessages(prev => {
                     const existing = prev[targetId] || [];
                     if (existing.some(m => m._id === normalizedMessage._id)) return prev;
@@ -4127,47 +4336,90 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                         [targetId]: [...existing, normalizedMessage]
                     };
                 });
-                // Auto-read if we are looking at it
+                // Auto-read if we are looking at it — starts synced live burn timer
                 if (isFromCurrentTarget && !normalizedMessage.isLocked && !normalizedMessage.isRead) {
-                    axios.patch(`/messages/${normalizedMessage._id}/read`).catch(() => { });
-                    setTimeout(() => {
-                        setMessages(prev => {
-                            const msgs = prev[targetId] || [];
-                            const remaining = msgs.filter(m => m._id === normalizedMessage._id ? m.isLocked : true);
-                            return { ...prev, [targetId]: remaining };
-                        });
-                    }, 5000);
+                    markWhisperRead(targetId, normalizedMessage);
                 }
             }
         };
 
+        const handleMessageRead = (data) => {
+            if (!data?.messageId) return;
+            const matchesChat =
+                isSameId(data.sender, targetId) ||
+                isSameId(data.recipient, targetId) ||
+                isSameId(data.conversationWith, targetId);
+            if (matchesChat) {
+                applyReadReceipt(targetId, data.messageId, data);
+            }
+        };
+
+        const handleMessageLockUpdated = (data) => {
+            if (!data?.messageId) return;
+            const isLocked = Boolean(data.isLocked);
+            if (isLocked) {
+                cancelBurnRemove(data.messageId);
+            }
+            setMessages(prev => {
+                const list = prev[targetId];
+                if (!list) return prev;
+                return {
+                    ...prev,
+                    [targetId]: list.map(m =>
+                        String(m._id) === String(data.messageId)
+                            ? {
+                                ...m,
+                                isLocked,
+                                isRead: typeof data.isRead === 'boolean' ? data.isRead : m.isRead,
+                                readAt: data.readAt || m.readAt,
+                                burnAt: isLocked ? null : (data.burnAt || null),
+                                burnMs: Number(data.burnMs) || m.burnMs || WHISPER_DEFAULT_BURN_MS,
+                            }
+                            : m
+                    ),
+                };
+            });
+        };
+
         const handleMessageDeleted = (data) => {
-            if (data.messageId) {
-                setMessages(prev => {
-                    const newMessages = { ...prev };
-                    Object.keys(newMessages).forEach(chatId => {
-                        newMessages[chatId] = newMessages[chatId].filter(m => m._id !== data.messageId);
-                    });
-                    return newMessages;
-                });
+            if (data?.messageId) {
+                triggerBurnRemove(data.messageId);
+            }
+        };
+
+        const handlePartnerTyping = (data) => {
+            if (!data?.from || !isSameId(data.from, targetId)) return;
+            if (partnerTypingTimerRef.current) clearTimeout(partnerTypingTimerRef.current);
+            if (data.isTyping) {
+                setPartnerTyping(true);
+                partnerTypingTimerRef.current = setTimeout(() => setPartnerTyping(false), 3200);
+            } else {
+                setPartnerTyping(false);
+            }
+        };
+
+        const handleChatCleared = ({ withUser }) => {
+            if (activeChat?._id === withUser) {
+                setMessages(prev => ({ ...prev, [withUser]: [] }));
+                onClose();
             }
         };
 
         socket.on('message.received', handleMessageReceived);
+        socket.on('message.read', handleMessageRead);
+        socket.on('message.lock.updated', handleMessageLockUpdated);
         socket.on('message.deleted', handleMessageDeleted);
-
-        socket.on('chat.cleared', ({ withUser }) => {
-            if (activeChat?._id === withUser) {
-                setMessages(prev => ({ ...prev, [withUser]: [] }));
-                onClose(); // Close the chat window automatically
-                // Play a delete sound effect
-            }
-        });
+        socket.on('whisper.typing', handlePartnerTyping);
+        socket.on('chat.cleared', handleChatCleared);
 
         return () => {
+            setPartnerTyping(false);
             socket.off('message.received', handleMessageReceived);
+            socket.off('message.read', handleMessageRead);
+            socket.off('message.lock.updated', handleMessageLockUpdated);
             socket.off('message.deleted', handleMessageDeleted);
-            socket.off('chat.cleared');
+            socket.off('whisper.typing', handlePartnerTyping);
+            socket.off('chat.cleared', handleChatCleared);
         };
     }, [isOpen, activeChat?._id]);
 
@@ -4214,6 +4466,8 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
         if (!inputText.trim() && !audioBlob && !imageFile) return;
 
         playCyberSFX('cyber_comment');
+        emitTypingState(false);
+        if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
 
         const fd = new FormData();
         fd.append('recipient', targetId);
@@ -4438,8 +4692,21 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                         <span className="truncate">{chatUser?.username}</span>
                                         <VerifiedBadge isFounder={chatUser?.role === 'Founder'} isUser={chatUser?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={chatUser} />
                                     </div>
-                                    <div className={`text-[12px] leading-tight mt-0.5 ${isUserOnline(chatUser, user) ? 'text-emerald-400' : 'text-white/45'}`}>
-                                        {isUserOnline(chatUser, user) ? t('ONLINE') : t('OFFLINE')}
+                                    <div className="flex items-center gap-2 mt-0.5 leading-tight min-w-0">
+                                        {partnerTyping ? (
+                                            <span className="text-[11.5px] font-medium text-emerald-400 truncate">
+                                                {t('WHISPER_TYPING', 'typing...')}
+                                            </span>
+                                        ) : nearestBurnMs !== null ? (
+                                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-red-400 tabular-nums truncate">
+                                                <span className="whisper-live-burn-dot shrink-0" />
+                                                <span>{t('WHISPER_BURNING', 'Burning')} · {(nearestBurnMs / 1000).toFixed(1)}s</span>
+                                            </span>
+                                        ) : (
+                                            <span className={`text-[11.5px] truncate ${isUserOnline(chatUser, user) ? 'text-emerald-400' : 'text-white/45'}`}>
+                                                {isUserOnline(chatUser, user) ? t('ONLINE') : t('OFFLINE')}
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
 
@@ -4453,24 +4720,47 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                 </button>
                             </div>
 
+                            {/* Subtle live whisper rule bar */}
+                            <div className="px-3.5 py-1.5 border-b border-white/[0.06] bg-[#08080a] flex items-center justify-center gap-1.5 text-[10.5px] font-medium text-white/45 shrink-0">
+                                <Icons.Flame className="w-3 h-3 text-red-500/80 shrink-0" />
+                                <span className="truncate">{t('WHISPER_BURN_HINT', 'Whispers burn 8s after read · Tap lock to save')}</span>
+                            </div>
+
                             {/* Messages Stream */}
                             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-5 py-4 space-y-2.5 custom-scrollbar">
-                                {(messages[activeChat._id] || []).map((m, i) => {
+                                {activeChatMessages.map((m, i) => {
                                     const audioVal = m.audio || m.audioUrl || "";
                                     const isAudioActuallyImage = audioVal && /\.(jpg|jpeg|png|gif|webp|bmp|svg|heic|avif)/i.test(audioVal.split('?')[0]);
                                     const imageUrl = m.image || (isAudioActuallyImage ? audioVal : "");
                                     const realAudio = isAudioActuallyImage ? "" : audioVal;
                                     const isOwn = isSameId(m.sender, user?._id);
+                                    const isBurningOut = Boolean(burningIds[String(m._id)]);
+                                    const totalBurnMs = Number(m.burnMs) || WHISPER_DEFAULT_BURN_MS;
+                                    const isCountingDown = Boolean(m.isRead && !m.isLocked && m.burnAt);
+                                    const remainingMs = isCountingDown
+                                        ? Math.max(0, new Date(m.burnAt).getTime() - burnNowMs)
+                                        : totalBurnMs;
+                                    const isUrgent = isCountingDown && remainingMs <= 3000;
 
                                     const toggleLockMessage = async () => {
-                                        if (!m._id) return;
+                                        if (!m._id || isBurningOut) return;
+                                        const nextLocked = !m.isLocked;
+                                        playCyberSFX(nextLocked ? 'cyber_toggle_on' : 'cyber_toggle_off');
+                                        if (nextLocked) cancelBurnRemove(m._id);
                                         try {
-                                            await axios.patch(`/messages/${m._id}/lock`, { locked: !m.isLocked });
+                                            const res = await axios.patch(`/messages/${m._id}/lock`, { locked: nextLocked });
                                             const targetId = activeChat._id;
                                             setMessages(prev => ({
                                                 ...prev,
                                                 [targetId]: (prev[targetId] || []).map(msg =>
-                                                    msg._id === m._id ? { ...msg, isLocked: !m.isLocked } : msg
+                                                    msg._id === m._id
+                                                        ? {
+                                                            ...msg,
+                                                            isLocked: nextLocked,
+                                                            burnAt: nextLocked ? null : (res?.data?.burnAt || (msg.isRead ? new Date(Date.now() + WHISPER_DEFAULT_BURN_MS).toISOString() : null)),
+                                                            burnMs: Number(res?.data?.burnMs) || WHISPER_DEFAULT_BURN_MS,
+                                                        }
+                                                        : msg
                                                 )
                                             }));
                                         } catch (e) {
@@ -4481,7 +4771,11 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                     return (
                                         <div
                                             key={m._id || i}
-                                            className={`flex ${isOwn ? 'justify-end' : 'justify-start'} items-end gap-2`}
+                                            className={`whisper-msg-row relative flex ${isOwn ? 'justify-end' : 'justify-start'} items-end gap-2 ${
+                                                isBurningOut
+                                                    ? 'whisper-burning'
+                                                    : (isOwn ? 'whisper-enter-own' : 'whisper-enter-other')
+                                            }`}
                                         >
                                             {!isOwn && (
                                                 <div className="w-7 h-7 rounded-full overflow-hidden shrink-0 border border-white/10 bg-neutral-900 mb-0.5">
@@ -4489,14 +4783,26 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                                 </div>
                                             )}
 
-                                            <div className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'} max-w-[78%] sm:max-w-[68%]`}>
+                                            {isOwn && !isBurningOut && (
+                                                <button
+                                                    type="button"
+                                                    onClick={toggleLockMessage}
+                                                    title={m.isLocked ? t('WHISPER_UNLOCK', 'Unlock (resume burn)') : t('WHISPER_SAVE', 'Save (stop burn)')}
+                                                    aria-label={m.isLocked ? t('WHISPER_UNLOCK', 'Unlock') : t('WHISPER_SAVE', 'Save')}
+                                                    className={`whisper-lock-btn mb-5 ${m.isLocked ? 'is-locked' : ''}`}
+                                                >
+                                                    <Icons.Lock className="w-3 h-3" />
+                                                </button>
+                                            )}
+
+                                            <div className={`relative flex flex-col ${isOwn ? 'items-end' : 'items-start'} max-w-[76%] sm:max-w-[66%]`}>
                                                 <div
                                                     onDoubleClick={toggleLockMessage}
-                                                    className={`px-3.5 py-2.5 rounded-[20px] text-[15px] leading-[1.4] cursor-pointer select-text break-words transition-colors ${
+                                                    className={`whisper-bubble px-3.5 py-2.5 rounded-[20px] text-[15px] leading-[1.4] cursor-pointer select-text break-words ${
                                                         isOwn
-                                                            ? 'bg-red-600 text-white rounded-br-[6px]'
-                                                            : 'bg-[#1c1c1e] text-white border border-white/[0.06] rounded-bl-[6px]'
-                                                    } ${m.isLocked ? 'ring-1 ring-white/30' : ''}`}
+                                                            ? 'whisper-bubble-own text-white rounded-br-[6px]'
+                                                            : 'whisper-bubble-other text-white rounded-bl-[6px]'
+                                                    } ${m.isLocked ? 'whisper-bubble-locked' : ''} ${isUrgent ? 'whisper-bubble-urgent' : ''} ${isCountingDown ? 'pb-3' : ''}`}
                                                 >
                                                     {imageUrl && (
                                                         <div className={m.text ? 'mb-2' : ''}>
@@ -4513,7 +4819,7 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
 
                                                     {realAudio ? (
                                                         <div className="flex flex-col gap-1.5 min-w-[200px]">
-                                                            <div className="flex items-center gap-1.5 text-[11px] font-medium opacity-80">
+                                                            <div className="flex items-center gap-1.5 text-[11px] font-medium opacity-85">
                                                                 <Icons.Mic className="w-3.5 h-3.5" />
                                                                 <span>{t('VOICE_NOTE', 'Voice note')}</span>
                                                             </div>
@@ -4523,26 +4829,62 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                                     ) : (
                                                         m.text && <p className="whitespace-pre-wrap break-words text-white">{m.text}</p>
                                                     )}
+
+                                                    {isCountingDown && (
+                                                        <WhisperBurnBar remainingMs={remainingMs} totalMs={totalBurnMs} />
+                                                    )}
                                                 </div>
 
-                                                <div className="flex items-center gap-1.5 mt-1 px-1.5 text-[10.5px] text-white/40">
+                                                {isBurningOut && <WhisperEmberBurst />}
+
+                                                <div className="flex items-center flex-wrap gap-1.5 mt-1 px-1 text-[10.5px] text-white/45">
+                                                    {isCountingDown && (
+                                                        <WhisperBurnRing remainingMs={remainingMs} totalMs={totalBurnMs} />
+                                                    )}
                                                     {m.isLocked && (
-                                                        <Icons.Lock className="w-2.5 h-2.5 text-white/50" title={t('LOCKED_MESSAGE', 'Saved')} />
+                                                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.16] text-white/80 text-[10px] font-semibold leading-none">
+                                                            <Icons.Lock className="w-2.5 h-2.5" />
+                                                            <span>{t('WHISPER_SAVED', 'Saved')}</span>
+                                                        </span>
+                                                    )}
+                                                    {!m.isLocked && !m.isRead && (
+                                                        <span className="inline-flex items-center gap-0.5 text-white/40 text-[10px] tabular-nums">
+                                                            <Icons.Flame className="w-2.5 h-2.5 text-red-500/70" />
+                                                            <span>{Math.round(totalBurnMs / 1000)}s</span>
+                                                        </span>
                                                     )}
                                                     <CyberDate date={m.createdAt} t={t} lang={lang} />
                                                     {isOwn && (
                                                         <>
                                                             <span>·</span>
-                                                            <span className={m.isRead ? 'text-white/70 font-medium' : ''}>
+                                                            <span className={m.isRead ? 'text-white/75 font-semibold' : ''}>
                                                                 {m.isRead ? t('OPENED', 'Seen') : t('DELIVERED', 'Sent')}
                                                             </span>
                                                         </>
                                                     )}
                                                 </div>
                                             </div>
+
+                                            {!isOwn && !isBurningOut && (
+                                                <button
+                                                    type="button"
+                                                    onClick={toggleLockMessage}
+                                                    title={m.isLocked ? t('WHISPER_UNLOCK', 'Unlock (resume burn)') : t('WHISPER_SAVE', 'Save (stop burn)')}
+                                                    aria-label={m.isLocked ? t('WHISPER_UNLOCK', 'Unlock') : t('WHISPER_SAVE', 'Save')}
+                                                    className={`whisper-lock-btn mb-5 ${m.isLocked ? 'is-locked' : ''}`}
+                                                >
+                                                    <Icons.Lock className="w-3 h-3" />
+                                                </button>
+                                            )}
                                         </div>
                                     );
                                 })}
+                                {partnerTyping && (
+                                    <WhisperTypingIndicator
+                                        username={chatUser?.username}
+                                        label={`${chatUser?.username || ''} ${t('WHISPER_TYPING', 'typing...')}`}
+                                    />
+                                )}
                                 <div ref={scrollRef} />
                             </div>
 
@@ -4615,6 +4957,13 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                                         }
                                                     }
                                                     setInputText(val);
+                                                    if (val.trim().length > 0) {
+                                                        emitTypingState(true);
+                                                        if (typingStopTimerRef.current) clearTimeout(typingStopTimerRef.current);
+                                                        typingStopTimerRef.current = setTimeout(() => emitTypingState(false), 2200);
+                                                    } else {
+                                                        emitTypingState(false);
+                                                    }
                                                 }}
                                                 onKeyDown={(e) => {
                                                     if (e.key === 'Enter' && !e.shiftKey) {
@@ -4622,7 +4971,7 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                                         handleSend();
                                                     }
                                                 }}
-                                                placeholder={isRecording ? t('RECORDING') : t('SEND_MESSAGE_PH', 'Message...')}
+                                                placeholder={isRecording ? `${t('RECORDING', 'Recording')} ${Math.floor(recordingSec / 60)}:${String(recordingSec % 60).padStart(2, '0')}` : t('SEND_MESSAGE_PH', 'Message...')}
                                                 style={{ fontSize: '16px' }}
                                                 className={`flex-1 min-w-0 bg-transparent py-1.5 px-1 text-[15px] text-white outline-none placeholder:text-white/40 ${isRecording ? 'text-red-400' : ''}`}
                                             />
