@@ -8188,7 +8188,7 @@ const ProfileModal = ({
                                     </div>
                                     <label
                                         htmlFor="profile-pic-input"
-                                        className="absolute bottom-0 right-0 p-2 rounded-full bg-[var(--gold-primary,#1D9BF0)] text-black cursor-pointer shadow-md hover:scale-105 active:scale-95 transition-transform"
+                                        className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-red-600 hover:bg-red-500 text-white border-2 border-black cursor-pointer flex items-center justify-center transition-colors"
                                         title={t('CHANGE_PROFILE_PIC') || 'Change profile picture'}
                                     >
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
@@ -8225,17 +8225,17 @@ const ProfileModal = ({
                                     }
                                 }} />
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
-                                    <div className="flex gap-2 w-full">
+                                <div className="flex flex-col gap-2.5 w-full">
+                                    <div className="flex items-center gap-2.5 w-full min-w-0">
                                         <label
                                             htmlFor="profile-pic-input"
-                                            className={`flex-1 py-2.5 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all select-none ${profileUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                            className={`flex-1 min-w-0 h-11 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/12 text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors select-none ${profileUploading ? 'opacity-50 pointer-events-none' : ''}`}
                                         >
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-[var(--gold-primary,#1D9BF0)]">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-red-500 shrink-0">
                                                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
                                                 <circle cx="12" cy="13" r="3"></circle>
                                             </svg>
-                                            <span>{profileUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_AVATAR', 'Change Avatar'))}</span>
+                                            <span className="truncate">{profileUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_AVATAR', 'Change Avatar'))}</span>
                                         </label>
                                         {displayUser?.profilePic && (
                                             <button onClick={async (e) => {
@@ -8258,21 +8258,23 @@ const ProfileModal = ({
                                                 }
                                                 finally { setProfileUploading(false); }
                                             }} disabled={profileUploading}
-                                                className="p-2.5 rounded-2xl bg-white/[0.04] hover:bg-red-500/20 text-gray-400 hover:text-red-400 border border-white/10 transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+                                                type="button"
+                                                aria-label={t('REMOVE_AVATAR', 'Remove avatar')}
+                                                className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-red-600/20 text-white/80 hover:text-red-400 border border-white/15 hover:border-red-500/45 transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
                                                 title={t('REMOVE_AVATAR', 'Remove avatar')}
                                             >
-                                                <Icons.X className="w-4 h-4" />
+                                                <Icons.X className="w-4 h-4 shrink-0" />
                                             </button>
                                         )}
                                     </div>
 
-                                    <div className="flex gap-2 w-full">
+                                    <div className="flex items-center gap-2.5 w-full min-w-0">
                                         <label
                                             htmlFor="cover-pic-input"
-                                            className={`flex-1 py-2.5 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-white text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                            className={`flex-1 min-w-0 h-11 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/12 text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
                                         >
-                                            <Icons.Image className="w-4 h-4 text-[var(--gold-primary,#1D9BF0)]" />
-                                            <span>{coverUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_COVER') || 'Change Cover')}</span>
+                                            <Icons.Image className="w-4 h-4 text-red-500 shrink-0" />
+                                            <span className="truncate">{coverUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_COVER') || 'Change Cover')}</span>
                                         </label>
                                         {displayUser?.coverPic && (
                                             <button onClick={async (e) => {
@@ -8295,10 +8297,12 @@ const ProfileModal = ({
                                                 }
                                                 finally { setCoverUploading(false); }
                                             }} disabled={coverUploading}
-                                                className="p-2.5 rounded-2xl bg-white/[0.04] hover:bg-red-500/20 text-gray-400 hover:text-red-400 border border-white/10 transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+                                                type="button"
+                                                aria-label={t('REMOVE_COVER', 'Remove cover')}
+                                                className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-red-600/20 text-white/80 hover:text-red-400 border border-white/15 hover:border-red-500/45 transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
                                                 title={t('REMOVE_COVER', 'Remove cover')}
                                             >
-                                                <Icons.X className="w-4 h-4" />
+                                                <Icons.X className="w-4 h-4 shrink-0" />
                                             </button>
                                         )}
                                     </div>
