@@ -11,7 +11,6 @@ const BottomNavbar = memo(({
     onProfile,
     ProfileAvatar,
     isProfileActive = false,
-    onOpenBubbles,
 }) => {
     const unreadCount = useMemo(
         () => (alerts || []).filter((n) => !n.read).length,
@@ -19,30 +18,48 @@ const BottomNavbar = memo(({
     );
     const navRef = useRef(null);
     const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-    const [isScrollHidden, setIsScrollHidden] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState(false);
     const [pressedTab, setPressedTab] = useState(null);
     const pressTimerRef = useRef(null);
+    const collapseTimerRef = useRef(null);
 
-    const triggerTabPress = (tabKey) => {
+    const clearTimers = () => {
+        if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
+        if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+    };
+
+    const scheduleCollapseAfterTap = () => {
+        if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+        collapseTimerRef.current = setTimeout(() => {
+            setIsCollapsed(true);
+        }, 210);
+    };
+
+    const triggerTabPress = (tabKey, shouldCollapse = true) => {
         setPressedTab(tabKey);
         if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
         pressTimerRef.current = setTimeout(() => {
             setPressedTab((curr) => (curr === tabKey ? null : curr));
-        }, 160);
+        }, 180);
+        if (shouldCollapse) {
+            scheduleCollapseAfterTap();
+        } else {
+            if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+            setIsCollapsed(false);
+        }
+    };
+
+    const handleExpandFromPill = () => {
+        if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
+        playCyberSFX('menu');
+        setIsCollapsed(false);
     };
 
     useEffect(() => {
-        return () => {
-            if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
-        };
+        return () => clearTimers();
     }, []);
 
-    // Always bring navbar smoothly back when switching tabs
-    useEffect(() => {
-        setIsScrollHidden(false);
-    }, [activeTab]);
-
-    // Smooth 60fps auto-hide on scroll down, reveal on scroll up (Threads / IG behavior)
+    // Collapse on scroll down, smoothly expand on scroll up or at top
     useEffect(() => {
         let lastTop = 0;
         let ticking = false;
@@ -73,11 +90,11 @@ const BottomNavbar = memo(({
                 const currentTop = Math.max(0, getScrollTop(target));
                 const delta = currentTop - lastTop;
                 if (currentTop < 48) {
-                    setIsScrollHidden(false);
-                } else if (delta > 12) {
-                    setIsScrollHidden(true);
-                } else if (delta < -8) {
-                    setIsScrollHidden(false);
+                    setIsCollapsed(false);
+                } else if (delta > 14) {
+                    setIsCollapsed(true);
+                } else if (delta < -10) {
+                    setIsCollapsed(false);
                 }
                 lastTop = currentTop;
             });
@@ -89,6 +106,7 @@ const BottomNavbar = memo(({
         };
     }, []);
 
+    // Swipe navigation when expanded, swipe up/tap to expand when collapsed
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
     const touchStartY = useRef(0);
@@ -111,8 +129,16 @@ const BottomNavbar = memo(({
 
     const handleTouchEnd = () => {
         const distance = touchStartX.current - touchEndX.current;
-        const yDistance = Math.abs(touchStartY.current - touchEndY.current);
-        if (yDistance > 30) return;
+        const yDistance = touchStartY.current - touchEndY.current;
+        if (yDistance > 28 && isCollapsed) {
+            handleExpandFromPill();
+            return;
+        }
+        if (yDistance < -28 && !isCollapsed) {
+            setIsCollapsed(true);
+            return;
+        }
+        if (Math.abs(yDistance) > 30) return;
         const isLeftSwipe = distance > minSwipeDistance;
         const isRightSwipe = distance < -minSwipeDistance;
 
@@ -130,7 +156,7 @@ const BottomNavbar = memo(({
         }
     };
 
-    // Mobile scroll-lock & keyboard visibility tracking to prevent navbar from floating or leaving black gaps
+    // Mobile scroll-lock & keyboard visibility tracking
     useEffect(() => {
         const resetWindowScroll = () => {
             if (window.scrollY !== 0 || document.documentElement.scrollTop !== 0 || document.body.scrollTop !== 0) {
@@ -140,11 +166,6 @@ const BottomNavbar = memo(({
             }
         };
 
-        // Only hide the bar when the visual viewport has actually shrunk (a real
-        // software keyboard). Hiding it speculatively on focus was fragile: an input
-        // that is unmounted while focused (closing the comments sheet, search, etc.)
-        // never fires focusout, so the bar stayed hidden forever and left a black
-        // band + "cut" feed under it on mobile.
         const checkKeyboard = () => {
             resetWindowScroll();
             if (!window.visualViewport) {
@@ -203,28 +224,52 @@ const BottomNavbar = memo(({
         };
     }, []);
 
-    const navItemBaseClass = 'threads-nav-item relative h-[44px] sm:h-[44px] w-full max-w-[74px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent';
+    const navItemBaseClass = 'threads-nav-item relative h-[44px] w-full max-w-[74px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent';
     const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
-    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[27px] h-[27px] sm:w-[24px] sm:h-[24px] ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:group-hover:text-[var(--app-text,#ffffff)]'}`;
-    const isHidden = isKeyboardVisible || isScrollHidden;
+    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[26px] h-[26px] sm:w-[24px] sm:h-[24px] ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:group-hover:text-[var(--app-text,#ffffff)]'}`;
+
+    const renderActivePillIcon = () => {
+        if (isProfileActive) {
+            return (
+                <div className="w-[22px] h-[22px] rounded-full overflow-hidden border border-white/30 bg-neutral-900 shrink-0">
+                    {ProfileAvatar ? (
+                        <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
+                    ) : (
+                        <Icons.User className="w-full h-full p-0.5 text-white" />
+                    )}
+                </div>
+            );
+        }
+        if (activeTab === 'search') return <Icons.Search className="w-[18px] h-[18px] text-[var(--app-text,#ffffff)] shrink-0" strokeWidth={2.3} />;
+        if (activeTab === 'alerts') return <Icons.Bell className="w-[18px] h-[18px] text-[var(--app-text,#ffffff)] shrink-0" fill="currentColor" stroke="currentColor" strokeWidth={1.9} />;
+        return <Icons.Home className="w-[18px] h-[18px] text-[var(--app-text,#ffffff)] shrink-0" fill="currentColor" stroke="currentColor" strokeWidth={1.9} />;
+    };
 
     return (
-        <nav 
+        <nav
             ref={navRef}
-            className={`lg:hidden fixed bottom-0 left-0 right-0 z-[100] pointer-events-none px-0 sm:px-4 pb-0 sm:pb-0.5 transition-[transform,opacity] duration-[240ms] ease-out will-change-transform ${
-                isHidden ? 'translate-y-[115%] scale-[0.95] opacity-0' : 'translate-y-0 scale-100 opacity-100'
+            className={`lg:hidden fixed bottom-0 left-0 right-0 z-[100] pointer-events-none flex justify-center transition-[transform,opacity] duration-[240ms] ease-out ${
+                isKeyboardVisible ? 'translate-y-full opacity-0' : 'translate-y-0 opacity-100'
             }`}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             aria-label="Bottom Navigation"
         >
-            <div className="bottom-nav-glass threads-bottom-bar w-full sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] pointer-events-auto px-3 sm:px-4 pt-0 pb-[max(2px,calc(env(safe-area-inset-bottom,0px)*0.35))] sm:py-1 flex items-center justify-between relative gap-1">
-                
+            {/* FULL EXPANDED BAR — smoothly scales/fades down when collapsed */}
+            <div
+                aria-hidden={isCollapsed}
+                className={`bottom-nav-glass threads-bottom-bar w-full sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-3 sm:px-4 pt-0 pb-[max(2px,calc(env(safe-area-inset-bottom,0px)*0.35))] sm:py-1 flex items-center justify-between relative gap-1 origin-bottom transition-[transform,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                    isCollapsed
+                        ? 'pointer-events-none opacity-0 scale-x-[0.38] scale-y-[0.72] translate-y-[18px]'
+                        : 'pointer-events-auto opacity-100 scale-x-100 scale-y-100 translate-y-0'
+                }`}
+            >
                 {/* Tab: Home */}
                 <button
                     type="button"
-                    onClick={() => { triggerTabPress('home'); playCyberSFX('menu'); onTabChange('home'); }}
+                    tabIndex={isCollapsed ? -1 : 0}
+                    onClick={() => { triggerTabPress('home', true); playCyberSFX('menu'); onTabChange('home'); }}
                     aria-label="Home"
                     className="threads-nav-btn flex items-center justify-center flex-1 min-w-0 group"
                 >
@@ -236,7 +281,8 @@ const BottomNavbar = memo(({
                 {/* Tab: Search */}
                 <button
                     type="button"
-                    onClick={() => { triggerTabPress('search'); playCyberSFX('menu'); onTabChange('search'); }}
+                    tabIndex={isCollapsed ? -1 : 0}
+                    onClick={() => { triggerTabPress('search', true); playCyberSFX('menu'); onTabChange('search'); }}
                     aria-label="Search"
                     className="threads-nav-btn flex items-center justify-center flex-1 min-w-0 group"
                 >
@@ -248,7 +294,8 @@ const BottomNavbar = memo(({
                 {/* Tab: Create — Threads rounded squircle pill */}
                 <button
                     type="button"
-                    onClick={() => { triggerTabPress('create'); playCyberSFX('cyber_open'); onCreate(); }}
+                    tabIndex={isCollapsed ? -1 : 0}
+                    onClick={() => { triggerTabPress('create', false); playCyberSFX('cyber_open'); onCreate(); }}
                     aria-label="Create post"
                     className="threads-nav-btn flex items-center justify-center relative z-20 flex-1 min-w-0 group cursor-pointer"
                 >
@@ -260,7 +307,8 @@ const BottomNavbar = memo(({
                 {/* Tab: Alerts */}
                 <button
                     type="button"
-                    onClick={() => { triggerTabPress('alerts'); playCyberSFX('menu'); onTabChange('alerts'); }}
+                    tabIndex={isCollapsed ? -1 : 0}
+                    onClick={() => { triggerTabPress('alerts', true); playCyberSFX('menu'); onTabChange('alerts'); }}
                     aria-label="Alerts"
                     className="threads-nav-btn flex items-center justify-center relative flex-1 min-w-0 group"
                 >
@@ -279,12 +327,13 @@ const BottomNavbar = memo(({
                 {/* Tab: Profile */}
                 <button
                     type="button"
-                    onClick={() => { triggerTabPress('profile'); playCyberSFX('menu'); onProfile(); }}
+                    tabIndex={isCollapsed ? -1 : 0}
+                    onClick={() => { triggerTabPress('profile', true); playCyberSFX('menu'); onProfile(); }}
                     aria-label="Profile"
                     className="threads-nav-btn flex items-center justify-center flex-1 min-w-0 group"
                 >
                     <div className={navItemClass(isProfileActive, 'profile')}>
-                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 w-[31px] h-[31px] sm:w-[28px] sm:h-[28px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
+                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 w-[30px] h-[30px] sm:w-[28px] sm:h-[28px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
                             {ProfileAvatar ? (
                                 <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
                             ) : (
@@ -294,6 +343,28 @@ const BottomNavbar = memo(({
                     </div>
                 </button>
             </div>
+
+            {/* COLLAPSED COMPACT FLOATING PILL — pops smoothly in when user taps a tab or scrolls down */}
+            <button
+                type="button"
+                aria-label="Expand Navigation"
+                aria-hidden={!isCollapsed}
+                tabIndex={isCollapsed ? 0 : -1}
+                onClick={handleExpandFromPill}
+                style={{ bottom: 'max(6px, calc(env(safe-area-inset-bottom, 0px) * 0.45))' }}
+                className={`threads-collapsed-pill absolute left-1/2 -translate-x-1/2 h-[38px] px-4 rounded-full flex items-center justify-center gap-2 cursor-pointer touch-manipulation select-none will-change-transform transition-[transform,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1.22,0.36,1)] ${
+                    isCollapsed
+                        ? 'pointer-events-auto opacity-100 scale-100 translate-y-0'
+                        : 'pointer-events-none opacity-0 scale-[0.6] translate-y-[16px]'
+                }`}
+            >
+                {renderActivePillIcon()}
+                <span className="w-1 h-1 rounded-full bg-[var(--app-text,#ffffff)]/35" aria-hidden="true" />
+                <span className="w-1 h-1 rounded-full bg-[var(--app-text,#ffffff)]/35" aria-hidden="true" />
+                {unreadCount > 0 && (
+                    <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FF3040] border-2 border-[#0c0c0e]" />
+                )}
+            </button>
         </nav>
     );
 });

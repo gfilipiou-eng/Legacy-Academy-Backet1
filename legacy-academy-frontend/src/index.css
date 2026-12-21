@@ -3177,6 +3177,27 @@ textarea:focus {
   opacity: 0.6 !important;
 }
 
+/* Compact collapsed floating pill when mobile navbar tucks in */
+.threads-collapsed-pill {
+  background: rgba(14, 14, 17, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.threads-collapsed-pill:active {
+  transform: translateX(-50%) scale(0.9) !important;
+}
+
+body.bg-light .threads-collapsed-pill {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #0f1419;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
 /* Clean desktop/sidebar nav tap behavior (no global box jump or tap flash) */
 .nav-drawer-item,
 .nav-drawer-item:active,
