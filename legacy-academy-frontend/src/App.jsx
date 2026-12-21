@@ -13390,8 +13390,8 @@ const App = () => {
                                                 ) : <span className="relative">SIGN IN</span>}
                                             </button>
                                             <div className="flex justify-between items-center text-xs px-1 pt-3 font-bold tracking-wide">
-                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-bold text-[#e5c2c4] uppercase tracking-[0.14em] text-[10px]">Create Account</button>
-                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="cursor-pointer hover:text-white transition-colors bg-transparent border-none outline-none p-0 font-semibold text-[#9f7d7f] uppercase tracking-[0.14em] text-[10px]">Forgot Password?</button>
+                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="cursor-pointer hover:text-white/80 transition-colors bg-transparent border-none outline-none p-0 font-bold text-white uppercase tracking-[0.14em] text-[10px]">Create Account</button>
+                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="cursor-pointer hover:text-white/80 transition-colors bg-transparent border-none outline-none p-0 font-bold text-white uppercase tracking-[0.14em] text-[10px]">Forgot Password?</button>
                                             </div>
                                         </form>
                                     )}
@@ -13503,12 +13503,12 @@ const App = () => {
                                                     </div>
                                                 ) : <span>CREATE ACCOUNT</span>}
                                             </button>
-                                            <button type="button" className="mt-3 w-full text-xs text-white/25 cursor-pointer text-center pt-0.5 font-bold hover:text-white/50 transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
+                                            <button type="button" className="mt-3 w-full text-xs text-white cursor-pointer text-center pt-0.5 font-bold hover:text-white/80 transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
                                         </>
                                     )}
                                     {authMode === 'forgot' && (
                                         <form onSubmit={(e) => { e.preventDefault(); /* submit handled by button */ }}>
-                                            <p className="text-xs text-white/40 mb-2 text-center leading-relaxed">Enter your email address to receive a secure password reset link.</p>
+                                            <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your email address to receive a secure password reset link.</p>
                                             <div className="relative group mb-3">
                                                 <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-300 z-20 pointer-events-none" />
                                                 <input type="email" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
@@ -13541,17 +13541,17 @@ const App = () => {
                                                 } finally { setAuthLoading(false); }
                                             }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] border border-[#c91c22]/55 text-white active:scale-[0.99] transition-all duration-150 cursor-pointer">
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-black">
+                                                    <div className="w-5 h-5 text-white">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span>SEND RESET LINK</span>}
                                             </button>
-                                             <button type="button" className="w-full text-xs text-white/25 cursor-pointer text-center pt-1 font-bold hover:text-white/50 transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
+                                             <button type="button" className="w-full text-xs text-white cursor-pointer text-center pt-1 font-bold hover:text-white/80 transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
                                         </form>
                                     )}
                                     {authMode === 'reset' && (
                                         <form onSubmit={(e) => { e.preventDefault(); }}>
-                                            <p className="text-xs text-white/40 mb-2 text-center leading-relaxed">Enter your new clearance codes.</p>
+                                            <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your new clearance codes.</p>
                                             <div className="relative group mb-3">
                                                 <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-300 z-20 pointer-events-none" />
                                                 <input type={showPassword ? "text" : "password"} placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
@@ -13584,12 +13584,12 @@ const App = () => {
                                                 } finally { setAuthLoading(false); }
                                             }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] border border-[#c91c22]/55 text-white active:scale-[0.99] transition-all duration-150 cursor-pointer">
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-black">
+                                                    <div className="w-5 h-5 text-white">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span>UPDATE PASSWORD</span>}
                                             </button>
-                                            <button type="button" className="mt-3.5 w-full text-xs text-white/25 cursor-pointer text-center pt-1 font-bold hover:text-white/50 transition-colors bg-transparent border-none outline-none" onClick={() => { window.location.href = '/'; }}>BACK TO LOGIN</button>
+                                            <button type="button" className="mt-3.5 w-full text-xs text-white cursor-pointer text-center pt-1 font-bold hover:text-white/80 transition-colors bg-transparent border-none outline-none" onClick={() => { window.location.href = '/'; }}>BACK TO LOGIN</button>
                                         </form>
                                     )}
                                 </div>
