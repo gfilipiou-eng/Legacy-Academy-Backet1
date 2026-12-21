@@ -8140,25 +8140,55 @@ const ProfileModal = ({
         }
     }, [isEditing]);
 
-    // Auto-grow the description textarea so the card mirrors the public bio card on mobile.
-    // Re-runs on layout changes (window resize / mobile keyboard) so wrapped text never clips.
+    // Reliable auto-grow for the description textarea.
+    // iOS Safari's textarea.scrollHeight under-reports, which clipped the last line,
+    // so we measure with an off-screen mirror element that shares the exact typography.
+    const autosizeBio = useCallback((el) => {
+        if (!el) return;
+        const cs = window.getComputedStyle(el);
+        const mirror = document.createElement('div');
+        mirror.textContent = (el.value || '') + '\u200b';
+        const s = mirror.style;
+        s.position = 'absolute';
+        s.top = '-9999px';
+        s.left = '-9999px';
+        s.visibility = 'hidden';
+        s.whiteSpace = 'pre-wrap';
+        s.overflowWrap = 'anywhere';
+        s.wordBreak = 'break-word';
+        s.boxSizing = 'border-box';
+        s.width = `${el.clientWidth}px`;
+        s.fontFamily = cs.fontFamily;
+        s.fontSize = cs.fontSize;
+        s.fontWeight = cs.fontWeight;
+        s.fontStyle = cs.fontStyle;
+        s.letterSpacing = cs.letterSpacing;
+        s.lineHeight = cs.lineHeight;
+        s.paddingTop = cs.paddingTop;
+        s.paddingBottom = cs.paddingBottom;
+        s.paddingLeft = cs.paddingLeft;
+        s.paddingRight = cs.paddingRight;
+        document.body.appendChild(mirror);
+        const next = mirror.scrollHeight + 2;
+        document.body.removeChild(mirror);
+        el.style.height = `${Math.max(next, 88)}px`;
+    }, []);
+
+    // Re-measure on mount and on layout changes (window resize / mobile keyboard).
     useEffect(() => {
         const el = bioTextareaRef.current;
         if (!el) return;
-        const grow = () => {
-            el.style.height = 'auto';
-            el.style.height = `${Math.max(el.scrollHeight + 4, 88)}px`;
-        };
-        grow();
-        const raf = requestAnimationFrame(grow);
-        window.addEventListener('resize', grow);
-        window.visualViewport?.addEventListener('resize', grow);
+        autosizeBio(el);
+        const raf = requestAnimationFrame(() => autosizeBio(el));
+        const onResize = () => autosizeBio(el);
+        window.addEventListener('resize', onResize);
+        window.visualViewport?.addEventListener('resize', onResize);
         return () => {
             cancelAnimationFrame(raf);
-            window.removeEventListener('resize', grow);
-            window.visualViewport?.removeEventListener('resize', grow);
+            window.removeEventListener('resize', onResize);
+            window.visualViewport?.removeEventListener('resize', onResize);
         };
-    }, [bio, isEditing]);
+    }, [bio, isEditing, autosizeBio]);
 
     const handleProfileSave = useCallback(async () => {
         if (profileSaveInFlightRef.current || profileSaving) return;
@@ -8783,8 +8813,7 @@ const ProfileModal = ({
                                                     value={bio}
                                                     onChange={e => {
                                                         setBio(e.target.value);
-                                                        e.target.style.height = 'auto';
-                                                        e.target.style.height = `${Math.max(e.target.scrollHeight + 4, 88)}px`;
+                                                        autosizeBio(e.target);
                                                     }}
                                                     maxLength={500}
                                                     spellCheck={false}
