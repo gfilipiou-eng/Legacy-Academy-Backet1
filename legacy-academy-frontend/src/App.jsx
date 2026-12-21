@@ -8140,12 +8140,24 @@ const ProfileModal = ({
         }
     }, [isEditing]);
 
-    // Auto-grow the description textarea so the card mirrors the public bio card on mobile
+    // Auto-grow the description textarea so the card mirrors the public bio card on mobile.
+    // Re-runs on layout changes (window resize / mobile keyboard) so wrapped text never clips.
     useEffect(() => {
         const el = bioTextareaRef.current;
         if (!el) return;
-        el.style.height = 'auto';
-        el.style.height = `${Math.max(el.scrollHeight + 4, 88)}px`;
+        const grow = () => {
+            el.style.height = 'auto';
+            el.style.height = `${Math.max(el.scrollHeight + 4, 88)}px`;
+        };
+        grow();
+        const raf = requestAnimationFrame(grow);
+        window.addEventListener('resize', grow);
+        window.visualViewport?.addEventListener('resize', grow);
+        return () => {
+            cancelAnimationFrame(raf);
+            window.removeEventListener('resize', grow);
+            window.visualViewport?.removeEventListener('resize', grow);
+        };
     }, [bio, isEditing]);
 
     const handleProfileSave = useCallback(async () => {
@@ -8543,15 +8555,6 @@ const ProfileModal = ({
                             {/* Live Cover Banner + Overlapping Avatar Studio (pure obsidian matching New Post) */}
                             <div className="relative w-full">
                                 <div className="relative w-full h-[156px] sm:h-[188px] overflow-hidden bg-black">
-                                    {/* Pure obsidian base with subtle grid + radial sheen */}
-                                    <div
-                                        className="absolute inset-0 opacity-50"
-                                        style={{
-                                            backgroundImage:
-                                                'radial-gradient(circle at 25% 25%, rgba(255,255,255,0.09), transparent 55%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.05), transparent 50%), linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
-                                            backgroundSize: '100% 100%, 100% 100%, 28px 28px, 28px 28px',
-                                        }}
-                                    />
                                     {displayUser?.coverPic && !coverPicError && (
                                         displayUser.coverPic.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
                                             <video
