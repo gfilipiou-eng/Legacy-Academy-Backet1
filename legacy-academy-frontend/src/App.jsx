@@ -14090,7 +14090,7 @@ const App = () => {
                                                             className="absolute top-10 left-1/2 -translate-x-1/2 w-48 bg-[#111113] border border-white/10 rounded-xl shadow-2xl flex flex-col p-1 z-[50]"
                                                         >
                                                             {[
-                                                                { id: 'bubbles', label: t('BUBBLES', 'Thought Bubbles'), Icon: Icons.ThoughtBubble, colorClass: 'text-red-500', activeClass: 'bg-red-500/20 text-red-500' },
+                                                                { id: 'bubbles', label: t('BUBBLES', 'Thought Bubbles'), Icon: Icons.ThoughtBubble, colorClass: 'text-white', activeClass: 'bg-white/10 text-white' },
                                                                 { id: 'newest', label: t('NEWEST', 'Newest'), Icon: Icons.Sparkles },
                                                                 { id: 'hashtags', label: t('HASHTAGS', 'Hashtags'), Icon: Icons.Hash },
                                                                 { id: 'nsfw18plus', label: t('NSFW_18_PLUS', '18+ NSFW'), Icon: Icons.AlertCircle, colorClass: 'text-red-500', activeClass: 'bg-red-500/20 text-red-500' },
@@ -14099,8 +14099,8 @@ const App = () => {
                                                             ].map(opt => {
                                                                 const isActive = feedSortOrder === opt.id && opt.id !== 'bubbles';
                                                                 const baseActive = opt.activeClass || 'bg-[var(--gold-primary)] text-black';
-                                                                const baseHover = opt.colorClass ? `hover:bg-white/5 ${opt.colorClass}` : 'hover:bg-white/5 hover:text-white';
-                                                                const colorClass = opt.colorClass && !isActive ? opt.colorClass : '';
+                                                                const baseHover = 'hover:bg-white/5 hover:text-white';
+                                                                const inactiveText = opt.colorClass || 'text-gray-400';
                                                                 
                                                                 return (
                                                                     <button
@@ -14113,7 +14113,7 @@ const App = () => {
                                                                             }
                                                                             setIsFeedSortMenuOpen(false); 
                                                                         }}
-                                                                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-bold transition-all w-full text-left overflow-hidden ${isActive ? baseActive : `text-gray-400 ${baseHover}`} ${colorClass}`}
+                                                                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-bold transition-all w-full text-left overflow-hidden ${isActive ? baseActive : `${inactiveText} ${baseHover}`}`}
                                                                     >
                                                                         <opt.Icon className="w-3.5 h-3.5 shrink-0" />
                                                                         <span className="truncate flex-1">{opt.label}</span>

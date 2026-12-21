@@ -433,7 +433,7 @@
   animation: dropletFly 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Live Inflating Preview Above Input */
+/* Crisp Unscaled Live Preview Above Input */
 .bubble-live-preview-row {
   max-width: 620px;
   width: 100%;
@@ -442,41 +442,35 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 0 4px;
+  padding: 0 2px;
 }
 
 .bubble-live-orb {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  max-width: calc(100% - 60px);
-  min-height: 30px;
-  padding: 5px 12px;
+  gap: 8px;
+  min-width: 0;
+  max-width: calc(100% - 56px);
+  padding: 7px 14px;
   border-radius: 999px;
-  background: radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.22), rgba(90, 215, 255, 0.14) 65%, rgba(185, 130, 255, 0.20) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   overflow: hidden;
-  transform-origin: left center;
 }
 
-.bubble-live-orb-glare {
-  position: absolute;
-  top: 3px;
-  left: 8px;
-  width: 14px;
-  height: 5px;
+.bubble-live-orb-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.65);
-  transform: rotate(-16deg);
-  pointer-events: none;
+  background: #38bdf8;
+  flex-shrink: 0;
 }
 
 .bubble-live-orb-text {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
   color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
@@ -488,12 +482,13 @@
   height: 22px;
   border-radius: 6px;
   object-fit: cover;
+  flex-shrink: 0;
 }
 
 .bubble-live-hint {
   font-size: 11px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.48);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }

@@ -39,21 +39,19 @@ const BubbleInputForm = ({ onBlow, isBlowing, t, onInputFocus, user }) => {
   }, [newBubbleText, selectedImage, previewUrl, isBlowing, onBlow]);
 
   const charLen = newBubbleText.length;
-  const inflateScale = Math.min(1.06, 0.72 + (charLen / 100) * 0.34);
 
   return (
     <div className="bubble-input-container">
-      {/* Live inflating soap-bubble preview while typing */}
+      {/* Crisp unscaled live preview pill while typing */}
       {(charLen > 0 || previewUrl) && (
         <div className="bubble-live-preview-row" aria-hidden="true">
-          <div
-            className="bubble-live-orb"
-            style={{ transform: `scale(${inflateScale})` }}
-          >
-            <span className="bubble-live-orb-glare" />
+          <div className="bubble-live-orb">
             {previewUrl ? (
               <img src={previewUrl} alt="" className="bubble-live-orb-img" />
             ) : (
+              <span className="bubble-live-orb-dot" />
+            )}
+            {charLen > 0 && (
               <span className="bubble-live-orb-text">{newBubbleText}</span>
             )}
           </div>
