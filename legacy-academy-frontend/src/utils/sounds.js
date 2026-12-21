@@ -87,7 +87,7 @@ function getAudioGraph(ctx) {
     if (audioGraph && audioGraph.context === ctx) return audioGraph;
 
     const dryBus = ctx.createGain();
-    dryBus.gain.setValueAtTime(0.80, ctx.currentTime);
+    dryBus.gain.setValueAtTime(0.86, ctx.currentTime);
 
     const wetBus = ctx.createGain();
     wetBus.gain.setValueAtTime(0.20, ctx.currentTime);
@@ -108,14 +108,14 @@ function getAudioGraph(ctx) {
     subGuard.frequency.setValueAtTime(140, ctx.currentTime);
 
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-16, ctx.currentTime);
+    comp.threshold.setValueAtTime(-14, ctx.currentTime);
     comp.knee.setValueAtTime(18, ctx.currentTime);
     comp.ratio.setValueAtTime(2.6, ctx.currentTime);
     comp.attack.setValueAtTime(0.002, ctx.currentTime);
     comp.release.setValueAtTime(0.09, ctx.currentTime);
 
     const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.56, ctx.currentTime);
+    masterGain.gain.setValueAtTime(0.78, ctx.currentTime);
 
     dryBus.connect(subGuard);
     wetBus.connect(convolver);
@@ -381,7 +381,7 @@ function playVelvetDrop(ctx, { pitch = 920, accent = false } = {}) {
     filter.frequency.setValueAtTime(accent ? 2100 : 1750, t0);
     filter.Q.setValueAtTime(1.1, t0);
 
-    const vol = accent ? 0.056 : 0.044;
+    const vol = accent ? 0.068 : 0.055;
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.linearRampToValueAtTime(vol, t0 + 0.0016);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
