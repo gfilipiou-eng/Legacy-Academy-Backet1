@@ -735,13 +735,13 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                 window.location.href = founderAffiliationHref(normalizedUsername);
             }}
             style={{ WebkitTapHighlightColor: 'transparent' }}
-            className={`founder-affiliation-badge inline-flex items-center gap-1.5 cursor-pointer select-none max-w-full touch-manipulation text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors ${className}`}
+            className={`founder-affiliation-badge inline-flex items-center ${size === 'lg' ? 'gap-2 text-[var(--app-text)]' : 'gap-1.5 text-[var(--app-text)]/90'} hover:text-[var(--app-text)] cursor-pointer select-none max-w-full touch-manipulation transition-colors ${className}`}
             title={`Affiliated with @${normalizedUsername}`}
         >
-            <div className="relative w-4 h-4 rounded-full shrink-0 overflow-hidden bg-neutral-900">
+            <div className={`relative rounded-full shrink-0 overflow-hidden bg-neutral-900 ${size === 'lg' ? 'w-6 h-6 sm:w-7 sm:h-7 border border-white/20' : 'w-5 h-5 border border-[var(--app-border)]'}`}>
                 {isLoading ? (
                     <div className="w-full h-full flex items-center justify-center bg-white/10">
-                        <Icons.Loader className="w-2.5 h-2.5 text-white/80" />
+                        <Icons.Loader className="w-3 h-3 text-white/80" />
                     </div>
                 ) : resolvedProfilePic && !imgError ? (
                     <img 
@@ -755,14 +755,14 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
                     />
                 ) : (
                     <div className="w-full h-full flex items-center justify-center bg-white/10">
-                        <span className="text-[9px] font-bold text-[var(--app-text,#ffffff)]">
+                        <span className={`${size === 'lg' ? 'text-[11px]' : 'text-[10px]'} font-bold text-[var(--app-text,#ffffff)]`}>
                             {(resolvedLinkedUser?.username || normalizedUsername)[0]?.toUpperCase() || '@'}
                         </span>
                     </div>
                 )}
             </div>
             
-            <span className="min-w-0 text-[12px] sm:text-[12.5px] font-medium truncate leading-none">
+            <span className={`min-w-0 ${size === 'lg' ? 'text-[14px] sm:text-[15px] font-semibold' : 'text-[13px] font-medium'} truncate leading-[1.45] py-0.5`}>
                 @{normalizedUsername}
             </span>
         </div>
@@ -10084,7 +10084,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 <FounderAffiliationBadge
                                     username={publicFounderAffiliation}
                                     linkedUser={(user && (sanitizeAffiliation(user.username).toLowerCase() === sanitizeAffiliation(publicFounderAffiliation).toLowerCase() || sanitizeAffiliation(user.username).toLowerCase().replace(/\s+/g, '') === sanitizeAffiliation(publicFounderAffiliation).toLowerCase().replace(/\s+/g, ''))) ? user : null}
-                                    size="sm"
+                                    size="lg"
                                     maxTextWidth="max-w-none"
                                     onClick={() => onNavigateProfile?.(publicFounderAffiliation)}
                                 />
