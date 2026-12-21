@@ -5,7 +5,17 @@ import { useTranslation } from '../../translations';
 import axios from '../../api';
 import { simulateAIGeneration } from './aiSimulator';
 import { WebsiteTemplateRenderer } from './WebsiteTemplates';
-import { THEME_COLORS, TYPOGRAPHY_OPTIONS, TEMPLATE_CATALOG, TEMPLATE_CATEGORIES, getContrastInk } from './themePresets';
+import {
+    THEME_COLORS,
+    TYPOGRAPHY_OPTIONS,
+    TYPOGRAPHY_CATEGORIES,
+    TYPOGRAPHY_PAIRINGS,
+    TEMPLATE_CATALOG,
+    TEMPLATE_CATEGORIES,
+    getContrastInk,
+    ensureGoogleFontLoaded,
+    ensureTypographyCatalogLoaded
+} from './themePresets';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
 
 const XIcon = ({ className }) => (
@@ -37,7 +47,14 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     const [aiPrompt, setAiPrompt] = useState('');
     const [isGeneratingAI, setIsGeneratingAI] = useState(false);
     const [templateCategory, setTemplateCategory] = useState('all');
+    const [fontCategory, setFontCategory] = useState('all');
+    const [fontTarget, setFontTarget] = useState('heading'); // 'heading' | 'body'
+    const [fontSearch, setFontSearch] = useState('');
     const { viewportBounds } = useVisualViewportBounds(true);
+
+    useEffect(() => {
+        ensureTypographyCatalogLoaded();
+    }, []);
     
     // Publish success state
     const [showPublishSuccess, setShowPublishSuccess] = useState(false);
@@ -111,6 +128,10 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
             coverImage: base.coverImage || '',
             palette: base.palette || 'gold',
             font: base.font || 'Inter',
+            bodyFont: base.bodyFont || '',
+            headingTracking: base.headingTracking || '',
+            headingWeight: base.headingWeight || '',
+            fontScale: base.fontScale || 1,
             ctaText: base.ctaText || '',
             ctaLink: base.ctaLink || '',
             navLink1: base.navLink1 || '',
@@ -1262,29 +1283,195 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             </div>
                         </div>
 
-                        <div>
-                            <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-3 block">{t('wb_typography', 'Typography')}</label>
-                            <div className="space-y-2">
-                                {TYPOGRAPHY_OPTIONS.map(f => (
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between gap-2">
+                                <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide block">{t('wb_typography', 'Typography')}</label>
+                                <span className="text-[10px] font-mono text-white/40">{TYPOGRAPHY_OPTIONS.length} fonts</span>
+                            </div>
+
+                            {/* Quick Designer Pairings */}
+                            <div>
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-white/45 mb-2">Designer Pairings</div>
+                                <div className="grid grid-cols-2 gap-1.5">
+                                    {TYPOGRAPHY_PAIRINGS.map((pair) => {
+                                        const isPairActive = config.font === pair.font && (config.bodyFont || config.font) === pair.bodyFont;
+                                        return (
+                                            <button
+                                                key={pair.id}
+                                                type="button"
+                                                onClick={() => {
+                                                    ensureGoogleFontLoaded(pair.font);
+                                                    ensureGoogleFontLoaded(pair.bodyFont);
+                                                    setConfig(prev => ({
+                                                        ...prev,
+                                                        font: pair.font,
+                                                        bodyFont: pair.bodyFont,
+                                                        headingTracking: pair.headingTracking
+                                                    }));
+                                                }}
+                                                className={`text-left px-2.5 py-2 rounded-xl border transition-all cursor-pointer ${
+                                                    isPairActive
+                                                        ? 'border-[var(--builder-primary)] bg-[var(--builder-primary)]/12 text-white'
+                                                        : 'border-white/10 bg-white/[0.04] text-white/75 hover:border-white/25'
+                                                }`}
+                                            >
+                                                <div className="text-[12.5px] font-bold truncate" style={{ fontFamily: `"${pair.font}", sans-serif` }}>
+                                                    {pair.label}
+                                                </div>
+                                                <div className="text-[9.5px] text-white/45 truncate mt-0.5">
+                                                    {pair.font} + {pair.bodyFont}
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Heading vs Body Font Switcher */}
+                            <div className="flex gap-1 p-1 rounded-xl bg-white/[0.05] border border-white/10">
+                                <button
+                                    type="button"
+                                    onClick={() => setFontTarget('heading')}
+                                    className={`flex-1 py-1.5 px-2 rounded-lg text-[10.5px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                                        fontTarget === 'heading' ? 'bg-white text-black' : 'text-white/60 hover:text-white'
+                                    }`}
+                                >
+                                    Heading: {(config.font || 'Inter').split(' ')[0]}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setFontTarget('body')}
+                                    className={`flex-1 py-1.5 px-2 rounded-lg text-[10.5px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                                        fontTarget === 'body' ? 'bg-white text-black' : 'text-white/60 hover:text-white'
+                                    }`}
+                                >
+                                    Body: {(config.bodyFont || config.font || 'Inter').split(' ')[0]}
+                                </button>
+                            </div>
+
+                            {/* Search + Category Pills */}
+                            <input
+                                type="text"
+                                value={fontSearch}
+                                onChange={(e) => setFontSearch(e.target.value)}
+                                placeholder="Search fonts (e.g. Syne, Playfair, Manrope)..."
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-[var(--builder-primary)] placeholder:text-white/35"
+                            />
+                            <div className="flex flex-wrap gap-1.5">
+                                {TYPOGRAPHY_CATEGORIES.map((cat) => (
                                     <button
-                                        key={f.name}
+                                        key={cat.id}
                                         type="button"
-                                        onClick={() => updateConfig('font', f.name)}
-                                        className={`w-full text-left px-4 py-3 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${config.font === f.name ? 'border-[var(--builder-primary)] bg-[var(--builder-primary)]/10 text-white' : 'border-white/10 bg-white/5 hover:border-white/30 text-white/60 hover:bg-white/5'}`}
+                                        onClick={() => setFontCategory(cat.id)}
+                                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-all cursor-pointer ${
+                                            fontCategory === cat.id
+                                                ? 'bg-[var(--builder-primary)] text-black border-[var(--builder-primary)]'
+                                                : 'bg-white/5 border-white/10 text-white/60 hover:text-white'
+                                        }`}
                                     >
-                                        <div className="min-w-0 flex-1">
-                                            <div className="text-[14px] font-bold truncate" style={{ fontFamily: `"${f.name}", sans-serif` }}>
-                                                {f.name}
-                                            </div>
-                                            <div className="text-[10px] text-white/40 font-semibold uppercase tracking-wider mt-0.5">
-                                                {f.tag}
-                                            </div>
-                                        </div>
-                                        <span className="text-[15px] text-white/80 shrink-0" style={{ fontFamily: `"${f.name}", sans-serif` }}>
-                                            Aa Bb
-                                        </span>
+                                        {cat.label}
                                     </button>
                                 ))}
+                            </div>
+
+                            {/* Font List */}
+                            <div className="space-y-1.5 max-h-[300px] overflow-y-auto custom-scrollbar pr-1">
+                                {TYPOGRAPHY_OPTIONS.filter((f) => {
+                                    const matchCat = fontCategory === 'all'
+                                        || (fontCategory === 'greek' ? Boolean(f.greek) : f.category === fontCategory);
+                                    const q = fontSearch.trim().toLowerCase();
+                                    const matchQuery = !q || f.name.toLowerCase().includes(q) || f.tag.toLowerCase().includes(q);
+                                    return matchCat && matchQuery;
+                                }).map((f) => {
+                                    const selectedValue = fontTarget === 'body' ? (config.bodyFont || config.font) : config.font;
+                                    const isSelected = selectedValue === f.name;
+                                    return (
+                                        <button
+                                            key={f.name}
+                                            type="button"
+                                            onClick={() => {
+                                                ensureGoogleFontLoaded(f.name);
+                                                updateConfig(fontTarget === 'body' ? 'bodyFont' : 'font', f.name);
+                                            }}
+                                            className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                                                isSelected
+                                                    ? 'border-[var(--builder-primary)] bg-[var(--builder-primary)]/10 text-white'
+                                                    : 'border-white/10 bg-white/[0.03] hover:border-white/30 text-white/70 hover:bg-white/[0.06]'
+                                            }`}
+                                        >
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-1.5 min-w-0">
+                                                    <span className="text-[14px] font-bold truncate" style={{ fontFamily: `"${f.name}", sans-serif` }}>
+                                                        {f.name}
+                                                    </span>
+                                                    {f.greek && (
+                                                        <span className="shrink-0 px-1.5 py-0.5 rounded bg-white/10 text-[8.5px] font-bold text-white/80 tracking-wider">
+                                                            ΕΛ
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="text-[9.5px] text-white/40 font-semibold uppercase tracking-wider mt-0.5 truncate">
+                                                    {f.tag}
+                                                </div>
+                                            </div>
+                                            <span className="text-[15px] text-white/85 shrink-0" style={{ fontFamily: `"${f.name}", sans-serif` }}>
+                                                {f.greek ? 'Αα Aa' : 'Aa Bb'}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Fine-Tuning Controls: Letter Spacing, Heading Weight & Scale */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                <div>
+                                    <div className="text-[9.5px] font-bold uppercase tracking-wider text-white/45 mb-1.5">Heading Tracking</div>
+                                    <div className="flex gap-1">
+                                        {[
+                                            { label: 'Tight', value: '-0.035em' },
+                                            { label: 'Normal', value: '0em' },
+                                            { label: 'Wide', value: '0.06em' },
+                                            { label: 'Poster', value: '0.12em' },
+                                        ].map((opt) => (
+                                            <button
+                                                key={opt.value}
+                                                type="button"
+                                                onClick={() => updateConfig('headingTracking', opt.value)}
+                                                className={`flex-1 py-1.5 rounded-lg text-[9.5px] font-bold border transition-all cursor-pointer ${
+                                                    (config.headingTracking || '0em') === opt.value
+                                                        ? 'bg-white text-black border-white'
+                                                        : 'bg-white/5 border-white/10 text-white/60 hover:text-white'
+                                                }`}
+                                            >
+                                                {opt.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="text-[9.5px] font-bold uppercase tracking-wider text-white/45 mb-1.5">Heading Weight</div>
+                                    <div className="flex gap-1">
+                                        {[
+                                            { label: 'Reg', value: '400' },
+                                            { label: 'Med', value: '600' },
+                                            { label: 'Bold', value: '700' },
+                                            { label: 'Heavy', value: '900' },
+                                        ].map((opt) => (
+                                            <button
+                                                key={opt.value}
+                                                type="button"
+                                                onClick={() => updateConfig('headingWeight', opt.value)}
+                                                className={`flex-1 py-1.5 rounded-lg text-[9.5px] font-bold border transition-all cursor-pointer ${
+                                                    String(config.headingWeight || '') === opt.value
+                                                        ? 'bg-white text-black border-white'
+                                                        : 'bg-white/5 border-white/10 text-white/60 hover:text-white'
+                                                }`}
+                                            >
+                                                {opt.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1318,9 +1505,13 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 <div className="flex-1 overflow-y-auto overscroll-contain custom-scrollbar relative pb-32 w-full touch-pan-y bg-[#0c0c0e] select-none" style={{ WebkitOverflowScrolling: 'touch' }}>
                     {/* The Website Preview Container - Full width always on desktop, natural full width on mobile */}
                     <div 
-                        className={`w-full md:max-w-7xl md:mx-auto md:my-6 md:rounded-2xl md:border md:border-white/10 relative z-10 flex flex-col shadow-2xl overflow-x-hidden select-none touch-manipulation ${resolvedPalette === 'light' ? 'shadow-white/5' : ''}`}
+                        className={`wb-typography-root w-full md:max-w-7xl md:mx-auto md:my-6 md:rounded-2xl md:border md:border-white/10 relative z-10 flex flex-col shadow-2xl overflow-x-hidden select-none touch-manipulation ${resolvedPalette === 'light' ? 'shadow-white/5' : ''}`}
                         style={{ 
-                            fontFamily: config.font ? `"${config.font}", sans-serif` : 'Inter, sans-serif',
+                            fontFamily: (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : 'Inter, sans-serif',
+                            '--wb-heading-font': config.font ? `"${config.font}", sans-serif` : '"Inter", sans-serif',
+                            '--wb-body-font': (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : '"Inter", sans-serif',
+                            '--wb-heading-tracking': config.headingTracking || 'normal',
+                            '--wb-heading-weight': config.headingWeight || '',
                             backgroundColor: activeTheme.bg,
                             color: resolvedPalette === 'light' ? '#000' : '#fff',
                             minHeight: 'calc(100vh - 140px)'

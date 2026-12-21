@@ -1,24 +1,25 @@
 // Web Audio API synthesizer for realistic Minnaert soap/water bubble acoustics
+// Reuses the shared AudioContext from sounds.js to prevent multiple competing iOS AVAudioSessions.
 
-let sharedCtx = null;
+import { getSharedAudioContext, unlockAudio } from '../../utils/sounds';
+
 let lastKeySoundAt = 0;
 
-function getAudioContext() {
-  if (typeof window === 'undefined') return null;
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return null;
-  if (!sharedCtx || sharedCtx.state === 'closed') {
-    sharedCtx = new AudioCtx();
+function disconnectLater(...nodes) {
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    if (!n) continue;
+    try {
+      n.disconnect();
+    } catch {
+      // Ignore already-disconnected nodes
+    }
   }
-  if (sharedCtx.state === 'suspended') {
-    sharedCtx.resume().catch(() => {});
-  }
-  return sharedCtx;
 }
 
 export function unlockBubbleAudio() {
   try {
-    getAudioContext();
+    unlockAudio({ fromGesture: true });
   } catch {
     // Ignore audio context restrictions
   }
@@ -30,8 +31,8 @@ export function playBubbleKeySound(charCount = 0, isDelete = false) {
     if (nowMs - lastKeySoundAt < 30) return;
     lastKeySoundAt = nowMs;
 
-    const ctx = getAudioContext();
-    if (!ctx) return;
+    const ctx = getSharedAudioContext();
+    if (!ctx || ctx.state !== 'running') return;
 
     const t = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -39,7 +40,6 @@ export function playBubbleKeySound(charCount = 0, isDelete = false) {
     const gain = ctx.createGain();
     const harmGain = ctx.createGain();
 
-    // Subtle rising pitch scale as user types more characters in the bubble
     const baseFreq = isDelete
       ? 420
       : 340 + ((charCount % 14) * 32) + (Math.random() * 24 - 12);
@@ -66,6 +66,9 @@ export function playBubbleKeySound(charCount = 0, isDelete = false) {
     gain.connect(ctx.destination);
     harmGain.connect(ctx.destination);
 
+    osc.onended = () => disconnectLater(osc, gain);
+    harmOsc.onended = () => disconnectLater(harmOsc, harmGain);
+
     osc.start(t);
     harmOsc.start(t);
     osc.stop(t + 0.076);
@@ -77,8 +80,8 @@ export function playBubbleKeySound(charCount = 0, isDelete = false) {
 
 export function playBubbleBlowSound() {
   try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+    const ctx = getSharedAudioContext();
+    if (!ctx || ctx.state !== 'running') return;
 
     const t = ctx.currentTime;
 
@@ -93,7 +96,6 @@ export function playBubbleBlowSound() {
     osc.frequency.exponentialRampToValueAtTime(590, t + 0.17);
     osc.frequency.exponentialRampToValueAtTime(740, t + 0.24);
 
-    // Subtle organic surface wobble during inflation
     lfo.type = 'sine';
     lfo.frequency.setValueAtTime(28, t);
     lfoGain.gain.setValueAtTime(18, t);
@@ -106,6 +108,8 @@ export function playBubbleBlowSound() {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+
+    osc.onended = () => disconnectLater(osc, lfo, lfoGain, gain);
 
     osc.start(t);
     lfo.start(t);
@@ -137,6 +141,8 @@ export function playBubbleBlowSound() {
     filter.connect(noiseGain);
     noiseGain.connect(ctx.destination);
 
+    noise.onended = () => disconnectLater(noise, filter, noiseGain);
+
     noise.start(t);
     noise.stop(t + 0.145);
   } catch {
@@ -146,8 +152,8 @@ export function playBubbleBlowSound() {
 
 export function playBubblePopSound() {
   try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+    const ctx = getSharedAudioContext();
+    if (!ctx || ctx.state !== 'running') return;
 
     const t = ctx.currentTime;
 
@@ -165,6 +171,8 @@ export function playBubblePopSound() {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+
+    osc.onended = () => disconnectLater(osc, gain);
 
     osc.start(t);
     osc.stop(t + 0.056);
@@ -190,6 +198,8 @@ export function playBubblePopSound() {
     click.connect(hp);
     hp.connect(clickGain);
     clickGain.connect(ctx.destination);
+
+    click.onended = () => disconnectLater(click, hp, clickGain);
 
     click.start(t);
     click.stop(t + 0.024);

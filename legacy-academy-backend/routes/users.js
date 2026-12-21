@@ -159,16 +159,21 @@ router.get("/", verifyToken, async (req, res) => {
     try {
         const users = await User.find().select('username role profilePic coverPic isPrivate followers following followRequests bio profileDescriptor founderAffiliation settings lastSeen missionsStreak lastMissionCompleted');
         
-        // Get all valid user IDs
+        // Get all valid user IDs and authoritative active foreground sockets
         const validUserIds = new Set(users.map(u => u._id.toString()));
+        const getOnlineUserIds = req.app.get('getOnlineUserIds');
+        const onlineSet = typeof getOnlineUserIds === 'function' ? getOnlineUserIds() : null;
         
         const mappedUsers = users.map(u => {
+            const uid = u._id.toString();
             const cleanedFollowers = cleanIdArray(u.followers).filter(id => validUserIds.has(id));
             const cleanedFollowing = cleanIdArray(u.following).filter(id => validUserIds.has(id));
             const cleanedFollowRequests = cleanIdArray(u.followRequests).filter(id => validUserIds.has(id));
+            const isOnline = onlineSet ? onlineSet.has(uid) : false;
             
             return {
                 ...u._doc,
+                isOnline,
                 followers: cleanedFollowers,
                 following: cleanedFollowing,
                 followRequests: cleanedFollowRequests

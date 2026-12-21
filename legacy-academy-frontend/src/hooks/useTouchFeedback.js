@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { playSound } from '../utils/sounds';
 
 export const useTouchFeedback = (options = {}) => {
@@ -11,18 +11,24 @@ export const useTouchFeedback = (options = {}) => {
   } = options;
 
   const [isPressed, setIsPressed] = useState(false);
-  const [isTouch, setIsTouch] = useState(false);
+  const isTouchRef = useRef(false);
   const timeoutRef = useRef(null);
 
-  const handleMouseDown = useCallback((e) => {
-    if (disabled) return;
-    setIsPressed(true);
-    setIsTouch(false);
-    
+  const cleanup = useCallback(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
-  }, [disabled]);
+  }, []);
+
+  useEffect(() => cleanup, [cleanup]);
+
+  const handleMouseDown = useCallback(() => {
+    if (disabled) return;
+    setIsPressed(true);
+    isTouchRef.current = false;
+    cleanup();
+  }, [disabled, cleanup]);
 
   const handleMouseUp = useCallback(() => {
     setIsPressed(false);
@@ -32,49 +38,37 @@ export const useTouchFeedback = (options = {}) => {
     setIsPressed(false);
   }, []);
 
-  const handleTouchStart = useCallback((e) => {
+  const handleTouchStart = useCallback(() => {
     if (disabled) return;
     setIsPressed(true);
-    setIsTouch(true);
-    
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-    
-    // Play sound on touch start for better feedback
+    isTouchRef.current = true;
+    cleanup();
+
     if (sound) {
       playSound(sound);
     }
-  }, [disabled, sound]);
+  }, [disabled, sound, cleanup]);
 
-  const handleTouchEnd = useCallback((e) => {
+  const handleTouchEnd = useCallback(() => {
     setIsPressed(false);
-    
-    // Small delay to prevent double triggers
+    cleanup();
     timeoutRef.current = setTimeout(() => {
-      setIsTouch(false);
-    }, 50);
-  }, []);
+      isTouchRef.current = false;
+      timeoutRef.current = null;
+    }, 350);
+  }, [cleanup]);
 
   const handleClick = useCallback((e) => {
     if (disabled) return;
-    
-    // Play sound on click if not already played on touch
-    if (!isTouch && sound) {
+
+    if (!isTouchRef.current && sound) {
       playSound(sound);
     }
-    
+
     if (onClick) {
       onClick(e);
     }
-  }, [disabled, isTouch, sound, onClick]);
-
-  // Cleanup on unmount
-  const cleanup = useCallback(() => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-  }, []);
+  }, [disabled, sound, onClick]);
 
   const transform = isPressed ? `scale(${scaleDown})` : undefined;
   const transition = `transform ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`;
@@ -97,7 +91,7 @@ export const useTouchFeedback = (options = {}) => {
       transition,
     },
     isPressed,
-    isTouch,
+    isTouch: isTouchRef.current,
     cleanup
   };
 };

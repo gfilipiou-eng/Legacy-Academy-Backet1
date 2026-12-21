@@ -108,9 +108,29 @@ API.interceptors.request.use((config) => {
     return config;
 });
 
+// Track approximate clock offset between client device and API server
+// so online/offline checks never produce false "Online" badges on skewed phone clocks.
+let serverClockOffsetMs = 0;
+
+export const getServerNow = () => Date.now() + serverClockOffsetMs;
+
+const updateServerClockOffset = (response) => {
+    try {
+        const dateHeader = response?.headers?.date || response?.headers?.['date'];
+        if (!dateHeader) return;
+        const parsed = Date.parse(dateHeader);
+        if (!Number.isNaN(parsed)) {
+            serverClockOffsetMs = parsed - Date.now();
+        }
+    } catch {
+        // ignore header parsing errors
+    }
+};
+
 API.interceptors.response.use(
     (response) => {
         lastWakeSuccessAt = Date.now();
+        updateServerClockOffset(response);
         return response;
     },
     async (error) => {

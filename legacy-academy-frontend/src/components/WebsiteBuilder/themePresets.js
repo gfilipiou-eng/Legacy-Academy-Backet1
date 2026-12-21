@@ -24,27 +24,143 @@ export const THEME_COLORS = {
     charcoal: { label: 'Slate Charcoal', primary: '#94a3b8', bg: '#1e2330', card: '#2c3345', border: 'rgba(148,163,184,0.2)' }
 };
 
-export const TYPOGRAPHY_OPTIONS = [
-    { name: 'Bebas Neue', tag: 'Gotham Poster' },
-    { name: 'Cinzel', tag: 'Gothic Royal' },
-    { name: 'UnifrakturMaguntia', tag: 'Gotham Blackletter' },
-    { name: 'Anton', tag: 'Heavy Impact' },
-    { name: 'Oswald', tag: 'Gotham Condensed' },
-    { name: 'Rajdhani', tag: 'Tactical Armor' },
-    { name: 'Chakra Petch', tag: 'Cyber Noir' },
-    { name: 'Bodoni Moda', tag: 'Wayne Editorial' },
-    { name: 'Cormorant Garamond', tag: 'Classic Serif' },
-    { name: 'Playfair Display', tag: 'Luxury Serif' },
-    { name: 'Syne', tag: 'Avant-Garde' },
-    { name: 'Space Grotesk', tag: 'Geometric Tech' },
-    { name: 'Inter', tag: 'Clean Sans' },
-    { name: 'Outfit', tag: 'Modern Display' },
-    { name: 'Montserrat', tag: 'Bold Studio' },
-    { name: 'DM Sans', tag: 'Minimalist' },
-    { name: 'Roboto', tag: 'Classic Sans' },
-    { name: 'JetBrains Mono', tag: 'Batcomputer' },
-    { name: 'Roboto Mono', tag: 'Terminal Mono' }
+export const TYPOGRAPHY_CATEGORIES = [
+    { id: 'all', label: 'All' },
+    { id: 'greek', label: 'Greek Pro' },
+    { id: 'display', label: 'Bold & Poster' },
+    { id: 'serif', label: 'Luxury & Serif' },
+    { id: 'sans', label: 'Modern Sans' },
+    { id: 'mono', label: 'Cyber & Mono' },
+    { id: 'script', label: 'Signature' },
 ];
+
+export const TYPOGRAPHY_OPTIONS = [
+    // Bold & Display Poster
+    { name: 'Bebas Neue', tag: 'Gotham Poster', category: 'display', weights: '400' },
+    { name: 'Anton', tag: 'Heavy Impact', category: 'display', weights: '400' },
+    { name: 'Oswald', tag: 'Condensed Bold', category: 'display', weights: '400;500;600;700' },
+    { name: 'Syne', tag: 'Avant-Garde Hype', category: 'display', weights: '600;700;800', greek: true },
+    { name: 'Archivo Black', tag: 'Brutalist Block', category: 'display', weights: '400' },
+    { name: 'Bricolage Grotesque', tag: 'Neo-Streetwear', category: 'display', weights: '500;700;800' },
+    { name: 'Big Shoulders Display', tag: 'Arena Condensed', category: 'display', weights: '700;900' },
+    { name: 'Barlow Condensed', tag: 'Athletic Sharp', category: 'display', weights: '600;700;800' },
+    { name: 'UnifrakturMaguntia', tag: 'Gothic Blackletter', category: 'display', weights: '400' },
+    { name: 'Chakra Petch', tag: 'Cyber Noir', category: 'display', weights: '500;600;700' },
+    { name: 'Rajdhani', tag: 'Tactical Armor', category: 'display', weights: '500;600;700' },
+    { name: 'Teko', tag: 'Esports Tall', category: 'display', weights: '500;600;700' },
+    { name: 'Orbitron', tag: 'Sci-Fi Future', category: 'display', weights: '600;700;900' },
+    { name: 'Audiowide', tag: 'Synthwave', category: 'display', weights: '400' },
+    { name: 'Russo One', tag: 'Heavy Sport', category: 'display', weights: '400' },
+
+    // Luxury & Editorial Serif
+    { name: 'Cinzel', tag: 'Gothic Royal', category: 'serif', weights: '600;700;800;900' },
+    { name: 'Cinzel Decorative', tag: 'Empire Crest', category: 'serif', weights: '700;900' },
+    { name: 'Playfair Display', tag: 'Luxury Editorial', category: 'serif', weights: '500;600;700;900', greek: true },
+    { name: 'Bodoni Moda', tag: 'High-Fashion Vogue', category: 'serif', weights: '500;600;800' },
+    { name: 'Cormorant Garamond', tag: 'Classic Couture', category: 'serif', weights: '500;600;700' },
+    { name: 'Fraunces', tag: 'Warm Editorial', category: 'serif', weights: '500;700;900' },
+    { name: 'Instrument Serif', tag: 'Minimalist Chic', category: 'serif', weights: '400' },
+    { name: 'DM Serif Display', tag: 'Modern Prestige', category: 'serif', weights: '400' },
+    { name: 'Abril Fatface', tag: 'Bold Magazine', category: 'serif', weights: '400' },
+    { name: 'Prata', tag: 'Sharp Elegance', category: 'serif', weights: '400' },
+    { name: 'EB Garamond', tag: 'Heritage Classic', category: 'serif', weights: '500;600;700', greek: true },
+    { name: 'Lora', tag: 'Refined Story', category: 'serif', weights: '500;600;700', greek: true },
+    { name: 'Noto Serif', tag: 'Greek Editorial', category: 'serif', weights: '500;700;900', greek: true },
+    { name: 'Merriweather', tag: 'Broadsheet Press', category: 'serif', weights: '400;700;900', greek: true },
+
+    // Modern Sans & Greek Pro
+    { name: 'Inter', tag: 'Clean Swiss', category: 'sans', weights: '400;500;600;700;800;900', greek: true },
+    { name: 'Space Grotesk', tag: 'Geometric Tech', category: 'sans', weights: '400;500;600;700' },
+    { name: 'Plus Jakarta Sans', tag: 'Startup Flagship', category: 'sans', weights: '400;500;600;700;800', greek: true },
+    { name: 'Manrope', tag: 'Crisp Greek Pro', category: 'sans', weights: '400;500;600;700;800', greek: true },
+    { name: 'Outfit', tag: 'Modern Display', category: 'sans', weights: '400;500;600;700;900' },
+    { name: 'Montserrat', tag: 'Bold Studio', category: 'sans', weights: '400;500;700;900', greek: true },
+    { name: 'DM Sans', tag: 'Minimalist UI', category: 'sans', weights: '400;500;700;900' },
+    { name: 'Sora', tag: 'Fintech Clean', category: 'sans', weights: '400;600;700;800' },
+    { name: 'Rubik', tag: 'Friendly Bold', category: 'sans', weights: '400;500;700;900', greek: true },
+    { name: 'Poppins', tag: 'Creator Pop', category: 'sans', weights: '400;600;700;900' },
+    { name: 'Urbanist', tag: 'Sleek Metro', category: 'sans', weights: '400;600;700;900' },
+    { name: 'IBM Plex Sans', tag: 'Corporate Sharp', category: 'sans', weights: '400;500;600;700', greek: true },
+    { name: 'Roboto', tag: 'Universal Sans', category: 'sans', weights: '400;500;700;900', greek: true },
+    { name: 'Roboto Condensed', tag: 'Tight Newsroom', category: 'sans', weights: '400;700', greek: true },
+    { name: 'Comfortaa', tag: 'Soft Rounded', category: 'sans', weights: '400;600;700', greek: true },
+
+    // Cyber & Monospace
+    { name: 'JetBrains Mono', tag: 'Batcomputer Code', category: 'mono', weights: '400;500;700', greek: true },
+    { name: 'Fira Code', tag: 'Dev Terminal', category: 'mono', weights: '400;500;700', greek: true },
+    { name: 'IBM Plex Mono', tag: 'Financial Grid', category: 'mono', weights: '400;500;700' },
+    { name: 'Space Mono', tag: 'Retro Hacker', category: 'mono', weights: '400;700' },
+    { name: 'Roboto Mono', tag: 'Clean Terminal', category: 'mono', weights: '400;500;700', greek: true },
+
+    // Signature, Street & Script
+    { name: 'Permanent Marker', tag: 'Street Graffiti', category: 'script', weights: '400' },
+    { name: 'Sedgwick Ave Display', tag: 'Tag Marker', category: 'script', weights: '400' },
+    { name: 'Great Vibes', tag: 'Royal Calligraphy', category: 'script', weights: '400' },
+    { name: 'Caveat', tag: 'Personal Note', category: 'script', weights: '500;700' },
+    { name: 'Alex Brush', tag: 'Luxury Signature', category: 'script', weights: '400' },
+];
+
+export const TYPOGRAPHY_PAIRINGS = [
+    { id: 'hype', label: 'Hype Drop', font: 'Syne', bodyFont: 'Plus Jakarta Sans', headingTracking: '-0.03em' },
+    { id: 'vogue', label: 'Vogue Noir', font: 'Bodoni Moda', bodyFont: 'Inter', headingTracking: '-0.02em' },
+    { id: 'gotham', label: 'Gotham', font: 'Bebas Neue', bodyFont: 'IBM Plex Sans', headingTracking: '0.04em' },
+    { id: 'athens', label: 'Greek Editorial', font: 'Playfair Display', bodyFont: 'Manrope', headingTracking: '-0.02em' },
+    { id: 'royal', label: 'Royal Crest', font: 'Cinzel', bodyFont: 'Cormorant Garamond', headingTracking: '0.06em' },
+    { id: 'cyber', label: 'Cyber Ops', font: 'Chakra Petch', bodyFont: 'JetBrains Mono', headingTracking: '0.02em' },
+    { id: 'street', label: 'Streetwear', font: 'Bricolage Grotesque', bodyFont: 'DM Sans', headingTracking: '-0.03em' },
+    { id: 'fintech', label: 'Clean Tech', font: 'Space Grotesk', bodyFont: 'Sora', headingTracking: '-0.02em' },
+];
+
+const loadedFontIds = new Set();
+let catalogLoaded = false;
+
+const buildGoogleFontHref = (entries) => {
+    const families = entries
+        .map((f) => {
+            const safeName = encodeURIComponent(f.name).replace(/%20/g, '+');
+            return f.weights ? `family=${safeName}:wght@${f.weights}` : `family=${safeName}`;
+        })
+        .join('&');
+    return `https://fonts.googleapis.com/css2?${families}&display=swap`;
+};
+
+export const ensureGoogleFontLoaded = (fontName) => {
+    if (typeof document === 'undefined' || !fontName) return;
+    const clean = String(fontName).trim();
+    if (!clean || loadedFontIds.has(clean)) return;
+    const meta = TYPOGRAPHY_OPTIONS.find((f) => f.name.toLowerCase() === clean.toLowerCase());
+    const id = `wb-font-${clean.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    if (document.getElementById(id)) {
+        loadedFontIds.add(clean);
+        return;
+    }
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = buildGoogleFontHref([meta || { name: clean, weights: '400;500;600;700' }]);
+    document.head.appendChild(link);
+    loadedFontIds.add(clean);
+};
+
+export const ensureTypographyCatalogLoaded = () => {
+    if (typeof document === 'undefined' || catalogLoaded) return;
+    catalogLoaded = true;
+    const chunks = [];
+    const chunkSize = 18;
+    for (let i = 0; i < TYPOGRAPHY_OPTIONS.length; i += chunkSize) {
+        chunks.push(TYPOGRAPHY_OPTIONS.slice(i, i + chunkSize));
+    }
+    chunks.forEach((group, idx) => {
+        const id = `wb-font-catalog-${idx}`;
+        if (document.getElementById(id)) return;
+        const link = document.createElement('link');
+        link.id = id;
+        link.rel = 'stylesheet';
+        link.href = buildGoogleFontHref(group);
+        document.head.appendChild(link);
+    });
+    TYPOGRAPHY_OPTIONS.forEach((f) => loadedFontIds.add(f.name));
+};
 
 export const TEMPLATE_CATEGORIES = [
     { id: 'all', label: 'All (24)' },
@@ -97,4 +213,12 @@ export const getTemplateFont = (config, fallback) => {
         return `"${config.font}", ${fallback || 'sans-serif'}`;
     }
     return fallback || (config?.font ? `"${config.font}", sans-serif` : 'Inter, sans-serif');
+};
+
+export const getTemplateBodyFont = (config, fallback) => {
+    const body = config?.bodyFont || config?.font;
+    if (body && body !== 'Inter') {
+        return `"${body}", ${fallback || 'sans-serif'}`;
+    }
+    return fallback || 'Inter, sans-serif';
 };

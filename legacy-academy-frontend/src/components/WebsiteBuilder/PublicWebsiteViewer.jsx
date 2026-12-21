@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { WebsiteTemplateRenderer } from './WebsiteTemplates';
-import { THEME_COLORS, getContrastInk } from './themePresets';
+import { THEME_COLORS, getContrastInk, ensureGoogleFontLoaded } from './themePresets';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
 
 const XIcon = ({ className }) => (
@@ -87,6 +87,11 @@ export const PublicWebsiteViewer = ({ config }) => {
         setMeta('meta[name="description"]', 'content', desc);
     }, [config.businessName, config.slogan, config.description, config.logoImage]);
 
+    useEffect(() => {
+        if (config?.font) ensureGoogleFontLoaded(config.font);
+        if (config?.bodyFont) ensureGoogleFontLoaded(config.bodyFont);
+    }, [config?.font, config?.bodyFont]);
+
     const handleOpenProduct = (product) => {
         setSelectedProduct(product);
         const sizes = product.sizes || [];
@@ -107,9 +112,13 @@ export const PublicWebsiteViewer = ({ config }) => {
 
     return (
         <div 
-            className="h-[100dvh] w-full flex flex-col font-sans overflow-y-auto overflow-x-hidden relative"
+            className="wb-typography-root h-[100dvh] w-full flex flex-col font-sans overflow-y-auto overflow-x-hidden relative"
             style={{ 
-                fontFamily: config.font ? `"${config.font}", sans-serif` : 'Inter, sans-serif',
+                fontFamily: (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : 'Inter, sans-serif',
+                '--wb-heading-font': config.font ? `"${config.font}", sans-serif` : '"Inter", sans-serif',
+                '--wb-body-font': (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : '"Inter", sans-serif',
+                '--wb-heading-tracking': config.headingTracking || 'normal',
+                '--wb-heading-weight': config.headingWeight || '',
                 backgroundColor: activeTheme.bg,
                 color: resolvedPalette === 'light' ? '#000' : '#fff',
                 '--builder-primary': activeTheme?.primary || '#D4AF37'

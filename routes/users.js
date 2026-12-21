@@ -12,7 +12,12 @@ const router = express.Router();
 router.get("/", async (req, res) => {
     try {
         const users = await User.find().select('username role profilePic profileDescriptor founderAffiliation isPrivate isFollowersOnly followers following followRequests settings createdAt lastSeen missionsStreak lastMissionCompleted missionsCompletedCount');
-        res.status(200).json(users);
+        const getOnlineUserIds = req.app.get('getOnlineUserIds');
+        const onlineSet = typeof getOnlineUserIds === 'function' ? getOnlineUserIds() : null;
+        const payload = onlineSet
+            ? users.map(u => ({ ...u._doc, isOnline: onlineSet.has(String(u._id)) }))
+            : users;
+        res.status(200).json(payload);
     } catch (err) {
         res.status(500).json([]);
     }

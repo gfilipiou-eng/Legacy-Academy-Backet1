@@ -3300,15 +3300,182 @@ body.bg-light .threads-create-pill:hover {
   display: none !important;
 }
 
-/* GLOBAL LIQUID GLASS OVERRIDE */
-.backdrop-blur-sm,
-.backdrop-blur-md,
-.backdrop-blur-lg,
-.backdrop-blur-xl,
+/* Lightweight tiered blur values (avoids forcing every blur-sm into 24px+ GPU lag on iOS) */
+.backdrop-blur-sm {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.backdrop-blur-md {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.backdrop-blur-lg {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.backdrop-blur-xl {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
 .backdrop-blur-2xl,
 .backdrop-blur-3xl {
-  backdrop-filter: blur(var(--dynamic-blur, 24px)) saturate(var(--dynamic-saturate, 150%)) !important;
-  -webkit-backdrop-filter: blur(var(--dynamic-blur, 24px)) saturate(var(--dynamic-saturate, 150%)) !important;
+  backdrop-filter: blur(min(var(--dynamic-blur, 20px), 22px));
+  -webkit-backdrop-filter: blur(min(var(--dynamic-blur, 20px), 22px));
+}
+
+/* Reduce compositor cost on mobile scrolling feeds */
+@media (max-width: 768px) {
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl,
+  .backdrop-blur-3xl {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+/* Smooth GPU-isolated feed cards & hype LinkProfile / Profile hero */
+.post-card-root {
+  contain: layout style;
+}
+
+.hype-profile-hero {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.hype-link-row {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 18px;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.hype-link-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  pointer-events: none;
+}
+
+.hype-link-row--featured {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.12) 0%, rgba(255, 255, 255, 0.035) 58%, rgba(255, 255, 255, 0.02) 100%);
+  border-color: rgba(255, 69, 34, 0.3);
+}
+
+.hype-link-row--featured::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 80, 40, 0.72), transparent);
+}
+
+@media (hover: hover) {
+  .hype-link-row:hover {
+    border-color: rgba(255, 255, 255, 0.24);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 100%);
+    transform: translateY(-1px);
+  }
+  .hype-link-row--featured:hover {
+    border-color: rgba(255, 80, 40, 0.55);
+  }
+}
+
+.hype-link-row:active {
+  transform: scale(0.985);
+}
+
+.hype-membership-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.26) 0%, rgba(18, 18, 22, 0.85) 52%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 20px;
+}
+
+.hype-membership-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 5%, rgba(255, 59, 20, 0.85) 45%, rgba(255, 255, 255, 0.35) 65%, transparent 95%);
+  pointer-events: none;
+}
+
+.hype-tabs-bar {
+  border-bottom: 1px solid var(--app-border, rgba(255, 255, 255, 0.1));
+  background: transparent;
+}
+
+.hype-tab-item {
+  position: relative;
+  background: transparent;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.hype-tab-item:active {
+  opacity: 0.72;
+}
+
+.hype-tab-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 20%;
+  right: 20%;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ff2a00, #ff5d2e);
+}
+
+.hype-pill-btn-primary {
+  background: #f5f5f7;
+  color: #09090b;
+  border: 1px solid transparent;
+  transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.15s ease;
+}
+
+.hype-pill-btn-primary:hover {
+  background: #ffffff;
+}
+
+.hype-pill-btn-primary:active {
+  transform: scale(0.975);
+}
+
+.hype-pill-btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--app-text, #ffffff);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hype-pill-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.hype-pill-btn-secondary:active {
+  transform: scale(0.975);
+}
+
+.hype-cover-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.36) 0%,
+    rgba(0, 0, 0, 0.08) 38%,
+    rgba(0, 0, 0, 0.52) 74%,
+    var(--app-bg, #000000) 100%
+  );
 }
 
 
@@ -3709,10 +3876,41 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   border-radius: 9999px !important;
 }
 
-/* Football Manager tactical card light-mode harmony */
-body.bg-light .fm-player-card {
-  background-color: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+/* Open editorial hero light-mode harmony */
+body.bg-light .fm-player-card,
+body.bg-light .hype-profile-hero {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+body.bg-light .hype-pill-btn-primary {
+  background: #0f1419;
+  color: #ffffff;
+}
+body.bg-light .hype-pill-btn-secondary {
+  background: rgba(15, 20, 25, 0.05);
+  border-color: rgba(15, 20, 25, 0.18);
+  color: #0f1419;
+}
+body.bg-light .hype-link-row {
+  background: rgba(15, 20, 25, 0.03);
+  border-color: rgba(15, 20, 25, 0.1);
+}
+body.bg-light .hype-link-row:hover {
+  background: rgba(15, 20, 25, 0.06);
+  border-color: rgba(230, 36, 0, 0.4);
+}
+body.bg-light .hype-membership-banner {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(15, 20, 25, 0.03) 100%);
+  border-color: rgba(15, 20, 25, 0.12);
+}
+body.bg-light .hype-cover-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.25) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0.6) 76%,
+    var(--app-bg, #ffffff) 100%
+  );
 }
 
 /* Desktop smooth subtle hover lift on feed posts */
@@ -3957,6 +4155,27 @@ body.bg-light .cyber-link-card:hover {
   font-weight: 500;
   text-transform: none !important;
   font-style: normal;
+}
+
+/* Website Builder & Public Website custom typography controls */
+.wb-typography-root {
+  font-family: var(--wb-body-font, 'Inter', sans-serif);
+}
+.wb-typography-root h1,
+.wb-typography-root h2,
+.wb-typography-root h3 {
+  font-family: var(--wb-heading-font, var(--wb-body-font, 'Inter', sans-serif));
+  letter-spacing: var(--wb-heading-tracking, normal);
+}
+.wb-typography-root[style*="--wb-heading-weight: 4"] h1,
+.wb-typography-root[style*="--wb-heading-weight: 4"] h2,
+.wb-typography-root[style*="--wb-heading-weight: 6"] h1,
+.wb-typography-root[style*="--wb-heading-weight: 6"] h2,
+.wb-typography-root[style*="--wb-heading-weight: 7"] h1,
+.wb-typography-root[style*="--wb-heading-weight: 7"] h2,
+.wb-typography-root[style*="--wb-heading-weight: 9"] h1,
+.wb-typography-root[style*="--wb-heading-weight: 9"] h2 {
+  font-weight: var(--wb-heading-weight);
 }
 
 

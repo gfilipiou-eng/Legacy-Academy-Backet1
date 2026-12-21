@@ -71,46 +71,101 @@ const io = new Server(server, {
   },
   transports: ['polling', 'websocket'], // Try polling first for better compatibility on Render
   allowEIO3: true,
-  pingTimeout: 60000,
-  pingInterval: 25000
+  pingTimeout: 18000,
+  pingInterval: 15000
 });
 
-app.set('io', io);
+// Authoritative foreground sockets per user: userId -> Set<socket.id>
+const userSocketMap = new Map();
+const activeSocketsPerUser = new Map();
 
-// Map to track user status by socket ID
-const userSocketMap = new Map(); // socket.id -> userId
+const getOnlineUserIds = () => new Set(
+  Array.from(activeSocketsPerUser.entries())
+    .filter(([, sockets]) => sockets && sockets.size > 0)
+    .map(([uid]) => uid)
+);
+
+const removeSocketFromUser = async (socketId, userIdRaw, forceAllForUser = false) => {
+  const uid = userIdRaw ? String(userIdRaw) : userSocketMap.get(socketId);
+  userSocketMap.delete(socketId);
+  if (!uid) return;
+
+  let isNowOffline = false;
+  if (forceAllForUser) {
+    activeSocketsPerUser.delete(uid);
+    for (const [sid, mappedUid] of userSocketMap.entries()) {
+      if (mappedUid === uid) userSocketMap.delete(sid);
+    }
+    isNowOffline = true;
+  } else {
+    const sockets = activeSocketsPerUser.get(uid);
+    if (sockets) {
+      sockets.delete(socketId);
+      if (sockets.size === 0) {
+        activeSocketsPerUser.delete(uid);
+        isNowOffline = true;
+      }
+    } else {
+      isNowOffline = true;
+    }
+  }
+
+  if (isNowOffline) {
+    const offlineTime = new Date(Date.now() - 600000);
+    try {
+      const User = (await import('./models/User.js')).default;
+      await User.findByIdAndUpdate(uid, { lastSeen: offlineTime });
+    } catch (e) { console.error("Offline status update failed", e); }
+    io.emit('user.status', { userId: uid, status: 'offline', isOnline: false, lastSeen: offlineTime });
+  }
+};
+
+app.set('io', io);
+app.set('getOnlineUserIds', getOnlineUserIds);
 
 io.on('connection', (socket) => {
   console.log(`🔌 [SOCKET] New client connected: ${socket.id} (Transport: ${socket.conn.transport.name})`);
 
-  socket.on('join', (room) => {
-    socket.join(room);
-    userSocketMap.set(socket.id, room);
-    console.log(`📡 [SOCKET] Client ${socket.id} joined room: ${room}`);
-    // Broadcast they are online
-    io.emit('user.status', { userId: room, status: 'online', lastSeen: new Date() });
+  socket.on('join', async (room) => {
+    if (!room) return;
+    const uid = String(room).trim();
+    if (!uid) return;
+    const prevUid = userSocketMap.get(socket.id);
+    if (prevUid && prevUid !== uid) {
+      await removeSocketFromUser(socket.id, prevUid, false);
+      socket.leave(prevUid);
+    }
+    socket.join(uid);
+    userSocketMap.set(socket.id, uid);
+    let sockets = activeSocketsPerUser.get(uid);
+    if (!sockets) {
+      sockets = new Set();
+      activeSocketsPerUser.set(uid, sockets);
+    }
+    const wasOffline = sockets.size === 0;
+    sockets.add(socket.id);
+    if (wasOffline) {
+      const now = new Date();
+      io.emit('user.status', { userId: uid, status: 'online', isOnline: true, lastSeen: now });
+    }
+  });
+
+  socket.on('presence_away', async (rawUserId) => {
+    const uid = rawUserId ? String(rawUserId).trim() : userSocketMap.get(socket.id);
+    if (!uid) return;
+    await removeSocketFromUser(socket.id, uid, false);
   });
 
   socket.on('logout', async (userId) => {
-    if (userId) {
-      try {
-        const User = (await import('./models/User.js')).default;
-        await User.findByIdAndUpdate(userId, { lastSeen: new Date(Date.now() - 600000) });
-        io.emit('user.status', { userId, status: 'offline', lastSeen: new Date(Date.now() - 600000) });
-      } catch (e) { console.error("Logout status update failed", e); }
-    }
+    const uid = userId ? String(userId).trim() : userSocketMap.get(socket.id);
+    if (!uid) return;
+    await removeSocketFromUser(socket.id, uid, true);
   });
 
   socket.on('disconnect', async (reason) => {
     const userId = userSocketMap.get(socket.id);
     if (userId) {
-      try {
-        const offlineTime = new Date(Date.now() - 600000); // 10 mins ago guaranteed offline
-        const User = (await import('./models/User.js')).default;
-        await User.findByIdAndUpdate(userId, { lastSeen: offlineTime });
-        io.emit('user.status', { userId, status: 'offline', lastSeen: offlineTime });
-        userSocketMap.delete(socket.id);
-      } catch (e) { console.error("Disconnect status update failed", e); }
+      await removeSocketFromUser(socket.id, userId, false);
     }
     console.log(`🔌 [SOCKET] Client disconnected: ${socket.id} Reason: ${reason}`);
   });

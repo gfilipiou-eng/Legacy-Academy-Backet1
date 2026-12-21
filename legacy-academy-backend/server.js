@@ -68,41 +68,130 @@ const io = new Server(server, {
   },
   transports: ['polling', 'websocket'],
   allowEIO3: true,
-  pingTimeout: 60000,
-  pingInterval: 25000
+  pingTimeout: 18000,
+  pingInterval: 15000
 });
 
-// Map to track user status by socket ID
-const userSocketMap = new Map(); // socket.id -> userId
-const activeSocketsPerUser = new Map(); // Track multiple tabs/devices per user
+// Track authoritative foreground sockets per user: userId -> Set<socket.id>
+const userSocketMap = new Map(); // socket.id -> userId string
+const activeSocketsPerUser = new Map(); // userId string -> Set<socket.id>
 let messageRetentionInterval = null;
 
+const getOnlineUserIds = () => new Set(
+  Array.from(activeSocketsPerUser.entries())
+    .filter(([, sockets]) => sockets && sockets.size > 0)
+    .map(([uid]) => uid)
+);
+
+const removeSocketFromUser = async (socketId, userIdRaw, forceAllForUser = false) => {
+  const uid = userIdRaw ? String(userIdRaw) : userSocketMap.get(socketId);
+  userSocketMap.delete(socketId);
+  if (!uid) return;
+
+  let isNowOffline = false;
+  if (forceAllForUser) {
+    activeSocketsPerUser.delete(uid);
+    for (const [sid, mappedUid] of userSocketMap.entries()) {
+      if (mappedUid === uid) userSocketMap.delete(sid);
+    }
+    isNowOffline = true;
+  } else {
+    const sockets = activeSocketsPerUser.get(uid);
+    if (sockets) {
+      sockets.delete(socketId);
+      if (sockets.size === 0) {
+        activeSocketsPerUser.delete(uid);
+        isNowOffline = true;
+      }
+    } else {
+      isNowOffline = true;
+    }
+  }
+
+  if (isNowOffline) {
+    const offlineTime = new Date(Date.now() - 600000); // 10 mins ago guaranteed offline
+    try {
+      if (mongoose.Types.ObjectId.isValid(uid)) {
+        await User.findByIdAndUpdate(uid, { lastSeen: offlineTime });
+      }
+    } catch (err) {
+      console.error('Offline status DB update failed:', err?.message);
+    }
+    io.emit('user.status', { userId: uid, status: 'offline', isOnline: false, lastSeen: offlineTime });
+  }
+};
+
 app.set('io', io);
+app.set('getOnlineUserIds', getOnlineUserIds);
 
 io.on('connection', (socket) => {
   console.log(`🔌 [SOCKET] New client connected: ${socket.id}`);
 
-  socket.on('join', async (userId) => {
-    socket.join(userId);
-    userSocketMap.set(socket.id, userId);
-    
-    // Count active connections for this user
-    const currentCount = activeSocketsPerUser.get(userId) || 0;
-    activeSocketsPerUser.set(userId, currentCount + 1);
+  socket.on('join', async (rawUserId) => {
+    if (!rawUserId) return;
+    const uid = String(rawUserId).trim();
+    if (!uid) return;
 
-    console.log(`📡 [SOCKET] User ${userId} joined room: ${userId} (Active connections: ${currentCount + 1})`);
+    const prevUid = userSocketMap.get(socket.id);
+    if (prevUid && prevUid !== uid) {
+      await removeSocketFromUser(socket.id, prevUid, false);
+      socket.leave(prevUid);
+    }
 
-    // Update DB to current time
-    await User.findByIdAndUpdate(userId, { lastSeen: new Date() });
-    
-    // Broadcast they are online
-    io.emit('user.status', { userId, status: 'online', lastSeen: new Date() });
+    socket.join(uid);
+    userSocketMap.set(socket.id, uid);
+
+    let sockets = activeSocketsPerUser.get(uid);
+    if (!sockets) {
+      sockets = new Set();
+      activeSocketsPerUser.set(uid, sockets);
+    }
+    const wasOffline = sockets.size === 0;
+    sockets.add(socket.id);
+
+    console.log(`📡 [SOCKET] User ${uid} joined room: ${uid} (Active sockets: ${sockets.size})`);
+
+    const now = new Date();
+    try {
+      if (mongoose.Types.ObjectId.isValid(uid)) {
+        await User.findByIdAndUpdate(uid, { lastSeen: now });
+      }
+    } catch (err) {
+      console.error('Join status DB update failed:', err?.message);
+    }
+
+    if (wasOffline) {
+      io.emit('user.status', { userId: uid, status: 'online', isOnline: true, lastSeen: now });
+    }
   });
 
-  socket.on('ping_active', async (userId) => {
-    if (userId) {
-       await User.findByIdAndUpdate(userId, { lastSeen: new Date() });
+  socket.on('ping_active', async (rawUserId) => {
+    const uid = rawUserId ? String(rawUserId).trim() : userSocketMap.get(socket.id);
+    if (!uid || !mongoose.Types.ObjectId.isValid(uid)) return;
+    let sockets = activeSocketsPerUser.get(uid);
+    if (!sockets) {
+      sockets = new Set();
+      activeSocketsPerUser.set(uid, sockets);
     }
+    const wasOffline = sockets.size === 0;
+    userSocketMap.set(socket.id, uid);
+    sockets.add(socket.id);
+
+    const now = new Date();
+    try {
+      await User.findByIdAndUpdate(uid, { lastSeen: now });
+    } catch {
+      // ignore transient DB hiccups
+    }
+    if (wasOffline) {
+      io.emit('user.status', { userId: uid, status: 'online', isOnline: true, lastSeen: now });
+    }
+  });
+
+  socket.on('presence_away', async (rawUserId) => {
+    const uid = rawUserId ? String(rawUserId).trim() : userSocketMap.get(socket.id);
+    if (!uid) return;
+    await removeSocketFromUser(socket.id, uid, false);
   });
 
   socket.on('whisper.typing', ({ to, isTyping }) => {
@@ -115,32 +204,16 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('logout', async (userId) => {
-    if (userId) {
-      activeSocketsPerUser.set(userId, 0);
-      const offlineTime = new Date(Date.now() - 600000); // 10 mins ago
-      await User.findByIdAndUpdate(userId, { lastSeen: offlineTime }); 
-      io.emit('user.status', { userId, status: 'offline', lastSeen: offlineTime });
-    }
+  socket.on('logout', async (rawUserId) => {
+    const uid = rawUserId ? String(rawUserId).trim() : userSocketMap.get(socket.id);
+    if (!uid) return;
+    await removeSocketFromUser(socket.id, uid, true);
   });
 
   socket.on('disconnect', async (reason) => {
-    const userId = userSocketMap.get(socket.id);
-    if (userId) {
-      // Decrease active connections count
-      const currentCount = activeSocketsPerUser.get(userId) || 1;
-      const newCount = currentCount - 1;
-      activeSocketsPerUser.set(userId, newCount);
-
-      userSocketMap.delete(socket.id);
-
-      // Only mark as offline if this was their LAST active connection (e.g. no other tabs open)
-      if (newCount <= 0) {
-        activeSocketsPerUser.delete(userId);
-        const offlineTime = new Date(Date.now() - 600000); // 10 mins ago guaranteed offline
-        await User.findByIdAndUpdate(userId, { lastSeen: offlineTime });
-        io.emit('user.status', { userId, status: 'offline', lastSeen: offlineTime });
-      }
+    const uid = userSocketMap.get(socket.id);
+    if (uid) {
+      await removeSocketFromUser(socket.id, uid, false);
     }
     console.log(`🔌 [SOCKET] Client disconnected: ${socket.id} Reason: ${reason}`);
   });

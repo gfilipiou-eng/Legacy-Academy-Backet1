@@ -1,5 +1,6 @@
 // Calm Zen Water-Droplet Web Audio Engine (Desktop + iOS Safari + Android Chrome + PWA)
-// Pure silky sine droplets with gentle pool ambience — relaxing, soft, zero harsh clicks or double-hits.
+// Hardened for iOS backgrounding/lock recovery: handles 'interrupted', hung resume(), frozen currentTime,
+// single shared AudioContext, and full AudioNode disconnect cleanup to prevent WebKit audio-thread leaks.
 
 let audioCtx = null;
 let audioGraph = null;
@@ -8,7 +9,21 @@ let globalTapInstalled = false;
 let lastSfxAt = 0;
 let iosUnlocked = false;
 let isRecordingSession = false;
+
+// iOS WebKit recovery / frozen-clock watchdog state
+let lastKnownCtxTime = 0;
+let lastClockCheckMs = 0;
+let stalledClockCount = 0;
+let lastBackgroundAt = 0;
+let resumeAttempts = 0;
+let activeResumePromise = null;
+let needsHealthCheck = false;
+let pendingBgRebuild = false;
+
 const typeCooldowns = new Map();
+
+const LONG_BG_REBUILD_MS = 2 * 60 * 1000; // 2 min in background on iOS often wedges AVAudioSession
+const RESUME_HANG_MS = 450;
 
 if (typeof window !== 'undefined') {
     window.SOUND_ENABLED =
@@ -38,17 +53,236 @@ export const setCyberAudioEnabled = (enabled) => {
 
 export const getLastSfxAt = () => lastSfxAt;
 
-function ensureContext() {
+function safeDisconnect(...nodes) {
+    for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (!n) continue;
+        try {
+            n.disconnect();
+        } catch {
+            // Ignore already-disconnected nodes
+        }
+    }
+}
+
+function resetAudioSessionIfNeeded() {
+    if (isRecordingSession) return;
+    try {
+        if (typeof navigator !== 'undefined' && navigator.audioSession) {
+            if (navigator.audioSession.type !== 'ambient') {
+                navigator.audioSession.type = 'ambient';
+            }
+        }
+    } catch {
+        // Ignore unsupported audioSession overrides
+    }
+}
+
+function destroyContext() {
+    const old = audioCtx;
+    audioCtx = null;
+    audioGraph = null;
+    iosUnlocked = false;
+    activeResumePromise = null;
+    lastKnownCtxTime = 0;
+    lastClockCheckMs = 0;
+    stalledClockCount = 0;
+    resumeAttempts = 0;
+    needsHealthCheck = false;
+    pendingBgRebuild = false;
+
+    if (old) {
+        try {
+            old.onstatechange = null;
+        } catch {
+            // ignore
+        }
+        try {
+            if (old.state !== 'closed' && typeof old.close === 'function') {
+                old.close().catch(() => {});
+            }
+        } catch {
+            // ignore
+        }
+    }
+}
+
+function createFreshContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+
+    const ctx = new AudioCtx();
+    audioCtx = ctx;
+    audioGraph = null;
+    iosUnlocked = false;
+    lastKnownCtxTime = ctx.currentTime || 0;
+    lastClockCheckMs = performance.now();
+    stalledClockCount = 0;
+    resumeAttempts = 0;
+    needsHealthCheck = false;
+    pendingBgRebuild = false;
+
+    try {
+        ctx.onstatechange = () => {
+            if (audioCtx !== ctx) return;
+            const st = ctx.state;
+            if (st === 'running') {
+                resumeAttempts = 0;
+                stalledClockCount = 0;
+                lastKnownCtxTime = ctx.currentTime || 0;
+                lastClockCheckMs = performance.now();
+            } else if (st === 'suspended' || st === 'interrupted' || st === 'closed') {
+                iosUnlocked = false;
+            }
+        };
+    } catch {
+        // Ignore older browsers without onstatechange
+    }
+
+    return ctx;
+}
+
+// Detects the notorious iOS Safari/PWA bug where AudioContext.state falsely claims 'running'
+// after backgrounding/locking while currentTime stays frozen and outputs pure silence.
+function checkContextHealth(ctx, fromGesture) {
+    if (!ctx || ctx.state === 'closed') return true;
+
+    const nowPerf = performance.now();
+
+    if (fromGesture && pendingBgRebuild && ctx.state !== 'running') {
+        return true;
+    }
+
+    if (ctx.state === 'running') {
+        const cur = ctx.currentTime || 0;
+        const elapsedMs = nowPerf - lastClockCheckMs;
+        if (elapsedMs >= 380) {
+            if (Math.abs(cur - lastKnownCtxTime) < 0.002) {
+                stalledClockCount += 1;
+            } else {
+                stalledClockCount = 0;
+            }
+            lastKnownCtxTime = cur;
+            lastClockCheckMs = nowPerf;
+        }
+        if (fromGesture && (stalledClockCount >= 2 || (needsHealthCheck && stalledClockCount >= 1))) {
+            return true;
+        }
+    } else if (fromGesture && resumeAttempts >= 2) {
+        // Wedged in 'interrupted' or 'suspended' despite repeated user gestures — rebuild fresh context
+        return true;
+    }
+
+    return false;
+}
+
+function ensureContext(fromGesture = false) {
     if (typeof window === 'undefined') return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
+
     if (!audioCtx || audioCtx.state === 'closed') {
-        audioCtx = new AudioCtx();
-        audioGraph = null;
-        iosUnlocked = false;
+        return createFreshContext();
     }
+
+    if (checkContextHealth(audioCtx, fromGesture)) {
+        destroyContext();
+        return createFreshContext();
+    }
+
     return audioCtx;
 }
+
+function resumeContextOnce(ctx) {
+    if (!ctx || ctx.state === 'running' || ctx.state === 'closed') {
+        return Promise.resolve(ctx?.state === 'running');
+    }
+    if (activeResumePromise) return activeResumePromise;
+
+    resumeAttempts += 1;
+    let settled = false;
+
+    const p = new Promise((resolve) => {
+        const timeoutId = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            activeResumePromise = null;
+            resolve(ctx.state === 'running');
+        }, RESUME_HANG_MS);
+
+        try {
+            const res = ctx.resume();
+            if (res && typeof res.then === 'function') {
+                res.then(() => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    activeResumePromise = null;
+                    const ok = ctx.state === 'running';
+                    if (ok) {
+                        iosUnlocked = true;
+                        resumeAttempts = 0;
+                        stalledClockCount = 0;
+                        needsHealthCheck = false;
+                        pendingBgRebuild = false;
+                        lastKnownCtxTime = ctx.currentTime || 0;
+                        lastClockCheckMs = performance.now();
+                    }
+                    resolve(ok);
+                }).catch(() => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    activeResumePromise = null;
+                    resolve(false);
+                });
+            } else {
+                settled = true;
+                clearTimeout(timeoutId);
+                activeResumePromise = null;
+                resolve(ctx.state === 'running');
+            }
+        } catch {
+            if (!settled) {
+                settled = true;
+                clearTimeout(timeoutId);
+                activeResumePromise = null;
+                resolve(false);
+            }
+        }
+    });
+
+    activeResumePromise = p;
+    return p;
+}
+
+function primeSilentOutput(ctx) {
+    try {
+        const buf = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, ctx.currentTime);
+        src.connect(g);
+        g.connect(ctx.destination);
+        src.onended = () => safeDisconnect(src, g);
+        src.start(0);
+        if (ctx.state === 'running') {
+            iosUnlocked = true;
+        }
+    } catch {
+        // Ignore browser priming restrictions
+    }
+}
+
+export const getSharedAudioContext = () => {
+    const ctx = ensureContext(false);
+    if (!ctx) return null;
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+        resumeContextOnce(ctx);
+    }
+    return ctx;
+};
 
 // Soft warm pool impulse response for smooth calming water reflections
 function createWaterPoolIR(ctx, durationSec = 0.22) {
@@ -138,9 +372,12 @@ function routeToSpatialBus(ctx, sourceNode, { pan = 0, wetSend = 0.34, t0 = ctx.
     const graph = getAudioGraph(ctx);
     const clampedPan = Math.max(-0.65, Math.min(0.65, pan));
 
+    let panner = null;
+    let sendGain = null;
     let outNode = sourceNode;
+
     if (typeof ctx.createStereoPanner === 'function' && Math.abs(clampedPan) > 0.005) {
-        const panner = ctx.createStereoPanner();
+        panner = ctx.createStereoPanner();
         panner.pan.setValueAtTime(clampedPan, t0);
         sourceNode.connect(panner);
         outNode = panner;
@@ -149,11 +386,13 @@ function routeToSpatialBus(ctx, sourceNode, { pan = 0, wetSend = 0.34, t0 = ctx.
     outNode.connect(graph.dryBus);
 
     if (wetSend > 0.005) {
-        const sendGain = ctx.createGain();
+        sendGain = ctx.createGain();
         sendGain.gain.setValueAtTime(Math.min(0.85, wetSend), t0);
         outNode.connect(sendGain);
         sendGain.connect(graph.wetBus);
     }
+
+    return { panner, sendGain };
 }
 
 export const setAudioSessionForRecording = (active) => {
@@ -165,30 +404,35 @@ export const setAudioSessionForRecording = (active) => {
     } catch {
         // Ignore unsupported audioSession overrides
     }
+    if (!isRecordingSession && audioCtx) {
+        // After mic capture ends on iOS, re-verify playback route on next tap
+        iosUnlocked = false;
+        needsHealthCheck = true;
+    }
 };
 
-export const unlockAudio = () => {
+export const unlockAudio = (options = {}) => {
+    const fromGesture = options === true || Boolean(options?.fromGesture);
     try {
-        if (!isRecordingSession && typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'ambient') {
-            try {
-                navigator.audioSession.type = 'ambient';
-            } catch {
-                // Ignore unsupported audioSession overrides
-            }
-        }
-        const ctx = ensureContext();
+        resetAudioSessionIfNeeded();
+        const ctx = ensureContext(fromGesture);
         if (!ctx) return;
+
         if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-            ctx.resume().catch(() => {});
+            resumeContextOnce(ctx).then((running) => {
+                if (running && !iosUnlocked) {
+                    primeSilentOutput(ctx);
+                }
+            });
+            if (fromGesture && !iosUnlocked) {
+                primeSilentOutput(ctx);
+            }
+            return;
         }
-        if (!iosUnlocked) {
-            const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
-            const src = ctx.createBufferSource();
-            src.buffer = buf;
-            src.connect(ctx.destination);
-            src.start(0);
-            if (ctx.state === 'running') {
-                iosUnlocked = true;
+
+        if (!iosUnlocked || needsHealthCheck) {
+            if (fromGesture) {
+                primeSilentOutput(ctx);
             }
         }
     } catch {
@@ -198,27 +442,50 @@ export const unlockAudio = () => {
 
 if (typeof window !== 'undefined' && !listenersAttached) {
     listenersAttached = true;
-    const gestureUnlock = () => unlockAudio();
+
+    const gestureUnlock = (e) => {
+        if (e && e.isTrusted === false) return;
+        unlockAudio({ fromGesture: true });
+    };
+
     window.addEventListener('pointerdown', gestureUnlock, { capture: true, passive: true });
     window.addEventListener('touchstart', gestureUnlock, { capture: true, passive: true });
     window.addEventListener('touchend', gestureUnlock, { capture: true, passive: true });
+    window.addEventListener('click', gestureUnlock, { capture: true, passive: true });
     window.addEventListener('mousedown', gestureUnlock, { capture: true, passive: true });
     window.addEventListener('keydown', gestureUnlock, { capture: true, passive: true });
-    const resetAndResume = () => {
-        if (document.visibilityState === 'visible') {
-            iosUnlocked = false;
-            unlockAudio();
-        }
+
+    const markBackgrounded = () => {
+        if (!lastBackgroundAt) lastBackgroundAt = Date.now();
+        iosUnlocked = false;
+        needsHealthCheck = true;
     };
-    document.addEventListener('visibilitychange', resetAndResume);
-    window.addEventListener('pageshow', () => {
+
+    const handleForeground = (event) => {
+        if (document.visibilityState && document.visibilityState !== 'visible') return;
+        const bgDuration = lastBackgroundAt ? Date.now() - lastBackgroundAt : 0;
+        lastBackgroundAt = 0;
         iosUnlocked = false;
-        unlockAudio();
+        needsHealthCheck = true;
+        if (event?.persisted || bgDuration >= LONG_BG_REBUILD_MS) {
+            pendingBgRebuild = true;
+        }
+        resetAudioSessionIfNeeded();
+        unlockAudio({ fromGesture: false });
+    };
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            markBackgrounded();
+        } else {
+            handleForeground();
+        }
     });
-    window.addEventListener('focus', () => {
-        iosUnlocked = false;
-        unlockAudio();
-    });
+    window.addEventListener('pagehide', markBackgrounded);
+    window.addEventListener('freeze', markBackgrounded);
+    window.addEventListener('pageshow', handleForeground);
+    window.addEventListener('resume', handleForeground);
+    window.addEventListener('focus', handleForeground);
 }
 
 function clampFreq(f) {
@@ -264,8 +531,9 @@ function playWaterDrop(ctx, {
 
     osc.connect(filter);
     filter.connect(gain);
-    routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
+    const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
 
+    osc.onended = () => safeDisconnect(osc, filter, gain, panner, sendGain);
     osc.start(t0);
     osc.stop(t0 + dur + 0.03);
 }
@@ -300,7 +568,8 @@ function playCalmTone(ctx, {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     osc.connect(gain);
-    routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
+    const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
+    osc.onended = () => safeDisconnect(osc, gain, panner, sendGain);
     osc.start(t0);
     osc.stop(t0 + dur + 0.04);
 
@@ -313,7 +582,8 @@ function playCalmTone(ctx, {
         hGain.gain.linearRampToValueAtTime(peakGain * harmonicMix, t0 + Math.min(attack, dur * 0.25));
         hGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.55);
         hOsc.connect(hGain);
-        routeToSpatialBus(ctx, hGain, { pan: pan * 0.7, wetSend: Math.min(0.7, wetSend + 0.12), t0 });
+        const hRoute = routeToSpatialBus(ctx, hGain, { pan: pan * 0.7, wetSend: Math.min(0.7, wetSend + 0.12), t0 });
+        hOsc.onended = () => safeDisconnect(hOsc, hGain, hRoute.panner, hRoute.sendGain);
         hOsc.start(t0);
         hOsc.stop(t0 + dur * 0.6 + 0.03);
     }
@@ -354,7 +624,8 @@ function playWaterMist(ctx, {
 
     src.connect(filter);
     filter.connect(gain);
-    routeToSpatialBus(ctx, gain, { pan, wetSend: 0.45, t0 });
+    const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend: 0.45, t0 });
+    src.onended = () => safeDisconnect(src, filter, gain, panner, sendGain);
     src.start(t0);
     src.stop(t0 + dur + 0.03);
 }
@@ -366,7 +637,6 @@ function dispatchWaterPreset(ctx, type) {
         case 'pop':
         case 'cyber_click':
         case 'soft_tap': {
-            // Single gentle raindrop tap (pure sine rise, soft attack, zero double-hit)
             playWaterDrop(ctx, {
                 startFreq: 420,
                 endFreq: 700,
@@ -393,7 +663,6 @@ function dispatchWaterPreset(ctx, type) {
         case 'menu':
         case 'nav_click':
         case 'cyber_nav': {
-            // Single serene water-ripple touch (zero second hit)
             playWaterDrop(ctx, {
                 startFreq: 390,
                 endFreq: 660,
@@ -419,7 +688,6 @@ function dispatchWaterPreset(ctx, type) {
 
         case 'cyber_like':
         case 'like': {
-            // Peaceful warm C-major water-chime ripple
             playWaterDrop(ctx, { startFreq: 392, endFreq: 620, duration: 0.085, peakGain: 0.072, pan: -0.14, wetSend: 0.42 });
             playCalmTone(ctx, { freq: 523.25, delay: 0.015, duration: 0.22, peakGain: 0.048, pan: -0.12, wetSend: 0.52 });
             playCalmTone(ctx, { freq: 783.99, delay: 0.058, duration: 0.28, peakGain: 0.044, pan: 0.16, wetSend: 0.58 });
@@ -439,7 +707,6 @@ function dispatchWaterPreset(ctx, type) {
 
         case 'cyber_repost':
         case 'repost': {
-            // Soft twin pebble splash across stereo field
             playWaterDrop(ctx, { startFreq: 440, endFreq: 690, duration: 0.075, peakGain: 0.068, pan: -0.22, wetSend: 0.42 });
             playWaterDrop(ctx, { startFreq: 587.33, endFreq: 920, delay: 0.068, duration: 0.1, peakGain: 0.07, pan: 0.22, wetSend: 0.50 });
             break;
@@ -473,7 +740,6 @@ function dispatchWaterPreset(ctx, type) {
 
         case 'logo_intro':
         case 'splash': {
-            // Peaceful floating water-harp launch chord (C4 - G4 - D5 - E5)
             [261.63, 392.0, 587.33, 659.25].forEach((freq, i) => {
                 playCalmTone(ctx, {
                     freq,
@@ -511,7 +777,6 @@ function dispatchWaterPreset(ctx, type) {
         case 'cyber_notification':
         case 'notification':
         case 'notification_arrive': {
-            // Soothing crystal raindrop duo (A5 -> E6)
             playCalmTone(ctx, { freq: 880, duration: 0.28, peakGain: 0.05, attack: 0.008, pan: -0.16, wetSend: 0.58 });
             playCalmTone(ctx, { freq: 1318.51, delay: 0.1, duration: 0.36, peakGain: 0.046, attack: 0.008, pan: 0.16, wetSend: 0.64 });
             break;
@@ -527,7 +792,6 @@ function dispatchWaterPreset(ctx, type) {
 
         case 'error':
         case 'cyber_error': {
-            // Gentle muted soft double drop (calming, never jarring)
             playWaterDrop(ctx, { startFreq: 260, endFreq: 195, duration: 0.11, peakGain: 0.068, pan: -0.08, wetSend: 0.30 });
             playWaterDrop(ctx, { startFreq: 220, endFreq: 165, delay: 0.11, duration: 0.13, peakGain: 0.062, pan: 0.08, wetSend: 0.32 });
             break;
@@ -583,27 +847,37 @@ export const playSound = (type = 'click') => {
         const nowMs = Date.now();
         const now = performance.now();
         const key = String(type || 'click');
+        const isInteractive = !NON_INTERACTIVE_SFX.has(key);
+
         const prev = typeCooldowns.get(key) || 0;
         if (now - prev < 55) return;
         // Global single-sound gate so overlapping React handlers never play TWO tap sounds on one click
-        if (!NON_INTERACTIVE_SFX.has(key) && nowMs - lastSfxAt < 110) return;
-        typeCooldowns.set(key, now);
-        lastSfxAt = nowMs;
+        if (isInteractive && nowMs - lastSfxAt < 95) return;
 
-        const ctx = ensureContext();
+        resetAudioSessionIfNeeded();
+        const ctx = ensureContext(isInteractive);
         if (!ctx) return;
 
         if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-            unlockAudio();
-            ctx.resume()
-                .then(() => {
-                    iosUnlocked = true;
-                    dispatchWaterPreset(ctx, key);
-                })
-                .catch(() => {});
+            const startedAt = nowMs;
+            if (isInteractive && !iosUnlocked) {
+                primeSilentOutput(ctx);
+            }
+            resumeContextOnce(ctx).then((running) => {
+                if (!running) return;
+                // Avoid playing stale delayed ghost taps if WebKit took too long to wake
+                if (isInteractive && Date.now() - startedAt > 360) return;
+                const playNowMs = Date.now();
+                if (isInteractive && playNowMs - lastSfxAt < 95) return;
+                typeCooldowns.set(key, performance.now());
+                lastSfxAt = playNowMs;
+                dispatchWaterPreset(ctx, key);
+            });
             return;
         }
 
+        typeCooldowns.set(key, now);
+        lastSfxAt = nowMs;
         dispatchWaterPreset(ctx, key);
     } catch {
         // Never break UI interactions on audio errors
@@ -619,6 +893,7 @@ export const installGlobalTouchSound = () => {
         'a[href]',
         '[role="button"]',
         '[role="tab"]',
+        '[role="switch"]',
         '.cyber-link-card',
         '.founder-affiliation-badge',
         '.profile-tab-btn',
@@ -636,13 +911,14 @@ export const installGlobalTouchSound = () => {
             const target = e.target;
             if (!target || target.nodeType !== 1) return;
             if (!isCyberAudioEnabled()) return;
+            if (target.closest('.bubble-space-overlay')) return;
             if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
 
             const el = target.closest(INTERACTIVE_SELECTOR);
             if (!el) return;
             if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
 
-            if (Date.now() - lastSfxAt < 220) return;
+            if (Date.now() - lastSfxAt < 180) return;
 
             const isCardOrLink =
                 el.tagName === 'A' ||

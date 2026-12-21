@@ -205,13 +205,16 @@ const BottomNavbar = memo(({
         }
 
         const el = navRef.current;
+        const blockWheel = (e) => e.preventDefault();
         if (el) {
-            const blockWheel = (e) => e.preventDefault();
             el.addEventListener('wheel', blockWheel, { passive: false });
         }
 
         return () => {
             recheckTimers.forEach(clearTimeout);
+            if (el) {
+                el.removeEventListener('wheel', blockWheel);
+            }
             window.removeEventListener('scroll', resetWindowScroll);
             window.removeEventListener('focusin', handleFocusIn);
             window.removeEventListener('focusout', handleFocusOut);
