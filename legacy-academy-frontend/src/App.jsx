@@ -8529,10 +8529,10 @@ const ProfileModal = ({
                             ))}
                         </div>
                     ) : isEditing ? (
-                        <div className="relative w-full max-w-full box-border profile-edit-form bg-[#050507] pb-20 animate-fade-in">
-                            {/* Live Cover Banner + Overlapping Avatar Studio */}
+                        <div className="relative w-full max-w-full box-border profile-edit-form bg-[#070709] pb-20 animate-fade-in">
+                            {/* Live Cover Banner + Overlapping Avatar Studio (pure obsidian matching New Post) */}
                             <div className="relative w-full">
-                                <div className="relative w-full h-[156px] sm:h-[188px] overflow-hidden bg-gradient-to-br from-[#19090b] via-[#0d0e13] to-[#050507]">
+                                <div className="relative w-full h-[156px] sm:h-[188px] overflow-hidden bg-[#0e0e12]">
                                     {displayUser?.coverPic && !coverPicError ? (
                                         displayUser.coverPic.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
                                             <video
@@ -8551,26 +8551,26 @@ const ProfileModal = ({
                                         )
                                     ) : (
                                         <div
-                                            className="absolute inset-0 opacity-60"
+                                            className="absolute inset-0 opacity-50"
                                             style={{
                                                 backgroundImage:
-                                                    'radial-gradient(circle at 20% 30%, rgba(255,42,0,0.22), transparent 55%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.08), transparent 50%), linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)',
+                                                    'radial-gradient(circle at 25% 25%, rgba(255,255,255,0.09), transparent 55%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.05), transparent 50%), linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
                                                 backgroundSize: '100% 100%, 100% 100%, 28px 28px, 28px 28px',
                                             }}
                                         />
                                     )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/30 to-transparent" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/30 to-transparent" />
 
                                     {/* Floating Cover Controls */}
                                     <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-2 z-10">
                                         <label
                                             htmlFor="cover-pic-input"
-                                            className={`h-9 px-3.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                            className={`h-9 px-3.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
                                         >
                                             {coverUploading ? (
                                                 <Icons.Loader className="w-3.5 h-3.5 animate-spin" />
                                             ) : (
-                                                <Icons.Image className="w-3.5 h-3.5 text-[#ff4522]" />
+                                                <Icons.Image className="w-3.5 h-3.5 text-white/90" />
                                             )}
                                             <span>{coverUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_COVER') || 'Cover')}</span>
                                         </label>
@@ -8600,7 +8600,7 @@ const ProfileModal = ({
                                                 disabled={coverUploading}
                                                 type="button"
                                                 aria-label={t('REMOVE_COVER', 'Remove cover')}
-                                                className="w-9 h-9 rounded-full bg-black/60 hover:bg-red-600/80 backdrop-blur-md border border-white/20 text-white transition-colors flex items-center justify-center cursor-pointer disabled:opacity-40"
+                                                className="w-9 h-9 rounded-full bg-black/65 hover:bg-black/90 backdrop-blur-md border border-white/15 text-white transition-colors flex items-center justify-center cursor-pointer disabled:opacity-40"
                                                 title={t('REMOVE_COVER', 'Remove cover')}
                                             >
                                                 <Icons.X className="w-4 h-4" />
@@ -8612,13 +8612,8 @@ const ProfileModal = ({
                                 {/* Overlapping Avatar Picker */}
                                 <div className="px-4 sm:px-6 -mt-12 relative z-10 flex items-end justify-between gap-3">
                                     <div className="relative group shrink-0">
-                                        <div
-                                            className="w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] rounded-full p-[2.5px] shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
-                                            style={{
-                                                background: 'linear-gradient(135deg, #ff3b14 0%, #991b1b 48%, rgba(255,255,255,0.28) 100%)',
-                                            }}
-                                        >
-                                            <div className="w-full h-full rounded-full overflow-hidden bg-[#0e1014] ring-[3px] ring-[#050507] relative">
+                                        <div className="w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] rounded-full p-[2px] bg-white/20 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
+                                            <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 ring-[3px] ring-[#070709] relative">
                                                 {profileUploading ? (
                                                     <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
                                                         <Icons.Loader className="w-6 h-6 text-white animate-spin" />
@@ -8630,7 +8625,7 @@ const ProfileModal = ({
                                         </div>
                                         <label
                                             htmlFor="profile-pic-input"
-                                            className="absolute bottom-0.5 right-0.5 w-9 h-9 rounded-full bg-white hover:bg-neutral-200 text-black border-[3px] border-[#050507] cursor-pointer flex items-center justify-center transition-transform active:scale-95 shadow-lg"
+                                            className="absolute bottom-0.5 right-0.5 w-9 h-9 rounded-full bg-white hover:bg-neutral-200 text-black border-[3px] border-[#070709] cursor-pointer flex items-center justify-center transition-transform active:scale-95 shadow-lg"
                                             title={t('CHANGE_PROFILE_PIC') || 'Change profile picture'}
                                         >
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
@@ -8643,7 +8638,7 @@ const ProfileModal = ({
                                     <div className="flex items-center gap-2 pb-1">
                                         <label
                                             htmlFor="profile-pic-input"
-                                            className={`h-9 px-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/14 text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors select-none ${profileUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                            className={`h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.11] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors select-none ${profileUploading ? 'opacity-50 pointer-events-none' : ''}`}
                                         >
                                             <span>{profileUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_AVATAR', 'Change photo'))}</span>
                                         </label>
@@ -8673,7 +8668,7 @@ const ProfileModal = ({
                                                 disabled={profileUploading}
                                                 type="button"
                                                 aria-label={t('REMOVE_AVATAR', 'Remove avatar')}
-                                                className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-red-600/20 text-white/75 hover:text-red-400 border border-white/12 hover:border-red-500/45 transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
+                                                className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/75 hover:text-white border border-white/[0.11] transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
                                                 title={t('REMOVE_AVATAR', 'Remove avatar')}
                                             >
                                                 <Icons.X className="w-4 h-4 shrink-0" />
@@ -8846,7 +8841,7 @@ const ProfileModal = ({
                                     {isFounderProfile && (
                                         <div className="mt-4 pt-4 border-t border-white/[0.08] space-y-2">
                                             <div className="flex items-center justify-between gap-3">
-                                                <label className="text-[11.5px] font-bold text-[#ff5533] uppercase tracking-[0.12em]">
+                                                <label className="text-[11.5px] font-bold text-white/70 uppercase tracking-[0.12em]">
                                                     Founder Affiliation
                                                 </label>
                                                 {founderAffiliation && (
@@ -8863,17 +8858,17 @@ const ProfileModal = ({
                                                 )}
                                             </div>
                                             <div className="relative">
-                                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#ff5533] font-mono font-bold text-[14px] pointer-events-none">@</span>
+                                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/50 font-mono font-bold text-[14px] pointer-events-none">@</span>
                                                 <input
                                                     type="text"
                                                     value={founderAffiliation}
                                                     onChange={(e) => setFounderAffiliation(sanitizeAffiliation(e.target.value))}
                                                     placeholder="affiliated_username"
-                                                    className="w-full rounded-[14px] bg-black/45 border border-white/[0.1] focus:border-[#ff5533]/60 py-2.5 pl-8 pr-4 text-white text-[14px] font-semibold placeholder:text-white/25 outline-none transition-colors duration-150"
+                                                    className="w-full rounded-[14px] bg-black/45 border border-white/[0.1] focus:border-white/35 py-2.5 pl-8 pr-4 text-white text-[14px] font-semibold placeholder:text-white/25 outline-none transition-colors duration-150"
                                                 />
                                             </div>
                                             <div className="flex items-center gap-1.5 text-[11px] text-white/45">
-                                                <Icons.Link className="w-3 h-3 text-[#ff5533] shrink-0" />
+                                                <Icons.Link className="w-3 h-3 text-white/55 shrink-0" />
                                                 <span>Links to another profile, brand, or company page.</span>
                                             </div>
                                         </div>
@@ -9989,10 +9984,10 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
         >
             <div className="absolute inset-0 bg-black/80 backdrop-blur-xl" onClick={onClose} />
             <div 
-                className={`relative w-full max-w-full sm:max-w-[560px] bg-[#0d0d0f] border-t sm:border border-white/[0.12] shadow-2xl px-4 pt-3 sm:p-6 rounded-t-[26px] sm:rounded-[26px] flex flex-col overflow-hidden box-border transition-[height] duration-150 ${
+                className={`relative w-full max-w-full sm:max-w-[560px] bg-[#070709] border-t sm:border border-white/[0.11] shadow-[0_24px_80px_rgba(0,0,0,0.88)] px-4 pt-3 sm:p-6 rounded-t-[28px] sm:rounded-[28px] flex flex-col overflow-hidden box-border transition-[height] duration-150 ${
                     viewportBounds?.isKeyboardOpen
                         ? 'h-full pb-2.5 sm:h-auto sm:max-h-[88vh]'
-                        : 'h-[88%] pb-[max(14px,env(safe-area-inset-bottom,14px))] sm:h-auto sm:min-h-[340px] sm:max-h-[85vh]'
+                        : 'h-[90%] pb-[max(14px,env(safe-area-inset-bottom,14px))] sm:h-auto sm:min-h-[360px] sm:max-h-[85vh]'
                 }`}
                 data-dark-surface="true"
                 style={{
@@ -10006,46 +10001,50 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                     '--glass-border': 'rgba(255, 255, 255, 0.085)',
                 }}
             >
+                <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
                 {/* Mobile Drag Indicator */}
-                <div className="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 sm:hidden shrink-0" />
+                <div className="w-10 h-1 bg-white/25 rounded-full mx-auto mb-2.5 sm:hidden shrink-0" />
 
-                {/* Threads Header */}
-                <div className="flex-none grid grid-cols-[1fr_auto_1fr] items-center pb-3 border-b border-white/[0.08] mb-3.5 gap-2">
-                    <div className="flex justify-start">
-                        <button type="button" onClick={onClose} className="text-[14px] font-medium text-white/75 hover:text-white transition-colors duration-150 cursor-pointer py-1.5 px-2 -ml-2 rounded-lg hover:bg-white/[0.06] shrink-0 touch-manipulation">
-                            {formatCancelLabel(t('CANCEL', 'Cancel'))}
-                        </button>
-                    </div>
-                    <h2 className="text-[16px] font-bold text-white tracking-tight text-center truncate px-1">{t('EDIT_POST', 'Edit post')}</h2>
-                    <div className="flex justify-end">
-                        <button 
-                            type="button"
-                            disabled={saving} 
-                            onClick={handleSave} 
-                            className="sm:hidden px-4 py-1.5 bg-white hover:opacity-90 disabled:opacity-40 text-black font-bold text-[13.5px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-sm"
-                        >
-                            {saving ? '...' : t('SAVE', 'Save')}
-                        </button>
-                        <button type="button" onClick={onClose} className="hidden sm:flex p-1.5 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white transition-colors duration-150 cursor-pointer">
-                            <Icons.X className="w-5 h-5" />
-                        </button>
-                    </div>
+                {/* Studio Composer Header — Identical to New Post */}
+                <div className="flex-none flex items-center justify-between pb-2.5 border-b border-white/[0.08] mb-2.5 gap-2 min-w-0">
+                    <button type="button" onClick={onClose} className="text-[13px] font-medium text-white/75 hover:text-white transition-colors duration-150 cursor-pointer py-1.5 px-2 -ml-1.5 rounded-xl hover:bg-white/[0.06] shrink-0 touch-manipulation">
+                        {formatCancelLabel(t('CANCEL', 'Cancel'))}
+                    </button>
+
+                    <h2 className="text-[14px] sm:text-[15px] font-bold text-white tracking-tight text-center truncate min-w-0 flex-1 px-1">
+                        {t('EDIT_POST', 'Edit')}
+                    </h2>
+
+                    <button 
+                        type="button"
+                        disabled={saving} 
+                        onClick={handleSave} 
+                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-30 text-black font-bold text-[12px] rounded-full transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 touch-manipulation shadow-sm"
+                    >
+                        {saving ? '...' : t('SAVE', 'Save')}
+                    </button>
+                    <div className="hidden sm:block w-14 shrink-0" />
                 </div>
 
-                {/* Threads Edit Body */}
+                {/* Threads Edit Body — Identical to New Post */}
                 <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar pb-3 flex flex-col gap-3 w-full box-border">
                     <div className="flex-1 flex gap-3.5 w-full max-w-full min-w-0">
+                        {/* Left Avatar + Thread Line */}
                         <div className="shrink-0 flex flex-col items-center pt-0.5">
-                            <div className="w-10 h-10 rounded-full overflow-hidden border border-white/15 bg-neutral-900">
+                            <div className="w-10 h-10 rounded-full overflow-hidden border border-white/15 bg-neutral-900 shadow-sm">
                                 <ProfileAvatar user={user} />
                             </div>
-                            <div className="w-[2px] flex-1 min-h-[40px] bg-white/[0.14] rounded-full my-2.5" />
+                            <div className="w-[2px] flex-1 min-h-[48px] bg-white/[0.14] rounded-full my-2.5" />
+                            <div className="w-5 h-5 rounded-full overflow-hidden opacity-40 bg-neutral-900">
+                                <ProfileAvatar user={user} />
+                            </div>
                         </div>
 
+                        {/* Right Composer Column */}
                         <div className="flex-1 min-w-0 w-full flex flex-col">
-                            <div className="flex items-center justify-between gap-2 mb-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2 mb-1.5 min-w-0">
                                 <span className="text-[15px] font-semibold text-white truncate min-w-0">{user?.username}</span>
-                                <span className={`text-[11px] font-medium tabular-nums shrink-0 ${desc.length > 260 ? 'text-amber-400' : 'text-white/35'}`}>{desc.length}/300</span>
+                                <span className={`text-[11px] font-medium tabular-nums shrink-0 ${desc.length > 260 ? 'text-amber-400' : 'text-white/40'}`}>{desc.length}/300</span>
                             </div>
 
                             <textarea
@@ -10068,13 +10067,13 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                             {preview ? (
                                 <div className="mt-3 w-full max-w-full rounded-2xl overflow-hidden relative bg-black border border-white/15 flex items-center justify-center">
                                     {isVideo ? (
-                                        <video src={preview} className="w-full h-full object-contain max-h-[220px]" controls playsInline />
+                                        <video src={preview} className="w-full h-full object-contain max-h-[240px]" controls playsInline />
                                     ) : isAudio ? (
                                         <div className="w-full p-4">
                                             <AudioPlayer audioUrl={preview} trackName={audioName || "Audio Preview"} />
                                         </div>
                                     ) : (
-                                        <img src={preview} className="w-full h-full object-contain max-h-[220px]" alt="Preview" />
+                                        <img src={preview} className="w-full h-full object-contain max-h-[240px]" alt="Preview" />
                                     )}
                                     <button type="button" onClick={(e) => { e.stopPropagation(); setPreview(null); setIsVideo(false); setIsAudio(false); if (fileRef.current) fileRef.current.value = ''; }} className="absolute top-2.5 right-2.5 p-1.5 bg-black/80 hover:bg-black rounded-full border border-white/20 cursor-pointer">
                                         <Icons.X className="w-4 h-4 text-white" />
@@ -10082,11 +10081,12 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                                 </div>
                             ) : null}
 
-                            <div className="flex flex-wrap items-center gap-2 mt-3 pt-1">
+                            {/* Desktop Inline Toolbar */}
+                            <div className="hidden sm:flex flex-wrap items-center gap-2 mt-3 pt-1 w-full max-w-full">
                                 <button
                                     type="button"
                                     onClick={() => fileRef.current.click()}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/85 hover:text-white text-[13px] font-medium transition-colors cursor-pointer shrink-0"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] sm:hover:bg-white/[0.11] border border-white/[0.08] text-white/85 sm:hover:text-white text-[13px] font-medium transition-colors cursor-pointer shrink-0"
                                 >
                                     <Icons.Image className="w-4 h-4" />
                                     <span>{t('ADD_MEDIA', 'Add')}</span>
@@ -10094,7 +10094,7 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                                 <button
                                     type="button"
                                     onClick={() => setIs18Plus(prev => !prev)}
-                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[12.5px] font-semibold transition-colors cursor-pointer shrink-0 ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.08] text-white/60'}`}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[12.5px] font-semibold transition-colors cursor-pointer shrink-0 ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/60'}`}
                                 >
                                     <span>18+</span>
                                 </button>
@@ -10104,11 +10104,44 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                     </div>
                 </div>
 
-                {/* Footer Buttons (Desktop only) */}
-                <div className="hidden sm:flex flex-none items-center justify-end gap-3 pt-3.5 border-t border-white/[0.08] mt-2">
-                    <button type="button" onClick={onClose} className="px-4 py-2 bg-white/5 hover:bg-white/10 rounded-full font-medium text-[13.5px] text-white/80 transition-colors duration-150 cursor-pointer">{t('CANCEL')}</button>
-                    <button type="button" disabled={saving} onClick={handleSave} className="px-5 py-2 bg-white hover:opacity-90 rounded-full text-black font-semibold text-[13.5px] disabled:opacity-40 transition-all duration-150 cursor-pointer">
-                        {saving ? '...' : t('SAVE', 'Save')}
+                {/* Sticky Keyboard-Aware Toolbar (Mobile) — Identical to New Post */}
+                <div className="sm:hidden flex-none flex flex-col gap-2 pt-2.5 pb-0.5 border-t border-white/[0.08] mt-1">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                            <button
+                                type="button"
+                                onClick={() => fileRef.current.click()}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.08] active:bg-white/[0.16] border border-white/[0.1] text-white text-[13px] font-medium transition-colors cursor-pointer shrink-0 touch-manipulation"
+                            >
+                                <Icons.Image className="w-4 h-4" />
+                                <span>{t('ADD_MEDIA', 'Add')}</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIs18Plus(prev => !prev)}
+                                className={`inline-flex items-center px-3 py-2 rounded-full border text-[12.5px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${is18Plus ? 'bg-red-500/20 border-red-500/50 text-red-400' : 'bg-white/[0.08] border-white/[0.1] text-white/70'}`}
+                            >
+                                18+
+                            </button>
+                        </div>
+                    </div>
+                    <span className="text-[11.5px] text-white/45 px-0.5">
+                        {t('PUBLIC_THREAD', 'Anyone can reply')}
+                    </span>
+                </div>
+
+                {/* Footer Bar (Desktop) — Identical to New Post */}
+                <div className="hidden sm:flex flex-none items-center justify-between pt-3.5 border-t border-white/[0.08] mt-2">
+                    <span className="text-[12.5px] text-[#777777]">
+                        {t('PUBLIC_THREAD', 'Anyone can reply')}
+                    </span>
+                    <button
+                        type="button"
+                        disabled={saving}
+                        onClick={handleSave}
+                        className="px-5 py-2 bg-white hover:opacity-90 active:scale-[0.97] rounded-full text-black font-bold text-[13.5px] disabled:opacity-35 transition-all duration-150 cursor-pointer inline-flex items-center gap-2"
+                    >
+                        <span>{saving ? '...' : t('SAVE', 'Save')}</span>
                     </button>
                 </div>
             </div>
