@@ -72,16 +72,37 @@ const io = new Server(server, {
   pingInterval: 15000
 });
 
-// Track authoritative foreground sockets per user: userId -> Set<socket.id>
+// Track authoritative foreground sockets & active heartbeats per user
 const userSocketMap = new Map(); // socket.id -> userId string
 const activeSocketsPerUser = new Map(); // userId string -> Set<socket.id>
+const activeHeartbeats = new Map(); // userId string -> last foreground HTTP heartbeat ms
+const HEARTBEAT_ONLINE_WINDOW_MS = 40000;
 let messageRetentionInterval = null;
 
-const getOnlineUserIds = () => new Set(
-  Array.from(activeSocketsPerUser.entries())
-    .filter(([, sockets]) => sockets && sockets.size > 0)
-    .map(([uid]) => uid)
-);
+const getOnlineUserIds = () => {
+  const now = Date.now();
+  const ids = new Set();
+  for (const [uid, sockets] of activeSocketsPerUser.entries()) {
+    if (sockets && sockets.size > 0) ids.add(uid);
+  }
+  for (const [uid, ts] of activeHeartbeats.entries()) {
+    if (now - ts < HEARTBEAT_ONLINE_WINDOW_MS) {
+      ids.add(uid);
+    } else {
+      activeHeartbeats.delete(uid);
+    }
+  }
+  return ids;
+};
+
+const markUserHeartbeat = (userIdRaw) => {
+  if (!userIdRaw) return false;
+  const uid = String(userIdRaw).trim();
+  if (!uid) return false;
+  const wasOnline = getOnlineUserIds().has(uid);
+  activeHeartbeats.set(uid, Date.now());
+  return !wasOnline;
+};
 
 const removeSocketFromUser = async (socketId, userIdRaw, forceAllForUser = false) => {
   const uid = userIdRaw ? String(userIdRaw) : userSocketMap.get(socketId);
@@ -91,6 +112,7 @@ const removeSocketFromUser = async (socketId, userIdRaw, forceAllForUser = false
   let isNowOffline = false;
   if (forceAllForUser) {
     activeSocketsPerUser.delete(uid);
+    activeHeartbeats.delete(uid);
     for (const [sid, mappedUid] of userSocketMap.entries()) {
       if (mappedUid === uid) userSocketMap.delete(sid);
     }
@@ -101,9 +123,11 @@ const removeSocketFromUser = async (socketId, userIdRaw, forceAllForUser = false
       sockets.delete(socketId);
       if (sockets.size === 0) {
         activeSocketsPerUser.delete(uid);
+        activeHeartbeats.delete(uid);
         isNowOffline = true;
       }
     } else {
+      activeHeartbeats.delete(uid);
       isNowOffline = true;
     }
   }
@@ -123,6 +147,7 @@ const removeSocketFromUser = async (socketId, userIdRaw, forceAllForUser = false
 
 app.set('io', io);
 app.set('getOnlineUserIds', getOnlineUserIds);
+app.set('markUserHeartbeat', markUserHeartbeat);
 
 io.on('connection', (socket) => {
   console.log(`🔌 [SOCKET] New client connected: ${socket.id}`);

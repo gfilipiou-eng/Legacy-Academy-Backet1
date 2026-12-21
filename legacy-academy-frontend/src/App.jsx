@@ -1222,7 +1222,9 @@ const DropdownMenu = ({ post, user, onShare, onEdit, onDelete, onSave, t }) => {
     const btnRef = useRef(null);
     const isOwner = isSameId(post.author?._id || post.author, user?._id);
     const canDelete = isOwner || user?.role === 'Founder';
-    const isSaved = (post.saves || []).some(id => isSameId(id, user?._id));
+    const hasActions = Boolean(post.desc || isOwner || canDelete);
+
+    if (!hasActions) return null;
 
     const toggle = (e) => {
         e.stopPropagation();
@@ -1272,24 +1274,8 @@ const DropdownMenu = ({ post, user, onShare, onEdit, onDelete, onSave, t }) => {
                                 </span>
                             </button>
                         )}
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                const url = `${window.location.origin}/?postId=${post._id}`;
-                                navigator.clipboard?.writeText(url);
-                                setCopiedType('link');
-                                setTimeout(() => { setCopiedType(null); setShowMenu(false); }, 550);
-                            }}
-                            className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors sm:hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] cursor-pointer"
-                        >
-                            <Icons.Link className="w-4 h-4 text-[var(--app-secondary)]" />
-                            <span className="text-xs font-bold text-[var(--app-text)]">
-                                {copiedType === 'link' ? t('COPIED', 'Copied') : t('COPY_LINK', 'Copy link')}
-                            </span>
-                        </button>
                         {isOwner && (
-                            <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(post); setShowMenu(false); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] active:scale-95 cursor-pointer border-t border-[var(--app-border)]/50">
+                            <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(post); setShowMenu(false); }} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] active:scale-95 cursor-pointer ${post.desc ? 'border-t border-[var(--app-border)]/50' : ''}`}>
                                 <Icons.Edit className="w-4 h-4 text-[#1D9BF0]" />
                                 <span className="text-xs font-bold text-[#1D9BF0]">{t('EDIT', 'Edit')}</span>
                             </button>
@@ -8118,7 +8104,7 @@ const ProfileModal = ({
         return merged;
     }, [profileUser, currentUser, userData, allUsers]);
 
-    const isMe = String(displayUser?._id || '') === String(currentUser?._id || '');
+    const isMe = isSameId(displayUser, currentUser);
     const isFounderProfile = displayUser?.role === 'Founder';
     const profileBackground = getBackgroundEntry(getBackgroundMode(currentUser));
     const canShowProfileShareButton = (isMe
@@ -8543,153 +8529,190 @@ const ProfileModal = ({
                             ))}
                         </div>
                     ) : isEditing ? (
-                        <div className="relative p-5 sm:p-6 space-y-6 animate-fade-in w-full max-w-full box-border profile-edit-form bg-black pb-16">
-                            {/* Media & Photos Section */}
-                            <div className="relative z-10 w-full max-w-full box-border">
-                            <div className="relative w-full edit-glass-card p-5 flex flex-col items-center gap-5">
-                                <div className="relative group">
-                                    <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-2 border-white/15 bg-black/40 relative shadow-lg">
-                                        {profileUploading ? (
-                                            <div className="absolute inset-0 flex items-center justify-center bg-black/60 z-10">
-                                                <div className="w-7 h-7 text-white/70 animate-spin">
-                                                    <Icons.Loader />
-                                                </div>
-                                            </div>
+                        <div className="relative w-full max-w-full box-border profile-edit-form bg-[#050507] pb-20 animate-fade-in">
+                            {/* Live Cover Banner + Overlapping Avatar Studio */}
+                            <div className="relative w-full">
+                                <div className="relative w-full h-[156px] sm:h-[188px] overflow-hidden bg-gradient-to-br from-[#19090b] via-[#0d0e13] to-[#050507]">
+                                    {displayUser?.coverPic && !coverPicError ? (
+                                        displayUser.coverPic.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
+                                            <video
+                                                src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)}
+                                                autoPlay loop muted playsInline preload="metadata"
+                                                className="w-full h-full object-cover opacity-90"
+                                                onError={() => setCoverPicError(true)}
+                                            />
                                         ) : (
-                                            <ProfileAvatar user={displayUser} size="large" key={imgKey} cacheKey={imgKey} />
+                                            <img
+                                                src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)}
+                                                className="w-full h-full object-cover opacity-90"
+                                                alt=""
+                                                onError={() => setCoverPicError(true)}
+                                            />
+                                        )
+                                    ) : (
+                                        <div
+                                            className="absolute inset-0 opacity-60"
+                                            style={{
+                                                backgroundImage:
+                                                    'radial-gradient(circle at 20% 30%, rgba(255,42,0,0.22), transparent 55%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.08), transparent 50%), linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)',
+                                                backgroundSize: '100% 100%, 100% 100%, 28px 28px, 28px 28px',
+                                            }}
+                                        />
+                                    )}
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/30 to-transparent" />
+
+                                    {/* Floating Cover Controls */}
+                                    <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-2 z-10">
+                                        <label
+                                            htmlFor="cover-pic-input"
+                                            className={`h-9 px-3.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                        >
+                                            {coverUploading ? (
+                                                <Icons.Loader className="w-3.5 h-3.5 animate-spin" />
+                                            ) : (
+                                                <Icons.Image className="w-3.5 h-3.5 text-[#ff4522]" />
+                                            )}
+                                            <span>{coverUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_COVER') || 'Cover')}</span>
+                                        </label>
+                                        {displayUser?.coverPic && (
+                                            <button
+                                                onClick={async (e) => {
+                                                    e.preventDefault();
+                                                    setCoverUploading(true);
+                                                    if (currentUser && displayUser && isSameId(currentUser._id, displayUser._id)) {
+                                                        setUserData(prev => ({ ...prev, coverPic: null }));
+                                                    }
+                                                    try {
+                                                        const res = await axios.put(`/users/${displayUser?._id}`, { coverPic: "" });
+                                                        const updatedUser = res.data;
+                                                        if (updatedUser.coverPic) updatedUser.coverPic = "";
+                                                        try { await axios.delete('/users/cover-pic'); } catch (e) {}
+                                                        localStorage.setItem('user', JSON.stringify(updatedUser));
+                                                        if (onUpdateUser) onUpdateUser(updatedUser);
+                                                        if (addToast) addToast(t('BACKGROUND_REMOVED', 'Background removed'), 'success');
+                                                    } catch (err) {
+                                                        console.error(err);
+                                                        alert(t('FAILED_REMOVE_BACKGROUND', 'Failed to remove background.'));
+                                                    } finally {
+                                                        setCoverUploading(false);
+                                                    }
+                                                }}
+                                                disabled={coverUploading}
+                                                type="button"
+                                                aria-label={t('REMOVE_COVER', 'Remove cover')}
+                                                className="w-9 h-9 rounded-full bg-black/60 hover:bg-red-600/80 backdrop-blur-md border border-white/20 text-white transition-colors flex items-center justify-center cursor-pointer disabled:opacity-40"
+                                                title={t('REMOVE_COVER', 'Remove cover')}
+                                            >
+                                                <Icons.X className="w-4 h-4" />
+                                            </button>
                                         )}
                                     </div>
-                                    <label
-                                        htmlFor="profile-pic-input"
-                                        className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-red-600 hover:bg-red-500 text-white border-2 border-black cursor-pointer flex items-center justify-center transition-colors"
-                                        title={t('CHANGE_PROFILE_PIC') || 'Change profile picture'}
-                                    >
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                                            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
-                                            <circle cx="12" cy="13" r="3"></circle>
-                                        </svg>
-                                    </label>
                                 </div>
 
-                                <input type="file" id="profile-pic-input" ref={fileRef} hidden accept="image/*" onChange={async (e) => {
-                                    const file = e.target.files[0];
-                                    if (file) {
-                                        if (file.size > 90 * 1024 * 1024) { alert("File too large. Max 90MB"); return e.target.value = ''; }
-                                        
-                                        setProfileUploading(true);
-
-                                        const fd = new FormData(); fd.append('image', file);
-                                        try {
-                                            const res = await axios.post('/users/profile-pic', fd);
-                                            const updatedUser = res.data;
-
-                                            localStorage.setItem('user', JSON.stringify(updatedUser));
-                                            if (onUpdateUser) onUpdateUser(updatedUser);
-                                            if (setImgKey) setImgKey(Date.now());
-                                            if (addToast) addToast(t('PROFILE_UPDATED') || 'Profile picture updated!', 'success');
-                                        } catch (e) { 
-                                            console.error("❌ Profile picture upload error:", e.response?.data || e.message);
-                                            alert("Failed to update profile picture: " + (e.response?.data?.message || e.message)); 
-                                        }
-                                        finally { 
-                                            setProfileUploading(false); 
-                                            e.target.value = ''; 
-                                        }
-                                    }
-                                }} />
-
-                                <div className="flex flex-col gap-2.5 w-full">
-                                    <div className="flex items-center gap-2.5 w-full min-w-0">
+                                {/* Overlapping Avatar Picker */}
+                                <div className="px-4 sm:px-6 -mt-12 relative z-10 flex items-end justify-between gap-3">
+                                    <div className="relative group shrink-0">
+                                        <div
+                                            className="w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] rounded-full p-[2.5px] shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
+                                            style={{
+                                                background: 'linear-gradient(135deg, #ff3b14 0%, #991b1b 48%, rgba(255,255,255,0.28) 100%)',
+                                            }}
+                                        >
+                                            <div className="w-full h-full rounded-full overflow-hidden bg-[#0e1014] ring-[3px] ring-[#050507] relative">
+                                                {profileUploading ? (
+                                                    <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
+                                                        <Icons.Loader className="w-6 h-6 text-white animate-spin" />
+                                                    </div>
+                                                ) : (
+                                                    <ProfileAvatar user={displayUser} size="large" key={imgKey} cacheKey={imgKey} className="w-full h-full object-cover" />
+                                                )}
+                                            </div>
+                                        </div>
                                         <label
                                             htmlFor="profile-pic-input"
-                                            className={`flex-1 min-w-0 h-11 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/12 text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors select-none ${profileUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                            className="absolute bottom-0.5 right-0.5 w-9 h-9 rounded-full bg-white hover:bg-neutral-200 text-black border-[3px] border-[#050507] cursor-pointer flex items-center justify-center transition-transform active:scale-95 shadow-lg"
+                                            title={t('CHANGE_PROFILE_PIC') || 'Change profile picture'}
                                         >
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-red-500 shrink-0">
-                                                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
-                                                <circle cx="12" cy="13" r="3"></circle>
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                                                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                                                <circle cx="12" cy="13" r="3" />
                                             </svg>
-                                            <span className="truncate">{profileUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_AVATAR', 'Change Avatar'))}</span>
+                                        </label>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 pb-1">
+                                        <label
+                                            htmlFor="profile-pic-input"
+                                            className={`h-9 px-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/14 text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors select-none ${profileUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                        >
+                                            <span>{profileUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_AVATAR', 'Change photo'))}</span>
                                         </label>
                                         {displayUser?.profilePic && (
-                                            <button onClick={async (e) => {
-                                                e.preventDefault();
-                                                setProfileUploading(true);
-                                                if (currentUser && displayUser && isSameId(currentUser._id, displayUser._id)) {
-                                                    setUserData(prev => ({ ...prev, profilePic: null }));
-                                                }
-                                                try {
-                                                    const res = await axios.put(`/users/${displayUser?._id}`, { profilePic: "" });
-                                                    const updatedUser = res.data;
-                                                    if (updatedUser.profilePic) updatedUser.profilePic = "";
-                                                    try { await axios.delete('/users/profile-pic'); } catch (e) {}
-                                                    localStorage.setItem('user', JSON.stringify(updatedUser));
-                                                    if (onUpdateUser) onUpdateUser(updatedUser);
-                                                    if (addToast) addToast(t('PROFILE_PIC_REMOVED', 'Profile picture removed'), 'success');
-                                                } catch (err) { 
-                                                    console.error(err);
-                                                    alert(t('FAILED_REMOVE_PROFILE_PIC', 'Failed to remove profile picture.')); 
-                                                }
-                                                finally { setProfileUploading(false); }
-                                            }} disabled={profileUploading}
+                                            <button
+                                                onClick={async (e) => {
+                                                    e.preventDefault();
+                                                    setProfileUploading(true);
+                                                    if (currentUser && displayUser && isSameId(currentUser._id, displayUser._id)) {
+                                                        setUserData(prev => ({ ...prev, profilePic: null }));
+                                                    }
+                                                    try {
+                                                        const res = await axios.put(`/users/${displayUser?._id}`, { profilePic: "" });
+                                                        const updatedUser = res.data;
+                                                        if (updatedUser.profilePic) updatedUser.profilePic = "";
+                                                        try { await axios.delete('/users/profile-pic'); } catch (e) {}
+                                                        localStorage.setItem('user', JSON.stringify(updatedUser));
+                                                        if (onUpdateUser) onUpdateUser(updatedUser);
+                                                        if (addToast) addToast(t('PROFILE_PIC_REMOVED', 'Profile picture removed'), 'success');
+                                                    } catch (err) {
+                                                        console.error(err);
+                                                        alert(t('FAILED_REMOVE_PROFILE_PIC', 'Failed to remove profile picture.'));
+                                                    } finally {
+                                                        setProfileUploading(false);
+                                                    }
+                                                }}
+                                                disabled={profileUploading}
                                                 type="button"
                                                 aria-label={t('REMOVE_AVATAR', 'Remove avatar')}
-                                                className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-red-600/20 text-white/80 hover:text-red-400 border border-white/15 hover:border-red-500/45 transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
+                                                className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-red-600/20 text-white/75 hover:text-red-400 border border-white/12 hover:border-red-500/45 transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
                                                 title={t('REMOVE_AVATAR', 'Remove avatar')}
                                             >
                                                 <Icons.X className="w-4 h-4 shrink-0" />
                                             </button>
                                         )}
                                     </div>
-
-                                    <div className="flex items-center gap-2.5 w-full min-w-0">
-                                        <label
-                                            htmlFor="cover-pic-input"
-                                            className={`flex-1 min-w-0 h-11 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/12 text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
-                                        >
-                                            <Icons.Image className="w-4 h-4 text-red-500 shrink-0" />
-                                            <span className="truncate">{coverUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_COVER') || 'Change Cover')}</span>
-                                        </label>
-                                        {displayUser?.coverPic && (
-                                            <button onClick={async (e) => {
-                                                e.preventDefault();
-                                                setCoverUploading(true);
-                                                if (currentUser && displayUser && isSameId(currentUser._id, displayUser._id)) {
-                                                    setUserData(prev => ({ ...prev, coverPic: null }));
-                                                }
-                                                try {
-                                                    const res = await axios.put(`/users/${displayUser?._id}`, { coverPic: "" });
-                                                    const updatedUser = res.data;
-                                                    if (updatedUser.coverPic) updatedUser.coverPic = "";
-                                                    try { await axios.delete('/users/cover-pic'); } catch (e) {}
-                                                    localStorage.setItem('user', JSON.stringify(updatedUser));
-                                                    if (onUpdateUser) onUpdateUser(updatedUser);
-                                                    if (addToast) addToast(t('BACKGROUND_REMOVED', 'Background removed'), 'success');
-                                                } catch (err) { 
-                                                    console.error(err);
-                                                    alert(t('FAILED_REMOVE_BACKGROUND', 'Failed to remove background.')); 
-                                                }
-                                                finally { setCoverUploading(false); }
-                                            }} disabled={coverUploading}
-                                                type="button"
-                                                aria-label={t('REMOVE_COVER', 'Remove cover')}
-                                                className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-red-600/20 text-white/80 hover:text-red-400 border border-white/15 hover:border-red-500/45 transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
-                                                title={t('REMOVE_COVER', 'Remove cover')}
-                                            >
-                                                <Icons.X className="w-4 h-4 shrink-0" />
-                                            </button>
-                                        )}
-                                    </div>
                                 </div>
                             </div>
-                            </div>
 
+                            {/* Hidden File Inputs */}
+                            <input type="file" id="profile-pic-input" ref={fileRef} hidden accept="image/*" onChange={async (e) => {
+                                const file = e.target.files[0];
+                                if (file) {
+                                    if (file.size > 90 * 1024 * 1024) { alert("File too large. Max 90MB"); return e.target.value = ''; }
+                                    setProfileUploading(true);
+                                    const fd = new FormData(); fd.append('image', file);
+                                    try {
+                                        const res = await axios.post('/users/profile-pic', fd);
+                                        const updatedUser = res.data;
+                                        localStorage.setItem('user', JSON.stringify(updatedUser));
+                                        if (onUpdateUser) onUpdateUser(updatedUser);
+                                        if (setImgKey) setImgKey(Date.now());
+                                        if (addToast) addToast(t('PROFILE_UPDATED') || 'Profile picture updated!', 'success');
+                                    } catch (e) {
+                                        console.error("❌ Profile picture upload error:", e.response?.data || e.message);
+                                        alert("Failed to update profile picture: " + (e.response?.data?.message || e.message));
+                                    } finally {
+                                        setProfileUploading(false);
+                                        e.target.value = '';
+                                    }
+                                }
+                            }} />
                             <input type="file" id="cover-pic-input" ref={coverFileRef} hidden accept="image/*, video/*" onChange={async (e) => {
                                 const file = e.target.files[0];
                                 if (file) {
                                     const maxUploadSize = 50000 * 1024 * 1024;
-                                    if (file.size > maxUploadSize) { 
-                                        alert('File too large. Please keep under 50GB'); 
-                                        return e.target.value = ''; 
+                                    if (file.size > maxUploadSize) {
+                                        alert('File too large. Please keep under 50GB');
+                                        return e.target.value = '';
                                     }
                                     setCoverUploading(true);
                                     const fd = new FormData(); fd.append('image', file);
@@ -8699,129 +8722,178 @@ const ProfileModal = ({
                                         localStorage.setItem('user', JSON.stringify(updatedUser));
                                         if (onUpdateUser) onUpdateUser(updatedUser);
                                         if (setImgKey) setImgKey(Date.now());
-                                        if (addToast) addToast(t('PROFILE_UPDATED') || 'Luxury background updated!', 'success');
-                                    } catch (err) { 
-                                        console.error("❌ Luxury background upload error:", err.response?.data || err.message);
-                                        alert("Failed to update luxury background: " + (err.response?.data?.message || err.message)); 
+                                        if (addToast) addToast(t('PROFILE_UPDATED') || 'Background updated!', 'success');
+                                    } catch (err) {
+                                        console.error("❌ Background upload error:", err.response?.data || err.message);
+                                        alert("Failed to update background: " + (err.response?.data?.message || err.message));
+                                    } finally {
+                                        setCoverUploading(false);
+                                        e.target.value = '';
                                     }
-                                    finally { setCoverUploading(false); e.target.value = ''; }
                                 }
                             }} />
 
-                            {/* Username Card */}
-                            <div className="relative z-10 edit-glass-card p-4 space-y-2 text-left w-full max-w-full box-border">
-                                <div className="flex items-center justify-between">
-                                    <label className="text-[12.5px] font-semibold text-white/60">{t('USERNAME')}</label>
-                                    <span className="text-[11px] font-medium text-white/35 tabular-nums">{editUsername?.length || 0}/19</span>
-                                </div>
-                                <div className="relative">
-                                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#777777] font-semibold text-[15px]">@</span>
-                                    <input type="text" id="edit-username" name="username" aria-label="Username" value={editUsername} maxLength={19} autoComplete="off" autoCorrect="off" spellCheck={false} inputMode="text" onChange={e => setEditUsername(e.target.value.substring(0, 19))} className="profile-edit-field w-full block box-border border border-white/10 rounded-xl text-white font-semibold outline-none pl-8 pr-4 py-2.5 bg-black/50 transition-colors duration-200 touch-manipulation" placeholder={t('USERNAME_PH')} />
-                                </div>
-                            </div>
+                            {/* Clean Studio Form Fields */}
+                            <div className="px-4 sm:px-6 pt-5 space-y-5">
+                                {/* Identity Fields */}
+                                <div className="space-y-3.5 rounded-[20px] bg-white/[0.035] border border-white/[0.09] p-4 sm:p-5">
+                                    <div className="space-y-1.5">
+                                        <div className="flex items-center justify-between px-0.5">
+                                            <label htmlFor="edit-username" className="text-[12px] font-semibold text-white/65 tracking-[0.01em]">{t('USERNAME')}</label>
+                                            <span className="text-[11px] font-mono text-white/35 tabular-nums">{editUsername?.length || 0}/19</span>
+                                        </div>
+                                        <div className="relative">
+                                            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40 font-mono text-[14.5px] pointer-events-none">@</span>
+                                            <input
+                                                type="text"
+                                                id="edit-username"
+                                                name="username"
+                                                aria-label="Username"
+                                                value={editUsername}
+                                                maxLength={19}
+                                                autoComplete="off"
+                                                autoCorrect="off"
+                                                spellCheck={false}
+                                                inputMode="text"
+                                                onChange={e => setEditUsername(e.target.value.substring(0, 19))}
+                                                className="w-full block box-border rounded-[14px] bg-black/45 border border-white/[0.1] focus:border-white/35 text-white font-semibold text-[15px] outline-none pl-8 pr-4 py-3 transition-colors duration-150 touch-manipulation placeholder:text-white/30"
+                                                placeholder={t('USERNAME_PH')}
+                                            />
+                                        </div>
+                                    </div>
 
-                            {/* Bio / Description Card — Clean Threads style matching profile bio */}
-                            <div className="relative z-10 edit-glass-card p-4 sm:p-5 text-left w-full max-w-full box-border">
-                                <div className="flex items-center justify-between gap-2 mb-2.5 min-w-0">
-                                    <label className="min-w-0 truncate text-[12.5px] font-semibold text-white/60">{t('DESCRIPTION', 'Bio')}</label>
-                                    <span className="shrink-0 text-[11px] font-medium text-white/35 tabular-nums">{bio?.length || 0}/500</span>
-                                </div>
-                                <textarea
-                                    ref={bioTextareaRef}
-                                    value={bio}
-                                    onChange={e => {
-                                        setBio(e.target.value);
-                                        e.target.style.height = 'auto';
-                                        e.target.style.height = `${e.target.scrollHeight}px`;
-                                    }}
-                                    maxLength={500}
-                                    spellCheck={false}
-                                    className="edit-bio-textarea profile-edit-field w-full block box-border outline-none resize-none whitespace-pre-wrap touch-manipulation"
-                                    placeholder={t('BIO_PH')}
-                                />
-                            </div>
+                                    <div className="h-[1px] bg-white/[0.06]" />
 
-                            {/* Profile Descriptor Card */}
-                            <div className="relative z-10 edit-glass-card p-4 space-y-3 text-left">
-                                <div className="flex items-start sm:items-center justify-between gap-3 px-1">
-                                    <label className="flex-1 min-w-0 whitespace-normal text-[10px] font-black text-gray-400 uppercase tracking-widest leading-relaxed">{t('WHAT_BEST_DESCRIBES_YOU', 'WHAT BEST DESCRIBES YOU?')}</label>
-                                    {profileDescriptor && (
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setProfileDescriptor('');
+                                    <div className="space-y-1.5">
+                                        <div className="flex items-center justify-between gap-2 px-0.5 min-w-0">
+                                            <label className="min-w-0 truncate text-[12px] font-semibold text-white/65 tracking-[0.01em]">{t('DESCRIPTION', 'Bio')}</label>
+                                            <span className={`shrink-0 text-[11px] font-mono tabular-nums ${(bio?.length || 0) > 450 ? 'text-amber-400' : 'text-white/35'}`}>{bio?.length || 0}/500</span>
+                                        </div>
+                                        <textarea
+                                            ref={bioTextareaRef}
+                                            value={bio}
+                                            onChange={e => {
+                                                setBio(e.target.value);
+                                                e.target.style.height = 'auto';
+                                                e.target.style.height = `${Math.max(e.target.scrollHeight, 88)}px`;
                                             }}
-                                            className="shrink-0 rounded-xl border border-white/10 bg-white/[0.03] text-[9px] font-black uppercase tracking-widest text-white/55 hover:text-white hover:bg-white/[0.08] cursor-pointer touch-manipulation px-2.5 py-1.5 transition-all duration-200 active:scale-[0.97]"
-                                        >
-                                            {t('CLEAR', 'Clear')}
-                                        </button>
-                                    )}
+                                            maxLength={500}
+                                            spellCheck={false}
+                                            rows={3}
+                                            className="w-full block box-border rounded-[14px] bg-black/45 border border-white/[0.1] focus:border-white/35 text-white text-[14.5px] leading-[1.5] font-normal px-3.5 py-3 outline-none resize-none whitespace-pre-wrap touch-manipulation transition-colors duration-150 placeholder:text-white/30"
+                                            placeholder={t('BIO_PH')}
+                                        />
+                                    </div>
                                 </div>
-                                <div className="profile-descriptor-group">
-                                    {PROFILE_DESCRIPTOR_OPTIONS.map((option) => {
-                                        const isSelected = profileDescriptor === option.value;
-                                        const OptionIcon = option.Icon;
-                                        return (
+
+                                {/* Profile Identity / Descriptor Picker */}
+                                <div className="rounded-[20px] bg-white/[0.035] border border-white/[0.09] p-4 sm:p-5 space-y-3.5 text-left">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <label
+                                            className="text-[13.5px] font-bold text-white tracking-[-0.01em]"
+                                            style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}
+                                        >
+                                            {t('WHAT_BEST_DESCRIBES_YOU', 'Identity tag')}
+                                        </label>
+                                        {profileDescriptor && (
                                             <button
-                                                key={option.value}
                                                 type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    setProfileDescriptor(option.value);
+                                                    setProfileDescriptor('');
                                                 }}
-                                                className={`profile-descriptor-btn w-full text-left px-4 py-3.5 relative z-10 flex items-center gap-3 min-h-[52px] border ${isSelected ? `profile-descriptor-btn-selected ${option.accentClass}` : 'bg-transparent text-white border-transparent'}`}
+                                                className="shrink-0 rounded-full border border-white/12 bg-white/[0.06] text-[10.5px] font-semibold text-white/70 hover:text-white hover:bg-white/[0.12] cursor-pointer touch-manipulation px-3 py-1 transition-colors"
                                             >
-                                                <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${option.accentClass} ${isSelected ? 'ring-1 ring-current/25' : 'opacity-75'}`}>
-                                                    <OptionIcon className="w-4 h-4" />
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="font-semibold text-[14px] leading-tight truncate">{t(`DESC_${option.value.toUpperCase()}`, option.label)}</div>
-                                                    <div className={`text-[12px] leading-snug mt-0.5 opacity-80 whitespace-normal line-clamp-2`}>{t(`DESC_${option.value.toUpperCase()}_SUB`, option.description)}</div>
-                                                </div>
-                                                {isSelected && (
-                                                    <Icons.Check className="w-4 h-4 shrink-0 opacity-90" />
-                                                )}
+                                                {t('CLEAR', 'Clear')}
                                             </button>
-                                        );
-                                    })}
-                                </div>
-
-                                {isFounderProfile && (
-                                    <div className="profile-affiliation-card rounded-2xl p-3.5 mt-3 border border-white/10 bg-black/30">
-                                        <div className="relative z-10 flex items-start sm:items-center justify-between gap-3 mb-2.5">
-                                            <label className="flex-1 min-w-0 whitespace-normal text-[9px] font-black text-[var(--gold-primary)] uppercase tracking-widest leading-relaxed">FOUNDER AFFILIATION</label>
-                                            {founderAffiliation && (
+                                        )}
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        {PROFILE_DESCRIPTOR_OPTIONS.map((option) => {
+                                            const isSelected = profileDescriptor === option.value;
+                                            const OptionIcon = option.Icon;
+                                            return (
                                                 <button
+                                                    key={option.value}
                                                     type="button"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
-                                                        setFounderAffiliation('');
+                                                        setProfileDescriptor(option.value);
                                                     }}
-                                                    className="shrink-0 rounded-xl border border-white/10 bg-white/[0.03] text-[9px] font-black uppercase tracking-widest text-white/55 hover:text-white hover:bg-white/[0.08] transition-all duration-200 px-2.5 py-1 active:scale-[0.97]"
+                                                    className={`w-full text-left p-3 rounded-[14px] flex items-center gap-3 min-h-[56px] border transition-all duration-150 cursor-pointer active:scale-[0.985] ${
+                                                        isSelected
+                                                            ? 'bg-white/[0.1] border-white/35 text-white shadow-[0_6px_20px_rgba(0,0,0,0.3)]'
+                                                            : 'bg-black/30 border-white/[0.08] text-white/75 hover:bg-white/[0.06] hover:border-white/18'
+                                                    }`}
                                                 >
-                                                    {t('CLEAR', 'Clear')}
+                                                    <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${option.accentClass} ${isSelected ? 'opacity-100' : 'opacity-75'}`}>
+                                                        <OptionIcon className="w-4 h-4" />
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="font-semibold text-[13.5px] leading-tight truncate text-white">{t(`DESC_${option.value.toUpperCase()}`, option.label)}</div>
+                                                        <div className="text-[11px] leading-snug mt-0.5 text-white/50 truncate">{t(`DESC_${option.value.toUpperCase()}_SUB`, option.description)}</div>
+                                                    </div>
+                                                    {isSelected && (
+                                                        <div className="w-5 h-5 rounded-full bg-white text-black flex items-center justify-center shrink-0">
+                                                            <Icons.Check className="w-3 h-3" strokeWidth={3} />
+                                                        </div>
+                                                    )}
                                                 </button>
-                                            )}
-                                        </div>
-                                        <div className="relative z-10">
-                                            <div className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl bg-white/8 border border-white/10 text-[var(--gold-primary)] font-black flex items-center justify-center text-xs">@</div>
-                                            <input 
-                                                type="text" 
-                                                value={founderAffiliation}
-                                                onChange={(e) => {
-                                                    setFounderAffiliation(sanitizeAffiliation(e.target.value));
-                                                }}
-                                                placeholder="affiliated_username"
-                                                className="profile-edit-field w-full bg-black/30 border border-white/10 rounded-xl py-3 pl-13 pr-4 text-white text-sm font-black tracking-wide placeholder:text-white/22 outline-none transition-colors duration-200"
-                                            />
-                                        </div>
-                                        <div className="relative z-10 mt-2 flex items-start gap-1.5 text-[9px] text-white/42 font-bold uppercase tracking-wider">
-                                            <Icons.Link className="w-3 h-3 text-[var(--gold-primary)] shrink-0" />
-                                            <span className="leading-relaxed whitespace-normal">Links to another profile, brand, or company page.</span>
-                                        </div>
+                                            );
+                                        })}
                                     </div>
-                                )}
+
+                                    {isFounderProfile && (
+                                        <div className="mt-4 pt-4 border-t border-white/[0.08] space-y-2">
+                                            <div className="flex items-center justify-between gap-3">
+                                                <label className="text-[11.5px] font-bold text-[#ff5533] uppercase tracking-[0.12em]">
+                                                    Founder Affiliation
+                                                </label>
+                                                {founderAffiliation && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setFounderAffiliation('');
+                                                        }}
+                                                        className="shrink-0 rounded-full border border-white/12 bg-white/[0.05] text-[10px] font-semibold text-white/65 hover:text-white px-2.5 py-0.5 cursor-pointer"
+                                                    >
+                                                        {t('CLEAR', 'Clear')}
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <div className="relative">
+                                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#ff5533] font-mono font-bold text-[14px] pointer-events-none">@</span>
+                                                <input
+                                                    type="text"
+                                                    value={founderAffiliation}
+                                                    onChange={(e) => setFounderAffiliation(sanitizeAffiliation(e.target.value))}
+                                                    placeholder="affiliated_username"
+                                                    className="w-full rounded-[14px] bg-black/45 border border-white/[0.1] focus:border-[#ff5533]/60 py-2.5 pl-8 pr-4 text-white text-[14px] font-semibold placeholder:text-white/25 outline-none transition-colors duration-150"
+                                                />
+                                            </div>
+                                            <div className="flex items-center gap-1.5 text-[11px] text-white/45">
+                                                <Icons.Link className="w-3 h-3 text-[#ff5533] shrink-0" />
+                                                <span>Links to another profile, brand, or company page.</span>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Sticky bottom-friendly Save Button */}
+                                <button
+                                    type="button"
+                                    onClick={handleProfileSave}
+                                    disabled={profileSaving}
+                                    className="hype-pill-btn-primary w-full py-3.5 rounded-full font-bold text-[14px] tracking-[-0.01em] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                                >
+                                    {profileSaving ? (
+                                        <Icons.Loader className="w-4 h-4 animate-spin" />
+                                    ) : (
+                                        <Icons.Check className="w-4 h-4" strokeWidth={2.5} />
+                                    )}
+                                    <span>{profileSaving ? (t('SAVING') || 'Saving') : (t('SAVE') || 'Save changes')}</span>
+                                </button>
                             </div>
                         </div>
                     ) : (
@@ -8848,7 +8920,7 @@ const ProfileModal = ({
                                             onViewProfile={(u) => onViewProfile && onViewProfile(u)}
                                         />
                                     ) : null}
-                                    isOnline={isUserOnline(displayUser, currentUser)}
+                                    isOnline={isMe || isUserOnline(displayUser, currentUser)}
                                     showOnlineStatus={true}
                                     streak={getActiveStreak(displayUser)}
                                     accentColor="#ff2a00"
@@ -9906,7 +9978,7 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
         } catch (e) {
             console.error("Edit failed", e);
             const detail = e.response?.data?.detail || e.response?.data?.message || e.message;
-            alert(`Neural link failure: ${detail}`);
+            alert(`${t('EDIT_FAILED', 'Could not save changes')}: ${detail}`);
         } finally { setSaving(false); }
     };
 
@@ -10017,7 +10089,7 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.08] text-white/85 hover:text-white text-[13px] font-medium transition-colors cursor-pointer shrink-0"
                                 >
                                     <Icons.Image className="w-4 h-4" />
-                                    <span>{t('UPLOAD_MEDIA', 'Change Media')}</span>
+                                    <span>{t('ADD_MEDIA', 'Add')}</span>
                                 </button>
                                 <button
                                     type="button"
@@ -12574,6 +12646,11 @@ const App = () => {
         const doHb = () => {
             if (!user || document.visibilityState !== 'visible') return;
             axios.put('/users/heartbeat').catch(() => { });
+            try {
+                if (socket.connected && user?._id) {
+                    socket.emit('ping_active', user._id);
+                }
+            } catch {}
         };
         if (document.visibilityState === 'visible') doHb();
         _hbInterval.current = setInterval(doHb, 25000);
@@ -13723,38 +13800,51 @@ const App = () => {
                         />
                     </div>
 
-                    {/* MAIN AUTH CARD (blood-red matte editorial, zero glow) */}
-                    <div className="relative w-full max-w-[428px] mx-auto z-10 my-auto">
-                        <div className="relative bg-[#0c0708]/95 border border-[#7f090d]/55 rounded-[22px] overflow-hidden">
-                            {/* Sharp top blood-red accent stripe */}
-                            <div className="h-[3px] w-full bg-gradient-to-r from-[#4a0305] via-[#9e0b0f] to-[#4a0305]" />
+                    {/* MAIN AUTH CARD (sleek modern obsidian editorial) */}
+                    <div className="relative w-full max-w-[432px] mx-auto z-10 my-auto">
+                        <div className="relative bg-[#090608]/88 backdrop-blur-xl border border-white/[0.12] rounded-[28px] overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.72)]">
+                            {/* Subtle crimson-to-white top specular hairline */}
+                            <div className="h-[1.5px] w-full bg-gradient-to-r from-transparent via-[#dc2626] to-transparent" />
 
                             <div
-                                className="relative p-5 sm:p-6 pb-5 overflow-y-auto no-scrollbar"
+                                className="relative p-5 sm:p-7 pb-6 overflow-y-auto no-scrollbar"
                                 style={{
                                     maxHeight: 'calc(100dvh - max(36px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 32px)))',
                                 }}
                             >
                                 {/* LOGO & HEADER */}
                                 <div className="flex flex-col items-center mb-5 relative">
-                                    <div className="relative flex justify-center items-center w-full h-14 sm:h-16 overflow-hidden mb-1">
+                                    <div className="relative flex justify-center items-center w-full h-14 sm:h-16 overflow-hidden">
                                         <img
                                             src={ASSET_PATHS.logo}
                                             alt="Legacy"
-                                            className={`h-44 sm:h-48 w-auto max-w-none object-contain ${authLoading ? 'opacity-50 ' : 'opacity-100'}`}
+                                            className={`h-44 sm:h-48 w-auto max-w-none object-contain ${authLoading ? 'opacity-50' : 'opacity-100'}`}
                                             decoding="async"
                                             fetchPriority="high"
                                             loading="eager"
                                         />
                                     </div>
-                                    <div className="mt-2.5 flex items-center gap-2.5 w-full justify-center">
-                                        <div className="h-[1px] flex-1 max-w-[64px] bg-gradient-to-r from-transparent to-[#9e0b0f]" />
-                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[5px] bg-[#6e0508]/35 border border-[#9e0b0f]/45 text-[10px] font-bold uppercase tracking-[0.26em] text-[#e8d5d5]">
-                                            <span className="w-1.5 h-1.5 rounded-[1px] bg-[#b91c1c]" />
-                                            {authMode === 'login' ? 'SIGN IN' : authMode === 'register' ? 'CREATE ACCOUNT' : authMode === 'forgot' ? 'RESET ACCESS' : 'NEW PASSWORD'}
-                                        </span>
-                                        <div className="h-[1px] flex-1 max-w-[64px] bg-gradient-to-l from-transparent to-[#9e0b0f]" />
-                                    </div>
+                                    <h1
+                                        className="mt-2 text-[22px] sm:text-[24px] font-bold text-white tracking-[-0.03em] leading-tight text-center"
+                                        style={{ fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif' }}
+                                    >
+                                        {authMode === 'login'
+                                            ? 'Welcome back'
+                                            : authMode === 'register'
+                                                ? 'Create your profile'
+                                                : authMode === 'forgot'
+                                                    ? 'Reset access'
+                                                    : 'New password'}
+                                    </h1>
+                                    <p className="mt-1 text-[12.5px] text-white/55 text-center">
+                                        {authMode === 'login'
+                                            ? 'Sign in to continue to Legacy'
+                                            : authMode === 'register'
+                                                ? 'Set up your identity in seconds'
+                                                : authMode === 'forgot'
+                                                    ? 'Recover your account securely'
+                                                    : 'Choose a strong new password'}
+                                    </p>
                                 </div>
 
                                 <div className="space-y-3">
@@ -13824,35 +13914,108 @@ const App = () => {
                                         </form>
                                     )}
                                     {authMode === 'register' && (
-                                        <>
-                                            <div onClick={() => registerFileRef.current.click()} className="w-16 h-16 mx-auto rounded-full bg-white/[0.04] overflow-hidden cursor-pointer relative group mb-3 flex items-center justify-center border border-white/15 hover:border-white/35 transition-colors">
-                                                {registerPreview ? <img src={registerPreview} className="w-full h-full object-cover rounded-full" /> : (
-                                                    <div className="flex flex-col items-center gap-1 text-white/35 group-hover:text-white/60 transition-colors">
-                                                        <Icons.Camera className="w-5 h-5" />
-                                                        <span className="text-[7px] uppercase tracking-wider font-bold">Photo</span>
+                                        <div className="space-y-3">
+                                            {/* Interactive Avatar Picker */}
+                                            <div className="flex flex-col items-center pb-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => registerFileRef.current?.click()}
+                                                    className="relative group cursor-pointer bg-transparent border-none p-0 focus:outline-none"
+                                                    aria-label="Upload profile photo"
+                                                >
+                                                    <div
+                                                        className="w-[84px] h-[84px] rounded-full p-[2.5px] transition-transform duration-150 group-hover:scale-[1.03] group-active:scale-[0.97]"
+                                                        style={{
+                                                            background: registerPreview
+                                                                ? 'linear-gradient(135deg, #ff3b14 0%, #991b1b 50%, rgba(255,255,255,0.3) 100%)'
+                                                                : 'linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.06))',
+                                                        }}
+                                                    >
+                                                        <div className="w-full h-full rounded-full bg-[#111013] overflow-hidden flex items-center justify-center">
+                                                            {registerPreview ? (
+                                                                <img src={registerPreview} alt="" className="w-full h-full object-cover" />
+                                                            ) : (
+                                                                <Icons.User className="w-8 h-8 text-white/35 group-hover:text-white/60 transition-colors" />
+                                                            )}
+                                                        </div>
                                                     </div>
-                                                )}
+                                                    <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white text-black border-[2.5px] border-[#090608] flex items-center justify-center shadow-md">
+                                                        <Icons.Camera className="w-3.5 h-3.5" />
+                                                    </span>
+                                                </button>
+                                                <span className="mt-2 text-[11px] font-medium text-white/50">
+                                                    {registerPreview ? 'Tap to change photo' : 'Add profile photo'}
+                                                </span>
                                                 <input type="file" ref={registerFileRef} hidden accept="image/*" onChange={(e) => { const file = e.target.files[0]; if (file) setRegisterPreview(URL.createObjectURL(file)); }} />
                                             </div>
-                                            {[{ id: 'r-username', type: 'text', icon: <Icons.User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-200 z-20 pointer-events-none" />, ph: 'Username', val: formData.username, max: 19 },
-          { id: 'r-email', type: 'email', icon: <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-200 z-20 pointer-events-none" />, ph: 'Email Address', val: formData.email },
-        ].map(f => (
-                                                <div key={f.id} className="relative group mb-2.5">
-                                                    {f.icon}
-                                                    <input type={f.type} placeholder={f.ph} id={f.id} name={f.id} aria-label={f.ph} value={f.val} maxLength={f.max} onChange={(e) => { if (!f.max || e.target.value.length <= f.max) handleAuthInputChange(e); }} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3.5 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-200 z-10" />
+
+                                            <div className="space-y-2.5">
+                                                <div className="relative group">
+                                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40 group-focus-within:text-white font-mono text-[14.5px] pointer-events-none transition-colors">@</span>
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Username"
+                                                        id="r-username"
+                                                        name="r-username"
+                                                        aria-label="Username"
+                                                        value={formData.username}
+                                                        maxLength={19}
+                                                        onChange={(e) => { if (e.target.value.length <= 19) handleAuthInputChange(e); }}
+                                                        className="w-full bg-white/[0.05] hover:bg-white/[0.075] focus:bg-white/[0.08] border border-white/[0.1] focus:border-white/35 rounded-[14px] py-3 pl-9 pr-12 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/35 transition-colors duration-150"
+                                                    />
+                                                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10.5px] font-mono text-white/30 tabular-nums pointer-events-none">
+                                                        {(formData.username || '').length}/19
+                                                    </span>
                                                 </div>
-                                            ))}
-                                            <div className="relative group mb-2.5">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-200 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="r-password" name="r-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3.5 pl-11 pr-11 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-200 z-10" />
-                                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-20">{showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}</button>
+
+                                                <div className="relative group">
+                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-150 pointer-events-none" />
+                                                    <input
+                                                        type="email"
+                                                        placeholder="Email address"
+                                                        id="r-email"
+                                                        name="r-email"
+                                                        aria-label="Email address"
+                                                        value={formData.email}
+                                                        onChange={handleAuthInputChange}
+                                                        className="w-full bg-white/[0.05] hover:bg-white/[0.075] focus:bg-white/[0.08] border border-white/[0.1] focus:border-white/35 rounded-[14px] py-3 pl-10 pr-4 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/35 transition-colors duration-150"
+                                                    />
+                                                </div>
+
+                                                <div className="relative group">
+                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-150 pointer-events-none" />
+                                                    <input
+                                                        type={showPassword ? "text" : "password"}
+                                                        placeholder="Password"
+                                                        id="r-password"
+                                                        name="r-password"
+                                                        aria-label="Password"
+                                                        value={formData.password}
+                                                        onChange={handleAuthInputChange}
+                                                        className="w-full bg-white/[0.05] hover:bg-white/[0.075] focus:bg-white/[0.08] border border-white/[0.1] focus:border-white/35 rounded-[14px] py-3 pl-10 pr-11 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/35 transition-colors duration-150"
+                                                    />
+                                                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors cursor-pointer">
+                                                        {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
+                                                    </button>
+                                                </div>
+
+                                                <div className="relative group">
+                                                    <textarea
+                                                        placeholder="Short bio (optional)"
+                                                        id="r-bio"
+                                                        name="r-bio"
+                                                        aria-label="Bio"
+                                                        value={formData.bio || ''}
+                                                        onChange={handleAuthInputChange}
+                                                        maxLength={500}
+                                                        className="w-full bg-white/[0.05] hover:bg-white/[0.075] focus:bg-white/[0.08] border border-white/[0.1] focus:border-white/35 rounded-[14px] py-2.5 px-3.5 pb-6 text-white text-[14.5px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/35 resize-none h-[72px] transition-colors duration-150 leading-[1.45]"
+                                                    />
+                                                    <div className="absolute bottom-2 right-3 text-[10px] font-mono text-white/30 tabular-nums pointer-events-none">{(formData.bio || '').length}/500</div>
+                                                </div>
                                             </div>
-                                            <div className="relative group mb-2.5">
-                                                <textarea placeholder="Bio (Optional)" id="r-bio" name="r-bio" aria-label="Bio" value={formData.bio || ''} onChange={handleAuthInputChange} maxLength={500} className="relative w-full bg-[#140b0d] hover:bg-[#1a0f12] focus:bg-[#1a0f12] border border-[#5c161a]/70 focus:border-[#a30b11] rounded-[12px] py-3 px-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 resize-none h-16 transition-colors duration-200 z-10" />
-                                                <div className="absolute bottom-1.5 right-3 text-[9px] font-semibold text-white/35 z-20">{(formData.bio || '').length}/500</div>
-                                            </div>
-                                            <div className="flex flex-col gap-1.5">
-                                                <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest px-1">Language</label>
+
+                                            <div className="pt-0.5 space-y-1.5">
+                                                <label className="text-[11px] font-semibold text-white/50 px-0.5 block">Language</label>
                                                 <div className="grid grid-cols-4 gap-1.5">
                                                     {[
                                                         { code: 'en', label: 'EN', full: 'English' },
@@ -13872,19 +14035,23 @@ const App = () => {
                                                                 setFormData(prev => ({ ...prev, language: lang.code }));
                                                                 applyAppLanguage(lang.code, { persist: true, markManual: true });
                                                             }}
-                                                            className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-colors duration-150 cursor-pointer ${formData.language === lang.code ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/[0.06] hover:text-white'}`}
+                                                            className={`flex flex-col items-center justify-center py-2 px-1 rounded-[12px] border transition-all duration-150 cursor-pointer active:scale-95 ${
+                                                                formData.language === lang.code
+                                                                    ? 'border-white bg-white text-black shadow-sm'
+                                                                    : 'border-white/[0.09] bg-white/[0.04] text-white/65 hover:bg-white/[0.08] hover:text-white'
+                                                            }`}
                                                         >
                                                             <span className="text-[11px] font-bold tracking-wider">{lang.label}</span>
-                                                            <span className="text-[8px] font-medium opacity-70 truncate max-w-full">{lang.full}</span>
+                                                            <span className="text-[8.5px] font-medium opacity-75 truncate max-w-full">{lang.full}</span>
                                                         </button>
                                                     ))}
                                                 </div>
                                             </div>
 
                                             {authError && (
-                                                <div className="mt-2.5 mb-1 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-2.5">
-                                                    <Icons.AlertCircle className="w-3.5 h-3.5 text-red-500 shrink-0" />
-                                                    <span className="text-red-400 text-[9px] font-black uppercase tracking-widest leading-tight">{authError}</span>
+                                                <div className="p-3 rounded-[12px] bg-red-500/12 border border-red-500/30 flex items-center gap-2.5">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                                                    <span className="text-red-300 text-[12px] font-medium leading-snug">{authError}</span>
                                                 </div>
                                             )}
 
@@ -13924,15 +14091,18 @@ const App = () => {
                                                     setAuthError(e.response?.data?.message || e.response?.data || 'Account creation failed.');
                                                     setAuthLoading(false);
                                                 } 
-                                            }} className="mt-3 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] border border-[#c91c22]/55 text-white active:scale-[0.99] transition-all duration-150 cursor-pointer">
+                                            }} className="mt-1 w-full rounded-full py-3.5 flex items-center justify-center gap-2 font-bold text-[14px] tracking-[-0.01em] disabled:opacity-40 bg-gradient-to-b from-[#dc2626] to-[#991b1b] hover:from-[#ef4444] hover:to-[#b91c1c] text-white border border-white/15 active:scale-[0.985] transition-all duration-150 cursor-pointer shadow-[0_8px_24px_rgba(220,38,38,0.28)]">
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-black">
-                                                        <Icons.Loader />
-                                                    </div>
-                                                ) : <span>CREATE ACCOUNT</span>}
+                                                    <Icons.Loader className="w-5 h-5 text-white animate-spin" />
+                                                ) : (
+                                                    <>
+                                                        <span>Create account</span>
+                                                        <Icons.ArrowRight className="w-4 h-4" />
+                                                    </>
+                                                )}
                                             </button>
-                                            <button type="button" className="mt-3 w-full text-xs text-white cursor-pointer text-center pt-0.5 font-bold hover:text-white/80 transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
-                                        </>
+                                            <button type="button" className="w-full text-[12.5px] text-white/75 cursor-pointer text-center pt-1 font-semibold hover:text-white transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>Back to sign in</button>
+                                        </div>
                                     )}
                                     {authMode === 'forgot' && (
                                         <form onSubmit={(e) => { e.preventDefault(); /* submit handled by button */ }}>
@@ -14942,15 +15112,24 @@ const App = () => {
                             <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
                                 <div className="h-[3px] w-full" style={{ background: 'linear-gradient(90deg, #dc2626 0%, transparent 100%)' }} />
                                 <div className="p-3.5 flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
-                                        <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
+                                    <div className="relative w-12 h-12 shrink-0">
+                                        <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d]">
+                                            <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
+                                        </div>
+                                        <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[var(--app-card-bg,#0d1015)]" aria-label={t('ONLINE', 'Online')} />
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-1 min-w-0">
                                             <span className="text-[14px] font-bold text-[var(--app-text)] truncate">{user?.username}</span>
                                             <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={user} />
                                         </div>
-                                        <div className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate">@{String(user?.username || '').toLowerCase().replace(/\s+/g, '')}</div>
+                                        <div className="flex items-center gap-2 mt-0.5">
+                                            <span className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate">@{String(user?.username || '').toLowerCase().replace(/\s+/g, '')}</span>
+                                        </div>
+                                        <div className="mt-1 flex items-center gap-1.5 text-[10.5px] font-semibold text-emerald-400">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                                            <span>{t('ONLINE', 'Online')}</span>
+                                        </div>
                                         <button
                                             type="button"
                                             onClick={() => viewProfile(user)}
@@ -14974,9 +15153,9 @@ const App = () => {
                                     <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
                                         <div className="px-3.5 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
                                             <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)]">{t('MEMBERS_LABEL', 'Members')}</span>
-                                            <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold tabular-nums ${onlineCount > 0 ? 'text-emerald-400' : 'text-[var(--app-secondary)]/65'}`}>
-                                                <span className={`w-1.5 h-1.5 rounded-full ${onlineCount > 0 ? 'bg-emerald-400' : 'bg-white/20'}`} />
-                                                {onlineCount > 0 ? `${onlineCount} ${t('ONLINE', 'Online')}` : t('OFFLINE', 'Offline')}
+                                            <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold tabular-nums ${onlineCount > 0 ? 'text-emerald-400' : 'text-[var(--app-secondary)]/70'}`}>
+                                                <span className={`w-1.5 h-1.5 rounded-full ${onlineCount > 0 ? 'bg-emerald-400' : 'bg-white/25'}`} />
+                                                {`${onlineCount} ${t('ONLINE', 'Online')}`}
                                             </span>
                                         </div>
                                         <div className="divide-y divide-[var(--app-border)]">

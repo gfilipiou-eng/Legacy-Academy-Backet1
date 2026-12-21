@@ -702,8 +702,15 @@ router.put("/settings", verifyToken, async (req, res) => {
 // HEARTBEAT (Online Status Update)
 router.put("/heartbeat", verifyToken, async (req, res) => {
     try {
-        const userId = req.user.id || req.user.userId;
-        await User.findByIdAndUpdate(userId, { lastSeen: new Date() });
+        const userId = String(req.user.id || req.user.userId);
+        const now = new Date();
+        await User.findByIdAndUpdate(userId, { lastSeen: now });
+        const markUserHeartbeat = req.app.get('markUserHeartbeat');
+        const cameOnline = typeof markUserHeartbeat === 'function' ? markUserHeartbeat(userId) : false;
+        if (cameOnline) {
+            const io = req.app.get('io');
+            if (io) io.emit('user.status', { userId, status: 'online', isOnline: true, lastSeen: now });
+        }
         res.status(200).json("Heartbeat ACK");
     } catch (err) {
         res.status(500).json(err);
