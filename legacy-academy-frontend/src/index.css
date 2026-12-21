@@ -3131,12 +3131,64 @@ textarea:focus {
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #ffffff;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.15s ease;
 }
 
-.threads-create-pill:hover,
-.threads-create-pill:active {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.24);
+@media (hover: hover) {
+  .threads-create-pill:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+}
+
+/* Invisible touch box + smooth icon-only shrink/fade press on navbar (mobile & PC) */
+.threads-nav-btn,
+.threads-nav-btn:focus,
+.threads-nav-btn:active,
+.threads-nav-btn:hover {
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.threads-nav-item {
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.threads-nav-icon {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, color 0.15s ease;
+  will-change: transform, opacity;
+}
+
+.threads-nav-btn:active .threads-nav-icon,
+.threads-nav-item.is-nav-pressed .threads-nav-icon {
+  transform: scale(0.84) !important;
+  opacity: 0.45 !important;
+}
+
+.threads-create-pill.is-nav-pressed,
+.threads-nav-btn:active .threads-create-pill {
+  transform: scale(0.88) !important;
+  opacity: 0.6 !important;
+}
+
+/* Clean desktop/sidebar nav tap behavior (no global box jump or tap flash) */
+.nav-drawer-item,
+.nav-drawer-item:active,
+.nav-drawer-item:focus {
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+}
+
+.nav-drawer-item:active {
+  transform: scale(0.96) !important;
+  opacity: 0.65;
+  transition: transform 0.14s ease-out, opacity 0.14s ease-out;
 }
 
 /* Full-bleed Threads tab bar on mobile — flush pure black bottom, lower position */

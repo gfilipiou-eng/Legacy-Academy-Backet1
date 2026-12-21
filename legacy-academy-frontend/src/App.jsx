@@ -1402,8 +1402,8 @@ const CommentItem = memo(({
             ...(isCommentAuthor ? (user?.settings || {}) : {}),
         },
     };
-    const commentAuthorRole = foundUserInList?.role || commentAuthor?.role || comment.user?.role || comment.authorRole;
-    const isFounder = commentAuthorRole === 'Founder';
+    const commentAuthorRole = (isCommentAuthor ? user?.role : null) || foundUserInList?.role || commentAuthor?.role || comment.user?.role || comment.authorRole;
+    const isFounder = String(commentAuthorRole || '').toLowerCase() === 'founder';
     const showBadge = isFounder ? true : (commentAuthor?.settings?.showBadge !== false);
 
     const canEdit = isCommentAuthor || user?.role === 'Founder';
@@ -1477,11 +1477,6 @@ const CommentItem = memo(({
                             {commentAuthor?.username || 'User'}
                         </span>
                         <VerifiedBadge isFounder={isFounder} isUser={!isFounder && showBadge} className="w-3.5 h-3.5 shrink-0" user={commentAuthor} forceGold={isFounder && !commentAuthor?.settings?.badgeColor} />
-                        {isCommentPostAuthor && (
-                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-600/15 text-red-500 border border-red-600/25 leading-none shrink-0">
-                                {t('AUTHOR_BADGE', 'Author')}
-                            </span>
-                        )}
                     </div>
                     <span className="x-comment__time shrink-0 pr-1">
                         <CyberDate date={comment.createdAt} t={t} lang={lang} />
@@ -3877,11 +3872,6 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     <span className="font-semibold text-[var(--app-text)] shrink-0 truncate max-w-[110px]">
                                                         {cAuthor?.username || c.authorName || 'Agent'}
                                                     </span>
-                                                    {isAuthorReply && (
-                                                        <span className="px-1 py-px rounded text-[9px] font-bold bg-red-600/15 text-red-500 shrink-0">
-                                                            {t('AUTHOR_BADGE', 'Author')}
-                                                        </span>
-                                                    )}
                                                     {c.isPinned && (
                                                         <Icons.Sparkles className="w-3 h-3 text-red-500 shrink-0" />
                                                     )}

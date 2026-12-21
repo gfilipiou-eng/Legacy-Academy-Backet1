@@ -880,22 +880,28 @@ const CommentView = ({
 
   const resolveCommentAuthor = (c) => {
     const cAuthId = String(c.user?._id || c.userId || c.authorId || '');
+    const isSelf = currentUser?._id && cAuthId === String(currentUser._id);
     const found = (allUsers || []).find(u => String(u._id) === cAuthId);
-    const merged = found
-      ? {
-          ...(c.user || {}),
-          _id: found._id,
-          username: found.username || c.authorName,
-          profilePic: found.profilePic || c.authorProfilePic,
-          settings: { ...(c.user?.settings || {}), ...(found.settings || {}) },
-          role: found.role || c.user?.role || c.authorRole
-        }
-      : (c.user || { _id: cAuthId, username: c.authorName, profilePic: c.authorProfilePic, settings: c.authorSettings, role: c.authorRole });
+    const baseUser = isSelf ? currentUser : (found || c.user || {});
+    const merged = {
+      ...(c.user || {}),
+      ...baseUser,
+      _id: found?._id || baseUser._id || cAuthId,
+      username: found?.username || baseUser?.username || c.authorName,
+      profilePic: found?.profilePic || baseUser?.profilePic || c.authorProfilePic,
+      settings: {
+        ...(c.user?.settings || {}),
+        ...(found?.settings || {}),
+        ...(isSelf ? (currentUser?.settings || {}) : {}),
+      },
+      role: (isSelf ? currentUser?.role : null) || found?.role || c.user?.role || c.authorRole
+    };
+    const isFounder = String(merged?.role || '').toLowerCase() === 'founder';
     return {
       commentAuthorId: cAuthId,
       mergedCommentAuthor: merged,
-      isFounder: merged?.role === 'Founder',
-      showBadge: merged?.role === 'Founder' ? true : (merged?.settings?.showBadge !== false),
+      isFounder,
+      showBadge: isFounder ? true : (merged?.settings?.showBadge !== false),
       isPostAuthor: cAuthId && cAuthId === postAuthorId
     };
   };
@@ -975,11 +981,6 @@ const CommentView = ({
                 className="w-[14px] h-[14px] shrink-0"
                 user={mergedCommentAuthor}
               />
-              {isPostAuthor && (
-                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-red-600/15 text-red-500 border border-red-600/25 leading-none shrink-0">
-                  {t('AUTHOR_BADGE', 'Author')}
-                </span>
-              )}
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
