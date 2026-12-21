@@ -10756,6 +10756,27 @@ const App = () => {
     const [imgKey, setImgKey] = useState(Date.now());
     const { t, i18n, lang } = useTranslation();
 
+    // Conditionally mount desktop rails so ZERO hidden display:none SVGs remain in mobile/F12 responsive mode
+    const [desktopMode, setDesktopMode] = useState(() => ({
+        lg: typeof window !== 'undefined' ? window.innerWidth >= 1024 : false,
+        xl: typeof window !== 'undefined' ? window.innerWidth >= 1280 : false,
+    }));
+    useEffect(() => {
+        if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+        const mqLg = window.matchMedia('(min-width: 1024px)');
+        const mqXl = window.matchMedia('(min-width: 1280px)');
+        const sync = () => setDesktopMode({ lg: mqLg.matches, xl: mqXl.matches });
+        sync();
+        mqLg.addEventListener?.('change', sync);
+        mqXl.addEventListener?.('change', sync);
+        window.addEventListener('resize', sync, { passive: true });
+        return () => {
+            mqLg.removeEventListener?.('change', sync);
+            mqXl.removeEventListener?.('change', sync);
+            window.removeEventListener('resize', sync);
+        };
+    }, []);
+
     useEffect(() => {
         let title = 'Legacy';
         if (publicProfileUsername) {
@@ -13689,8 +13710,9 @@ const App = () => {
                 <div className="fixed inset-0 w-full h-full bg-[var(--app-bg)] text-[var(--app-text)] font-sans overflow-hidden flex flex-col">
                     <div className="fixed inset-0 z-0 pointer-events-none" style={{ backgroundColor: 'var(--app-bg)' }}></div>
                     <div id="app-content" className="flex-1 overflow-hidden relative flex flex-col lg:flex-row lg:justify-center min-h-0 w-full">
-                        {/* DESKTOP LEFT NAVIGATION RAIL (PC ONLY, mobile untouched) */}
-                        <aside className="hidden lg:flex w-[228px] xl:w-[248px] shrink-0 h-full border-r border-[var(--app-border)] bg-[var(--app-bg)] flex-col justify-between px-4 py-5 select-none z-20">
+                        {/* DESKTOP LEFT NAVIGATION RAIL (mounted ONLY >= 1024px so mobile/F12 has zero hidden DOM) */}
+                        {desktopMode.lg && (
+                        <aside className="flex w-[228px] xl:w-[248px] shrink-0 h-full border-r border-[var(--app-border)] bg-[var(--app-bg)] flex-col justify-between px-4 py-5 select-none z-20">
                             <div className="flex flex-col gap-5 min-h-0 overflow-y-auto no-scrollbar">
                                 {/* Clean Brand Logo */}
                                 <button
@@ -13784,6 +13806,7 @@ const App = () => {
                                 </button>
                             </div>
                         </aside>
+                        )}
 
                         <main ref={mainScrollRef} className="flex-1 lg:max-w-[680px] overflow-y-auto no-scrollbar app-main-scroll p-0 relative z-10 overscroll-y-contain min-h-0 h-full w-full" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
                         <header className="relative sm:sticky sm:top-0 w-full z-[35] bg-[var(--app-bg,#000000)]/92 backdrop-blur-xl text-[var(--app-text,#ffffff)] border-b border-[var(--app-border)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
@@ -14425,8 +14448,9 @@ const App = () => {
                     
         </main>
 
-                        {/* DESKTOP RIGHT CONTEXTUAL RAIL (XL+, mobile untouched) */}
-                        <aside className="hidden xl:flex w-[300px] 2xl:w-[320px] shrink-0 h-full border-l border-[var(--app-border)] bg-[var(--app-bg)] flex-col gap-4 px-5 py-5 overflow-y-auto no-scrollbar z-20">
+                        {/* DESKTOP RIGHT CONTEXTUAL RAIL (mounted ONLY >= 1280px so mobile/F12 has zero hidden DOM) */}
+                        {desktopMode.xl && (
+                        <aside className="flex w-[300px] 2xl:w-[320px] shrink-0 h-full border-l border-[var(--app-border)] bg-[var(--app-bg)] flex-col gap-4 px-5 py-5 overflow-y-auto no-scrollbar z-20">
                             {/* Quick Search Box */}
                             <button
                                 type="button"
@@ -14535,6 +14559,7 @@ const App = () => {
                                 <button type="button" onClick={() => setIsPrivacyOpen(true)} className="hover:text-[var(--app-text)] transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
                             </div>
                         </aside>
+                        )}
                     </div>
 
                     <ScrollToTop mainScrollRef={mainScrollRef} />

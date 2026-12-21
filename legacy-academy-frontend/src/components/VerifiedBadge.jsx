@@ -23,10 +23,13 @@ const SimpleInstaBadge = ({ className, fill, tickFill = '#000000', gradientId, g
 
 
 // ── MASONIC SYMBOL (Premium Seal) ──
-const MasonicSymbol = ({ className }) => (
+const MasonicSymbol = ({ className }) => {
+    const uid = useId().replace(/:/g, '');
+    const gid = `vb_masonicGold_${uid}`;
+    return (
     <svg viewBox="0 0 40 40" className={`${className} shrink-0 flex-shrink-0`} style={{ overflow: 'hidden', display: 'inline-flex', flexShrink: 0 }}>
         <defs>
-            <linearGradient id="vb_masonicGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id={gid} x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#FFF2A8" />
                 <stop offset="40%" stopColor="#D4AF37" />
                 <stop offset="100%" stopColor="#8A6517" />
@@ -34,12 +37,13 @@ const MasonicSymbol = ({ className }) => (
         </defs>
         
         <g transform="translate(1.5, 1.5) scale(1.1)">
-            <path d="M15.4 1.5 C15.4 0.7 16 0.1 16.8 0.1 C17.6 0.1 18.2 0.7 18.2 1.5 C18.2 1.8 18.1 2.1 17.9 2.3 L25.5 22.5 L23.5 24 L16.8 6 L10.1 24 L8.1 22.5 L15.7 2.3 C15.5 2.1 15.4 1.8 15.4 1.5 Z" fill="url(#vb_masonicGold)" />
-            <path d="M2.5 16 L5 14 L16.8 28.5 L28.6 14 L31.1 16 L16.8 33.5 Z" fill="url(#vb_masonicGold)" />
-            <text x="17" y="20.5" textAnchor="middle" fill="url(#vb_masonicGold)" fontSize="11" fontWeight="900" fontFamily="Times New Roman, serif">G</text>
+            <path d="M15.4 1.5 C15.4 0.7 16 0.1 16.8 0.1 C17.6 0.1 18.2 0.7 18.2 1.5 C18.2 1.8 18.1 2.1 17.9 2.3 L25.5 22.5 L23.5 24 L16.8 6 L10.1 24 L8.1 22.5 L15.7 2.3 C15.5 2.1 15.4 1.8 15.4 1.5 Z" fill={`url(#${gid})`} />
+            <path d="M2.5 16 L5 14 L16.8 28.5 L28.6 14 L31.1 16 L16.8 33.5 Z" fill={`url(#${gid})`} />
+            <text x="17" y="20.5" textAnchor="middle" fill={`url(#${gid})`} fontSize="11" fontWeight="900" fontFamily="Times New Roman, serif">G</text>
         </g>
     </svg>
-);
+    );
+};
 
 const VerifiedBadge = ({ isFounder, className = "w-4 h-4", forceGold = false, isUser = false, user, badgeColor: badgeColorProp, showFootballText = false, hideFootball = false }) => {
     const rawId = useId();
