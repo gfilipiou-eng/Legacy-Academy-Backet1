@@ -3,6 +3,7 @@
 let audioCtx = null;
 let audioGraph = null;
 let listenersAttached = false;
+let globalTapInstalled = false;
 let lastSfxAt = 0;
 let iosUnlocked = false;
 const typeCooldowns = new Map();
@@ -86,35 +87,35 @@ function getAudioGraph(ctx) {
     if (audioGraph && audioGraph.context === ctx) return audioGraph;
 
     const dryBus = ctx.createGain();
-    dryBus.gain.setValueAtTime(0.86, ctx.currentTime);
+    dryBus.gain.setValueAtTime(0.95, ctx.currentTime);
 
     const wetBus = ctx.createGain();
-    wetBus.gain.setValueAtTime(0.30, ctx.currentTime);
+    wetBus.gain.setValueAtTime(0.24, ctx.currentTime);
 
     const convolver = ctx.createConvolver();
-    convolver.buffer = createWarmChamberIR(ctx, 0.145);
+    convolver.buffer = createWarmChamberIR(ctx, 0.125);
 
     const wetFilter = ctx.createBiquadFilter();
     wetFilter.type = 'lowpass';
-    wetFilter.frequency.setValueAtTime(4200, ctx.currentTime);
+    wetFilter.frequency.setValueAtTime(4800, ctx.currentTime);
 
     const airCeiling = ctx.createBiquadFilter();
     airCeiling.type = 'lowpass';
-    airCeiling.frequency.setValueAtTime(10200, ctx.currentTime);
+    airCeiling.frequency.setValueAtTime(11500, ctx.currentTime);
 
     const subGuard = ctx.createBiquadFilter();
     subGuard.type = 'highpass';
-    subGuard.frequency.setValueAtTime(42, ctx.currentTime);
+    subGuard.frequency.setValueAtTime(55, ctx.currentTime);
 
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-16, ctx.currentTime);
-    comp.knee.setValueAtTime(20, ctx.currentTime);
-    comp.ratio.setValueAtTime(2.6, ctx.currentTime);
-    comp.attack.setValueAtTime(0.003, ctx.currentTime);
-    comp.release.setValueAtTime(0.14, ctx.currentTime);
+    comp.threshold.setValueAtTime(-12, ctx.currentTime);
+    comp.knee.setValueAtTime(18, ctx.currentTime);
+    comp.ratio.setValueAtTime(2.4, ctx.currentTime);
+    comp.attack.setValueAtTime(0.002, ctx.currentTime);
+    comp.release.setValueAtTime(0.11, ctx.currentTime);
 
     const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.9, ctx.currentTime);
+    masterGain.gain.setValueAtTime(1.18, ctx.currentTime);
 
     dryBus.connect(subGuard);
     wetBus.connect(convolver);
@@ -154,18 +155,28 @@ function routeToSpatialBus(ctx, sourceNode, { pan = 0, wetSend = 0.28, t0 = ctx.
 
 export const unlockAudio = () => {
     try {
+        if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'ambient') {
+            try {
+                navigator.audioSession.type = 'ambient';
+            } catch {
+                // Ignore unsupported audioSession overrides
+            }
+        }
         const ctx = ensureContext();
         if (!ctx) return;
-        if (ctx.state === 'suspended') {
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
             ctx.resume().catch(() => {});
         }
-        if (!iosUnlocked && ctx.state === 'running') {
+        // Always prime synchronously inside user gesture for iOS Safari / standalone PWA
+        if (!iosUnlocked) {
             const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
             const src = ctx.createBufferSource();
             src.buffer = buf;
             src.connect(ctx.destination);
             src.start(0);
-            iosUnlocked = true;
+            if (ctx.state === 'running') {
+                iosUnlocked = true;
+            }
         }
     } catch {
         // Ignore browser audio restrictions
@@ -180,8 +191,20 @@ if (typeof window !== 'undefined' && !listenersAttached) {
     window.addEventListener('touchend', gestureUnlock, { capture: true, passive: true });
     window.addEventListener('mousedown', gestureUnlock, { capture: true, passive: true });
     window.addEventListener('keydown', gestureUnlock, { capture: true, passive: true });
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') unlockAudio();
+    const resetAndResume = () => {
+        if (document.visibilityState === 'visible') {
+            iosUnlocked = false;
+            unlockAudio();
+        }
+    };
+    document.addEventListener('visibilitychange', resetAndResume);
+    window.addEventListener('pageshow', () => {
+        iosUnlocked = false;
+        unlockAudio();
+    });
+    window.addEventListener('focus', () => {
+        iosUnlocked = false;
+        unlockAudio();
     });
 }
 
@@ -332,33 +355,56 @@ function playSilkAir(ctx, {
     src.stop(t0 + dur + 0.02);
 }
 
-// Satin water-drop tactile tap (Apple/Threads-like wooden-glass micro drop)
-function playVelvetDrop(ctx, { pitch = 680, accent = false } = {}) {
-    const p = jitter(pitch, 0.025);
-    const pan = (Math.random() * 2 - 1) * 0.08;
+// Ultra-clean luxury ceramic/glass haptic tap (audible & silky on iPhone/Android speakers + headphones)
+function playVelvetDrop(ctx, { pitch = 720, accent = false } = {}) {
+    const p = jitter(pitch, 0.02);
+    const t0 = ctx.currentTime;
+    const pan = (Math.random() * 2 - 1) * 0.06;
 
-    // Gentle tactile warm body
+    // 1. Crisp 2.5ms satin micro-transient (gives luxury tactile "click" feel like Taptic Engine)
+    const tickLen = Math.max(64, Math.floor(ctx.sampleRate * 0.008));
+    const tickBuf = ctx.createBuffer(1, tickLen, ctx.sampleRate);
+    const tickData = tickBuf.getChannelData(0);
+    for (let i = 0; i < tickLen; i++) {
+        const env = Math.pow(1 - i / tickLen, 3.8);
+        tickData[i] = (Math.random() * 2 - 1) * env;
+    }
+    const tickSrc = ctx.createBufferSource();
+    tickSrc.buffer = tickBuf;
+    const tickFilter = ctx.createBiquadFilter();
+    tickFilter.type = 'bandpass';
+    tickFilter.frequency.setValueAtTime(accent ? 2850 : 2400, t0);
+    tickFilter.Q.setValueAtTime(1.4, t0);
+    const tickGain = ctx.createGain();
+    tickGain.gain.setValueAtTime(accent ? 0.095 : 0.072, t0);
+    tickSrc.connect(tickFilter);
+    tickFilter.connect(tickGain);
+    routeToSpatialBus(ctx, tickGain, { pan: 0, wetSend: 0.12, t0 });
+    tickSrc.start(t0);
+    tickSrc.stop(t0 + 0.014);
+
+    // 2. Warm tight acoustic body (clear on phone speakers, zero mud)
     playTone(ctx, {
         type: 'sine',
-        startFreq: p * 0.48,
-        endFreq: p * 0.24,
-        duration: accent ? 0.036 : 0.028,
-        peakGain: accent ? 0.042 : 0.032,
-        attack: 0.0018,
+        startFreq: p * 0.42,
+        endFreq: p * 0.19,
+        duration: accent ? 0.038 : 0.030,
+        peakGain: accent ? 0.145 : 0.115,
+        attack: 0.0014,
         pan: 0,
-        wetSend: 0.16,
+        wetSend: 0.14,
     });
 
-    // Clean satin droplet pitch bloom
+    // 3. Delicate glass-harmonic bloom
     playBellNote(ctx, {
-        freq: p,
-        endFreq: p * 1.18,
-        duration: accent ? 0.048 : 0.038,
-        peakGain: accent ? 0.032 : 0.024,
+        freq: p * 1.45,
+        endFreq: p * 1.62,
+        duration: accent ? 0.056 : 0.044,
+        peakGain: accent ? 0.058 : 0.042,
         overtoneRatio: 2,
-        overtoneMix: 0.18,
+        overtoneMix: 0.16,
         pan,
-        wetSend: 0.34,
+        wetSend: 0.30,
     });
 }
 
@@ -574,9 +620,13 @@ export const playSound = (type = 'click') => {
         const ctx = ensureContext();
         if (!ctx) return;
 
-        if (ctx.state === 'suspended') {
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            unlockAudio();
             ctx.resume()
-                .then(() => dispatchCyberPreset(ctx, key))
+                .then(() => {
+                    iosUnlocked = true;
+                    dispatchCyberPreset(ctx, key);
+                })
                 .catch(() => {});
             return;
         }
@@ -585,6 +635,99 @@ export const playSound = (type = 'click') => {
     } catch {
         // Never break UI interactions on audio errors
     }
+};
+
+export const installGlobalTouchSound = () => {
+    if (globalTapInstalled || typeof window === 'undefined') return;
+    globalTapInstalled = true;
+
+    const INTERACTIVE_SELECTOR = [
+        'button',
+        'a[href]',
+        '[role="button"]',
+        '[role="tab"]',
+        '.cyber-link-card',
+        '.founder-affiliation-badge',
+        '.profile-tab-btn',
+        '.settings-tab-btn',
+        '.nav-drawer-item',
+    ].join(',');
+
+    let lastPointerTapAt = 0;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchMoved = false;
+
+    document.addEventListener(
+        'touchstart',
+        (e) => {
+            if (!e.touches || e.touches.length === 0) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            touchMoved = false;
+        },
+        { passive: true }
+    );
+
+    document.addEventListener(
+        'touchmove',
+        (e) => {
+            if (touchMoved || !e.touches || e.touches.length === 0) return;
+            const dx = e.touches[0].clientX - touchStartX;
+            const dy = e.touches[0].clientY - touchStartY;
+            if (dx * dx + dy * dy > 100) touchMoved = true;
+        },
+        { passive: true }
+    );
+
+    const triggerForTarget = (target, fromPointer = false) => {
+        if (!target || target.nodeType !== 1) return;
+        if (!isCyberAudioEnabled()) return;
+        if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+        const el = target.closest(INTERACTIVE_SELECTOR);
+        if (!el) return;
+        if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+
+        const now = Date.now();
+        // Skip if a component handler already played a specific sound (like/toggle/close/send)
+        if (now - lastSfxAt < 110) return;
+        if (!fromPointer && now - lastPointerTapAt < 380) return;
+        if (fromPointer) lastPointerTapAt = now;
+
+        const isCardOrLink =
+            el.tagName === 'A' ||
+            el.classList.contains('cyber-link-card') ||
+            el.classList.contains('founder-affiliation-badge') ||
+            el.getAttribute('role') === 'tab';
+
+        playSound(isCardOrLink ? 'premium_tap' : 'soft_tap');
+    };
+
+    // Instant tactile click on touch/mouse release for zero-lag feel (also guarantees standalone PWA & LinkProfile!)
+    document.addEventListener(
+        'click',
+        (e) => {
+            if (!e.isTrusted) return;
+            triggerForTarget(e.target, false);
+        },
+        false
+    );
+
+    // On iOS Safari / Android PWA, touchend ensures instant audio even on fast taps over cards/links
+    document.addEventListener(
+        'touchend',
+        (e) => {
+            if (!e.isTrusted || touchMoved) return;
+            unlockAudio();
+            // Let React onClick run first; only synthesize fallback if no sound fired
+            const t = e.target;
+            setTimeout(() => {
+                triggerForTarget(t, true);
+            }, 32);
+        },
+        { passive: true }
+    );
 };
 
 export const playCyberSFX = playSound;
