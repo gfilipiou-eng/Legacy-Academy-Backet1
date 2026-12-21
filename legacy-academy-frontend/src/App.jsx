@@ -14495,7 +14495,7 @@ const App = () => {
                                                     {feedSortOrder === 'videos' && <><Icons.Video className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> {t('VIDEOS', 'Videos')}</>}
                                                     {feedSortOrder === 'text' && <><Icons.FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> {t('TEXT', 'Text')}</>}
                                                     {feedSortOrder === 'oldest' && <><Icons.Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> {t('OLDEST', 'Oldest')}</>}
-                                                    <Icons.ChevronDown className={`w-3.5 h-3.5 text-gray-500 transition-transform ${isFeedSortMenuOpen ? 'rotate-180' : ''}`} />
+                                                    <Icons.ChevronDown className={`w-3.5 h-3.5 text-white transition-transform ${isFeedSortMenuOpen ? 'rotate-180' : ''}`} />
                                                 </button>
 
                                                 {/* Dropdown Menu */}
@@ -14508,17 +14508,17 @@ const App = () => {
                                                             className="absolute top-10 left-1/2 -translate-x-1/2 w-48 bg-[#111113] border border-white/10 rounded-xl shadow-2xl flex flex-col p-1 z-[50]"
                                                         >
                                                             {[
-                                                                { id: 'bubbles', label: t('BUBBLES', 'Thought Bubbles'), Icon: Icons.ThoughtBubble, colorClass: 'text-white', activeClass: 'bg-white/10 text-white' },
+                                                                { id: 'bubbles', label: t('BUBBLES', 'Thought Bubbles'), Icon: Icons.ThoughtBubble, colorClass: 'text-white', activeClass: 'bg-white/15 text-white' },
                                                                 { id: 'newest', label: t('NEWEST', 'Newest'), Icon: Icons.Sparkles },
                                                                 { id: 'hashtags', label: t('HASHTAGS', 'Hashtags'), Icon: Icons.Hash },
-                                                                { id: 'nsfw18plus', label: t('NSFW_18_PLUS', '18+ NSFW'), Icon: Icons.AlertCircle, colorClass: 'text-red-500', activeClass: 'bg-red-500/20 text-red-500' },
+                                                                { id: 'nsfw18plus', label: t('NSFW_18_PLUS', '18+ NSFW'), Icon: Icons.AlertCircle, colorClass: 'text-red-500', activeClass: 'bg-red-500/20 text-red-500', hoverClass: 'hover:bg-red-500/10 hover:text-red-500' },
                                                                 { id: 'popular', label: t('POPULAR', 'Popular'), Icon: Icons.TrendingUp },
                                                                 { id: 'oldest', label: t('OLDEST', 'Oldest'), Icon: Icons.Clock }
                                                             ].map(opt => {
                                                                 const isActive = feedSortOrder === opt.id && opt.id !== 'bubbles';
-                                                                const baseActive = opt.activeClass || 'bg-[var(--gold-primary)] text-black';
-                                                                const baseHover = 'hover:bg-white/5 hover:text-white';
-                                                                const inactiveText = opt.colorClass || 'text-gray-400';
+                                                                const baseActive = opt.activeClass || 'bg-white/15 text-white';
+                                                                const baseHover = opt.hoverClass || 'hover:bg-white/10 hover:text-white';
+                                                                const inactiveText = opt.colorClass || 'text-white';
                                                                 
                                                                 return (
                                                                     <button
