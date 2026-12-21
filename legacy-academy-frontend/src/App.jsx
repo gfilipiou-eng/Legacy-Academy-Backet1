@@ -13837,28 +13837,23 @@ const App = () => {
                         {/* High-res Parthenon Image with slow zoom (Ken Burns) */}
                         <img 
                             src="https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=2000&q=80"
-                            className="absolute inset-0 w-full h-full object-cover object-top opacity-[0.6]"
+                            className="absolute inset-0 w-full h-full object-cover object-top"
                             style={{ 
                                 animation: 'kenburns 40s infinite alternate ease-in-out',
                                 transformOrigin: 'top center',
-                                filter: 'saturate(0.55) brightness(0.82)'
+                                opacity: 0.92
                             }}
                             alt="Ancient Greece Background"
                         />
-                        {/* Cinematic obsidian vignette (neutral — no crimson / red glow) */}
+                        {/* Soft cinematic vignette — keeps the temple clearly visible, no red glow */}
                         <div
                             className="absolute inset-0"
-                            style={{ background: 'linear-gradient(to bottom, rgba(7,7,8,0.70) 0%, rgba(3,3,4,0.62) 46%, rgba(0,0,0,0.98) 100%)' }}
+                            style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.28) 48%, rgba(0,0,0,0.85) 100%)' }}
                         />
                         {/* Cool marble dust haze */}
                         <div
                             className="absolute inset-0 opacity-[0.1]"
                             style={{ backgroundImage: 'radial-gradient(circle at 20% 14%, rgba(233,238,245,0.55), transparent 46%), radial-gradient(circle at 82% 62%, rgba(214,222,235,0.35), transparent 50%)' }}
-                        />
-                        {/* Polished stone sheen from the top (no colour cast) */}
-                        <div
-                            className="absolute inset-x-0 top-0 h-[42%]"
-                            style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0.045), transparent)' }}
                         />
                         {/* Flanking Doric columns (temple front) */}
                         <svg viewBox="0 0 44 600" preserveAspectRatio="none" className="absolute left-0 top-0 h-full w-[18px] sm:w-[42px] text-[#eae0cc]" style={{ opacity: 0.09 }} aria-hidden="true">
@@ -13894,11 +13889,11 @@ const App = () => {
                         <div className="absolute bottom-0 inset-x-0 h-[15px] opacity-40" style={{ backgroundImage: GREEK_KEY_GOLD, backgroundRepeat: 'repeat-x', backgroundSize: '30px 18px' }} />
                     </div>
 
-                    {/* MAIN AUTH CARD (obsidian "game menu" tablet, NOT transparent) */}
+                    {/* MAIN AUTH CARD (liquid-glass over the temple, no glow) */}
                     <div className="relative w-full max-w-[432px] mx-auto z-10 my-auto">
                         <div
-                            className="relative border border-[#b79448]/30 rounded-[26px] overflow-hidden"
-                            style={{ background: 'linear-gradient(165deg, #16130f 0%, #0c0b0e 48%, #07070a 100%)' }}
+                            className="relative border border-[#b79448]/35 rounded-[26px] overflow-hidden backdrop-blur-2xl"
+                            style={{ background: 'linear-gradient(165deg, rgba(18,15,12,0.62) 0%, rgba(9,8,11,0.70) 48%, rgba(4,4,7,0.84) 100%)' }}
                         >
                             {/* Subtle polished-marble veining (neutral — no glow) */}
                             <div
