@@ -2,22 +2,24 @@ import { io } from "socket.io-client";
 
 const SOCKET_URL = "https://legacy-academy-backet1.onrender.com";
 
+// Connect WebSocket-first to avoid Render HTTP polling 400 ("Session ID unknown") errors
+// during restarts, cold starts, or multi-hop proxy routing; gracefully fall back to polling if needed.
 const socket = io(SOCKET_URL, {
-    transports: ["polling", "websocket"],
+    transports: ["websocket", "polling"],
     upgrade: true,
-    pingInterval: 20000,
-    pingTimeout: 10000,
+    rememberUpgrade: true,
+    timeout: 20000,
     autoConnect: true,
     reconnection: true,
     reconnectionAttempts: Infinity,
-    reconnectionDelay: 1000,
-    reconnectionDelayMax: 5000,
-    randomizationFactor: 0.5
+    reconnectionDelay: 1200,
+    reconnectionDelayMax: 6000,
+    randomizationFactor: 0.5,
+    withCredentials: false,
 });
 
-// Debug logs
 socket.on("connect", () => {
-    console.log("🔌 [SOCKET] Connected to server:", socket.id);
+    console.log("🔌 [SOCKET] Connected:", socket.id, socket.io?.engine?.transport?.name);
 });
 
 socket.on("disconnect", (reason) => {
@@ -25,7 +27,15 @@ socket.on("disconnect", (reason) => {
 });
 
 socket.on("connect_error", (error) => {
-    console.error("🔌 [SOCKET] Connection Error:", error);
+    const msg = String(error?.message || "");
+    // Reset transport cleanly on stale polling session ID (400) so it reconnects fresh via WebSocket
+    if (msg.includes("400") || msg.toLowerCase().includes("session id")) {
+        try {
+            socket.io.engine?.close?.();
+        } catch {
+            // ignore
+        }
+    }
 });
 
 export default socket;

@@ -62,12 +62,13 @@ app.use(express.urlencoded({ extended: true, limit: '500mb' }));
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: "*",
+    origin: (origin, callback) => callback(null, true),
     methods: ["GET", "POST"],
     credentials: true
   },
-  transports: ['polling', 'websocket'],
+  transports: ['websocket', 'polling'],
   allowEIO3: true,
+  cookie: false,
   pingTimeout: 18000,
   pingInterval: 15000
 });

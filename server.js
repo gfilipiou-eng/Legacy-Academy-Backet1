@@ -65,12 +65,13 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: "*", // Allow all for now to avoid CORS errors during transition
+    origin: (origin, callback) => callback(null, true),
     methods: ["GET", "POST"],
     credentials: true
   },
-  transports: ['polling', 'websocket'], // Try polling first for better compatibility on Render
+  transports: ['websocket', 'polling'],
   allowEIO3: true,
+  cookie: false,
   pingTimeout: 18000,
   pingInterval: 15000
 });

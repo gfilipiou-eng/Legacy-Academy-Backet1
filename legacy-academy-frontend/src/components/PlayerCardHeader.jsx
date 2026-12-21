@@ -39,21 +39,21 @@ const PlayerCardHeader = ({
     return (
         <div
             className={`fm-player-card hype-profile-hero relative w-full bg-transparent select-text ${
-                hasCover ? 'pt-14 sm:pt-20' : 'pt-2 sm:pt-3'
+                hasCover ? 'pt-12 sm:pt-20' : 'pt-1 sm:pt-2'
             }`}
         >
-            {/* Row 1: Open floating Avatar + minimal status chips (NEVER covers background) */}
-            <div className="flex items-end justify-between gap-3">
+            {/* Row 1: Floating ring avatar + compact single-line status pills (never covers wallpaper) */}
+            <div className="flex items-end justify-between gap-2.5">
                 <div
                     onClick={onAvatarClick || undefined}
-                    className={`hype-avatar-ring relative shrink-0 w-[86px] h-[86px] sm:w-[100px] sm:h-[100px] rounded-full p-[2.5px] ${
+                    className={`hype-avatar-ring relative shrink-0 w-[82px] h-[82px] sm:w-[98px] sm:h-[98px] rounded-full p-[2.5px] ${
                         onAvatarClick ? 'cursor-pointer active:scale-[0.97] transition-transform duration-150' : ''
                     }`}
                     style={{
                         background: isFounder
-                            ? 'linear-gradient(135deg, #ff3b14 0%, #b91c1c 45%, rgba(255,255,255,0.28) 100%)'
-                            : `linear-gradient(135deg, ${cardAccent}cc 0%, rgba(255,255,255,0.22) 100%)`,
-                        boxShadow: '0 10px 28px rgba(0,0,0,0.48)',
+                            ? 'linear-gradient(135deg, #ff3b14 0%, #b91c1c 48%, rgba(255,255,255,0.28) 100%)'
+                            : 'linear-gradient(135deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.12) 100%)',
+                        boxShadow: '0 12px 30px rgba(0,0,0,0.55)',
                     }}
                 >
                     <div className="w-full h-full rounded-full overflow-hidden bg-[#0e1014] ring-[3px] ring-[var(--app-bg,#000000)]">
@@ -61,26 +61,26 @@ const PlayerCardHeader = ({
                     </div>
                     {showOnlineStatus && isOnline && (
                         <span
-                            className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-400 ring-[3px] ring-[var(--app-bg,#000000)]"
+                            className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-400 ring-[3px] ring-[var(--app-bg,#000000)]"
                             aria-label={t('ONLINE', 'Online')}
                         />
                     )}
                 </div>
 
-                {/* Right-side compact status badges (streak + live presence) */}
-                <div className="flex flex-wrap items-center justify-end gap-1.5 pb-1">
+                {/* Compact status chips pinned cleanly to the right */}
+                <div className="flex items-center justify-end gap-1.5 pb-1 shrink-0">
                     {streak > 0 && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-300 text-[11px] font-bold tabular-nums backdrop-blur-sm">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-300 text-[11px] font-bold tabular-nums whitespace-nowrap backdrop-blur-sm">
                             <Icons.Streak className="w-3 h-3 shrink-0" />
                             <span>{streak}</span>
                         </span>
                     )}
                     {showOnlineStatus && (
                         <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold backdrop-blur-sm ${
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap backdrop-blur-sm ${
                                 isOnline
                                     ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
-                                    : 'bg-black/35 border-white/12 text-[var(--app-secondary)]'
+                                    : 'bg-black/45 border-white/14 text-[var(--app-secondary)]'
                             }`}
                         >
                             <span
@@ -88,20 +88,20 @@ const PlayerCardHeader = ({
                                     isOnline ? 'bg-emerald-400' : 'bg-[var(--app-secondary)]/70'
                                 }`}
                             />
-                            {isOnline ? t('ONLINE', 'Online') : t('OFFLINE', 'Offline')}
+                            <span>{isOnline ? t('ONLINE', 'Online') : t('OFFLINE', 'Offline')}</span>
                         </span>
                     )}
                 </div>
             </div>
 
-            {/* Row 2: Crisp editorial Display Name + @handle + subtle metadata line */}
-            <div className="mt-3.5 min-w-0">
-                <div className="flex items-center gap-2 min-w-0 flex-wrap">
+            {/* Row 2: Clean Display Name + @handle on its own line */}
+            <div className="mt-3 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
                     <h1
-                        className="profile-headline text-[24px] sm:text-[29px] font-bold text-[var(--app-text)] leading-[1.12] tracking-[-0.03em] break-words max-w-full"
+                        className="profile-headline text-[22px] sm:text-[27px] font-bold text-[var(--app-text)] leading-[1.15] tracking-[-0.03em] truncate"
                         style={{
                             fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
-                            textShadow: hasCover ? '0 2px 16px rgba(0,0,0,0.45)' : 'none',
+                            textShadow: hasCover ? '0 2px 14px rgba(0,0,0,0.45)' : 'none',
                         }}
                     >
                         {profileUser?.username || 'Member'}
@@ -109,53 +109,62 @@ const PlayerCardHeader = ({
                     <VerifiedBadge
                         isFounder={isFounder}
                         isUser={!isFounder && profileUser?.settings?.showBadge !== false}
-                        className="w-[20px] h-[20px] sm:w-[22px] sm:h-[22px] shrink-0"
+                        className="w-[19px] h-[19px] sm:w-[21px] sm:h-[21px] shrink-0"
                         user={profileUser}
                     />
                 </div>
-
-                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] sm:text-[13.5px]">
-                    <span className="font-mono text-[var(--app-secondary)] truncate">
-                        @{cleanHandle}
-                    </span>
-                    <span className="text-[var(--app-secondary)]/45 select-none" aria-hidden="true">·</span>
-                    <span
-                        className={`font-semibold text-[12px] tracking-[0.01em] ${
-                            isFounder ? 'text-[#ff4522]' : 'text-[var(--app-secondary)]'
-                        }`}
-                    >
-                        {roleLabel}
-                    </span>
-                    {tagLabel && (
-                        <>
-                            <span className="text-[var(--app-secondary)]/45 select-none" aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--app-text)]/88">
-                                {DescriptorIcon && (
-                                    <DescriptorIcon className="w-3.5 h-3.5 shrink-0" style={{ color: cardAccent }} />
-                                )}
-                                <span>{tagLabel}</span>
-                            </span>
-                        </>
-                    )}
+                <div className="mt-0.5 text-[13px] font-mono text-[var(--app-secondary)] truncate">
+                    @{cleanHandle}
                 </div>
+            </div>
 
-                {affiliationNode && (
-                    <div className="mt-2.5">
-                        {affiliationNode}
-                    </div>
+            {/* Row 3: Self-contained icon pills — zero dangling dots, zero cut-off text */}
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap shrink-0 backdrop-blur-sm ${
+                        isFounder
+                            ? 'bg-red-600/15 border-red-500/35 text-[#ff5a3c]'
+                            : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'
+                    }`}
+                >
+                    {isFounder ? (
+                        <Icons.Crown className="w-3 h-3 text-[#ff5a3c] shrink-0" />
+                    ) : (
+                        <Icons.User className="w-3 h-3 text-[var(--app-secondary)] shrink-0" />
+                    )}
+                    <span>{roleLabel}</span>
+                </span>
+
+                {tagLabel && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/[0.12] bg-white/[0.06] text-[var(--app-text)]/90 text-[11px] font-semibold whitespace-nowrap shrink-0 backdrop-blur-sm">
+                        {DescriptorIcon && (
+                            <DescriptorIcon className="w-3 h-3 shrink-0" style={{ color: cardAccent }} />
+                        )}
+                        <span>{tagLabel}</span>
+                    </span>
                 )}
             </div>
 
-            {/* Row 3: Open breathable bio (no box covering wallpaper) */}
+            {/* Affiliation row */}
+            {affiliationNode && (
+                <div className="mt-2.5 min-w-0">
+                    {affiliationNode}
+                </div>
+            )}
+
+            {/* Bio — open breathable text directly over background (zero box covering wallpaper) */}
             {bioNode && (
-                <div className="mt-3 text-[14.5px] sm:text-[15px] text-[var(--app-text)]/94 font-normal leading-[1.52] whitespace-pre-wrap break-words max-w-[62ch]">
+                <div className="mt-3 text-[14px] sm:text-[15px] text-[var(--app-text)]/92 font-normal leading-[1.52] whitespace-pre-wrap break-words max-w-[62ch]">
                     {bioNode}
                 </div>
             )}
 
-            {/* Row 4: Clean X / Threads / Bluesky inline stats line */}
+            {/* Symmetrical 4-column hairline stats strip — tidy on every mobile width */}
             {stats.length > 0 && (
-                <div className="mt-3.5 flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5">
+                <div
+                    className="mt-4 grid grid-cols-4 gap-1 py-2.5 border-y"
+                    style={{ borderColor: 'var(--app-border, rgba(255,255,255,0.1))' }}
+                >
                     {stats.map((item) => {
                         const Comp = item.onClick ? 'button' : 'div';
                         return (
@@ -163,16 +172,16 @@ const PlayerCardHeader = ({
                                 key={item.key}
                                 type={item.onClick ? 'button' : undefined}
                                 onClick={item.onClick}
-                                className={`inline-flex items-baseline gap-1.5 min-w-0 select-none ${
+                                className={`flex flex-col items-center justify-center gap-1 min-w-0 px-0.5 py-0.5 rounded-xl select-none ${
                                     item.onClick
-                                        ? 'cursor-pointer hover:opacity-80 active:opacity-60 transition-opacity'
+                                        ? 'cursor-pointer hover:bg-white/[0.05] active:scale-[0.96] transition-all'
                                         : ''
                                 }`}
                             >
-                                <span className="font-bold text-[15px] sm:text-[15.5px] text-[var(--app-text)] leading-none tabular-nums tracking-[-0.01em]">
+                                <span className="font-bold text-[15.5px] sm:text-[16.5px] text-[var(--app-text)] leading-none tabular-nums tracking-[-0.02em]">
                                     {formatCompactStat(item.value)}
                                 </span>
-                                <span className="text-[12.5px] sm:text-[13px] font-normal text-[var(--app-secondary)] leading-none">
+                                <span className="text-[10px] sm:text-[11px] font-medium text-[var(--app-secondary)] leading-tight truncate max-w-full">
                                     {item.label}
                                 </span>
                             </Comp>
@@ -181,9 +190,9 @@ const PlayerCardHeader = ({
                 </div>
             )}
 
-            {/* Row 5: Sleek pill CTA actions */}
+            {/* Clean pill CTA buttons */}
             {actions && (
-                <div className="mt-4">
+                <div className="mt-3.5">
                     {actions}
                 </div>
             )}
