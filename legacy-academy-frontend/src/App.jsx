@@ -8137,43 +8137,6 @@ const ProfileModal = ({
         }
     }, [isEditing]);
 
-    // Real in-DOM mirror that renders the bio text with the exact same width,
-    // typography and wrapping rules as the textarea. It is used purely to
-    // measure the true content height: iOS Safari's textarea.scrollHeight
-    // under-reports and clips the last line/letters.
-    const bioMirrorRef = useRef(null);
-
-    // Keep the textarea height in sync with its content so the description
-    // never gets clipped (matches the public profile, which never clips).
-    React.useLayoutEffect(() => {
-        const el = bioTextareaRef.current;
-        if (!el) return;
-        const measure = () => {
-            const current = bioTextareaRef.current;
-            if (!current) return;
-            const mirror = bioMirrorRef.current;
-            let next = mirror ? mirror.getBoundingClientRect().height : 0;
-            if (!next) {
-                // Fallback when the mirror is not laid out yet.
-                current.style.height = 'auto';
-                next = current.scrollHeight;
-            }
-            current.style.height = `${Math.max(Math.ceil(next) + 2, 76)}px`;
-        };
-        measure();
-        const raf = requestAnimationFrame(measure);
-        window.addEventListener('resize', measure);
-        window.visualViewport?.addEventListener('resize', measure);
-        if (typeof document !== 'undefined' && document.fonts?.ready) {
-            document.fonts.ready.then(measure).catch(() => {});
-        }
-        return () => {
-            cancelAnimationFrame(raf);
-            window.removeEventListener('resize', measure);
-            window.visualViewport?.removeEventListener('resize', measure);
-        };
-    }, [bio, isEditing]);
-
     const handleProfileSave = useCallback(async () => {
         if (profileSaveInFlightRef.current || profileSaving) return;
         const previousUserSnapshot = displayUser ? {
@@ -8791,14 +8754,16 @@ const ProfileModal = ({
                                             <span className={`shrink-0 text-[11px] font-mono tabular-nums ${(bio?.length || 0) > 450 ? 'text-amber-400' : 'text-white/35'}`}>{bio?.length || 0}/500</span>
                                         </div>
                                         <div className="relative w-full max-w-full box-border p-[1px] rounded-[16px] bg-gradient-to-br from-[var(--gold-primary,#ff2a00)]/25 via-transparent to-[var(--gold-primary,#ff2a00)]/10">
-                                            <div className="relative w-full box-border rounded-[15px] bg-black/50 backdrop-blur-xl border border-white/[0.08] px-3.5 py-3 transition-colors duration-150 focus-within:border-white/30">
-                                                {/* Invisible mirror — shares the textarea's exact width,
-                                                    typography and wrapping so we can measure the real
-                                                    content height and never clip the last line. */}
+                                            <div className="relative w-full box-border rounded-[15px] bg-black/50 backdrop-blur-xl border border-white/[0.08] min-h-[76px] overflow-hidden px-3.5 py-3 transition-colors duration-150 focus-within:border-white/30">
+                                                {/* Height is driven by this in-flow block element which
+                                                    wraps the text with the exact same width, typography
+                                                    and rules as the public profile (which never clips).
+                                                    The textarea is overlaid on top, so the card can never
+                                                    clip the last line — even on iOS Safari, where
+                                                    textarea.scrollHeight under-reports. */}
                                                 <div
-                                                    ref={bioMirrorRef}
                                                     aria-hidden="true"
-                                                    className="pointer-events-none invisible absolute left-3.5 right-3.5 top-3 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[16px] sm:text-[15px] leading-[1.55] font-normal"
+                                                    className="pointer-events-none select-none w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-transparent text-[16px] sm:text-[15px] leading-[1.55] font-normal"
                                                 >
                                                     {(bio || '') + '\u200b'}
                                                 </div>
@@ -8809,7 +8774,7 @@ const ProfileModal = ({
                                                     maxLength={500}
                                                     spellCheck={false}
                                                     rows={3}
-                                                    className="relative w-full block box-border m-0 p-0 bg-transparent border-0 outline-none ring-0 resize-none overflow-y-auto overflow-x-hidden min-h-[76px] text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
+                                                    className="absolute inset-0 box-border w-full h-full m-0 px-3.5 py-3 bg-transparent border-0 outline-none ring-0 resize-none overflow-hidden text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
                                                     placeholder={t('BIO_PH')}
                                                 />
                                             </div>
