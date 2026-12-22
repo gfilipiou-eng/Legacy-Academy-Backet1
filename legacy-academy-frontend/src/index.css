@@ -3222,19 +3222,13 @@ body.bg-light .threads-collapsed-pill {
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+    /* iOS standalone PWA renders a black band below the fixed bar when a
+       backdrop-filter is combined with an opaque full-bleed surface, so the
+       blur must be disabled on mobile (the bar is already fully opaque). */
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     padding-top: 0px !important;
     padding-bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) * 0.35)) !important;
-  }
-  .bottom-nav-glass::after {
-    content: '';
-    display: block;
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 48px;
-    background: #000000;
-    pointer-events: none;
   }
 }
 
@@ -3267,9 +3261,6 @@ body.bg-light .threads-create-pill:hover {
     border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-  }
-  body.bg-light .bottom-nav-glass::after {
-    background: rgba(255, 255, 255, 0.96);
   }
 }
 
