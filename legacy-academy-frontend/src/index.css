@@ -78,6 +78,24 @@ body {
   flex-direction: column;
 }
 
+/* ===== iOS INSTALLED-PWA BOTTOM GAP FIX (WebKit bug 254868) =====
+   In a Home Screen web app with viewport-fit=cover + black-translucent, WebKit
+   lays the page out one top-safe-area inset short, so `height: 100%` (and
+   100dvh) leave an unreachable band at the bottom, painted with the html
+   background, underneath the fixed bottom navbar. In the installed app `100vh`
+   is the true screen height, so iOS grows the app to fill it (fixed elements
+   with `inset: 0` follow once it has grown). */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body, #root {
+    height: 100vh;
+    min-height: 100vh;
+  }
+  .profile-page-scroll {
+    height: 100vh !important;
+    max-height: 100vh !important;
+  }
+}
+
 /* ===== GLOBAL IMAGE QUALITY — No pixelation on desktop ===== */
 /* smooth/high-quality is correct for photos; crisp-edges is only for pixel art */
 img, video {
@@ -3222,13 +3240,19 @@ body.bg-light .threads-collapsed-pill {
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    /* iOS standalone PWA renders a black band below the fixed bar when a
-       backdrop-filter is combined with an opaque full-bleed surface, so the
-       blur must be disabled on mobile (the bar is already fully opaque). */
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     padding-top: 0px !important;
     padding-bottom: max(2px, calc(env(safe-area-inset-bottom, 0px) * 0.35)) !important;
+  }
+  .bottom-nav-glass::after {
+    content: '';
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 48px;
+    background: #000000;
+    pointer-events: none;
   }
 }
 
@@ -3261,6 +3285,9 @@ body.bg-light .threads-create-pill:hover {
     border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+  }
+  body.bg-light .bottom-nav-glass::after {
+    background: rgba(255, 255, 255, 0.96);
   }
 }
 
