@@ -789,6 +789,8 @@ const isUserOnline = (u, currentUser) => {
     if (!u) return false;
     // Rule: You are always online to yourself (instant feedback)
     if (currentUser && isSameId(u, currentUser)) return true;
+    // Autonomous accounts (e.g. Nova Intel Guard) are never real "inside" members.
+    if (u.isBot) return false;
 
     const lastSeen = u?.lastSeen;
     let freshLastSeen = false;
@@ -807,10 +809,11 @@ const isUserOnline = (u, currentUser) => {
         }
     }
 
-    // Online is derived ONLY from a fresh lastSeen (self-healing). We never trust a
-    // raw isOnline flag here: a stale "true" left behind when an app is killed or the
-    // network drops would otherwise keep reading as online until the next refetch.
-    return freshLastSeen;
+    // A fresh lastSeen alone is not enough: the server is the single source of truth for
+    // who is genuinely active (join / ping_active / HTTP heartbeat within 45s). If it has
+    // explicitly marked this user offline we honour that immediately, so no ghost lingers
+    // between polls. Users we have not heard a verdict for yet fall back to lastSeen.
+    return freshLastSeen && u.isOnline !== false;
 };
 
 const getLocaleForLang = (lang) => {

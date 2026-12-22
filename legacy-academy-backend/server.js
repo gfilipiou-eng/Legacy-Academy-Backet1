@@ -412,14 +412,16 @@ server.listen(PORT, () => {
   console.log(`🚀 DEPLOYMENT VERSION: V23 (Exact Real-App Localized Push Notifications & Deep Links)`);
   console.log(`Backend server is running on port ${PORT}!`);
 
-  // Self keep-alive pulse on Render so the instance stays warm longer
+  // Self keep-alive pulse on Render so the instance stays warm. Render free instances idle
+  // out after 15 min; pinging our own public URL every 9 min keeps us constantly "active"
+  // so the app never hits a cold start for the next visitor.
   if (process.env.RENDER || process.env.NODE_ENV === 'production') {
     const keepAliveUrl = process.env.RENDER_EXTERNAL_URL
       ? `${process.env.RENDER_EXTERNAL_URL.replace(/\/$/, '')}/api/health`
       : 'https://legacy-academy-backet1.onrender.com/api/health';
-    const keepAliveInterval = setInterval(() => {
-      fetch(keepAliveUrl).catch(() => {});
-    }, 10 * 60 * 1000);
+    const pingSelf = () => { fetch(keepAliveUrl).catch(() => {}); };
+    pingSelf();
+    const keepAliveInterval = setInterval(pingSelf, 9 * 60 * 1000);
     keepAliveInterval.unref?.();
   }
 });

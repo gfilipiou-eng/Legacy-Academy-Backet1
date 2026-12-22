@@ -37,11 +37,8 @@ const runDaemon = async () => {
             await scanPostsForAnomalies();
         }, SCAN_INTERVAL);
 
-        // 🔥 STATUS KEEP-ALIVE: Ensure bot looks online (Online status threshold is ~5 mins)
-        setInterval(async () => {
-            await User.findByIdAndUpdate(bot._id, { lastSeen: new Date() });
-            console.log("⚡ [BOT DAEMON] Heartbeat: Nova remains online.");
-        }, 60 * 1000); // Pulse every minute
+        // NOTE: No lastSeen keep-alive here. Presence is activity-based and bots are excluded
+        // from the online count, so refreshing lastSeen only produced a phantom "online".
 
     } catch (err) {
         console.error("💥 [BOT DAEMON] CRITICAL FAILURE:", err);

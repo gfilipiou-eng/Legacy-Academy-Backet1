@@ -157,7 +157,7 @@ const cleanIdArray = (arr) => {
 // GET ALL USERS (Search)
 router.get("/", verifyToken, async (req, res) => {
     try {
-        const users = await User.find().select('username role profilePic coverPic isPrivate followers following followRequests bio profileDescriptor founderAffiliation settings lastSeen missionsStreak lastMissionCompleted');
+        const users = await User.find().select('username role profilePic coverPic isPrivate isBot followers following followRequests bio profileDescriptor founderAffiliation settings lastSeen missionsStreak lastMissionCompleted');
         
         // Get all valid user IDs and authoritative active foreground sockets
         const validUserIds = new Set(users.map(u => u._id.toString()));
