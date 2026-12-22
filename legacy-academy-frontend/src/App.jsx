@@ -8760,10 +8760,13 @@ const ProfileModal = ({
                                                     and rules as the public profile (which never clips).
                                                     The textarea is overlaid on top, so the card can never
                                                     clip the last line — even on iOS Safari, where
-                                                    textarea.scrollHeight under-reports. */}
+                                                    textarea.scrollHeight under-reports.
+                                                    The extra bottom padding (pb-1.5) leaves slack so the
+                                                    overlaid textarea never clips the last line when the
+                                                    line-height rounds to a whole pixel. */}
                                                 <div
                                                     aria-hidden="true"
-                                                    className="pointer-events-none select-none w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-transparent text-[16px] sm:text-[15px] leading-[1.55] font-normal"
+                                                    className="pointer-events-none select-none w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-transparent text-[16px] sm:text-[15px] leading-[1.55] font-normal pb-1.5"
                                                 >
                                                     {(bio || '') + '\u200b'}
                                                 </div>
