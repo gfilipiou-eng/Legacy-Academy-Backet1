@@ -14921,32 +14921,30 @@ const App = () => {
                                                                         <div
                                                                             key={item.key}
                                                                             onClick={() => handleHashtagClick(item.label)}
-                                                                            className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--app-hover)] border border-[var(--app-border)] sm:hover:border-red-600/45 transition-colors cursor-pointer"
+                                                                            className="group flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--app-hover)] border border-[var(--app-border)] sm:hover:border-red-600/45 transition-colors cursor-pointer"
                                                                         >
-                                                                            <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                                                <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-[13px] shrink-0 ${item.rank <= 3 ? 'bg-red-600/15 text-red-500 border border-red-600/35' : 'bg-white/5 text-[var(--app-secondary)] border border-[var(--app-border)]'}`}>
-                                                                                    #{item.rank}
+                                                                            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center font-black text-[13px] shrink-0 tabular-nums ${item.rank <= 3 ? 'bg-red-600 text-white' : 'bg-[var(--app-card-bg,#0d1015)] text-[var(--app-secondary)] border border-[var(--app-border)]'}`}>
+                                                                                {item.rank}
+                                                                            </div>
+                                                                            <div className="min-w-0 flex-1">
+                                                                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                                                    <span className="font-bold text-[14px] leading-snug text-[var(--app-text)] break-words [overflow-wrap:anywhere]">{item.label}</span>
+                                                                                    {item.recent24h > 0 && (
+                                                                                        <span className="px-1.5 py-0.5 rounded-full bg-red-600/15 text-red-500 text-[9.5px] font-bold shrink-0 whitespace-nowrap">
+                                                                                            {item.recent24h} / 24h
+                                                                                        </span>
+                                                                                    )}
                                                                                 </div>
-                                                                                <div className="min-w-0 flex-1">
-                                                                                    <div className="flex items-center gap-1.5 min-w-0">
-                                                                                        <span className="font-bold text-[14px] text-[var(--app-text)] truncate">{item.label}</span>
-                                                                                        {item.recent24h > 0 && (
-                                                                                            <span className="px-1.5 py-0.5 rounded-full bg-red-600/15 text-red-500 text-[9.5px] font-bold shrink-0">
-                                                                                                {item.recent24h} / 24h
-                                                                                            </span>
-                                                                                        )}
-                                                                                    </div>
-                                                                                    <div className="flex items-center gap-2 mt-0.5 text-[11.5px] text-[var(--app-secondary)]">
-                                                                                        <span>{item.count} {t('POSTS_LABEL', 'posts')}</span>
-                                                                                        <span>·</span>
-                                                                                        <span>{item.engagement} {t('ENGAGEMENT_LABEL', 'interactions')}</span>
-                                                                                    </div>
+                                                                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11.5px] text-[var(--app-secondary)]">
+                                                                                    <span className="tabular-nums">{item.count} {t('POSTS_LABEL', 'posts')}</span>
+                                                                                    <span className="opacity-50">·</span>
+                                                                                    <span className="tabular-nums">{item.engagement} {t('ENGAGEMENT_LABEL', 'interactions')}</span>
                                                                                 </div>
                                                                             </div>
 
-                                                                            <div className="flex items-center gap-2 shrink-0">
+                                                                            <div className="flex items-center gap-2 shrink-0 self-center">
                                                                                 {item.contributors.length > 0 && (
-                                                                                    <div className="hidden xs:flex -space-x-1.5">
+                                                                                    <div className="hidden sm:flex -space-x-1.5">
                                                                                         {item.contributors.slice(0, 2).map((cu) => (
                                                                                             <div key={cu._id} className="w-5 h-5 rounded-full overflow-hidden border border-[var(--app-bg,#000000)] bg-neutral-900">
                                                                                                 <ProfileAvatar user={cu} />
@@ -14961,7 +14959,7 @@ const App = () => {
                                                                                         playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                                                                         handleToggleFollowHashtag(item.label);
                                                                                     }}
-                                                                                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${isFollowed ? 'bg-red-600/15 border-red-600/40 text-red-500' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] sm:hover:text-[var(--app-text)]'}`}
+                                                                                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-red-600/15 border-red-600/40 text-red-500' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] sm:hover:text-[var(--app-text)]'}`}
                                                                                 >
                                                                                     {isFollowed ? `${t('FOLLOWING_TAG', 'Following')} ✓` : t('FOLLOW_TAG', 'Follow')}
                                                                                 </button>
