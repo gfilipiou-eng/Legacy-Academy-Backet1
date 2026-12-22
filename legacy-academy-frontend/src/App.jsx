@@ -15238,10 +15238,10 @@ const App = () => {
                                                 key={item.key}
                                                 type="button"
                                                 onClick={() => handleHashtagClick(item.label)}
-                                                className="w-full px-2.5 py-2 rounded-[10px] hover:bg-[var(--app-hover)] flex items-center justify-between gap-2 transition-colors cursor-pointer text-left"
+                                                className="w-full px-2.5 py-2 rounded-[10px] hover:bg-[var(--app-hover)] flex items-start justify-between gap-2 transition-colors cursor-pointer text-left"
                                             >
-                                                <span className="text-[13px] font-semibold text-[var(--app-text)] truncate">{item.label}</span>
-                                                <span className="text-[11px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0">{item.count}</span>
+                                                <span className="text-[13px] font-semibold text-[var(--app-text)] leading-snug break-words [overflow-wrap:anywhere] min-w-0 flex-1">{item.label}</span>
+                                                <span className="text-[11px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0 pt-0.5">{item.count}</span>
                                             </button>
                                         ))}
                                     </div>
