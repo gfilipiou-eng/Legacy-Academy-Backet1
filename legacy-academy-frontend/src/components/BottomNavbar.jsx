@@ -262,7 +262,7 @@ const BottomNavbar = memo(({
             {/* FULL EXPANDED BAR — uniform scale (zero icon distortion) */}
             <div
                 aria-hidden={isCollapsed}
-                className={`bottom-nav-glass threads-bottom-bar w-full sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-2 sm:px-4 pt-0 pb-[max(12px,calc(env(safe-area-inset-bottom,0px)*0.85))] sm:py-1 grid grid-cols-5 items-center relative origin-bottom transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                className={`bottom-nav-glass threads-bottom-bar w-full sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-2 sm:px-4 pt-0 pb-[max(18px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1 grid grid-cols-5 items-center relative origin-bottom transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
                     isCollapsed
                         ? 'pointer-events-none opacity-0 scale-[0.92] translate-y-[12px]'
                         : 'pointer-events-auto opacity-100 scale-100 translate-y-0'
@@ -356,7 +356,7 @@ const BottomNavbar = memo(({
                 aria-hidden={!isCollapsed}
                 tabIndex={isCollapsed ? 0 : -1}
                 onClick={handleExpandFromPill}
-                style={{ bottom: 'max(20px, calc(env(safe-area-inset-bottom, 0px) * 1))' }}
+                style={{ bottom: 'max(26px, calc(env(safe-area-inset-bottom, 0px) * 1.05))' }}
                 className={`threads-collapsed-pill absolute left-1/2 -translate-x-1/2 w-[48px] h-[48px] rounded-full flex items-center justify-center cursor-pointer touch-manipulation select-none will-change-transform transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isCollapsed
                         ? 'pointer-events-auto opacity-100 scale-100 translate-y-0'
