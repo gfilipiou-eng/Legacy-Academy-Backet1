@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { WebsiteTemplateRenderer } from './WebsiteTemplates';
@@ -24,7 +24,7 @@ export const PublicWebsiteViewer = ({ config }) => {
     const [buyerEmail, setBuyerEmail] = useState('');
     const [buyerPhone, setBuyerPhone] = useState('');
     const [orderComplete, setOrderComplete] = useState(false);
-    const { viewportBounds } = useVisualViewportBounds(!!selectedProduct);
+    const { viewportBounds } = useVisualViewportBounds(!!selectedProduct || !!zoomImage);
 
     if (!config) return <div className="min-h-screen bg-black flex items-center justify-center text-white">Website not found</div>;
 
@@ -87,7 +87,11 @@ export const PublicWebsiteViewer = ({ config }) => {
         setMeta('meta[name="description"]', 'content', desc);
     }, [config.businessName, config.slogan, config.description, config.logoImage]);
 
-    useEffect(() => {
+    // Inject the configured Google Font stylesheets before the first paint so
+    // the browser starts fetching them as early as possible (combined with the
+    // <link rel="preconnect"> hints in index.html this removes most of the
+    // "text breaks then snaps to normal" font-swap flash).
+    useLayoutEffect(() => {
         if (config?.font) ensureGoogleFontLoaded(config.font);
         if (config?.bodyFont) ensureGoogleFontLoaded(config.bodyFont);
     }, [config?.font, config?.bodyFont]);
@@ -469,11 +473,13 @@ export const PublicWebsiteViewer = ({ config }) => {
             {zoomImage && (
                 <div 
                     className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out"
+                    style={getViewportOverlayStyle(viewportBounds)}
                     onClick={() => setZoomImage(null)}
                 >
                     <button 
                         onClick={() => setZoomImage(null)} 
-                        className="absolute top-4 right-4 p-3 bg-white/10 hover:bg-white/20 rounded-full transition-all duration-300 z-50 text-white"
+                        aria-label="Close image"
+                        className="absolute z-[10000] flex items-center justify-center w-12 h-12 rounded-full bg-black/60 hover:bg-black/75 active:scale-90 border border-white/20 backdrop-blur-xl text-white transition-all duration-300 top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))]"
                     >
                         <Icons.X className="w-6 h-6" />
                     </button>
