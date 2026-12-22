@@ -8844,7 +8844,7 @@ const ProfileModal = ({
                                                     maxLength={500}
                                                     spellCheck={false}
                                                     rows={3}
-                                                    className="w-full block box-border bg-transparent border-0 outline-none ring-0 resize-none overflow-hidden min-h-[76px] text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
+                                                    className="w-full block box-border bg-transparent border-0 outline-none ring-0 resize-none overflow-y-auto overflow-x-hidden min-h-[76px] text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
                                                     placeholder={t('BIO_PH')}
                                                 />
                                             </div>
@@ -13888,23 +13888,32 @@ const App = () => {
                         }}
                     >
                     {/* CINEMATIC ANCIENT GREEK BACKGROUND */}
-                    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 bg-[var(--app-bg)]">
-                        {/* Live Santorini (Greece) looping video background */}
+                    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 bg-black">
+                        {/* Greek base image (Santorini) — always visible even if the video is slow or blocked */}
+                        <img
+                            src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=2000&q=80"
+                            alt=""
+                            loading="eager"
+                            fetchPriority="high"
+                            decoding="async"
+                            className="absolute inset-0 w-full h-full object-cover"
+                        />
+                        {/* Live Greece (Santorini) video fades in only once it can actually play */}
                         <video
                             autoPlay
                             loop
                             muted
                             playsInline
                             preload="auto"
-                            poster="https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=2000&q=80"
-                            className="absolute inset-0 w-full h-full object-cover"
+                            onPlaying={(e) => { e.currentTarget.style.opacity = '1'; }}
+                            className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000"
                         >
                             <source src="https://cdn.pixabay.com/video/2020/06/27/43232-435970476_large.mp4" type="video/mp4" />
                         </video>
-                        {/* Soft readability scrim — no colour cast, no glow */}
+                        {/* Light readability scrim — keeps the Greek view clearly visible */}
                         <div
                             className="absolute inset-0"
-                            style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.56) 0%, rgba(0,0,0,0.36) 46%, rgba(0,0,0,0.86) 100%)' }}
+                            style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 46%, rgba(0,0,0,0.72) 100%)' }}
                         />
                     </div>
 
