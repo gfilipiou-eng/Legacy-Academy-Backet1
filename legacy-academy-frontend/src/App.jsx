@@ -8137,84 +8137,42 @@ const ProfileModal = ({
         }
     }, [isEditing]);
 
-    // Reliable auto-grow for the description textarea (never clips the last line).
-    const autosizeBio = useCallback((el) => {
-        if (!el) return;
-        // Reset first so scrollHeight reflects the true content height.
-        el.style.height = 'auto';
-        const scrollH = el.scrollHeight;
+    // Real in-DOM mirror that renders the bio text with the exact same width,
+    // typography and wrapping rules as the textarea. It is used purely to
+    // measure the true content height: iOS Safari's textarea.scrollHeight
+    // under-reports and clips the last line/letters.
+    const bioMirrorRef = useRef(null);
 
-        // iOS Safari's textarea.scrollHeight can under-report and clip the last
-        // line, so we also measure an off-screen mirror that shares the exact
-        // typography/box model, then take the larger of the two.
-        const cs = window.getComputedStyle(el);
-        const mirror = document.createElement('div');
-        mirror.textContent = (el.value || '') + '\u200b';
-        const s = mirror.style;
-        s.position = 'absolute';
-        s.top = '-9999px';
-        s.left = '-9999px';
-        s.visibility = 'hidden';
-        s.whiteSpace = 'pre-wrap';
-        s.overflowWrap = 'anywhere';
-        s.wordBreak = 'break-word';
-        s.boxSizing = 'border-box';
-        s.width = `${el.clientWidth}px`;
-        s.fontFamily = cs.fontFamily;
-        s.fontSize = cs.fontSize;
-        s.fontWeight = cs.fontWeight;
-        s.fontStyle = cs.fontStyle;
-        s.letterSpacing = cs.letterSpacing;
-        s.lineHeight = cs.lineHeight;
-        s.paddingTop = cs.paddingTop;
-        s.paddingBottom = cs.paddingBottom;
-        s.paddingLeft = cs.paddingLeft;
-        s.paddingRight = cs.paddingRight;
-        document.body.appendChild(mirror);
-        const mirrorH = mirror.scrollHeight;
-        document.body.removeChild(mirror);
-
-        const next = Math.ceil(Math.max(scrollH, mirrorH)) + 4;
-        el.style.height = `${Math.max(next, 88)}px`;
-    }, []);
-
-    // Re-measure on mount, typing, layout changes and keyboard/rotation events.
-    useEffect(() => {
+    // Keep the textarea height in sync with its content so the description
+    // never gets clipped (matches the public profile, which never clips).
+    React.useLayoutEffect(() => {
         const el = bioTextareaRef.current;
         if (!el) return;
-        const measure = () => autosizeBio(el);
+        const measure = () => {
+            const current = bioTextareaRef.current;
+            if (!current) return;
+            const mirror = bioMirrorRef.current;
+            let next = mirror ? mirror.getBoundingClientRect().height : 0;
+            if (!next) {
+                // Fallback when the mirror is not laid out yet.
+                current.style.height = 'auto';
+                next = current.scrollHeight;
+            }
+            current.style.height = `${Math.max(Math.ceil(next) + 2, 76)}px`;
+        };
         measure();
         const raf = requestAnimationFrame(measure);
-        const t1 = setTimeout(measure, 60);
-        const t2 = setTimeout(measure, 260);
         window.addEventListener('resize', measure);
         window.visualViewport?.addEventListener('resize', measure);
-        window.visualViewport?.addEventListener('scroll', measure);
-        let ro = null;
-        if (typeof ResizeObserver !== 'undefined') {
-            let lastW = el.clientWidth;
-            ro = new ResizeObserver((entries) => {
-                const w = entries[0]?.contentRect?.width || 0;
-                if (Math.abs(w - lastW) > 0.5) {
-                    lastW = w;
-                    measure();
-                }
-            });
-            ro.observe(el);
-        }
         if (typeof document !== 'undefined' && document.fonts?.ready) {
             document.fonts.ready.then(measure).catch(() => {});
         }
         return () => {
             cancelAnimationFrame(raf);
-            clearTimeout(t1);
-            clearTimeout(t2);
             window.removeEventListener('resize', measure);
             window.visualViewport?.removeEventListener('resize', measure);
-            window.visualViewport?.removeEventListener('scroll', measure);
-            ro?.disconnect();
         };
-    }, [bio, isEditing, autosizeBio]);
+    }, [bio, isEditing]);
 
     const handleProfileSave = useCallback(async () => {
         if (profileSaveInFlightRef.current || profileSaving) return;
@@ -8834,17 +8792,24 @@ const ProfileModal = ({
                                         </div>
                                         <div className="relative w-full max-w-full box-border p-[1px] rounded-[16px] bg-gradient-to-br from-[var(--gold-primary,#ff2a00)]/25 via-transparent to-[var(--gold-primary,#ff2a00)]/10">
                                             <div className="relative w-full box-border rounded-[15px] bg-black/50 backdrop-blur-xl border border-white/[0.08] px-3.5 py-3 transition-colors duration-150 focus-within:border-white/30">
+                                                {/* Invisible mirror — shares the textarea's exact width,
+                                                    typography and wrapping so we can measure the real
+                                                    content height and never clip the last line. */}
+                                                <div
+                                                    ref={bioMirrorRef}
+                                                    aria-hidden="true"
+                                                    className="pointer-events-none invisible absolute left-3.5 right-3.5 top-3 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[16px] sm:text-[15px] leading-[1.55] font-normal"
+                                                >
+                                                    {(bio || '') + '\u200b'}
+                                                </div>
                                                 <textarea
                                                     ref={bioTextareaRef}
                                                     value={bio}
-                                                    onChange={e => {
-                                                        setBio(e.target.value);
-                                                        autosizeBio(e.target);
-                                                    }}
+                                                    onChange={e => setBio(e.target.value)}
                                                     maxLength={500}
                                                     spellCheck={false}
                                                     rows={3}
-                                                    className="w-full block box-border bg-transparent border-0 outline-none ring-0 resize-none overflow-y-auto overflow-x-hidden min-h-[76px] text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
+                                                    className="relative w-full block box-border m-0 p-0 bg-transparent border-0 outline-none ring-0 resize-none overflow-y-auto overflow-x-hidden min-h-[76px] text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
                                                     placeholder={t('BIO_PH')}
                                                 />
                                             </div>
