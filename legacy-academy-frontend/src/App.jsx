@@ -8718,9 +8718,9 @@ const ProfileModal = ({
                             }} />
 
                             {/* Clean Studio Form Fields */}
-                            <div className="px-4 sm:px-6 pt-5 space-y-5">
+                            <div className="px-3 sm:px-6 pt-5 space-y-5">
                                 {/* Identity Fields */}
-                                <div className="space-y-3.5 rounded-[20px] bg-black/40 backdrop-blur-xl border border-white/[0.08] p-4 sm:p-5">
+                                <div className="space-y-3.5 rounded-[20px] bg-black/40 backdrop-blur-xl border border-white/[0.08] px-3 py-4 sm:px-5 sm:py-5">
                                     <div className="space-y-1.5">
                                         <div className="flex items-center justify-between px-0.5">
                                             <label htmlFor="edit-username" className="text-[12px] font-semibold text-white/65 tracking-[0.01em]">{t('USERNAME')}</label>
@@ -8754,7 +8754,7 @@ const ProfileModal = ({
                                             <span className={`shrink-0 text-[11px] font-mono tabular-nums ${(bio?.length || 0) > 450 ? 'text-amber-400' : 'text-white/35'}`}>{bio?.length || 0}/500</span>
                                         </div>
                                         <div className="relative w-full max-w-full box-border p-[1px] rounded-[16px] bg-gradient-to-br from-[var(--gold-primary,#ff2a00)]/25 via-transparent to-[var(--gold-primary,#ff2a00)]/10">
-                                            <div className="relative w-full box-border rounded-[15px] bg-black/50 backdrop-blur-xl border border-white/[0.08] min-h-[76px] overflow-hidden px-3.5 py-3 transition-colors duration-150 focus-within:border-white/30">
+                                            <div className="relative w-full box-border rounded-[15px] bg-black/50 backdrop-blur-xl border border-white/[0.08] min-h-[76px] overflow-hidden px-2.5 py-3 transition-colors duration-150 focus-within:border-white/30">
                                                 {/* Height is driven by this in-flow block element which
                                                     wraps the text with the exact same width, typography
                                                     and rules as the public profile (which never clips).
@@ -8779,7 +8779,7 @@ const ProfileModal = ({
                                                     maxLength={500}
                                                     spellCheck={false}
                                                     rows={3}
-                                                    className="absolute inset-0 box-border w-full h-full m-0 px-3.5 py-3 bg-transparent border-0 outline-none ring-0 resize-none overflow-hidden text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
+                                                    className="absolute inset-0 box-border w-full h-full m-0 px-2.5 py-3 bg-transparent border-0 outline-none ring-0 resize-none overflow-hidden text-white text-[16px] sm:text-[15px] leading-[1.55] font-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] touch-manipulation placeholder:text-white/30"
                                                     placeholder={t('BIO_PH')}
                                                 />
                                             </div>
