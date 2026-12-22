@@ -816,6 +816,55 @@ const isUserOnline = (u, currentUser) => {
     return freshLastSeen && u.isOnline !== false;
 };
 
+// Live presence recognition engine: re-evaluates the online set on a 1s clock so members
+// drop out the instant their activity window expires — no waiting for the next poll.
+// It understands who is genuinely "inside" by re-running isUserOnline (server verdict +
+// fresh heartbeat) every second, and surfaces them as a live avatar stack on all screens.
+const LiveOnlineStrip = ({ users, currentUser, t, onViewProfile, ProfileAvatar, imgKey }) => {
+    const [, setTick] = React.useState(0);
+    React.useEffect(() => {
+        const id = setInterval(() => setTick((n) => n + 1), 1000);
+        return () => clearInterval(id);
+    }, []);
+
+    const onlineUsers = (Array.isArray(users) ? users : []).filter(
+        (u) => u && !isSameId(u._id, currentUser?._id) && isUserOnline(u, currentUser)
+    );
+    const hasAnyone = onlineUsers.length > 0;
+
+    return (
+        <div className="flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-[var(--app-card-bg,var(--app-hover))] border border-[var(--app-border)]">
+            <div className="flex items-center gap-2 shrink-0">
+                <span className={`w-2 h-2 rounded-full ${hasAnyone ? 'bg-emerald-400' : 'bg-white/25'}`} />
+                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[var(--app-secondary)]">
+                    {t('LIVE_ONLINE', 'Live')}
+                </span>
+                <span className="text-[13px] font-bold text-[var(--app-text)] tabular-nums">{onlineUsers.length}</span>
+            </div>
+            <div className="h-4 w-px bg-[var(--app-border)] shrink-0" />
+            {hasAnyone ? (
+                <div className="flex items-center -space-x-2 overflow-x-auto no-scrollbar min-w-0 flex-1">
+                    {onlineUsers.slice(0, 15).map((u) => (
+                        <button
+                            key={u._id}
+                            type="button"
+                            title={`@${u.username || ''}`}
+                            onClick={() => onViewProfile?.(u)}
+                            className="w-8 h-8 rounded-full overflow-hidden border-2 border-[var(--app-bg,#000)] bg-neutral-900 shrink-0 cursor-pointer"
+                        >
+                            <ProfileAvatar user={u} cacheKey={imgKey} className="w-full h-full object-cover" />
+                        </button>
+                    ))}
+                </div>
+            ) : (
+                <span className="text-[12px] text-[var(--app-secondary)] truncate">
+                    {t('NOBODY_ONLINE', 'No one else is online right now')}
+                </span>
+            )}
+        </div>
+    );
+};
+
 const getLocaleForLang = (lang) => {
     const map = { 'el': 'el-GR', 'cy': 'el-CY', 'de': 'de-DE', 'ru': 'ru-RU', 'es': 'es-ES', 'tr': 'tr-TR', 'fr': 'fr-FR' };
     return map[lang] || 'en-US';
@@ -14875,6 +14924,16 @@ const App = () => {
                                                     <input id="main-search" name="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('SEARCH_PH')} className="w-full bg-[var(--app-card-bg,var(--app-hover))] backdrop-blur-xl border border-[var(--app-border)] hover:border-red-600/50 rounded-2xl py-4 pl-12 pr-4 font-bold tracking-wide outline-none focus:ring-2 focus:ring-red-600/60 text-[var(--app-text)] placeholder:text-[var(--app-secondary)] shadow-sm transition-all duration-300 touch-manipulation" />
                                                 </div>
 
+                                                {/* Live presence recognition engine — who is genuinely inside right now */}
+                                                <LiveOnlineStrip
+                                                    users={users}
+                                                    currentUser={user}
+                                                    t={t}
+                                                    onViewProfile={viewProfile}
+                                                    ProfileAvatar={ProfileAvatar}
+                                                    imgKey={imgKey}
+                                                />
+
                                                 {/* Followed Hashtags Quick Bar */}
                                                 {followedHashtags.length > 0 && (
                                                     <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
@@ -14938,10 +14997,15 @@ const App = () => {
                                                                                         </span>
                                                                                     )}
                                                                                 </div>
-                                                                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11.5px] text-[var(--app-secondary)]">
-                                                                                    <span className="tabular-nums">{item.count} {t('POSTS_LABEL', 'posts')}</span>
-                                                                                    <span className="opacity-50">·</span>
-                                                                                    <span className="tabular-nums">{item.engagement} {t('ENGAGEMENT_LABEL', 'interactions')}</span>
+                                                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[11.5px]">
+                                                                                    <span className="inline-flex items-baseline gap-1">
+                                                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{item.count}</span>
+                                                                                        <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
+                                                                                    </span>
+                                                                                    <span className="inline-flex items-baseline gap-1">
+                                                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{item.engagement}</span>
+                                                                                        <span className="text-[var(--app-secondary)]">{t('ENGAGEMENT_LABEL', 'interactions')}</span>
+                                                                                    </span>
                                                                                 </div>
                                                                             </div>
 

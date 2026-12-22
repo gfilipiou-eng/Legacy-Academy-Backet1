@@ -175,7 +175,7 @@ const HashtagHubModal = ({
                             <Icons.Back className="w-5 h-5" />
                         </button>
                         <div className="min-w-0 flex items-center gap-2">
-                            <h2 className="text-[17px] font-bold tracking-tight truncate text-[var(--app-text)]">
+                            <h2 className="text-[17px] font-bold tracking-tight break-words [overflow-wrap:anywhere] text-[var(--app-text)]">
                                 {displayTag}
                             </h2>
                             {trendingRank && trendingRank <= 5 && (
@@ -215,7 +215,7 @@ const HashtagHubModal = ({
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-[var(--app-text)] truncate">
+                                        <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-[var(--app-text)] break-words [overflow-wrap:anywhere]">
                                             {displayTag}
                                         </h1>
                                         {recent24hCount > 0 && (
@@ -225,9 +225,20 @@ const HashtagHubModal = ({
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-[12.5px] text-[var(--app-secondary)] mt-0.5">
-                                        {matchingPosts.length} {t('POSTS_LABEL', 'posts')} · {contributors.length} {t('VOICES_LABEL', 'voices')} · {totalEngagement} {t('ENGAGEMENT_LABEL', 'interactions')}
-                                    </p>
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[12.5px]">
+                                        <span className="inline-flex items-baseline gap-1">
+                                            <span className="font-bold text-[var(--app-text)] tabular-nums">{matchingPosts.length}</span>
+                                            <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
+                                        </span>
+                                        <span className="inline-flex items-baseline gap-1">
+                                            <span className="font-bold text-[var(--app-text)] tabular-nums">{contributors.length}</span>
+                                            <span className="text-[var(--app-secondary)]">{t('VOICES_LABEL', 'voices')}</span>
+                                        </span>
+                                        <span className="inline-flex items-baseline gap-1">
+                                            <span className="font-bold text-[var(--app-text)] tabular-nums">{totalEngagement}</span>
+                                            <span className="text-[var(--app-secondary)]">{t('ENGAGEMENT_LABEL', 'interactions')}</span>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
 
@@ -371,9 +382,16 @@ const HashtagHubModal = ({
                                                     />
                                                 )}
                                             </div>
-                                            <p className="text-[12px] text-[var(--app-secondary)]">
-                                                {entry.postsCount} {t('POSTS_LABEL', 'posts')} · {entry.engagement} {t('ENGAGEMENT_LABEL', 'interactions')}
-                                            </p>
+                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px]">
+                                                <span className="inline-flex items-baseline gap-1">
+                                                    <span className="font-bold text-[var(--app-text)] tabular-nums">{entry.postsCount}</span>
+                                                    <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
+                                                </span>
+                                                <span className="inline-flex items-baseline gap-1">
+                                                    <span className="font-bold text-[var(--app-text)] tabular-nums">{entry.engagement}</span>
+                                                    <span className="text-[var(--app-secondary)]">{t('ENGAGEMENT_LABEL', 'interactions')}</span>
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
                                 ))
