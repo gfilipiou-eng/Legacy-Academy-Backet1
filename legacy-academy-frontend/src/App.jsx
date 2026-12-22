@@ -797,20 +797,19 @@ const isUserOnline = (u, currentUser) => {
             const ts = new Date(lastSeen).getTime();
             if (Number.isFinite(ts) && ts > 0) {
                 const diff = getServerNow() - ts;
-                // Match original working 60s window & tolerate phone clocks running behind UTC server
-                freshLastSeen = diff < 60000;
+                // Backend refreshes lastSeen on join + every ~25s heartbeat, so an
+                // active user is always well inside this window. 75s tolerates the
+                // heartbeat cadence and mild phone/server clock skew.
+                freshLastSeen = diff < 75000;
             }
         } catch {
             freshLastSeen = false;
         }
     }
 
-    // Prefer fresh real-time status from backend, but never lock an actively heartbeating user offline
-    if (typeof u.isOnline === 'boolean') {
-        if (u.isOnline) return true;
-        return freshLastSeen;
-    }
-
+    // Online is derived ONLY from a fresh lastSeen (self-healing). We never trust a
+    // raw isOnline flag here: a stale "true" left behind when an app is killed or the
+    // network drops would otherwise keep reading as online until the next refetch.
     return freshLastSeen;
 };
 

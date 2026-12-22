@@ -146,6 +146,57 @@ const removeSocketFromUser = async (socketId, userIdRaw, forceAllForUser = false
   }
 };
 
+// Periodic presence sweep: self-heals ghost "online" users whose app was killed or
+// whose network dropped without a clean socket disconnect. Flips anyone without a live
+// socket AND without a fresh heartbeat to offline, then broadcasts user.status.
+const PRESENCE_SWEEP_INTERVAL_MS = 30000;
+let presenceSweepInterval = null;
+
+const sweepPresence = async () => {
+  const now = Date.now();
+  const candidates = new Set();
+
+  // 1) Expire stale HTTP heartbeats
+  for (const [uid, ts] of Array.from(activeHeartbeats.entries())) {
+    if (now - ts >= HEARTBEAT_ONLINE_WINDOW_MS) {
+      activeHeartbeats.delete(uid);
+      const sockets = activeSocketsPerUser.get(uid);
+      if (!sockets || sockets.size === 0) candidates.add(uid);
+    }
+  }
+
+  // 2) Prune socket ids that are no longer actually connected
+  for (const [uid, sockets] of Array.from(activeSocketsPerUser.entries())) {
+    for (const sid of Array.from(sockets)) {
+      const live = io.sockets.sockets.get(sid);
+      if (!live || live.connected !== true || userSocketMap.get(sid) !== uid) {
+        sockets.delete(sid);
+        userSocketMap.delete(sid);
+      }
+    }
+    if (sockets.size === 0) {
+      activeSocketsPerUser.delete(uid);
+      if (!activeHeartbeats.has(uid)) candidates.add(uid);
+    }
+  }
+
+  if (candidates.size === 0) return;
+
+  const offlineTime = new Date(now - 600000); // 10 mins ago = guaranteed stale
+  for (const uid of candidates) {
+    // Re-check right before emitting to avoid racing a just-reconnected socket
+    if (getOnlineUserIds().has(uid)) continue;
+    try {
+      if (mongoose.Types.ObjectId.isValid(uid)) {
+        await User.findByIdAndUpdate(uid, { lastSeen: offlineTime });
+      }
+    } catch (err) {
+      console.error('Presence sweep DB update failed:', err?.message);
+    }
+    io.emit('user.status', { userId: uid, status: 'offline', isOnline: false, lastSeen: offlineTime });
+  }
+};
+
 app.set('io', io);
 app.set('getOnlineUserIds', getOnlineUserIds);
 app.set('markUserHeartbeat', markUserHeartbeat);
@@ -277,6 +328,16 @@ const connectMongo = async () => {
         }, MESSAGE_RETENTION_SWEEP_MS);
 
         messageRetentionInterval.unref?.();
+      }
+
+      if (!presenceSweepInterval) {
+        presenceSweepInterval = setInterval(() => {
+          sweepPresence().catch((err) => {
+            console.error("Presence sweep failed:", err?.message);
+          });
+        }, PRESENCE_SWEEP_INTERVAL_MS);
+
+        presenceSweepInterval.unref?.();
       }
       return conn;
     })
