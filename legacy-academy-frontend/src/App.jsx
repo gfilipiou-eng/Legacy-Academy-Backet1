@@ -13920,11 +13920,11 @@ const App = () => {
                                     {authMode === 'login' && (
                                         <form onSubmit={(e) => { e.preventDefault(); /* login logic handled by button onClick */ }}>
                                             <div className="relative group mb-3">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45 group-focus-within:text-white/80 transition-colors duration-150 z-20 pointer-events-none" />
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 z-20 pointer-events-none" />
                                                 <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
                                             </div>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45 group-focus-within:text-white/80 transition-colors duration-150 z-20 pointer-events-none" />
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 z-20 pointer-events-none" />
                                                 <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
                                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
@@ -14038,7 +14038,7 @@ const App = () => {
                                                 </div>
 
                                                 <div className="relative group">
-                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45 group-focus-within:text-white/80 transition-colors duration-150 pointer-events-none" />
+                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type="email"
                                                         placeholder="Email address"
@@ -14052,7 +14052,7 @@ const App = () => {
                                                 </div>
 
                                                 <div className="relative group">
-                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45 group-focus-within:text-white/80 transition-colors duration-150 pointer-events-none" />
+                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type={showPassword ? "text" : "password"}
                                                         placeholder="Password"
@@ -14177,7 +14177,7 @@ const App = () => {
                                         <form onSubmit={(e) => { e.preventDefault(); /* submit handled by button */ }}>
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your email address to receive a secure password reset link.</p>
                                             <div className="relative group mb-3">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-300 z-20 pointer-events-none" />
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-300 z-20 pointer-events-none" />
                                                 <input type="email" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
                                             </div>
 
@@ -14220,7 +14220,7 @@ const App = () => {
                                         <form onSubmit={(e) => { e.preventDefault(); }}>
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your new clearance codes.</p>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-white transition-colors duration-300 z-20 pointer-events-none" />
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-300 z-20 pointer-events-none" />
                                                 <input type={showPassword ? "text" : "password"} placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
                                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-20">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}

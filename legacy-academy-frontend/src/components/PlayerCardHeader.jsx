@@ -128,7 +128,7 @@ const PlayerCardHeader = ({
                     }`}
                 >
                     {isFounder ? (
-                        <Icons.Crown className="w-3 h-3 text-[#ff5a3c] shrink-0" />
+                        <Icons.Gem className="w-3 h-3 text-[#ff5a3c] shrink-0" />
                     ) : (
                         <Icons.User className="w-3 h-3 text-[var(--app-secondary)] shrink-0" />
                     )}
