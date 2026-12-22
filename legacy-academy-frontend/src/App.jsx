@@ -797,10 +797,10 @@ const isUserOnline = (u, currentUser) => {
             const ts = new Date(lastSeen).getTime();
             if (Number.isFinite(ts) && ts > 0) {
                 const diff = getServerNow() - ts;
-                // Backend refreshes lastSeen on join + every ~25s heartbeat, so an
-                // active user is always well inside this window. 75s tolerates the
-                // heartbeat cadence and mild phone/server clock skew.
-                freshLastSeen = diff < 75000;
+                // Backend refreshes lastSeen on join + every ~25s activity heartbeat while
+                // the app is truly foreground. 60s survives a single missed beat while still
+                // dropping a ghost far faster than a stale raw isOnline flag ever did.
+                freshLastSeen = diff < 60000;
             }
         } catch {
             freshLastSeen = false;

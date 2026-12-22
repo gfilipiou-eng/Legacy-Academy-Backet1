@@ -76,16 +76,16 @@ const io = new Server(server, {
 // Track authoritative foreground sockets & active heartbeats per user
 const userSocketMap = new Map(); // socket.id -> userId string
 const activeSocketsPerUser = new Map(); // userId string -> Set<socket.id>
-const activeHeartbeats = new Map(); // userId string -> last foreground HTTP heartbeat ms
-const HEARTBEAT_ONLINE_WINDOW_MS = 40000;
+const activeHeartbeats = new Map(); // userId string -> last client activity signal ms (join / ping_active / HTTP heartbeat)
+const HEARTBEAT_ONLINE_WINDOW_MS = 45000;
 let messageRetentionInterval = null;
 
+// Online is derived from fresh client ACTIVITY, not from a socket merely existing on the
+// server. A backgrounded/suspended app throttles its timers, so it stops sending signals
+// and goes offline here within the window even if its socket is still technically open.
 const getOnlineUserIds = () => {
   const now = Date.now();
   const ids = new Set();
-  for (const [uid, sockets] of activeSocketsPerUser.entries()) {
-    if (sockets && sockets.size > 0) ids.add(uid);
-  }
   for (const [uid, ts] of activeHeartbeats.entries()) {
     if (now - ts < HEARTBEAT_ONLINE_WINDOW_MS) {
       ids.add(uid);
@@ -156,16 +156,15 @@ const sweepPresence = async () => {
   const now = Date.now();
   const candidates = new Set();
 
-  // 1) Expire stale HTTP heartbeats
+  // 1) Expire stale client activity -> user is no longer online
   for (const [uid, ts] of Array.from(activeHeartbeats.entries())) {
     if (now - ts >= HEARTBEAT_ONLINE_WINDOW_MS) {
       activeHeartbeats.delete(uid);
-      const sockets = activeSocketsPerUser.get(uid);
-      if (!sockets || sockets.size === 0) candidates.add(uid);
+      candidates.add(uid);
     }
   }
 
-  // 2) Prune socket ids that are no longer actually connected
+  // 2) Prune socket ids that are no longer actually connected (room hygiene only)
   for (const [uid, sockets] of Array.from(activeSocketsPerUser.entries())) {
     for (const sid of Array.from(sockets)) {
       const live = io.sockets.sockets.get(sid);
@@ -176,7 +175,6 @@ const sweepPresence = async () => {
     }
     if (sockets.size === 0) {
       activeSocketsPerUser.delete(uid);
-      if (!activeHeartbeats.has(uid)) candidates.add(uid);
     }
   }
 
@@ -223,8 +221,9 @@ io.on('connection', (socket) => {
       sockets = new Set();
       activeSocketsPerUser.set(uid, sockets);
     }
-    const wasOffline = sockets.size === 0;
+    const wasOffline = !getOnlineUserIds().has(uid);
     sockets.add(socket.id);
+    activeHeartbeats.set(uid, Date.now());
 
     console.log(`📡 [SOCKET] User ${uid} joined room: ${uid} (Active sockets: ${sockets.size})`);
 
@@ -250,9 +249,10 @@ io.on('connection', (socket) => {
       sockets = new Set();
       activeSocketsPerUser.set(uid, sockets);
     }
-    const wasOffline = sockets.size === 0;
+    const wasOffline = !getOnlineUserIds().has(uid);
     userSocketMap.set(socket.id, uid);
     sockets.add(socket.id);
+    activeHeartbeats.set(uid, Date.now());
 
     const now = new Date();
     try {
