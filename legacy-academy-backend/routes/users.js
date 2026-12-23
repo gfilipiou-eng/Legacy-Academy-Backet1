@@ -224,6 +224,33 @@ router.post("/hashtags/follow", verifyToken, async (req, res) => {
     }
 });
 
+// MERGE A DEVICE'S LOCAL FOLLOWS INTO THE ACCOUNT (so pre-existing follows get counted)
+router.post("/hashtags/sync", verifyToken, async (req, res) => {
+    try {
+        const userId = req.user.id || req.user.userId;
+        const incoming = Array.isArray(req.body?.tags) ? req.body.tags : [];
+        const normalized = [...new Set(incoming.map(normalizeHashtagKey).filter(Boolean))];
+        if (!normalized.length) return res.status(200).json({ followedHashtags: [] });
+
+        const user = await User.findById(userId);
+        if (!user) return res.status(404).json("Agent not found.");
+
+        const current = Array.isArray(user.followedHashtags)
+            ? user.followedHashtags.map((t) => String(t).toLowerCase())
+            : [];
+        const merged = [...new Set([...current, ...normalized])];
+        if (merged.length !== current.length) {
+            user.followedHashtags = merged;
+            await user.save();
+            hashtagFollowCountsCache = { at: 0, data: {} }; // invalidate cache on change
+        }
+        res.status(200).json({ followedHashtags: merged });
+    } catch (err) {
+        console.error("Hashtag sync error:", err);
+        res.status(500).json({ error: "Failed to sync hashtag follows" });
+    }
+});
+
 // GET GLOBAL FOLLOWER COUNTS FOR ALL HASHTAGS (short-lived cache keeps Render cheap)
 router.get("/hashtags/follow-counts", async (req, res) => {
     try {

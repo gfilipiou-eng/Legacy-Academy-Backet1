@@ -11625,13 +11625,22 @@ const App = () => {
     useEffect(() => {
         if (!user) return;
         let cancelled = false;
-        axios.get(`/users/hashtags/follow-counts?t=${Date.now()}`)
+        const localFollows = Array.isArray(followedHashtags) ? followedHashtags : [];
+        const loadCounts = () => axios.get(`/users/hashtags/follow-counts?t=${Date.now()}`)
             .then((res) => {
                 if (!cancelled && res.data && typeof res.data === 'object') {
                     setHashtagFollowCounts(res.data);
                 }
             })
             .catch(() => { });
+        if (localFollows.length && getSafeToken()) {
+            // Push any follows made before server persistence existed, then refresh counts
+            axios.post('/users/hashtags/sync', { tags: localFollows })
+                .catch(() => { })
+                .then(loadCounts);
+        } else {
+            loadCounts();
+        }
         return () => { cancelled = true; };
     }, [user?._id]);
 
