@@ -11588,30 +11588,41 @@ const App = () => {
     });
     const [hashtagFollowCounts, setHashtagFollowCounts] = useState({});
     const followedHashtagsRef = useRef(followedHashtags);
+    const followReqSeqRef = useRef({});
     useEffect(() => { followedHashtagsRef.current = followedHashtags; }, [followedHashtags]);
 
     const handleToggleFollowHashtag = useCallback((rawTag) => {
         if (!rawTag) return;
         const normalized = (String(rawTag).startsWith('#') ? String(rawTag) : `#${rawTag}`).toLowerCase();
-        const wasFollowed = (followedHashtagsRef.current || []).includes(normalized);
-        setFollowedHashtags((prev) => {
-            const exists = prev.includes(normalized);
-            const next = exists ? prev.filter((item) => item !== normalized) : [...prev, normalized];
-            try {
-                localStorage.setItem('legacy_followed_hashtags', JSON.stringify(next));
-            } catch {
-                // ignore storage quota
-            }
-            return next;
-        });
-        // Optimistically update the global follower count, then persist to the server
+        // Resolve the toggle synchronously from the latest ref so rapid follow/unfollow
+        // taps always produce a consistent state + count (no stale-read races).
+        const prevList = followedHashtagsRef.current || [];
+        const wasFollowed = prevList.includes(normalized);
+        const nowFollowing = !wasFollowed;
+        const nextList = wasFollowed
+            ? prevList.filter((item) => item !== normalized)
+            : [...prevList, normalized];
+
+        followedHashtagsRef.current = nextList;
+        setFollowedHashtags(nextList);
+        try {
+            localStorage.setItem('legacy_followed_hashtags', JSON.stringify(nextList));
+        } catch {
+            // ignore storage quota
+        }
+
+        // Live, immediate follower count update (optimistic) — derived from the same toggle
         setHashtagFollowCounts((prev) => {
             const current = Number(prev[normalized] || 0);
-            return { ...prev, [normalized]: wasFollowed ? Math.max(0, current - 1) : current + 1 };
+            return { ...prev, [normalized]: nowFollowing ? current + 1 : Math.max(0, current - 1) };
         });
         if (getSafeToken()) {
+            const seq = (followReqSeqRef.current[normalized] || 0) + 1;
+            followReqSeqRef.current[normalized] = seq;
             axios.post('/users/hashtags/follow', { tag: normalized })
                 .then((res) => {
+                    // Ignore a stale response if a newer toggle for this tag superseded it
+                    if (followReqSeqRef.current[normalized] !== seq) return;
                     const serverCount = res.data?.count;
                     if (typeof serverCount === 'number') {
                         setHashtagFollowCounts((prev) => ({ ...prev, [normalized]: serverCount }));
