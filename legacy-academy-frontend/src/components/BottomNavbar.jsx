@@ -227,26 +227,10 @@ const BottomNavbar = memo(({
         };
     }, []);
 
-    const navItemBaseClass = 'threads-nav-item relative h-[44px] w-full max-w-[72px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent';
+    // Compact "dock" sizing when the bar shrinks on scroll (never a lone bubble).
+    const navItemBaseClass = `threads-nav-item relative ${isCollapsed ? 'h-[38px]' : 'h-[44px]'} w-full max-w-[72px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent transition-[height] duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)]`;
     const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
-    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[25px] h-[25px] sm:w-[23px] sm:h-[23px] ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:group-hover:text-[var(--app-text,#ffffff)]'}`;
-
-    const renderActivePillIcon = () => {
-        if (isProfileActive) {
-            return (
-                <div className="w-[26px] h-[26px] rounded-full overflow-hidden border border-white/25 bg-neutral-900 shrink-0">
-                    {ProfileAvatar ? (
-                        <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
-                    ) : (
-                        <Icons.User className="w-full h-full p-0.5 text-[var(--app-text,#ffffff)]" />
-                    )}
-                </div>
-            );
-        }
-        if (activeTab === 'search') return <Icons.Search className="w-[21px] h-[21px] text-[var(--app-text,#ffffff)] shrink-0" strokeWidth={2.2} />;
-        if (activeTab === 'alerts') return <Icons.Bell className="w-[21px] h-[21px] text-[var(--app-text,#ffffff)] shrink-0" fill="currentColor" stroke="currentColor" strokeWidth={1.9} />;
-        return <Icons.Home className="w-[21px] h-[21px] text-[var(--app-text,#ffffff)] shrink-0" fill="currentColor" stroke="currentColor" strokeWidth={1.9} />;
-    };
+    const iconClass = (isActive) => `threads-nav-icon relative z-10 ${isCollapsed ? 'w-[21px] h-[21px]' : 'w-[25px] h-[25px] sm:w-[23px] sm:h-[23px]'} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:group-hover:text-[var(--app-text,#ffffff)]'}`;
 
     return (
         <nav
@@ -259,19 +243,18 @@ const BottomNavbar = memo(({
             onTouchEnd={handleTouchEnd}
             aria-label="Bottom Navigation"
         >
-            {/* FULL EXPANDED BAR — uniform scale (zero icon distortion) */}
+            {/* LIQUID-GLASS DOCK — shrinks into a compact dock on scroll (mobile + tablet) */}
             <div
-                aria-hidden={isCollapsed}
-                className={`bottom-nav-glass threads-bottom-bar w-full sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-2 sm:px-4 pt-0 pb-[max(18px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1 grid grid-cols-5 items-center relative origin-bottom transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                className={`bottom-nav-glass threads-bottom-bar w-full sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-2 sm:px-4 grid grid-cols-5 items-center relative origin-bottom pointer-events-auto will-change-transform transition-[padding,transform,opacity] duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isCollapsed
-                        ? 'pointer-events-none opacity-0 scale-[0.92] translate-y-[12px]'
-                        : 'pointer-events-auto opacity-100 scale-100 translate-y-0'
+                        ? 'threads-nav-compact pt-0 pb-[max(10px,calc(env(safe-area-inset-bottom,0px)*0.65))] sm:py-0'
+                        : 'pt-0 pb-[max(18px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1'
                 }`}
             >
                 {/* Tab: Home */}
                 <button
                     type="button"
-                    tabIndex={isCollapsed ? -1 : 0}
+                    tabIndex={0}
                     onClick={() => { triggerTabPress('home', true); playCyberSFX('menu'); onTabChange('home'); }}
                     aria-label="Home"
                     className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
@@ -284,7 +267,7 @@ const BottomNavbar = memo(({
                 {/* Tab: Search */}
                 <button
                     type="button"
-                    tabIndex={isCollapsed ? -1 : 0}
+                    tabIndex={0}
                     onClick={() => { triggerTabPress('search', true); playCyberSFX('menu'); onTabChange('search'); }}
                     aria-label="Search"
                     className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
@@ -297,20 +280,20 @@ const BottomNavbar = memo(({
                 {/* Tab: Create — Threads rounded squircle pill */}
                 <button
                     type="button"
-                    tabIndex={isCollapsed ? -1 : 0}
+                    tabIndex={0}
                     onClick={() => { triggerTabPress('create', false); playCyberSFX('cyber_open'); onCreate(); }}
                     aria-label="Create post"
                     className="threads-nav-btn flex items-center justify-center relative z-20 w-full min-w-0 group cursor-pointer"
                 >
-                    <div className={`threads-create-pill w-[48px] h-[36px] sm:w-[48px] sm:h-[34px] flex items-center justify-center rounded-[12px] ${pressedTab === 'create' ? 'is-nav-pressed' : ''}`}>
-                        <Icons.Plus className="threads-nav-icon w-[22px] h-[22px] sm:w-[20px] sm:h-[20px] stroke-[2.3]" stroke="currentColor" shapeRendering="geometricPrecision" />
+                    <div className={`threads-create-pill flex items-center justify-center rounded-[12px] ${isCollapsed ? 'w-[42px] h-[30px]' : 'w-[48px] h-[36px] sm:w-[48px] sm:h-[34px]'} ${pressedTab === 'create' ? 'is-nav-pressed' : ''}`}>
+                        <Icons.Plus className={`threads-nav-icon stroke-[2.3] ${isCollapsed ? 'w-[19px] h-[19px]' : 'w-[22px] h-[22px] sm:w-[20px] sm:h-[20px]'}`} stroke="currentColor" shapeRendering="geometricPrecision" />
                     </div>
                 </button>
 
                 {/* Tab: Alerts */}
                 <button
                     type="button"
-                    tabIndex={isCollapsed ? -1 : 0}
+                    tabIndex={0}
                     onClick={() => { triggerTabPress('alerts', true); playCyberSFX('menu'); onTabChange('alerts'); }}
                     aria-label="Alerts"
                     className="threads-nav-btn flex items-center justify-center relative w-full min-w-0 group"
@@ -332,13 +315,13 @@ const BottomNavbar = memo(({
                 {/* Tab: Profile */}
                 <button
                     type="button"
-                    tabIndex={isCollapsed ? -1 : 0}
+                    tabIndex={0}
                     onClick={() => { triggerTabPress('profile', true); playCyberSFX('menu'); onProfile(); }}
                     aria-label="Profile"
                     className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
                 >
                     <div className={navItemClass(isProfileActive, 'profile')}>
-                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 w-[28px] h-[28px] sm:w-[27px] sm:h-[27px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
+                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 rounded-full transition-[width,height] duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isCollapsed ? 'w-[24px] h-[24px]' : 'w-[28px] h-[28px] sm:w-[27px] sm:h-[27px]'} ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
                             {ProfileAvatar ? (
                                 <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
                             ) : (
@@ -348,30 +331,6 @@ const BottomNavbar = memo(({
                     </div>
                 </button>
             </div>
-
-            {/* COLLAPSED BALANCED CIRCULAR FLOATING PILL — perfectly centered icon */}
-            <button
-                type="button"
-                aria-label="Expand Navigation"
-                aria-hidden={!isCollapsed}
-                tabIndex={isCollapsed ? 0 : -1}
-                onClick={handleExpandFromPill}
-                style={{ bottom: 'max(26px, calc(env(safe-area-inset-bottom, 0px) * 1.05))' }}
-                className={`threads-collapsed-pill absolute left-1/2 -translate-x-1/2 w-[48px] h-[48px] rounded-full flex items-center justify-center cursor-pointer touch-manipulation select-none will-change-transform transition-[transform,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isCollapsed
-                        ? 'pointer-events-auto opacity-100 scale-100 translate-y-0'
-                        : 'pointer-events-none opacity-0 scale-[0.78] translate-y-[10px]'
-                }`}
-            >
-                {renderActivePillIcon()}
-                {unreadCount > 0 && (
-                    <span className="absolute top-[1px] right-[1px] min-w-[16px] h-[16px] px-1 rounded-full bg-[#FF3040] border-[1.5px] border-[#0e0e11] flex items-center justify-center">
-                        <span className="text-[8.5px] font-bold text-white leading-none tabular-nums">
-                            {unreadCount > 9 ? '9+' : unreadCount}
-                        </span>
-                    </span>
-                )}
-            </button>
         </nav>
     );
 });
