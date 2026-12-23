@@ -3133,32 +3133,48 @@ textarea:focus {
 }
 
 
-/* Liquid glass dock — translucent with soft depth, readable */
+/* Liquid glass dock — highly translucent with refractive depth */
 .bottom-nav-glass {
   position: relative;
   isolation: isolate;
-  background: rgba(22, 22, 26, 0.52) !important;
-  backdrop-filter: blur(30px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(185%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  background: rgba(18, 18, 22, 0.36) !important;
+  backdrop-filter: blur(44px) saturate(210%) brightness(1.03) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(210%) brightness(1.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow:
-    0 16px 40px -16px rgba(0, 0, 0, 0.60),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -12px 20px -16px rgba(0, 0, 0, 0.45) !important;
+    0 22px 52px -18px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 -14px 24px -18px rgba(0, 0, 0, 0.50) !important;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* Soft top sheen */
+/* Specular top sheen */
 .bottom-nav-glass::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 60%);
   pointer-events: none;
   z-index: 0;
+}
+
+/* Refractive glass rim (light-bending hairline) */
+.bottom-nav-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.08) 28%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.10) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
 }
 
 /* Keep nav content above the glass sheen layer */
@@ -3171,15 +3187,17 @@ textarea:focus {
 .bottom-nav-glass.threads-nav-compact {
   max-width: 318px !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   padding-top: 3px !important;
   padding-bottom: 3px !important;
   margin-bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) * 1 + 10px)) !important;
-  background: rgba(22, 22, 26, 0.55) !important;
+  background: rgba(18, 18, 22, 0.38) !important;
+  backdrop-filter: blur(44px) saturate(210%) brightness(1.03) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(210%) brightness(1.03) !important;
   box-shadow:
-    0 18px 42px -16px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -12px 20px -16px rgba(0, 0, 0, 0.45) !important;
+    0 22px 50px -18px rgba(0, 0, 0, 0.64),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 -14px 24px -18px rgba(0, 0, 0, 0.50) !important;
 }
 
 .threads-create-pill {
@@ -3256,14 +3274,14 @@ textarea:focus {
     margin-right: auto !important;
     margin-bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 6px)) !important;
     border-radius: 22px !important;
-    background: rgba(22, 22, 26, 0.52) !important;
-    backdrop-filter: blur(30px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(30px) saturate(185%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    background: rgba(18, 18, 22, 0.36) !important;
+    backdrop-filter: blur(44px) saturate(210%) brightness(1.03) !important;
+    -webkit-backdrop-filter: blur(44px) saturate(210%) brightness(1.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     box-shadow:
-      0 16px 40px -16px rgba(0, 0, 0, 0.60),
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      inset 0 -12px 20px -16px rgba(0, 0, 0, 0.45) !important;
+      0 22px 52px -18px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 rgba(255, 255, 255, 0.20),
+      inset 0 -14px 24px -18px rgba(0, 0, 0, 0.50) !important;
     padding-top: 4px !important;
     padding-bottom: 4px !important;
   }
@@ -3278,15 +3296,20 @@ textarea:focus {
 }
 
 body.bg-light .bottom-nav-glass {
-  background: rgba(255, 255, 255, 0.72) !important;
-  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
   box-shadow:
-    0 12px 32px -14px rgba(0, 0, 0, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+    0 18px 44px -16px rgba(0, 0, 0, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -12px 22px -18px rgba(0, 0, 0, 0.10) !important;
 }
 
 body.bg-light .bottom-nav-glass::before {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0) 60%);
+}
+
+body.bg-light .bottom-nav-glass::after {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.30) 28%, rgba(0, 0, 0, 0.04) 60%, rgba(0, 0, 0, 0.08) 100%);
 }
 
 body.bg-light .threads-nav-active {
@@ -3305,12 +3328,12 @@ body.bg-light .threads-create-pill:hover {
 
 @media (max-width: 639px) {
   body.bg-light .bottom-nav-glass {
-    background: rgba(255, 255, 255, 0.72) !important;
-    border: 1px solid rgba(0, 0, 0, 0.06) !important;
+    background: rgba(255, 255, 255, 0.55) !important;
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
     border-radius: 22px !important;
     box-shadow:
-      0 16px 38px -16px rgba(0, 0, 0, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+      0 18px 44px -16px rgba(0, 0, 0, 0.20),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
   }
 }
 
@@ -3320,17 +3343,18 @@ body.bg-light .threads-create-pill:hover {
 
 
 
-/* Floating glass orb (scroll-to-top) — Instagram-style */
+/* Floating liquid-glass orb (scroll-to-top) */
 .orb-glass-btn {
   isolation: isolate;
   overflow: hidden;
-  background: rgba(20, 20, 22, 0.62);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 18, 22, 0.38);
+  backdrop-filter: blur(38px) saturate(200%) brightness(1.03);
+  -webkit-backdrop-filter: blur(38px) saturate(200%) brightness(1.03);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 10px 26px -12px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    0 14px 32px -12px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 -10px 18px -14px rgba(0, 0, 0, 0.45);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 
@@ -3339,15 +3363,16 @@ body.bg-light .threads-create-pill:hover {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 55%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0) 62%);
   pointer-events: none;
 }
 
 .orb-glass-btn:hover {
   transform: translateY(-2px) scale(1.06);
   box-shadow:
-    0 14px 30px -12px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    0 18px 36px -12px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -10px 18px -14px rgba(0, 0, 0, 0.45);
 }
 
 .orb-glass-btn:active {
