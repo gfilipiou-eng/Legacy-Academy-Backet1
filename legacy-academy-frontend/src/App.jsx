@@ -749,7 +749,7 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
             className={`founder-affiliation-badge inline-flex items-center gap-2.5 cursor-pointer select-none max-w-full touch-manipulation ${className}`}
             title={`${t('AFFILIATED_WITH', 'In partnership with')} @${normalizedUsername}`}
         >
-            <div className={`relative rounded-full shrink-0 overflow-hidden bg-neutral-900 ${size === 'lg' ? 'w-8 h-8 sm:w-9 sm:h-9 border border-white/25' : 'w-7 h-7 sm:w-8 sm:h-8 border border-[var(--app-border)]'}`}>
+            <div className={`relative rounded-full shrink-0 overflow-hidden bg-neutral-900 ring-2 ring-[var(--app-border)] ${size === 'lg' ? 'w-8 h-8 sm:w-9 sm:h-9' : 'w-7 h-7 sm:w-8 sm:h-8'}`}>
                 {isLoading ? (
                     <div className="w-full h-full flex items-center justify-center bg-white/10">
                         <Icons.Loader className="w-3.5 h-3.5 text-white/80" />
@@ -774,10 +774,10 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
             </div>
             
             <div className="flex flex-col min-w-0 text-left">
-                <span className="text-[10.5px] sm:text-[11px] font-medium text-[var(--app-secondary)] leading-[1.3] truncate">
+                <span className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)] leading-[1.3] truncate">
                     {t('AFFILIATED_WITH', 'In partnership with')}
                 </span>
-                <span className={`min-w-0 ${size === 'lg' ? 'text-[14.5px] sm:text-[15.5px]' : 'text-[14px]'} font-bold text-[var(--app-text)] no-underline truncate leading-[1.4] pb-[1px]`}>
+                <span className={`min-w-0 font-mono ${size === 'lg' ? 'text-[13.5px] sm:text-[14.5px]' : 'text-[13px]'} font-bold text-[var(--app-text)] no-underline truncate leading-[1.4] pb-[1px]`}>
                     @{normalizedUsername}
                 </span>
             </div>
@@ -7363,7 +7363,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                     <div className="flex flex-col gap-0.5 px-3">
                         {[
                             { id: 'home', icon: Icons.Home, label: t('HOME') || 'Home', action: () => handleLink('home') },
-                            { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Cartels'), action: () => handleLink('cartels') },
+                            { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Sessions'), action: () => handleLink('cartels') },
                             { id: 'chat', icon: Icons.MessageSquare, label: t('WHISPERS') || 'Whispers', action: () => handleModalOpen(onOpenChat) },
                             { id: 'bubbles', icon: Icons.ThoughtBubble, label: t('BUBBLES', 'Thought Bubbles'), action: () => handleModalOpen(onOpenBubbles) },
                             { id: 'website_builder', icon: Icons.LayoutTemplate, label: t('WEBSITE_BUILDER', 'Website Builder'), action: () => handleModalOpen(onOpenWebsiteBuilder) },
@@ -11586,10 +11586,14 @@ const App = () => {
             return [];
         }
     });
+    const [hashtagFollowCounts, setHashtagFollowCounts] = useState({});
+    const followedHashtagsRef = useRef(followedHashtags);
+    useEffect(() => { followedHashtagsRef.current = followedHashtags; }, [followedHashtags]);
 
     const handleToggleFollowHashtag = useCallback((rawTag) => {
         if (!rawTag) return;
         const normalized = (String(rawTag).startsWith('#') ? String(rawTag) : `#${rawTag}`).toLowerCase();
+        const wasFollowed = (followedHashtagsRef.current || []).includes(normalized);
         setFollowedHashtags((prev) => {
             const exists = prev.includes(normalized);
             const next = exists ? prev.filter((item) => item !== normalized) : [...prev, normalized];
@@ -11600,7 +11604,36 @@ const App = () => {
             }
             return next;
         });
+        // Optimistically update the global follower count, then persist to the server
+        setHashtagFollowCounts((prev) => {
+            const current = Number(prev[normalized] || 0);
+            return { ...prev, [normalized]: wasFollowed ? Math.max(0, current - 1) : current + 1 };
+        });
+        if (getSafeToken()) {
+            axios.post('/users/hashtags/follow', { tag: normalized })
+                .then((res) => {
+                    const serverCount = res.data?.count;
+                    if (typeof serverCount === 'number') {
+                        setHashtagFollowCounts((prev) => ({ ...prev, [normalized]: serverCount }));
+                    }
+                })
+                .catch(() => { });
+        }
     }, []);
+
+    // Global hashtag follower counts (real server-side aggregate, not just this device)
+    useEffect(() => {
+        if (!user) return;
+        let cancelled = false;
+        axios.get(`/users/hashtags/follow-counts?t=${Date.now()}`)
+            .then((res) => {
+                if (!cancelled && res.data && typeof res.data === 'object') {
+                    setHashtagFollowCounts(res.data);
+                }
+            })
+            .catch(() => { });
+        return () => { cancelled = true; };
+    }, [user?._id]);
 
     const scrollToTop = () => {
         if (mainScrollRef.current) {
@@ -14458,7 +14491,7 @@ const App = () => {
                                         { id: 'home', icon: Icons.Home, label: t('HOME') || 'Home', action: () => { setActiveTab('home'); mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); } },
                                         { id: 'search', icon: Icons.Search, label: t('SEARCH', 'Search'), action: () => setActiveTab('search') },
                                         { id: 'alerts', icon: Icons.Bell, label: t('NOTIFICATIONS_TITLE') || 'Notifications', badge: alerts?.filter(n => !n.read).length, action: () => setActiveTab('alerts') },
-                                        { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Cartels'), action: () => setActiveTab('cartels') },
+                                        { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Sessions'), action: () => setActiveTab('cartels') },
                                         { id: 'chat', icon: Icons.MessageSquare, label: t('WHISPERS') || 'Whispers', action: () => handleOpenChat() },
                                         { id: 'bubbles', icon: Icons.ThoughtBubble, label: t('BUBBLES', 'Thought Bubbles'), action: () => setIsBubbleSpaceOpen(true) },
                                         { id: 'website_builder', icon: Icons.LayoutTemplate, label: t('WEBSITE_BUILDER', 'Website Builder'), action: () => setIsWebsiteBuilderOpen(true) },
@@ -14553,7 +14586,7 @@ const App = () => {
                                 <div className="hidden lg:flex items-center gap-2.5 min-w-0">
                                     <span className="w-1 h-4 rounded-[2px] bg-red-600 shrink-0" />
                                     <h1 className="text-[16px] font-bold text-[var(--app-text)] tracking-tight truncate">
-                                        {activeTab === 'home' ? (t('HOME') || 'Home') : activeTab === 'search' ? t('SEARCH', 'Search') : activeTab === 'alerts' ? (t('NOTIFICATIONS_TITLE') || 'Notifications') : activeTab === 'cartels' ? t('CARTELS', 'Cartels') : activeTab === 'exchange' ? 'Empire Capital' : 'Legacy'}
+                                        {activeTab === 'home' ? (t('HOME') || 'Home') : activeTab === 'search' ? t('SEARCH', 'Search') : activeTab === 'alerts' ? (t('NOTIFICATIONS_TITLE') || 'Notifications') : activeTab === 'cartels' ? t('CARTELS', 'Sessions') : activeTab === 'exchange' ? 'Empire Capital' : 'Legacy'}
                                     </h1>
                                 </div>
                                 <div className="flex-1 flex justify-center items-center lg:hidden">
@@ -15028,6 +15061,10 @@ const App = () => {
                                                                                         <span className="font-bold text-[var(--app-text)] tabular-nums">{item.engagement}</span>
                                                                                         <span className="text-[var(--app-secondary)]">{t('ENGAGEMENT_LABEL', 'interactions')}</span>
                                                                                     </span>
+                                                                                    <span className="inline-flex items-baseline gap-1">
+                                                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{hashtagFollowCounts[item.key] || 0}</span>
+                                                                                        <span className="text-[var(--app-secondary)]">{t('FOLLOWERS_LABEL', 'followers')}</span>
+                                                                                    </span>
                                                                                 </div>
                                                                             </div>
 
@@ -15233,38 +15270,59 @@ const App = () => {
                                 <span className="truncate">{t('SEARCH_PH', 'Search members & posts...')}</span>
                             </button>
 
-                            {/* Mini Profile Card */}
-                            <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
-                                <div className="h-[3px] w-full" style={{ background: 'linear-gradient(90deg, #dc2626 0%, transparent 100%)' }} />
-                                <div className="p-3.5 flex items-center gap-3">
-                                    <div className="relative w-12 h-12 shrink-0">
-                                        <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d]">
-                                            <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
+                            {/* Mini Profile Card — FBI dossier */}
+                            {(() => {
+                                const myId = safeId(user);
+                                const handle = String(user?.username || '').toLowerCase().replace(/\s+/g, '');
+                                const myPostCount = (posts || []).filter(p => isSameId(p.author, myId) && p.isStory !== true && String(p.isStory) !== 'true').length;
+                                const dossierStats = [
+                                    { k: 'posts', v: myPostCount, l: t('POSTS_LABEL', 'posts') },
+                                    { k: 'followers', v: getUniqueCount(user?.followers), l: t('FOLLOWERS_LABEL', 'followers') },
+                                    { k: 'following', v: getUniqueCount(user?.following), l: t('FOLLOWING', 'following') },
+                                ];
+                                return (
+                                    <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
+                                        <div className="h-[3px] w-full" style={{ background: 'linear-gradient(90deg, #dc2626 0%, transparent 100%)' }} />
+                                        <div className="px-3.5 pt-2.5 pb-1.5 flex items-center justify-between">
+                                            <span className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[var(--app-secondary)]">{t('PROFILE', 'Profile')}</span>
+                                            <span className="inline-flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-emerald-400">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                                {t('ONLINE', 'Online')}
+                                            </span>
                                         </div>
-                                        <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[var(--app-card-bg,#0d1015)]" aria-label={t('ONLINE', 'Online')} />
-                                    </div>
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-1 min-w-0">
-                                            <span className="text-[14px] font-bold text-[var(--app-text)] truncate">{user?.username}</span>
-                                            <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={user} />
+                                        <div className="px-3.5 pb-3 flex items-center gap-3">
+                                            <div className="relative w-12 h-12 shrink-0">
+                                                <div className="w-12 h-12 rounded-full overflow-hidden ring-2 ring-[var(--app-border)] bg-[#14171d]">
+                                                    <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
+                                                </div>
+                                                <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[var(--app-card-bg,#0d1015)]" aria-label={t('ONLINE', 'Online')} />
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-1 min-w-0">
+                                                    <span className="text-[14px] font-bold text-[var(--app-text)] truncate">{user?.username}</span>
+                                                    <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={user} />
+                                                </div>
+                                                <span className="block text-[11.5px] font-mono text-[var(--app-secondary)] truncate">@{handle}</span>
+                                            </div>
                                         </div>
-                                        <div className="flex items-center gap-2 mt-0.5">
-                                            <span className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate">@{String(user?.username || '').toLowerCase().replace(/\s+/g, '')}</span>
-                                        </div>
-                                        <div className="mt-1 flex items-center gap-1.5 text-[10.5px] font-semibold text-emerald-400">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                                            <span>{t('ONLINE', 'Online')}</span>
+                                        <div className="grid grid-cols-3 border-t border-[var(--app-border)] divide-x divide-[var(--app-border)]">
+                                            {dossierStats.map((s) => (
+                                                <div key={s.k} className="py-2 flex flex-col items-center">
+                                                    <span className="text-[13px] font-mono font-bold text-[var(--app-text)] tabular-nums">{s.v}</span>
+                                                    <span className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[var(--app-secondary)]">{s.l}</span>
+                                                </div>
+                                            ))}
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => viewProfile(user)}
-                                            className="mt-2 px-2.5 py-1 rounded-full border border-[var(--app-border)] bg-[var(--app-hover)] hover:border-red-600/50 text-[11px] font-semibold text-[var(--app-text)] transition-colors cursor-pointer"
+                                            className="w-full py-2 border-t border-[var(--app-border)] bg-[var(--app-hover)] hover:text-red-500 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-text)] transition-colors cursor-pointer"
                                         >
                                             {t('VIEW_PROFILE', 'View Profile')}
                                         </button>
                                     </div>
-                                </div>
-                            </div>
+                                );
+                            })()}
 
                             {/* Online Members */}
                             {Array.isArray(users) && users.length > 0 && (() => {
@@ -15330,7 +15388,10 @@ const App = () => {
                                                 className="w-full px-2.5 py-2 rounded-[10px] hover:bg-[var(--app-hover)] flex items-start justify-between gap-2 transition-colors cursor-pointer text-left"
                                             >
                                                 <span className="text-[13px] font-semibold text-[var(--app-text)] leading-snug break-words [overflow-wrap:anywhere] min-w-0 flex-1">{item.label}</span>
-                                                <span className="text-[11px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0 pt-0.5">{item.count}</span>
+                                                <span className="shrink-0 pt-0.5 text-right leading-tight">
+                                                    <span className="block text-[11px] font-mono text-[var(--app-secondary)] tabular-nums">{item.count} {t('POSTS_LABEL', 'posts')}</span>
+                                                    <span className="block text-[10.5px] font-mono text-red-500/85 tabular-nums">{hashtagFollowCounts[item.key] || 0} {t('FOLLOWERS_LABEL', 'followers')}</span>
+                                                </span>
                                             </button>
                                         ))}
                                     </div>
@@ -15589,6 +15650,7 @@ const App = () => {
                         user={user}
                         trendingStats={trendingHashtagStats}
                         followedHashtags={followedHashtags}
+                        followCounts={hashtagFollowCounts}
                         onToggleFollowHashtag={handleToggleFollowHashtag}
                         onComposeWithHashtag={(tagLabel) => {
                             setActiveHashtag(null);

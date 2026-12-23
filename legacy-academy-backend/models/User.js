@@ -88,6 +88,10 @@ const UserSchema = new mongoose.Schema(
             type: Array, // Array of User IDs
             default: []
         },
+        followedHashtags: {
+            type: Array, // Array of normalized hashtag keys, e.g. "#legacy"
+            default: []
+        },
         isBot: {
             type: Boolean,
             default: false
@@ -175,6 +179,11 @@ UserSchema.pre('save', function() {
     }
     if (this.isModified('followRequests')) {
         this.followRequests = cleanIdArray(this.followRequests);
+    }
+    if (this.isModified('followedHashtags')) {
+        this.followedHashtags = cleanIdArray(
+            (this.followedHashtags || []).map((tag) => String(tag).toLowerCase())
+        );
     }
 });
 

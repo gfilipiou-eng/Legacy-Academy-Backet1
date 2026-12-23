@@ -37,7 +37,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
             <div className="px-4 py-4 flex justify-between items-center sticky top-0 bg-[var(--app-bg)] z-20 border-b border-[var(--app-border)]">
                 <h1 className="text-xl sm:text-2xl font-black text-[var(--app-text)] tracking-widest flex items-center gap-2">
                     <span className="text-[var(--gold-primary)] text-2xl">◆</span>
-                    {t('CARTELS_TITLE', 'The Cartels')}
+                    {t('CARTELS_TITLE', 'The Sessions')}
                 </h1>
                 <button onClick={() => setIsCreateOpen(true)} className="bg-[var(--gold-primary)] text-black px-4 py-2 rounded-xl font-bold tracking-wider text-xs shadow-lg hover:opacity-90 active:scale-95 transition-all">
                     {t('CREATE', 'Create')}
@@ -49,7 +49,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                     <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--app-secondary)]" />
                     <input
                         type="text"
-                        placeholder={t('CARTELS_SEARCH', 'Search cartels...')}
+                        placeholder={t('CARTELS_SEARCH', 'Search sessions...')}
                         className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-xl py-3 pl-10 pr-4 text-base sm:text-sm text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:outline-none focus:border-[var(--gold-primary)] transition-colors"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -61,7 +61,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                 {loading ? (
                     <div className="flex justify-center py-10"><Icons.Loader className="animate-spin text-[var(--gold-primary)] w-8 h-8" /></div>
                 ) : filtered.length === 0 ? (
-                    <div className="text-center text-[var(--app-secondary)] py-10 font-bold tracking-widest text-sm">{t('CARTELS_NO_FOUND', 'No cartels found')}</div>
+                    <div className="text-center text-[var(--app-secondary)] py-10 font-bold tracking-widest text-sm">{t('CARTELS_NO_FOUND', 'No sessions found')}</div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {filtered.map(cartel => (
@@ -138,7 +138,7 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
             onCreated(res.data);
         } catch (err) {
             console.error(err);
-            alert(err.response?.data || t('CARTELS_CREATE_ERROR', 'Error creating cartel'));
+            alert(err.response?.data || t('CARTELS_CREATE_ERROR', 'Error creating session'));
         } finally {
             setLoading(false);
         }
@@ -173,7 +173,7 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
                     <button type="button" onClick={onClose} className="sm:hidden text-sm font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors">
                         {t('CANCEL', 'Cancel')}
                     </button>
-                    <h2 className="text-base sm:text-xl font-black italic text-[var(--app-text)] uppercase tracking-tighter truncate px-1">{t('CARTELS_ESTABLISH', 'Establish Cartel')}</h2>
+                    <h2 className="text-base sm:text-xl font-black italic text-[var(--app-text)] uppercase tracking-tighter truncate px-1">{t('CARTELS_ESTABLISH', 'Create Session')}</h2>
                     <button type="button" disabled={loading} onClick={handleSubmit} className="sm:hidden px-3 py-1.5 bg-[var(--gold-primary)] hover:opacity-90 disabled:opacity-50 text-black font-black text-xs uppercase tracking-normal rounded-full shadow-md transition-all whitespace-nowrap shrink-0">
                         {loading ? '...' : t('CREATE', 'Create')}
                     </button>
@@ -186,12 +186,12 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
                 <div className="flex-1 overflow-y-auto px-5 pb-4 flex flex-col gap-4 min-h-0">
                     <form onSubmit={handleSubmit} id="cartelForm" className="flex flex-col gap-4 pt-2">
                         <div className="flex flex-col gap-2">
-                            <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_NAME', 'Cartel Name')}</label>
+                            <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_NAME', 'Session Name')}</label>
                             <input type="text" required value={name} onChange={e=>setName(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_NAME_PH', 'e.g. The Syndicate')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_DESC', 'Description')}</label>
-                            <textarea value={desc} onChange={e=>setDesc(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[1.5rem] p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none min-h-[80px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this cartel about?')} />
+                            <textarea value={desc} onChange={e=>setDesc(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[1.5rem] p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none min-h-[80px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this session about?')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_IMAGE', 'Cover Image')}</label>
@@ -227,7 +227,7 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
                             )}
                         </div>
                         <button disabled={loading} type="submit" form="cartelForm" className="w-full bg-[var(--gold-primary)] text-black font-black uppercase tracking-widest py-4 rounded-xl active:scale-95 transition-transform disabled:opacity-50 mt-2">
-                            {loading ? '...' : t('CARTELS_ESTABLISH', 'Establish Cartel')}
+                            {loading ? '...' : t('CARTELS_ESTABLISH', 'Create Session')}
                         </button>
                     </form>
                 </div>

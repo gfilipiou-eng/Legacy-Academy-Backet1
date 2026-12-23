@@ -9,6 +9,9 @@ import { sendWebPushNotification } from "../utils/pushHelper.js";
 
 const router = express.Router();
 
+// Short-lived in-memory cache for global hashtag follower counts (keeps Render aggregation cheap)
+let hashtagFollowCountsCache = { at: 0, data: {} };
+
 // UPDATE PROFILE PICTURE
 router.post("/profile-pic", verifyToken, upload.single("image"), async (req, res) => {
     try {
@@ -183,6 +186,65 @@ router.get("/", verifyToken, async (req, res) => {
         res.status(200).json(mappedUsers);
     } catch (err) {
         res.status(500).json([]);
+    }
+});
+
+// Normalize a hashtag key to a single canonical form ("#tag", lowercase)
+const normalizeHashtagKey = (raw) => {
+    const clean = String(raw || '').trim();
+    if (!clean) return '';
+    return (clean.startsWith('#') ? clean : `#${clean}`).toLowerCase();
+};
+
+// TOGGLE FOLLOW OF A HASHTAG (persisted per user, powers the global follower count)
+router.post("/hashtags/follow", verifyToken, async (req, res) => {
+    try {
+        const userId = req.user.id || req.user.userId;
+        const normalized = normalizeHashtagKey(req.body?.tag);
+        if (!normalized) return res.status(400).json({ error: "Tag required" });
+
+        const user = await User.findById(userId);
+        if (!user) return res.status(404).json("Agent not found.");
+
+        const current = Array.isArray(user.followedHashtags)
+            ? user.followedHashtags.map((t) => String(t).toLowerCase())
+            : [];
+        const exists = current.includes(normalized);
+        user.followedHashtags = exists
+            ? current.filter((t) => t !== normalized)
+            : [...current, normalized];
+        await user.save();
+
+        const count = await User.countDocuments({ followedHashtags: normalized });
+        hashtagFollowCountsCache = { at: 0, data: {} }; // invalidate cache on change
+        res.status(200).json({ tag: normalized, followed: !exists, count });
+    } catch (err) {
+        console.error("Hashtag follow toggle error:", err);
+        res.status(500).json({ error: "Failed to update hashtag follow" });
+    }
+});
+
+// GET GLOBAL FOLLOWER COUNTS FOR ALL HASHTAGS (short-lived cache keeps Render cheap)
+router.get("/hashtags/follow-counts", async (req, res) => {
+    try {
+        const now = Date.now();
+        if (now - hashtagFollowCountsCache.at < 30000) {
+            return res.status(200).json(hashtagFollowCountsCache.data);
+        }
+        const agg = await User.aggregate([
+            { $match: { followedHashtags: { $exists: true, $ne: [] } } },
+            { $unwind: "$followedHashtags" },
+            { $group: { _id: { $toLower: "$followedHashtags" }, count: { $sum: 1 } } },
+        ]);
+        const data = {};
+        agg.forEach((row) => {
+            if (row._id) data[row._id] = row.count;
+        });
+        hashtagFollowCountsCache = { at: now, data };
+        res.status(200).json(data);
+    } catch (err) {
+        console.error("Hashtag follow counts error:", err);
+        res.status(500).json({ error: "Failed to load hashtag counts" });
     }
 });
 

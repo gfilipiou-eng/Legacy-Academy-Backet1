@@ -35,6 +35,7 @@ const HashtagHubModal = ({
     user,
     trendingStats = [],
     followedHashtags = [],
+    followCounts = {},
     onToggleFollowHashtag,
     onComposeWithHashtag,
     onSelectHashtag,
@@ -231,6 +232,10 @@ const HashtagHubModal = ({
                                         <span className="inline-flex items-baseline gap-1">
                                             <span className="font-bold text-[var(--app-text)] tabular-nums">{matchingPosts.length}</span>
                                             <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
+                                        </span>
+                                        <span className="inline-flex items-baseline gap-1">
+                                            <span className="font-bold text-[var(--app-text)] tabular-nums">{Number(followCounts[tagKey] || 0)}</span>
+                                            <span className="text-[var(--app-secondary)]">{t('FOLLOWERS_LABEL', 'followers')}</span>
                                         </span>
                                         <span className="inline-flex items-baseline gap-1">
                                             <span className="font-bold text-[var(--app-text)] tabular-nums">{contributors.length}</span>

@@ -204,7 +204,7 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
             onUpdated(res.data);
         } catch (err) {
             console.error(err);
-            const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('CARTELS_UPDATE_ERROR', 'Error updating cartel');
+            const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('CARTELS_UPDATE_ERROR', 'Error updating session');
             alert(msg);
         } finally {
             setLoading(false);
@@ -243,7 +243,7 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                     <button type="button" onClick={onClose} className="sm:hidden text-sm font-semibold text-gray-400 hover:text-white transition-colors">
                         {t('CANCEL', 'Cancel')}
                     </button>
-                    <h2 className="text-lg sm:text-xl font-black italic text-white uppercase tracking-tighter">{t('CARTELS_EDIT', 'Edit Cartel')}</h2>
+                    <h2 className="text-lg sm:text-xl font-black italic text-white uppercase tracking-tighter">{t('CARTELS_EDIT', 'Edit Session')}</h2>
                     <button type="button" disabled={loading} onClick={handleSubmit} className="sm:hidden px-3 py-1.5 bg-[var(--gold-primary)] hover:opacity-90 disabled:opacity-50 text-black font-black text-xs uppercase tracking-normal rounded-full shadow-md transition-all whitespace-nowrap shrink-0">
                         {loading ? '...' : t('CARTELS_SAVE', 'Save')}
                     </button>
@@ -255,12 +255,12 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                 <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 pb-6 sm:pb-4 flex flex-col gap-4">
                     <form onSubmit={handleSubmit} id="editCartelForm" className="flex flex-col gap-4">
                         <div className="flex flex-col gap-2">
-                            <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_NAME', 'Cartel Name')}</label>
+                            <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_NAME', 'Session Name')}</label>
                             <input type="text" required value={name} onChange={e => setName(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-2xl p-4 text-[16px] sm:text-[15px] text-white focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_NAME_PH', 'e.g. The Syndicate')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_DESC', 'Description')}</label>
-                            <textarea value={desc} onChange={e => setDesc(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-[1.5rem] p-4 text-[16px] sm:text-[15px] text-white focus:border-[var(--gold-primary)] outline-none min-h-[100px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this cartel about?')} />
+                            <textarea value={desc} onChange={e => setDesc(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-[1.5rem] p-4 text-[16px] sm:text-[15px] text-white focus:border-[var(--gold-primary)] outline-none min-h-[100px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this session about?')} />
                         </div>
                         <div className="flex flex-col gap-2">
                             <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest pl-1">{t('CARTELS_IMAGE', 'Cover Image')}</label>
@@ -531,7 +531,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
             onBack();
         } catch (err) {
             console.error(err);
-            alert(t('CARTELS_DELETE_ERROR', 'Error deleting cartel'));
+            alert(t('CARTELS_DELETE_ERROR', 'Error deleting session'));
         }
     };
 
@@ -556,7 +556,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
             }
         } catch (err) {
             console.error(err);
-            const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('CARTELS_JOIN_LEAVE_ERROR', 'Error joining/leaving cartel');
+            const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('CARTELS_JOIN_LEAVE_ERROR', 'Error joining/leaving session');
             alert(msg);
         } finally {
             setIsJoining(false);
@@ -636,14 +636,14 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
 
                 {/* Description */}
                 <div className="px-4 py-4">
-                    <p className="text-white/70 text-sm font-medium leading-relaxed">{liveCartel.description || t('CARTELS_WELCOME_DESC', 'Welcome to the cartel.')}</p>
+                    <p className="text-white/70 text-sm font-medium leading-relaxed">{liveCartel.description || t('CARTELS_WELCOME_DESC', 'Welcome to the session.')}</p>
                 </div>
 
                 {/* Non-member lock */}
                 {!isMember && (
                     <div className="px-4 py-6 text-center border-t border-white/5 mt-4">
                         <Icons.Lock className="w-8 h-8 text-white/20 mx-auto mb-3" />
-                        <p className="text-white/50 font-bold tracking-widest text-xs">{t('CARTELS_JOIN_TO_VIEW', 'Join cartel to view and post intel')}</p>
+                        <p className="text-white/50 font-bold tracking-widest text-xs">{t('CARTELS_JOIN_TO_VIEW', 'Join the session to view and post intel')}</p>
                     </div>
                 )}
 
@@ -733,7 +733,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
                             >
                                 <form onSubmit={submitJoinPin} className="flex flex-col gap-4">
                                     <div>
-                                        <h3 className="text-white font-black italic uppercase tracking-widest text-lg">{t('CARTELS_ENTER_PIN', 'Private Cartel')}</h3>
+                                        <h3 className="text-white font-black italic uppercase tracking-widest text-lg">{t('CARTELS_ENTER_PIN', 'Private Session')}</h3>
                                         <p className="text-white/60 text-sm mt-1">{t('CARTELS_PIN_PROMPT', 'Please enter the secret PIN to join.')}</p>
                                     </div>
                                     <input 
