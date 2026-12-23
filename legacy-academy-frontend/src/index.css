@@ -3133,17 +3133,18 @@ textarea:focus {
 }
 
 
-/* Clean Instagram-style glass dock — readable, subtle glass */
+/* Liquid glass dock — translucent with soft depth, readable */
 .bottom-nav-glass {
   position: relative;
   isolation: isolate;
-  background: rgba(20, 20, 22, 0.62) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(22, 22, 26, 0.52) !important;
+  backdrop-filter: blur(30px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
   box-shadow:
-    0 12px 32px -14px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    0 16px 40px -16px rgba(0, 0, 0, 0.60),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -12px 20px -16px rgba(0, 0, 0, 0.45) !important;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -3155,7 +3156,7 @@ textarea:focus {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 55%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 55%);
   pointer-events: none;
   z-index: 0;
 }
@@ -3166,18 +3167,19 @@ textarea:focus {
   z-index: 1;
 }
 
-/* Scroll-collapsed "gather": a floating Instagram-style glass capsule (icons stay full size) */
+/* Scroll-collapsed "gather": a floating liquid-glass capsule (icons stay full size) */
 .bottom-nav-glass.threads-nav-compact {
   max-width: 318px !important;
   border-radius: 999px !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
   padding-top: 3px !important;
   padding-bottom: 3px !important;
   margin-bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) * 1 + 10px)) !important;
-  background: rgba(20, 20, 22, 0.72) !important;
+  background: rgba(22, 22, 26, 0.55) !important;
   box-shadow:
-    0 16px 38px -16px rgba(0, 0, 0, 0.60),
-    inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    0 18px 42px -16px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -12px 20px -16px rgba(0, 0, 0, 0.45) !important;
 }
 
 .threads-create-pill {
@@ -3246,7 +3248,7 @@ textarea:focus {
   transition: transform 0.14s ease-out, opacity 0.14s ease-out;
 }
 
-/* Floating tab bar on mobile — raised, rounded Instagram-style glass */
+/* Floating tab bar on mobile — raised liquid-glass */
 @media (max-width: 639px) {
   .bottom-nav-glass {
     max-width: calc(100% - 20px) !important;
@@ -3254,13 +3256,14 @@ textarea:focus {
     margin-right: auto !important;
     margin-bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 6px)) !important;
     border-radius: 22px !important;
-    background: rgba(20, 20, 22, 0.62) !important;
-    backdrop-filter: blur(24px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(22, 22, 26, 0.52) !important;
+    backdrop-filter: blur(30px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
     box-shadow:
-      0 16px 38px -16px rgba(0, 0, 0, 0.60),
-      inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+      0 16px 40px -16px rgba(0, 0, 0, 0.60),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -12px 20px -16px rgba(0, 0, 0, 0.45) !important;
     padding-top: 4px !important;
     padding-bottom: 4px !important;
   }
