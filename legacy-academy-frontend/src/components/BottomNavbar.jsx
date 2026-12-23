@@ -230,7 +230,7 @@ const BottomNavbar = memo(({
     // Icons keep full size — on scroll the dock only gathers horizontally into a glass capsule.
     const navItemBaseClass = 'threads-nav-item relative h-[44px] w-full max-w-[72px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent';
     const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
-    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[25px] h-[25px] sm:w-[23px] sm:h-[23px] ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:group-hover:text-[var(--app-text,#ffffff)]'}`;
+    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[25px] h-[25px] sm:w-[23px] sm:h-[23px] ${isActive ? 'text-[var(--app-text,#ffffff)] opacity-90' : 'text-[var(--app-secondary,#777777)] opacity-55 sm:group-hover:text-[var(--app-text,#ffffff)] sm:group-hover:opacity-90'}`;
 
     return (
         <nav
