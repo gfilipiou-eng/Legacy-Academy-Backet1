@@ -13941,9 +13941,11 @@ const App = () => {
             {!user ? (
                 <>
                     <div
-                        className="fixed inset-0 bg-[var(--app-bg)] flex flex-col items-center overflow-y-auto overflow-x-hidden overscroll-contain px-3.5 sm:px-4"
+                        className="fixed left-0 right-0 bottom-auto bg-[var(--app-bg)] flex flex-col items-center overflow-y-auto overflow-x-hidden overscroll-contain px-3.5 sm:px-4"
                         data-dark-surface="true"
                         style={{
+                            top: 'var(--vv-top, 0px)',
+                            height: 'var(--vvh, 100dvh)',
                             paddingTop: 'max(18px, calc(env(safe-area-inset-top, 0px) + 12px))',
                             paddingBottom: 'max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px))',
                         }}
@@ -13988,7 +13990,7 @@ const App = () => {
                             <div
                                 className="relative p-5 sm:p-7 pb-6 overflow-y-auto no-scrollbar"
                                 style={{
-                                    maxHeight: 'calc(100dvh - max(36px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 32px)))',
+                                    maxHeight: 'calc(var(--vvh, 100dvh) - max(36px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 32px)))',
                                 }}
                             >
                                 {/* LOGO & HEADER */}
