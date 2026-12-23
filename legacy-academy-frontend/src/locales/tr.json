@@ -746,6 +746,8 @@
   "CARTELS_POST_YOU": "SEN",
   "CARTELS_POST_SENT": "◆ INTEL GÖNDERİLDİ",
   "CARTELS_POST_CLASSIFIED": "◆ GİZLİ INTEL",
+  "LIVE_ONLINE": "Canlı",
+  "NOBODY_ONLINE": "Şu anda başka kimse çevrimiçi değil",
   "VOICE_REPLY": "Sesli mesaj",
   "COMMENT_ACTIONS": "Yorum seçenekleri",
   "DECRYPTING": "Çevriliyor...",

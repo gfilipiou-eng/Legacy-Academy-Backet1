@@ -746,6 +746,8 @@
   "CARTELS_POST_YOU": "ΕΣΥ",
   "CARTELS_POST_SENT": "◆ INTEL ΣΤΑΛΘΗΚΕ",
   "CARTELS_POST_CLASSIFIED": "◆ ΔΙΑΒΑΘΜΙΣΜΕΝΟ INTEL",
+  "LIVE_ONLINE": "Ζωντανά",
+  "NOBODY_ONLINE": "Κανείς άλλος δεν είναι online τώρα",
   "VOICE_REPLY": "Φωνητικό μήνυμα",
   "COMMENT_ACTIONS": "Ενέργειες σχολίου",
   "DECRYPTING": "Μετάφραση...",

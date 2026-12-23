@@ -746,6 +746,8 @@
   "CARTELS_POST_YOU": "ВЫ",
   "CARTELS_POST_SENT": "◆ INTEL ОТПРАВЛЕН",
   "CARTELS_POST_CLASSIFIED": "◆ ЗАСЕКРЕЧЕННЫЙ INTEL",
+  "LIVE_ONLINE": "Онлайн",
+  "NOBODY_ONLINE": "Сейчас больше никого нет онлайн",
   "VOICE_REPLY": "Голосовое сообщение",
   "COMMENT_ACTIONS": "Действия с комментарием",
   "DECRYPTING": "Перевод...",

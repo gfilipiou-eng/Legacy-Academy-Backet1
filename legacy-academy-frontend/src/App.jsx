@@ -8029,7 +8029,7 @@ const MissionsDashboard = ({ user, onUpdateUser, t, lang }) => {
 };
 
 const ProfileModal = ({
-    isOpen, onClose, profileUser, currentUser, allUsers, preloadedPosts, posts, onFollow, onUpdateUser, onViewProfile, onOpenChat, onOpenDetail, onOpenCreate, imgKey, setImgKey, fetchSpecificUser, lastDeletedPostId, followLoading, addToast, onDeletePost, onLike, onDislike, onRepost, onSave = null, onReact = null, onComment, onEditComment, onDeleteComment, onLikeComment = null, onReactComment = null, onPinComment = null, onEditPost, onShare, onShareProfile, onHashtagClick, loadingActions, selectedPost, deletingPostIds, onOpenSubscription = null, onOpenAccountSwitcher, onMediaClick, onOpenWebsiteBuilder, onOpenComments = null }) => {
+    isOpen, onClose, profileUser, currentUser, allUsers, preloadedPosts, posts, onFollow, onUpdateUser, onViewProfile, onOpenChat, onOpenDetail, onOpenCreate, imgKey, setImgKey, fetchSpecificUser, lastDeletedPostId, followLoading, addToast, onDeletePost, onLike, onDislike, onRepost, onSave = null, onReact = null, onComment, onEditComment, onDeleteComment, onLikeComment = null, onReactComment = null, onPinComment = null, onEditPost, onShare, onShareProfile, onHashtagClick, loadingActions, selectedPost, deletingPostIds, onOpenSubscription = null, onOpenAccountSwitcher, onMediaClick, onOpenWebsiteBuilder, onOpenComments = null, canProfileBack = false, onProfileBack = null }) => {
     const { t, lang } = useTranslation(currentUser);
     const hasEnoughEquity = currentUser ? (currentUser.sharesBalance || 0) >= 0.01 : false;
 
@@ -8522,6 +8522,7 @@ const ProfileModal = ({
                     <button onClick={() => {
                         if (activeList) setActiveList(null);
                         else if (isEditing) setIsEditing(false);
+                        else if (canProfileBack && onProfileBack) onProfileBack();
                         else onClose();
                     }} aria-label="Back" className="w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-xl border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer">
                         <Icons.Back className="w-5 h-5 text-white" />
@@ -11513,6 +11514,7 @@ const App = () => {
     const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
     const [profileUser, setProfileUser] = useState(null);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [profileNavStack, setProfileNavStack] = useState([]); // nested profile history so Back returns to the linked profile
     const [alerts, setAlerts] = useState([]);
     const [selectedNotifs, setSelectedNotifs] = useState([]);
     const [selectedPost, setSelectedPost] = useState(null); // For Zoom View
@@ -13516,6 +13518,14 @@ const App = () => {
             }
         }
 
+        // When navigating to a DIFFERENT profile while one is already open (e.g. tapping a
+        // Founder Affiliation link), remember the current one so the Back button returns to it.
+        const currentKey = safeId(profileUser) || String(profileUser?.username || '').trim().toLowerCase();
+        const targetKey = safeId(target) || String((typeof u === 'string' ? u : target?.username) || '').trim().toLowerCase();
+        if (isProfileOpen && profileUser && currentKey && targetKey && currentKey !== targetKey) {
+            setProfileNavStack(prev => [...prev, profileUser]);
+        }
+
         React.startTransition(() => {
             if (target) setProfileUser(target);
             setIsProfileOpen(true);
@@ -13555,6 +13565,18 @@ const App = () => {
         } catch (err) {
             console.error("Targeted profile fetch error:", err);
         }
+    };
+
+    // Back button inside an open profile: step back through the nested profile history
+    // (e.g. return to the profile that linked to the one currently shown).
+    const goBackProfile = () => {
+        const stack = profileNavStack;
+        if (!stack.length) return;
+        const previous = stack[stack.length - 1];
+        setProfileNavStack(stack.slice(0, -1));
+        React.startTransition(() => {
+            if (previous) setProfileUser(previous);
+        });
     };
 
     useEffect(() => {
@@ -14985,7 +15007,7 @@ const App = () => {
                                                                             onClick={() => handleHashtagClick(item.label)}
                                                                             className="group flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--app-hover)] border border-[var(--app-border)] sm:hover:border-red-600/45 transition-colors cursor-pointer"
                                                                         >
-                                                                            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center font-black text-[13px] shrink-0 tabular-nums ${item.rank <= 3 ? 'bg-red-600 text-white' : 'bg-[var(--app-card-bg,#0d1015)] text-[var(--app-secondary)] border border-[var(--app-border)]'}`}>
+                                                                            <div className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center font-black text-[13px] leading-none tabular-nums whitespace-nowrap ${item.rank <= 3 ? 'bg-red-600 text-white' : 'bg-[var(--app-card-bg,#0d1015)] text-[var(--app-secondary)] border border-[var(--app-border)]'}`}>
                                                                                 {item.rank}
                                                                             </div>
                                                                             <div className="min-w-0 flex-1">
@@ -15330,7 +15352,9 @@ const App = () => {
 
                     <ProfileModal 
                         isOpen={isProfileOpen}
-                        onClose={() => { setIsProfileOpen(false); }}
+                        onClose={() => { setIsProfileOpen(false); setProfileNavStack([]); }}
+                        canProfileBack={profileNavStack.length > 0}
+                        onProfileBack={goBackProfile}
                         profileUser={profileUser}
                         currentUser={user}
                         allUsers={users}
@@ -15366,6 +15390,7 @@ const App = () => {
                         onHashtagClick={handleHashtagClick}
                         onOpenCreate={() => {
                             setIsProfileOpen(false);
+                            setProfileNavStack([]);
                             requestAnimationFrame(() => {
                                 setCreateModeStory(true);
                                 setIsCreateOpen(true);

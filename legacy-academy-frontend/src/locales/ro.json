@@ -746,6 +746,8 @@
   "CARTELS_POST_YOU": "TU",
   "CARTELS_POST_SENT": "◆ INTEL TRANSMIS",
   "CARTELS_POST_CLASSIFIED": "◆ INTEL CLASIFICAT",
+  "LIVE_ONLINE": "Live",
+  "NOBODY_ONLINE": "Nimeni altcineva nu este online acum",
   "VOICE_REPLY": "Mesaj vocal",
   "COMMENT_ACTIONS": "Acțiuni comentariu",
   "DECRYPTING": "Se traduce...",

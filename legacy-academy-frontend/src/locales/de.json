@@ -746,6 +746,8 @@
   "CARTELS_POST_YOU": "DU",
   "CARTELS_POST_SENT": "◆ INTEL GESENDET",
   "CARTELS_POST_CLASSIFIED": "◆ VERTRAULICHES INTEL",
+  "LIVE_ONLINE": "Live",
+  "NOBODY_ONLINE": "Sonst ist gerade niemand online",
   "VOICE_REPLY": "Sprachnachricht",
   "COMMENT_ACTIONS": "Kommentar-Aktionen",
   "DECRYPTING": "Übersetzen...",

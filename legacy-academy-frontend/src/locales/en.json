@@ -746,6 +746,8 @@
   "CARTELS_POST_YOU": "YOU",
   "CARTELS_POST_SENT": "◆ INTEL TRANSMITTED",
   "CARTELS_POST_CLASSIFIED": "◆ CLASSIFIED INTEL",
+  "LIVE_ONLINE": "Live",
+  "NOBODY_ONLINE": "No one else is online right now",
   "VOICE_REPLY": "Voice message",
   "COMMENT_ACTIONS": "Comment actions",
   "DECRYPTING": "Translating...",
