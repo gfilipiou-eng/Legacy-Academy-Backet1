@@ -15064,8 +15064,8 @@ const App = () => {
                                                                                 {item.rank}
                                                                             </div>
                                                                             <div className="min-w-0 flex-1">
-                                                                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                                                                    <span className="font-bold text-[14px] leading-snug text-[var(--app-text)] break-words [overflow-wrap:anywhere]">{item.label}</span>
+                                                                                <div className="flex items-center gap-x-2 gap-y-1 min-w-0">
+                                                                                    <span className="font-bold text-[14px] leading-snug text-[var(--app-text)] min-w-0 flex-1 truncate">{item.label}</span>
                                                                                     {item.recent24h > 0 && (
                                                                                         <span className="px-1.5 py-0.5 rounded-full bg-red-600/15 text-red-500 text-[9.5px] font-bold shrink-0 whitespace-nowrap">
                                                                                             {item.recent24h} / 24h
@@ -15406,24 +15406,26 @@ const App = () => {
                                                 <div
                                                     key={item.key}
                                                     onClick={() => handleHashtagClick(item.label)}
-                                                    className="w-full px-2.5 py-2 rounded-[10px] hover:bg-[var(--app-hover)] flex items-center justify-between gap-2 transition-colors cursor-pointer text-left"
+                                                    className="w-full px-2.5 py-2 rounded-[10px] hover:bg-[var(--app-hover)] flex flex-col gap-1.5 transition-colors cursor-pointer text-left"
                                                 >
-                                                    <span className="text-[13px] font-semibold text-[var(--app-text)] leading-snug break-words [overflow-wrap:anywhere] min-w-0 flex-1">{item.label}</span>
-                                                    <span className="shrink-0 text-right leading-tight">
-                                                        <span className="block text-[11px] font-mono text-[var(--app-secondary)] tabular-nums">{item.count} {t('POSTS_LABEL', 'posts')}</span>
-                                                        <span className="block text-[10.5px] font-mono text-red-500/85 tabular-nums">{hashtagFollowCounts[item.key] || 0} {t('FOLLOWERS_LABEL', 'followers')}</span>
-                                                    </span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
-                                                            handleToggleFollowHashtag(item.label);
-                                                        }}
-                                                        className={`shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-red-600/15 border-red-600/40 text-red-500' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
-                                                    >
-                                                        {isFollowed ? `${t('FOLLOWING_TAG', 'Following')} ✓` : t('FOLLOW_TAG', 'Follow')}
-                                                    </button>
+                                                    <span className="w-full text-[13px] font-semibold text-[var(--app-text)] leading-snug truncate">{item.label}</span>
+                                                    <div className="w-full flex items-center justify-between gap-2">
+                                                        <span className="min-w-0 flex-1 flex flex-col leading-tight">
+                                                            <span className="block text-[11px] font-mono text-[var(--app-secondary)] tabular-nums truncate">{item.count} {t('POSTS_LABEL', 'posts')}</span>
+                                                            <span className="block text-[10.5px] font-mono text-red-500/85 tabular-nums truncate">{hashtagFollowCounts[item.key] || 0} {t('FOLLOWERS_LABEL', 'followers')}</span>
+                                                        </span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
+                                                                handleToggleFollowHashtag(item.label);
+                                                            }}
+                                                            className={`shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-red-600/15 border-red-600/40 text-red-500' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
+                                                        >
+                                                            {isFollowed ? `${t('FOLLOWING_TAG', 'Following')} ✓` : t('FOLLOW_TAG', 'Follow')}
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             );
                                         })}
