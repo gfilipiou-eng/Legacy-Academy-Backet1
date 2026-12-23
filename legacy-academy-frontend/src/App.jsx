@@ -15400,20 +15400,33 @@ const App = () => {
                                         <Icons.Hash className="w-3.5 h-3.5 text-red-500" />
                                     </div>
                                     <div className="p-2 flex flex-col gap-0.5">
-                                        {trendingHashtagStats.slice(0, 6).map((item) => (
-                                            <button
-                                                key={item.key}
-                                                type="button"
-                                                onClick={() => handleHashtagClick(item.label)}
-                                                className="w-full px-2.5 py-2 rounded-[10px] hover:bg-[var(--app-hover)] flex items-start justify-between gap-2 transition-colors cursor-pointer text-left"
-                                            >
-                                                <span className="text-[13px] font-semibold text-[var(--app-text)] leading-snug break-words [overflow-wrap:anywhere] min-w-0 flex-1">{item.label}</span>
-                                                <span className="shrink-0 pt-0.5 text-right leading-tight">
-                                                    <span className="block text-[11px] font-mono text-[var(--app-secondary)] tabular-nums">{item.count} {t('POSTS_LABEL', 'posts')}</span>
-                                                    <span className="block text-[10.5px] font-mono text-red-500/85 tabular-nums">{hashtagFollowCounts[item.key] || 0} {t('FOLLOWERS_LABEL', 'followers')}</span>
-                                                </span>
-                                            </button>
-                                        ))}
+                                        {trendingHashtagStats.slice(0, 6).map((item) => {
+                                            const isFollowed = followedHashtags.includes(item.key);
+                                            return (
+                                                <div
+                                                    key={item.key}
+                                                    onClick={() => handleHashtagClick(item.label)}
+                                                    className="w-full px-2.5 py-2 rounded-[10px] hover:bg-[var(--app-hover)] flex items-center justify-between gap-2 transition-colors cursor-pointer text-left"
+                                                >
+                                                    <span className="text-[13px] font-semibold text-[var(--app-text)] leading-snug break-words [overflow-wrap:anywhere] min-w-0 flex-1">{item.label}</span>
+                                                    <span className="shrink-0 text-right leading-tight">
+                                                        <span className="block text-[11px] font-mono text-[var(--app-secondary)] tabular-nums">{item.count} {t('POSTS_LABEL', 'posts')}</span>
+                                                        <span className="block text-[10.5px] font-mono text-red-500/85 tabular-nums">{hashtagFollowCounts[item.key] || 0} {t('FOLLOWERS_LABEL', 'followers')}</span>
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
+                                                            handleToggleFollowHashtag(item.label);
+                                                        }}
+                                                        className={`shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-red-600/15 border-red-600/40 text-red-500' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
+                                                    >
+                                                        {isFollowed ? `${t('FOLLOWING_TAG', 'Following')} ✓` : t('FOLLOW_TAG', 'Follow')}
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}
