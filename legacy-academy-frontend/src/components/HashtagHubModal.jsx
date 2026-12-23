@@ -109,11 +109,13 @@ const HashtagHubModal = ({
                 last24h += 1;
             }
 
-            const rawAuthor = p.author && typeof p.author === 'object' ? p.author : null;
-            const authorId = String(rawAuthor?._id || p.author || '');
+            const authorObj = (p.author && typeof p.author === 'object') ? p.author
+                : (p.user && typeof p.user === 'object') ? p.user : null;
+            const authorId = String(authorObj?._id || p.author || p.user || p.authorId || '');
             if (authorId) {
-                const fullUser = users?.find((u) => String(u._id) === authorId) || rawAuthor || { _id: authorId, username: p.authorName || 'Agent' };
+                const fullUser = users?.find((u) => String(u._id) === authorId) || authorObj || { _id: authorId, username: p.authorName || p.username || 'Agent' };
                 const prev = contribMap.get(authorId) || { user: fullUser, postsCount: 0, engagement: 0 };
+                prev.user = fullUser; // keep the freshest resolved identity
                 prev.postsCount += 1;
                 prev.engagement += eng;
                 contribMap.set(authorId, prev);
@@ -161,7 +163,7 @@ const HashtagHubModal = ({
         >
             {/* Top Navigation Header */}
             <header className="shrink-0 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 backdrop-blur-xl pt-[env(safe-area-inset-top,0px)]">
-                <div className="max-w-[620px] mx-auto px-3 sm:px-4 h-[54px] flex items-center justify-between gap-2">
+                <div className="max-w-[620px] mx-auto px-3 sm:px-4 min-h-[54px] py-1.5 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                         <button
                             type="button"
@@ -174,8 +176,8 @@ const HashtagHubModal = ({
                         >
                             <Icons.Back className="w-5 h-5" />
                         </button>
-                        <div className="min-w-0 flex items-center gap-2">
-                            <h2 className="text-[17px] font-bold tracking-tight break-words [overflow-wrap:anywhere] text-[var(--app-text)]">
+                        <div className="min-w-0 flex items-center gap-2 flex-wrap">
+                            <h2 className="text-[15px] sm:text-[17px] font-bold tracking-tight leading-tight break-words [overflow-wrap:anywhere] text-[var(--app-text)]">
                                 {displayTag}
                             </h2>
                             {trendingRank && trendingRank <= 5 && (
@@ -353,48 +355,57 @@ const HashtagHubModal = ({
                                     {t('NO_POSTS_IN_TOPIC', 'No posts in this hashtag yet.')}
                                 </div>
                             ) : (
-                                contributors.map((entry, idx) => (
-                                    <div
-                                        key={entry.user?._id || idx}
-                                        onClick={() => {
-                                            onClose();
-                                            onViewProfile?.(entry.user);
-                                        }}
-                                        className="flex items-center gap-3 px-4 py-3.5 sm:hover:bg-[var(--app-hover)] cursor-pointer transition-colors"
-                                    >
-                                        <span className={`w-5 text-center font-extrabold text-[13px] tabular-nums ${idx < 3 ? 'text-red-500' : 'text-[var(--app-secondary)]'}`}>
-                                            {idx + 1}
-                                        </span>
-                                        <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900 shrink-0">
-                                            {ProfileAvatar && <ProfileAvatar user={entry.user} />}
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-1.5 min-w-0">
-                                                <span className="font-bold text-[14.5px] text-[var(--app-text)] truncate">
-                                                    {entry.user?.username || 'Agent'}
-                                                </span>
-                                                {VerifiedBadge && (
-                                                    <VerifiedBadge
-                                                        isFounder={entry.user?.role === 'Founder'}
-                                                        isUser={entry.user?.role !== 'Founder'}
-                                                        className="w-3.5 h-3.5 shrink-0"
-                                                        user={entry.user}
-                                                    />
-                                                )}
+                                contributors.map((entry, idx) => {
+                                    const cu = entry.user || {};
+                                    const handle = String(cu.username || 'agent').toLowerCase().replace(/\s+/g, '');
+                                    return (
+                                        <button
+                                            key={cu._id || idx}
+                                            type="button"
+                                            onClick={() => {
+                                                onClose();
+                                                onViewProfile?.(cu);
+                                            }}
+                                            className="w-full flex items-center gap-3 px-4 py-3 text-left sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
+                                        >
+                                            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black tabular-nums shrink-0 ${idx < 3 ? 'bg-red-600 text-white' : 'bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)]'}`}>
+                                                {idx + 1}
+                                            </span>
+                                            <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 bg-neutral-900 ring-2 ring-[var(--app-border)]">
+                                                {ProfileAvatar && <ProfileAvatar user={cu} />}
                                             </div>
-                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px]">
-                                                <span className="inline-flex items-baseline gap-1">
-                                                    <span className="font-bold text-[var(--app-text)] tabular-nums">{entry.postsCount}</span>
-                                                    <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
-                                                </span>
-                                                <span className="inline-flex items-baseline gap-1">
-                                                    <span className="font-bold text-[var(--app-text)] tabular-nums">{entry.engagement}</span>
-                                                    <span className="text-[var(--app-secondary)]">{t('ENGAGEMENT_LABEL', 'interactions')}</span>
-                                                </span>
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center gap-1.5 min-w-0">
+                                                    <span className="font-bold text-[14.5px] text-[var(--app-text)] truncate">
+                                                        {cu.username || 'Agent'}
+                                                    </span>
+                                                    {VerifiedBadge && (
+                                                        <VerifiedBadge
+                                                            isFounder={cu.role === 'Founder'}
+                                                            isUser={cu.role !== 'Founder'}
+                                                            className="w-3.5 h-3.5 shrink-0"
+                                                            user={cu}
+                                                        />
+                                                    )}
+                                                </div>
+                                                <div className="flex items-center gap-2 min-w-0 mt-0.5">
+                                                    <span className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate">@{handle}</span>
+                                                </div>
+                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] mt-0.5">
+                                                    <span className="inline-flex items-baseline gap-1">
+                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{entry.postsCount}</span>
+                                                        <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
+                                                    </span>
+                                                    <span className="inline-flex items-baseline gap-1">
+                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{entry.engagement}</span>
+                                                        <span className="text-[var(--app-secondary)]">{t('ENGAGEMENT_LABEL', 'interactions')}</span>
+                                                    </span>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </div>
-                                ))
+                                            <Icons.ChevronRight className="w-4 h-4 text-[var(--app-secondary)] shrink-0" />
+                                        </button>
+                                    );
+                                })
                             )}
                         </div>
                     ) : activeSubTab === 'media' ? (

@@ -138,7 +138,7 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
             onCreated(res.data);
         } catch (err) {
             console.error(err);
-            alert(err.response?.data || "Error creating cartel");
+            alert(err.response?.data || t('CARTELS_CREATE_ERROR', 'Error creating cartel'));
         } finally {
             setLoading(false);
         }

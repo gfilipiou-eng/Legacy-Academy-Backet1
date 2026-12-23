@@ -204,7 +204,7 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
             onUpdated(res.data);
         } catch (err) {
             console.error(err);
-            const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || 'Error updating cartel';
+            const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('CARTELS_UPDATE_ERROR', 'Error updating cartel');
             alert(msg);
         } finally {
             setLoading(false);
@@ -371,10 +371,10 @@ const CartelPostCard = ({ post, user, onEdit, onDelete, t }) => {
                                 <span className={`text-[11px] font-black tracking-widest uppercase ${
                                     isMe ? 'text-[var(--gold-primary)]' : 'text-white'
                                 }`}>
-                                    {author.username || 'AGENT'}
+                                    {author.username || t('CARTELS_POST_AUTHOR_FALLBACK', 'Agent')}
                                 </span>
                                 {isMe && (
-                                    <span className="px-1.5 py-0.5 bg-[var(--gold-primary)]/15 border border-[var(--gold-primary)]/30 rounded text-[8px] font-black text-[var(--gold-primary)] tracking-widest">YOU</span>
+                                    <span className="px-1.5 py-0.5 bg-[var(--gold-primary)]/15 border border-[var(--gold-primary)]/30 rounded text-[8px] font-black text-[var(--gold-primary)] tracking-widest">{t('CARTELS_POST_YOU', 'YOU')}</span>
                                 )}
                                 {author.role && author.role !== 'user' && (
                                     <span className="px-1.5 py-0.5 bg-red-500/10 border border-red-500/20 rounded text-[8px] font-black text-red-400 tracking-widest uppercase">{author.role}</span>
@@ -437,7 +437,7 @@ const CartelPostCard = ({ post, user, onEdit, onDelete, t }) => {
                         <span className={`text-[8px] font-black tracking-[0.2em] uppercase opacity-40 ${
                             isMe ? 'text-[var(--gold-primary)]' : 'text-red-500'
                         }`}>
-                            {isMe ? '◆ INTEL TRANSMITTED' : '◆ CLASSIFIED INTEL'}
+                            {isMe ? t('CARTELS_POST_SENT', '◆ INTEL TRANSMITTED') : t('CARTELS_POST_CLASSIFIED', '◆ CLASSIFIED INTEL')}
                         </span>
                         <div className="flex gap-1">
                             {[1,2,3].map(i => <div key={i} className={`w-1 h-1 rounded-full opacity-30 ${ isMe ? 'bg-[var(--gold-primary)]' : 'bg-red-500'}`} />)}
@@ -521,7 +521,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
             setPosts(prev => prev.filter(p => p._id !== postId));
         } catch (err) {
             console.error(err);
-            alert('Error deleting post');
+            alert(t('CARTELS_POST_DELETE_ERROR', 'Error deleting post'));
         }
     };
 
@@ -531,7 +531,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
             onBack();
         } catch (err) {
             console.error(err);
-            alert('Error deleting cartel');
+            alert(t('CARTELS_DELETE_ERROR', 'Error deleting cartel'));
         }
     };
 
@@ -556,7 +556,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
             }
         } catch (err) {
             console.error(err);
-            const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || 'Error joining/leaving cartel';
+            const msg = err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : null) || t('CARTELS_JOIN_LEAVE_ERROR', 'Error joining/leaving cartel');
             alert(msg);
         } finally {
             setIsJoining(false);
@@ -759,7 +759,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
                                             disabled={isJoining || !joinPinInput.trim()}
                                             className="px-6 py-2 bg-[var(--gold-primary)] text-black rounded-lg font-black uppercase tracking-widest text-sm hover:opacity-90 disabled:opacity-50 transition-all flex items-center gap-2"
                                         >
-                                            {isJoining ? 'Joining...' : 'Join'}
+                                            {isJoining ? t('CARTELS_JOINING', 'Joining...') : t('CARTELS_JOIN', 'Join')}
                                         </button>
                                     </div>
                                 </form>
