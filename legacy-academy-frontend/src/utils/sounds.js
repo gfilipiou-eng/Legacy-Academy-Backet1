@@ -26,6 +26,14 @@ const typeCooldowns = new Map();
 const LONG_BG_REBUILD_MS = 2 * 60 * 1000; // 2 min in background on iOS often wedges AVAudioSession
 const RESUME_HANG_MS = 450;
 
+// The WebKit "state=running but frozen clock / silent output" bug only affects iOS/iPadOS.
+// Tearing down a perfectly healthy context on desktop causes audible glitches, so we
+// gate all context rebuilds behind this flag.
+const IS_IOS =
+    typeof navigator !== 'undefined' &&
+    (/iP(hone|od|ad)/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1));
+
 if (typeof window !== 'undefined') {
     window.SOUND_ENABLED =
         localStorage.getItem('cyberSFX') !== 'false' &&
@@ -147,6 +155,11 @@ function createFreshContext() {
 // after backgrounding/locking while currentTime stays frozen and outputs pure silence.
 function checkContextHealth(ctx, fromGesture) {
     if (!ctx || ctx.state === 'closed') return true;
+
+    // Only iOS/iPadOS suffers the frozen-clock / silent-output WebKit bug.
+    // On desktop we never rebuild a live context (it would clip the currently playing SFX).
+    if (!IS_IOS) return false;
+    if (!fromGesture) return false;
 
     const nowPerf = performance.now();
 
@@ -308,6 +321,18 @@ function createCyberIR(ctx, durationSec = 0.1) {
     return ir;
 }
 
+// tanh soft-clip curve — rounds the final peaks so stacked voices can never turn
+// into digital "burning"/tearing distortion, no matter how many play at once.
+function makeSoftClipCurve() {
+    const n = 1024;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+        const x = (i / (n - 1)) * 2 - 1;
+        curve[i] = Math.tanh(x * 1.12);
+    }
+    return curve;
+}
+
 function getAudioGraph(ctx) {
     if (audioGraph && audioGraph.context === ctx) return audioGraph;
 
@@ -330,14 +355,27 @@ function getAudioGraph(ctx) {
 
     const warmthCeiling = ctx.createBiquadFilter();
     warmthCeiling.type = 'lowpass';
-    warmthCeiling.frequency.setValueAtTime(9000, ctx.currentTime);
+    warmthCeiling.frequency.setValueAtTime(6800, ctx.currentTime);
 
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.setValueAtTime(-14, ctx.currentTime);
     comp.knee.setValueAtTime(20, ctx.currentTime);
     comp.ratio.setValueAtTime(2.4, ctx.currentTime);
-    comp.attack.setValueAtTime(0.003, ctx.currentTime);
+    comp.attack.setValueAtTime(0.004, ctx.currentTime);
     comp.release.setValueAtTime(0.12, ctx.currentTime);
+
+    // Safety limiter — catches loud stacks so the output stays clean on every speaker
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.setValueAtTime(-2.5, ctx.currentTime);
+    limiter.knee.setValueAtTime(0, ctx.currentTime);
+    limiter.ratio.setValueAtTime(20, ctx.currentTime);
+    limiter.attack.setValueAtTime(0.002, ctx.currentTime);
+    limiter.release.setValueAtTime(0.09, ctx.currentTime);
+
+    // Soft clipper — removes any residual harsh peaks (anti "burning" distortion)
+    const softClip = ctx.createWaveShaper();
+    softClip.curve = makeSoftClipCurve();
+    softClip.oversample = '2x';
 
     const masterGain = ctx.createGain();
     masterGain.gain.setValueAtTime(0.82, ctx.currentTime);
@@ -349,7 +387,9 @@ function getAudioGraph(ctx) {
 
     subGuard.connect(warmthCeiling);
     warmthCeiling.connect(comp);
-    comp.connect(masterGain);
+    comp.connect(limiter);
+    limiter.connect(softClip);
+    softClip.connect(masterGain);
     masterGain.connect(ctx.destination);
 
     audioGraph = { context: ctx, dryBus, wetBus };
@@ -484,19 +524,21 @@ function jitter(val, pct = 0.025) {
     return val * (1 + (Math.random() * 2 - 1) * pct);
 }
 
-// Crisp cyber blip — short digital stab with a fast pitch sweep and a bandpass bite
+// Crisp cyber blip — short digital stab with a fast pitch sweep and a bandpass bite.
+// Uses a triangle core + gentle bandpass so it stays clean and non-fatiguing on PC
+// speakers/headphones (a raw square + high-Q bandpass sounds harsh/"burning").
 function playCyberBlip(ctx, {
     startFreq = 880,
     endFreq = 1400,
-    type = 'square',
+    type = 'triangle',
     delay = 0,
     duration = 0.06,
     peakGain = 0.05,
-    attack = 0.003,
+    attack = 0.004,
     pan = 0,
     wetSend = 0.16,
-    filterFreq = 2600,
-    filterQ = 7,
+    filterFreq = 2000,
+    filterQ = 3,
     detune = 0,
 } = {}) {
     const t0 = ctx.currentTime + Math.max(0, delay);
@@ -512,9 +554,15 @@ function playCyberBlip(ctx, {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.Q.setValueAtTime(filterQ, t0);
+    // Cap the resonance: high Q values are what make blips sound buzzy/harsh.
+    filter.Q.setValueAtTime(Math.min(4, Math.max(0.6, filterQ)), t0);
     filter.frequency.setValueAtTime(clampFreq(filterFreq), t0);
     filter.frequency.exponentialRampToValueAtTime(clampFreq(Math.max(filterFreq * 0.7, f1 * 1.5)), t0 + dur);
+
+    // Post tone-shaper: keeps the "cyber" bite but shaves harsh buzzing harmonics.
+    const shave = ctx.createBiquadFilter();
+    shave.type = 'lowpass';
+    shave.frequency.setValueAtTime(clampFreq(Math.min(filterFreq * 1.8, 5600)), t0);
 
     const gain = ctx.createGain();
     const atk = Math.min(attack, dur * 0.3);
@@ -523,10 +571,11 @@ function playCyberBlip(ctx, {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     osc.connect(filter);
-    filter.connect(gain);
+    filter.connect(shave);
+    shave.connect(gain);
     const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
 
-    osc.onended = () => safeDisconnect(osc, filter, gain, panner, sendGain);
+    osc.onended = () => safeDisconnect(osc, filter, shave, gain, panner, sendGain);
     osc.start(t0);
     osc.stop(t0 + dur + 0.03);
 }
