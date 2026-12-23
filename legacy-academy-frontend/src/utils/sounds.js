@@ -1,4 +1,5 @@
-// Calm Zen Water-Droplet Web Audio Engine (Desktop + iOS Safari + Android Chrome + PWA)
+// Cyber SFX Web Audio Engine (Desktop + iOS Safari + Android Chrome + PWA)
+// Crystalline metallic synth blips/tones/noise sweeps — identical behaviour on PC & mobile.
 // Hardened for iOS backgrounding/lock recovery: handles 'interrupted', hung resume(), frozen currentTime,
 // single shared AudioContext, and full AudioNode disconnect cleanup to prevent WebKit audio-thread leaks.
 
@@ -284,39 +285,26 @@ export const getSharedAudioContext = () => {
     return ctx;
 };
 
-// Soft warm pool impulse response for smooth calming water reflections
-function createWaterPoolIR(ctx, durationSec = 0.22) {
-    const length = Math.max(512, Math.floor(ctx.sampleRate * durationSec));
+// Tiny, bright "cyber" impulse response for crisp metallic digital reflections
+function createCyberIR(ctx, durationSec = 0.1) {
+    const length = Math.max(256, Math.floor(ctx.sampleRate * durationSec));
     const ir = ctx.createBuffer(2, length, ctx.sampleRate);
-    const L = ir.getChannelData(0);
-    const R = ir.getChannelData(1);
-
-    const ripples = [
-        { t: 0.011, l: 0.34, r: 0.14 },
-        { t: 0.025, l: 0.16, r: 0.30 },
-        { t: 0.046, l: 0.20, r: 0.14 },
-        { t: 0.075, l: 0.10, r: 0.17 },
-        { t: 0.115, l: 0.08, r: 0.07 },
-    ];
-    ripples.forEach(({ t, l, r }) => {
-        const idx = Math.min(length - 1, Math.floor(t * ctx.sampleRate));
-        L[idx] += l;
-        R[idx] += r;
-    });
-
-    let lpL = 0;
-    let lpR = 0;
-    for (let i = 0; i < length; i++) {
-        const progress = i / length;
-        const env = Math.pow(1 - progress, 3.0) * 0.10;
-        const nL = (Math.random() * 2 - 1) * env;
-        const nR = (Math.random() * 2 - 1) * env;
-        lpL = lpL * 0.88 + nL * 0.12;
-        lpR = lpR * 0.88 + nR * 0.12;
-        L[i] += lpL;
-        R[i] += lpR;
+    for (let ch = 0; ch < 2; ch++) {
+        const data = ir.getChannelData(ch);
+        let prev = 0;
+        for (let i = 0; i < length; i++) {
+            const env = Math.pow(1 - i / length, 2.6);
+            const n = Math.random() * 2 - 1;
+            // First-difference brightens the tail → metallic cyber shimmer
+            const bright = n - prev * 0.55;
+            prev = n;
+            data[i] = bright * env * 0.5;
+        }
+        [0.006, 0.017, 0.031].forEach((t, k) => {
+            const idx = Math.min(length - 1, Math.floor(t * ctx.sampleRate));
+            data[idx] += (k % 2 === 0 ? 0.34 : -0.26) * (ch === 0 ? 1 : 0.85);
+        });
     }
-
     return ir;
 }
 
@@ -324,35 +312,35 @@ function getAudioGraph(ctx) {
     if (audioGraph && audioGraph.context === ctx) return audioGraph;
 
     const dryBus = ctx.createGain();
-    dryBus.gain.setValueAtTime(0.76, ctx.currentTime);
+    dryBus.gain.setValueAtTime(0.92, ctx.currentTime);
 
     const wetBus = ctx.createGain();
-    wetBus.gain.setValueAtTime(0.32, ctx.currentTime);
+    wetBus.gain.setValueAtTime(0.18, ctx.currentTime);
 
     const convolver = ctx.createConvolver();
-    convolver.buffer = createWaterPoolIR(ctx, 0.22);
+    convolver.buffer = createCyberIR(ctx, 0.1);
 
     const wetFilter = ctx.createBiquadFilter();
-    wetFilter.type = 'lowpass';
-    wetFilter.frequency.setValueAtTime(2800, ctx.currentTime);
+    wetFilter.type = 'highpass';
+    wetFilter.frequency.setValueAtTime(700, ctx.currentTime);
 
     const subGuard = ctx.createBiquadFilter();
     subGuard.type = 'highpass';
-    subGuard.frequency.setValueAtTime(90, ctx.currentTime);
+    subGuard.frequency.setValueAtTime(110, ctx.currentTime);
 
     const warmthCeiling = ctx.createBiquadFilter();
     warmthCeiling.type = 'lowpass';
-    warmthCeiling.frequency.setValueAtTime(4200, ctx.currentTime);
+    warmthCeiling.frequency.setValueAtTime(9000, ctx.currentTime);
 
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-16, ctx.currentTime);
-    comp.knee.setValueAtTime(24, ctx.currentTime);
-    comp.ratio.setValueAtTime(2.0, ctx.currentTime);
-    comp.attack.setValueAtTime(0.005, ctx.currentTime);
-    comp.release.setValueAtTime(0.14, ctx.currentTime);
+    comp.threshold.setValueAtTime(-14, ctx.currentTime);
+    comp.knee.setValueAtTime(20, ctx.currentTime);
+    comp.ratio.setValueAtTime(2.4, ctx.currentTime);
+    comp.attack.setValueAtTime(0.003, ctx.currentTime);
+    comp.release.setValueAtTime(0.12, ctx.currentTime);
 
     const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.84, ctx.currentTime);
+    masterGain.gain.setValueAtTime(0.82, ctx.currentTime);
 
     dryBus.connect(subGuard);
     wetBus.connect(convolver);
@@ -496,35 +484,40 @@ function jitter(val, pct = 0.025) {
     return val * (1 + (Math.random() * 2 - 1) * pct);
 }
 
-// Pure calming water droplet (single smooth sine bubble-rise glide, soft rounded attack, zero noise snap)
-function playWaterDrop(ctx, {
-    startFreq = 420,
-    endFreq = 720,
+// Crisp cyber blip — short digital stab with a fast pitch sweep and a bandpass bite
+function playCyberBlip(ctx, {
+    startFreq = 880,
+    endFreq = 1400,
+    type = 'square',
     delay = 0,
-    duration = 0.072,
-    peakGain = 0.088,
-    attack = 0.005,
+    duration = 0.06,
+    peakGain = 0.05,
+    attack = 0.003,
     pan = 0,
-    wetSend = 0.34,
+    wetSend = 0.16,
+    filterFreq = 2600,
+    filterQ = 7,
+    detune = 0,
 } = {}) {
     const t0 = ctx.currentTime + Math.max(0, delay);
-    const dur = Math.max(0.025, duration);
-    const f0 = clampFreq(jitter(startFreq, 0.024));
-    const f1 = clampFreq(jitter(endFreq, 0.024));
+    const dur = Math.max(0.02, duration);
+    const f0 = clampFreq(jitter(startFreq, 0.02));
+    const f1 = clampFreq(jitter(endFreq, 0.02));
 
     const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-
-    osc.type = 'sine';
+    osc.type = type;
     osc.frequency.setValueAtTime(f0, t0);
-    osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.78);
+    osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.7);
+    if (detune) osc.detune.setValueAtTime(detune, t0);
 
-    filter.type = 'lowpass';
-    filter.Q.setValueAtTime(0.6, t0);
-    filter.frequency.setValueAtTime(Math.min(3400, Math.max(f0, f1) * 2.4), t0);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.setValueAtTime(filterQ, t0);
+    filter.frequency.setValueAtTime(clampFreq(filterFreq), t0);
+    filter.frequency.exponentialRampToValueAtTime(clampFreq(Math.max(filterFreq * 0.7, f1 * 1.5)), t0 + dur);
 
-    const atk = Math.min(attack, dur * 0.25);
+    const gain = ctx.createGain();
+    const atk = Math.min(attack, dur * 0.3);
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + atk);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
@@ -538,17 +531,18 @@ function playWaterDrop(ctx, {
     osc.stop(t0 + dur + 0.03);
 }
 
-// Warm mellow water-bell tone (pure sine + faint airy harmonic, super gentle)
-function playCalmTone(ctx, {
+// Bright cyber chime — triangle core with a faint squared harmonic for a synth-tone feel
+function playCyberTone(ctx, {
     freq,
     endFreq = null,
     delay = 0,
-    duration = 0.19,
-    peakGain = 0.056,
-    attack = 0.008,
-    harmonicMix = 0.14,
+    duration = 0.18,
+    peakGain = 0.042,
+    attack = 0.005,
+    harmonicMix = 0.2,
+    type = 'triangle',
     pan = 0,
-    wetSend = 0.48,
+    wetSend = 0.22,
 }) {
     const t0 = ctx.currentTime + Math.max(0, delay);
     const dur = Math.max(0.04, duration);
@@ -557,10 +551,10 @@ function playCalmTone(ctx, {
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'sine';
+    osc.type = type;
     osc.frequency.setValueAtTime(f0, t0);
     if (Math.abs(f1 - f0) > 1) {
-        osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.9);
+        osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.85);
     }
 
     gain.gain.setValueAtTime(0.0001, t0);
@@ -576,27 +570,29 @@ function playCalmTone(ctx, {
     if (harmonicMix > 0.01) {
         const hOsc = ctx.createOscillator();
         const hGain = ctx.createGain();
-        hOsc.type = 'sine';
+        hOsc.type = 'square';
         hOsc.frequency.setValueAtTime(clampFreq(f0 * 2), t0);
+        hOsc.detune.setValueAtTime(6, t0);
         hGain.gain.setValueAtTime(0.0001, t0);
         hGain.gain.linearRampToValueAtTime(peakGain * harmonicMix, t0 + Math.min(attack, dur * 0.25));
-        hGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.55);
+        hGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.5);
         hOsc.connect(hGain);
-        const hRoute = routeToSpatialBus(ctx, hGain, { pan: pan * 0.7, wetSend: Math.min(0.7, wetSend + 0.12), t0 });
+        const hRoute = routeToSpatialBus(ctx, hGain, { pan: pan * 0.7, wetSend: Math.min(0.4, wetSend + 0.08), t0 });
         hOsc.onended = () => safeDisconnect(hOsc, hGain, hRoute.panner, hRoute.sendGain);
         hOsc.start(t0);
-        hOsc.stop(t0 + dur * 0.6 + 0.03);
+        hOsc.stop(t0 + dur * 0.55 + 0.03);
     }
 }
 
-// Hushed velvety ocean-mist breath for opening/closing sheets
-function playWaterMist(ctx, {
-    duration = 0.13,
-    startFreq = 420,
-    endFreq = 1050,
-    peakGain = 0.015,
+// Airy cyber sweep — filtered noise with a fast frequency glide for whooshes / open-close
+function playCyberNoise(ctx, {
+    duration = 0.12,
+    startFreq = 700,
+    endFreq = 3400,
+    peakGain = 0.028,
     delay = 0,
     pan = 0,
+    q = 0.9,
 }) {
     const dur = Math.max(0.03, duration);
     const len = Math.max(128, Math.floor(ctx.sampleRate * dur));
@@ -604,7 +600,7 @@ function playWaterMist(ctx, {
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) {
         const win = Math.sin((i / len) * Math.PI);
-        data[i] = (Math.random() * 2 - 1) * win * win;
+        data[i] = (Math.random() * 2 - 1) * win;
     }
 
     const t0 = ctx.currentTime + Math.max(0, delay);
@@ -613,111 +609,92 @@ function playWaterMist(ctx, {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.Q.setValueAtTime(0.65, t0);
+    filter.Q.setValueAtTime(q, t0);
     filter.frequency.setValueAtTime(clampFreq(startFreq), t0);
     filter.frequency.exponentialRampToValueAtTime(clampFreq(endFreq), t0 + dur);
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + dur * 0.35);
+    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + dur * 0.3);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     src.connect(filter);
     filter.connect(gain);
-    const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend: 0.45, t0 });
+    const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend: 0.28, t0 });
     src.onended = () => safeDisconnect(src, filter, gain, panner, sendGain);
     src.start(t0);
     src.stop(t0 + dur + 0.03);
 }
 
-function dispatchWaterPreset(ctx, type) {
+function dispatchCyberPreset(ctx, type) {
     switch (type) {
         case 'click':
         case 'tap':
         case 'pop':
         case 'cyber_click':
         case 'soft_tap': {
-            playWaterDrop(ctx, {
-                startFreq: 420,
-                endFreq: 700,
-                duration: 0.068,
-                peakGain: 0.088,
-                attack: 0.005,
-                wetSend: 0.32,
-            });
+            playCyberBlip(ctx, { startFreq: 900, endFreq: 1500, duration: 0.05, peakGain: 0.05, filterFreq: 2600, filterQ: 7 });
             break;
         }
 
         case 'premium_tap': {
-            playWaterDrop(ctx, {
-                startFreq: 490,
-                endFreq: 840,
-                duration: 0.078,
-                peakGain: 0.092,
-                attack: 0.005,
-                wetSend: 0.38,
-            });
+            playCyberBlip(ctx, { startFreq: 1150, endFreq: 1900, duration: 0.052, peakGain: 0.052, filterFreq: 3000, filterQ: 8 });
+            playCyberTone(ctx, { freq: 1760, delay: 0.006, duration: 0.12, peakGain: 0.026, wetSend: 0.28 });
             break;
         }
 
         case 'menu':
         case 'nav_click':
         case 'cyber_nav': {
-            playWaterDrop(ctx, {
-                startFreq: 390,
-                endFreq: 660,
-                duration: 0.074,
-                peakGain: 0.085,
-                attack: 0.006,
-                wetSend: 0.36,
-            });
+            playCyberBlip(ctx, { startFreq: 720, endFreq: 1180, duration: 0.055, peakGain: 0.048, filterFreq: 2200, filterQ: 6.5 });
             break;
         }
 
         case 'cyber_toggle_on': {
-            playWaterDrop(ctx, { startFreq: 360, endFreq: 560, duration: 0.07, peakGain: 0.07, pan: -0.1 });
-            playWaterDrop(ctx, { startFreq: 520, endFreq: 820, delay: 0.048, duration: 0.09, peakGain: 0.076, pan: 0.1, wetSend: 0.44 });
+            playCyberBlip(ctx, { startFreq: 680, endFreq: 1180, duration: 0.05, peakGain: 0.046, pan: -0.12 });
+            playCyberBlip(ctx, { startFreq: 1180, endFreq: 1760, delay: 0.045, duration: 0.06, peakGain: 0.05, pan: 0.12, filterFreq: 3400 });
             break;
         }
 
         case 'cyber_toggle_off': {
-            playWaterDrop(ctx, { startFreq: 620, endFreq: 410, duration: 0.075, peakGain: 0.064, pan: 0.08 });
-            playWaterDrop(ctx, { startFreq: 420, endFreq: 280, delay: 0.046, duration: 0.088, peakGain: 0.058, pan: -0.08, wetSend: 0.36 });
+            playCyberBlip(ctx, { startFreq: 1180, endFreq: 760, duration: 0.05, peakGain: 0.044, pan: 0.12 });
+            playCyberBlip(ctx, { startFreq: 820, endFreq: 480, delay: 0.045, duration: 0.062, peakGain: 0.042, pan: -0.12, filterFreq: 1900 });
             break;
         }
 
         case 'cyber_like':
         case 'like': {
-            playWaterDrop(ctx, { startFreq: 392, endFreq: 620, duration: 0.085, peakGain: 0.072, pan: -0.14, wetSend: 0.42 });
-            playCalmTone(ctx, { freq: 523.25, delay: 0.015, duration: 0.22, peakGain: 0.048, pan: -0.12, wetSend: 0.52 });
-            playCalmTone(ctx, { freq: 783.99, delay: 0.058, duration: 0.28, peakGain: 0.044, pan: 0.16, wetSend: 0.58 });
+            [1046.5, 1318.5, 1568].forEach((f, i) => {
+                playCyberBlip(ctx, { startFreq: f * 0.8, endFreq: f, delay: i * 0.045, duration: 0.07, peakGain: 0.04, pan: (i - 1) * 0.16, filterFreq: f * 2.2 });
+            });
+            playCyberTone(ctx, { freq: 1568, delay: 0.05, duration: 0.24, peakGain: 0.032, pan: 0.14, wetSend: 0.34 });
             break;
         }
 
         case 'cyber_unlike': {
-            playWaterDrop(ctx, { startFreq: 540, endFreq: 340, duration: 0.082, peakGain: 0.06, wetSend: 0.34 });
+            playCyberBlip(ctx, { startFreq: 980, endFreq: 620, duration: 0.06, peakGain: 0.04, wetSend: 0.16 });
             break;
         }
 
         case 'cyber_dislike':
         case 'dislike': {
-            playWaterDrop(ctx, { startFreq: 340, endFreq: 195, duration: 0.105, peakGain: 0.072, wetSend: 0.32 });
+            playCyberBlip(ctx, { type: 'sawtooth', startFreq: 520, endFreq: 240, duration: 0.09, peakGain: 0.046, filterFreq: 1400, filterQ: 5 });
             break;
         }
 
         case 'cyber_repost':
         case 'repost': {
-            playWaterDrop(ctx, { startFreq: 440, endFreq: 690, duration: 0.075, peakGain: 0.068, pan: -0.22, wetSend: 0.42 });
-            playWaterDrop(ctx, { startFreq: 587.33, endFreq: 920, delay: 0.068, duration: 0.1, peakGain: 0.07, pan: 0.22, wetSend: 0.50 });
+            playCyberNoise(ctx, { duration: 0.09, startFreq: 900, endFreq: 3200, peakGain: 0.022, pan: -0.16 });
+            playCyberBlip(ctx, { startFreq: 760, endFreq: 1240, delay: 0.03, duration: 0.06, peakGain: 0.044, pan: 0.16, filterFreq: 3000 });
             break;
         }
 
         case 'cyber_comment':
         case 'comment':
         case 'send': {
-            playWaterMist(ctx, { duration: 0.085, startFreq: 420, endFreq: 1200, peakGain: 0.012 });
-            playWaterDrop(ctx, { startFreq: 460, endFreq: 760, duration: 0.08, peakGain: 0.074, pan: -0.1, wetSend: 0.44 });
-            playCalmTone(ctx, { freq: 783.99, delay: 0.045, duration: 0.18, peakGain: 0.04, pan: 0.12, wetSend: 0.5 });
+            playCyberNoise(ctx, { duration: 0.08, startFreq: 1200, endFreq: 3600, peakGain: 0.02 });
+            playCyberBlip(ctx, { startFreq: 880, endFreq: 1320, duration: 0.055, peakGain: 0.044, pan: -0.08 });
+            playCyberTone(ctx, { freq: 1318.5, delay: 0.04, duration: 0.16, peakGain: 0.03, pan: 0.12 });
             break;
         }
 
@@ -725,32 +702,23 @@ function dispatchWaterPreset(ctx, type) {
         case 'swipe':
         case 'cyber_open':
         case 'open': {
-            playWaterMist(ctx, { duration: 0.115, startFreq: 380, endFreq: 1120, peakGain: 0.014, pan: -0.12 });
-            playWaterDrop(ctx, { startFreq: 400, endFreq: 650, delay: 0.012, duration: 0.085, peakGain: 0.062, pan: 0.1, wetSend: 0.44 });
+            playCyberNoise(ctx, { duration: 0.11, startFreq: 620, endFreq: 3600, peakGain: 0.024, pan: -0.12 });
+            playCyberBlip(ctx, { startFreq: 720, endFreq: 1320, delay: 0.02, duration: 0.06, peakGain: 0.042, pan: 0.1, filterFreq: 3200 });
             break;
         }
 
         case 'cyber_back':
         case 'cyber_close':
         case 'close': {
-            playWaterMist(ctx, { duration: 0.095, startFreq: 980, endFreq: 360, peakGain: 0.012, pan: 0.1 });
-            playWaterDrop(ctx, { startFreq: 560, endFreq: 350, delay: 0.01, duration: 0.082, peakGain: 0.056, pan: -0.08, wetSend: 0.36 });
+            playCyberNoise(ctx, { duration: 0.1, startFreq: 3200, endFreq: 620, peakGain: 0.022, pan: 0.1 });
+            playCyberBlip(ctx, { startFreq: 1040, endFreq: 560, delay: 0.015, duration: 0.06, peakGain: 0.04, pan: -0.08, filterFreq: 2200 });
             break;
         }
 
         case 'logo_intro':
         case 'splash': {
-            [261.63, 392.0, 587.33, 659.25].forEach((freq, i) => {
-                playCalmTone(ctx, {
-                    freq,
-                    delay: 0.04 + i * 0.075,
-                    duration: 0.46,
-                    peakGain: 0.042,
-                    attack: 0.022,
-                    harmonicMix: 0.16,
-                    pan: (i - 1.5) * 0.2,
-                    wetSend: 0.62,
-                });
+            [659.25, 987.77, 1318.51, 1567.98].forEach((freq, i) => {
+                playCyberTone(ctx, { freq, delay: 0.03 + i * 0.07, duration: 0.42, peakGain: 0.03, attack: 0.012, harmonicMix: 0.22, pan: (i - 1.5) * 0.2, wetSend: 0.4 });
             });
             break;
         }
@@ -759,17 +727,8 @@ function dispatchWaterPreset(ctx, type) {
         case 'cyber_success':
         case 'magic':
         case 'post': {
-            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-                playWaterDrop(ctx, {
-                    startFreq: freq * 0.82,
-                    endFreq: freq,
-                    delay: i * 0.058,
-                    duration: 0.125,
-                    peakGain: 0.058,
-                    attack: 0.008,
-                    pan: (i - 1.5) * 0.18,
-                    wetSend: 0.54,
-                });
+            [783.99, 1046.5, 1318.51, 1567.98].forEach((freq, i) => {
+                playCyberBlip(ctx, { startFreq: freq * 0.85, endFreq: freq, delay: i * 0.05, duration: 0.085, peakGain: 0.04, pan: (i - 1.5) * 0.16, filterFreq: freq * 2.2 });
             });
             break;
         }
@@ -777,8 +736,8 @@ function dispatchWaterPreset(ctx, type) {
         case 'cyber_notification':
         case 'notification':
         case 'notification_arrive': {
-            playCalmTone(ctx, { freq: 880, duration: 0.28, peakGain: 0.05, attack: 0.008, pan: -0.16, wetSend: 0.58 });
-            playCalmTone(ctx, { freq: 1318.51, delay: 0.1, duration: 0.36, peakGain: 0.046, attack: 0.008, pan: 0.16, wetSend: 0.64 });
+            playCyberTone(ctx, { freq: 1046.5, duration: 0.2, peakGain: 0.036, pan: -0.14, wetSend: 0.32 });
+            playCyberTone(ctx, { freq: 1567.98, delay: 0.085, duration: 0.26, peakGain: 0.032, pan: 0.14, wetSend: 0.36 });
             break;
         }
 
@@ -786,42 +745,43 @@ function dispatchWaterPreset(ctx, type) {
         case 'strike':
         case 'cyber_delete':
         case 'premium_delete': {
-            playWaterDrop(ctx, { startFreq: 380, endFreq: 175, duration: 0.12, peakGain: 0.072, wetSend: 0.42 });
+            playCyberNoise(ctx, { duration: 0.09, startFreq: 2600, endFreq: 500, peakGain: 0.024 });
+            playCyberBlip(ctx, { type: 'sawtooth', startFreq: 620, endFreq: 180, duration: 0.1, peakGain: 0.046, filterFreq: 1200, filterQ: 5 });
             break;
         }
 
         case 'error':
         case 'cyber_error': {
-            playWaterDrop(ctx, { startFreq: 260, endFreq: 195, duration: 0.11, peakGain: 0.068, pan: -0.08, wetSend: 0.30 });
-            playWaterDrop(ctx, { startFreq: 220, endFreq: 165, delay: 0.11, duration: 0.13, peakGain: 0.062, pan: 0.08, wetSend: 0.32 });
+            playCyberBlip(ctx, { type: 'square', startFreq: 300, endFreq: 220, duration: 0.09, peakGain: 0.044, filterFreq: 900, filterQ: 5, pan: -0.08 });
+            playCyberBlip(ctx, { type: 'square', startFreq: 240, endFreq: 170, delay: 0.095, duration: 0.11, peakGain: 0.04, filterFreq: 800, filterQ: 5, pan: 0.08 });
             break;
         }
 
         case 'mic_start': {
-            playWaterDrop(ctx, { startFreq: 420, endFreq: 660, duration: 0.08, peakGain: 0.066, pan: -0.1 });
-            playWaterDrop(ctx, { startFreq: 560, endFreq: 860, delay: 0.055, duration: 0.1, peakGain: 0.068, pan: 0.1, wetSend: 0.44 });
+            playCyberBlip(ctx, { startFreq: 700, endFreq: 1180, duration: 0.055, peakGain: 0.044, pan: -0.1 });
+            playCyberBlip(ctx, { startFreq: 1040, endFreq: 1620, delay: 0.05, duration: 0.06, peakGain: 0.046, pan: 0.1, filterFreq: 3400 });
             break;
         }
 
         case 'mic_stop': {
-            playWaterDrop(ctx, { startFreq: 660, endFreq: 430, duration: 0.08, peakGain: 0.062, pan: 0.1 });
-            playWaterDrop(ctx, { startFreq: 480, endFreq: 310, delay: 0.055, duration: 0.095, peakGain: 0.058, pan: -0.1, wetSend: 0.40 });
+            playCyberBlip(ctx, { startFreq: 1180, endFreq: 700, duration: 0.055, peakGain: 0.042, pan: 0.1 });
+            playCyberBlip(ctx, { startFreq: 880, endFreq: 520, delay: 0.05, duration: 0.058, peakGain: 0.04, pan: -0.1, filterFreq: 1900 });
             break;
         }
 
         case 'cyber_scroll': {
-            playWaterDrop(ctx, { startFreq: 620, endFreq: 840, duration: 0.032, peakGain: 0.018, attack: 0.004, wetSend: 0.25 });
+            playCyberBlip(ctx, { startFreq: 1500, endFreq: 2100, duration: 0.022, peakGain: 0.014, attack: 0.002, filterFreq: 3600, filterQ: 9, wetSend: 0.1 });
             break;
         }
 
         case 'premium_logout': {
-            playCalmTone(ctx, { freq: 523.25, endFreq: 261.63, duration: 0.32, peakGain: 0.044, attack: 0.012, pan: -0.1, wetSend: 0.56 });
-            playWaterMist(ctx, { duration: 0.2, startFreq: 760, endFreq: 280, peakGain: 0.012, pan: 0.1 });
+            playCyberTone(ctx, { freq: 1046.5, endFreq: 261.63, duration: 0.34, peakGain: 0.032, attack: 0.01, pan: -0.1, wetSend: 0.34 });
+            playCyberNoise(ctx, { duration: 0.18, startFreq: 2600, endFreq: 500, peakGain: 0.02, pan: 0.1 });
             break;
         }
 
         default: {
-            playWaterDrop(ctx, { startFreq: 420, endFreq: 700, duration: 0.068, peakGain: 0.082 });
+            playCyberBlip(ctx, { startFreq: 900, endFreq: 1400, duration: 0.05, peakGain: 0.048, filterFreq: 2600, filterQ: 7 });
             break;
         }
     }
@@ -871,14 +831,14 @@ export const playSound = (type = 'click') => {
                 if (isInteractive && playNowMs - lastSfxAt < 95) return;
                 typeCooldowns.set(key, performance.now());
                 lastSfxAt = playNowMs;
-                dispatchWaterPreset(ctx, key);
+                dispatchCyberPreset(ctx, key);
             });
             return;
         }
 
         typeCooldowns.set(key, now);
         lastSfxAt = nowMs;
-        dispatchWaterPreset(ctx, key);
+        dispatchCyberPreset(ctx, key);
     } catch {
         // Never break UI interactions on audio errors
     }
@@ -903,7 +863,7 @@ export const installGlobalTouchSound = () => {
 
     // Strictly ONE listener on bubble-phase `click`:
     // React's own onClick fires FIRST on #root and sets lastSfxAt.
-    // If React already played a sound, we skip. Otherwise play strictly ONE calm water droplet.
+    // If React already played a sound, we skip. Otherwise play strictly ONE cyber tap.
     document.addEventListener(
         'click',
         (e) => {
