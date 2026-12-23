@@ -227,10 +227,10 @@ const BottomNavbar = memo(({
         };
     }, []);
 
-    // Compact "dock" sizing when the bar shrinks on scroll (never a lone bubble).
-    const navItemBaseClass = `threads-nav-item relative ${isCollapsed ? 'h-[38px]' : 'h-[44px]'} w-full max-w-[72px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent transition-[height] duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)]`;
+    // Icons keep full size — on scroll the dock only gathers horizontally into a glass capsule.
+    const navItemBaseClass = 'threads-nav-item relative h-[44px] w-full max-w-[72px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent';
     const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
-    const iconClass = (isActive) => `threads-nav-icon relative z-10 ${isCollapsed ? 'w-[21px] h-[21px]' : 'w-[25px] h-[25px] sm:w-[23px] sm:h-[23px]'} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:group-hover:text-[var(--app-text,#ffffff)]'}`;
+    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[25px] h-[25px] sm:w-[23px] sm:h-[23px] ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:group-hover:text-[var(--app-text,#ffffff)]'}`;
 
     return (
         <nav
@@ -243,12 +243,10 @@ const BottomNavbar = memo(({
             onTouchEnd={handleTouchEnd}
             aria-label="Bottom Navigation"
         >
-            {/* LIQUID-GLASS DOCK — shrinks into a compact dock on scroll (mobile + tablet) */}
+            {/* LIQUID-GLASS DOCK — gathers horizontally into a floating capsule on scroll */}
             <div
-                className={`bottom-nav-glass threads-bottom-bar w-full sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-2 sm:px-4 grid grid-cols-5 items-center relative origin-bottom pointer-events-auto will-change-transform transition-[padding,transform,opacity] duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isCollapsed
-                        ? 'threads-nav-compact pt-0 pb-[max(10px,calc(env(safe-area-inset-bottom,0px)*0.65))] sm:py-0'
-                        : 'pt-0 pb-[max(18px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1'
+                className={`bottom-nav-glass threads-bottom-bar w-full max-w-[2000px] sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-2 sm:px-4 pt-0 pb-[max(18px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1 grid grid-cols-5 items-center relative origin-bottom pointer-events-auto will-change-transform transition-[max-width,padding,margin,border-radius,border-color,box-shadow,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isCollapsed ? 'threads-nav-compact' : ''
                 }`}
             >
                 {/* Tab: Home */}
@@ -285,8 +283,8 @@ const BottomNavbar = memo(({
                     aria-label="Create post"
                     className="threads-nav-btn flex items-center justify-center relative z-20 w-full min-w-0 group cursor-pointer"
                 >
-                    <div className={`threads-create-pill flex items-center justify-center rounded-[12px] ${isCollapsed ? 'w-[42px] h-[30px]' : 'w-[48px] h-[36px] sm:w-[48px] sm:h-[34px]'} ${pressedTab === 'create' ? 'is-nav-pressed' : ''}`}>
-                        <Icons.Plus className={`threads-nav-icon stroke-[2.3] ${isCollapsed ? 'w-[19px] h-[19px]' : 'w-[22px] h-[22px] sm:w-[20px] sm:h-[20px]'}`} stroke="currentColor" shapeRendering="geometricPrecision" />
+                    <div className={`threads-create-pill w-[48px] h-[36px] sm:w-[48px] sm:h-[34px] flex items-center justify-center rounded-[12px] ${pressedTab === 'create' ? 'is-nav-pressed' : ''}`}>
+                        <Icons.Plus className="threads-nav-icon w-[22px] h-[22px] sm:w-[20px] sm:h-[20px] stroke-[2.3]" stroke="currentColor" shapeRendering="geometricPrecision" />
                     </div>
                 </button>
 
@@ -321,7 +319,7 @@ const BottomNavbar = memo(({
                     className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
                 >
                     <div className={navItemClass(isProfileActive, 'profile')}>
-                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 rounded-full transition-[width,height] duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isCollapsed ? 'w-[24px] h-[24px]' : 'w-[28px] h-[28px] sm:w-[27px] sm:h-[27px]'} ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
+                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 w-[28px] h-[28px] sm:w-[27px] sm:h-[27px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
                             {ProfileAvatar ? (
                                 <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
                             ) : (
