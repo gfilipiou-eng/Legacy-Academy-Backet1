@@ -230,7 +230,7 @@ const BottomNavbar = memo(({
     // Icons keep full size — on scroll the dock only gathers horizontally into a glass capsule.
     const navItemBaseClass = 'threads-nav-item relative h-[44px] w-full max-w-[72px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent';
     const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
-    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[25px] h-[25px] sm:w-[23px] sm:h-[23px] ${isActive ? 'text-[var(--app-text,#ffffff)] opacity-90' : 'text-[var(--app-secondary,#777777)] opacity-55 sm:group-hover:text-[var(--app-text,#ffffff)] sm:group-hover:opacity-90'}`;
+    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[25px] h-[25px] sm:w-[23px] sm:h-[23px] ${isActive ? 'text-[var(--app-text,#ffffff)] opacity-100' : 'text-[var(--app-secondary,#9a9a9a)] opacity-80 sm:group-hover:text-[var(--app-text,#ffffff)] sm:group-hover:opacity-100'}`;
 
     return (
         <nav
@@ -245,7 +245,7 @@ const BottomNavbar = memo(({
         >
             {/* LIQUID-GLASS DOCK — gathers horizontally into a floating capsule on scroll */}
             <div
-                className={`bottom-nav-glass threads-bottom-bar w-full max-w-[2000px] sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-2 sm:px-4 pt-0 pb-[max(18px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1 grid grid-cols-5 items-center relative origin-bottom pointer-events-auto will-change-transform transition-[max-width,padding,margin,border-radius,border-color,box-shadow,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`bottom-nav-glass threads-bottom-bar w-full max-w-[2000px] sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-2 sm:px-4 pt-0 pb-[max(18px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1 sm:mb-4 grid grid-cols-5 items-center relative origin-bottom pointer-events-auto will-change-transform transition-[max-width,padding,margin,border-radius,border-color,box-shadow,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isCollapsed ? 'threads-nav-compact' : ''
                 }`}
             >
