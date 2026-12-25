@@ -289,6 +289,11 @@ io.on('connection', (socket) => {
   socket.on('logout', async (rawUserId) => {
     const uid = rawUserId ? String(rawUserId).trim() : userSocketMap.get(socket.id);
     if (!uid) return;
+    socket.leave(uid);
+    const prevUid = userSocketMap.get(socket.id);
+    if (prevUid && prevUid !== uid) {
+      socket.leave(prevUid);
+    }
     await removeSocketFromUser(socket.id, uid, true);
   });
 

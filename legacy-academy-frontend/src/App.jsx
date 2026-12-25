@@ -708,6 +708,9 @@ const FounderAffiliationBadge = ({ username, linkedUser, size = 'md', className 
             return () => { };
         }
 
+        // Clear previous profile's affiliation user immediately so switching profiles never links/shows the wrong user
+        setResolvedLinkedUser(null);
+        setImgError(false);
         setIsLoading(true);
         fetchFounderAffiliationUser(normalizedUsername)
             .then((user) => {
@@ -8060,32 +8063,71 @@ const ProfileModal = ({
     const lastOpenedProfileKeyRef = useRef(null);
     const loadedPostsForIdRef = useRef(null);
     const activePostsRequestIdRef = useRef(0);
+    const activeProfileLookupRef = useRef(0);
     const { viewportBounds: profileViewportBounds } = useVisualViewportBounds(isOpen);
 
-    // INSTANT STATUS REFRESH: Reset tab & fetch latest data ONLY when opening or switching to a different profile
+    const normalizeProfileMatchKey = (u) => {
+        if (!u) return '';
+        const id = safeId(u);
+        if (id) return `id:${id}`;
+        const uname = String(u.username || '').trim().replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
+        return uname ? `u:${uname}` : '';
+    };
+
+    const isSameProfileEntity = (a, b) => {
+        if (!a || !b) return false;
+        const aId = safeId(a);
+        const bId = safeId(b);
+        if (aId && bId) return aId === bId;
+        const aName = String(a.username || '').trim().replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
+        const bName = String(b.username || '').trim().replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
+        return Boolean(aName && bName && aName === bName);
+    };
+
+    // INSTANT STATUS REFRESH: Reset state atomically when opening or switching to a different profile
     useEffect(() => {
         if (!isOpen) {
             lastOpenedProfileKeyRef.current = null;
+            loadedPostsForIdRef.current = null;
+            activePostsRequestIdRef.current += 1;
+            activeProfileLookupRef.current += 1;
+            setUserSpecificPosts([]);
+            setActiveList(null);
+            setIsEditing(false);
+            setLoadingPosts(false);
             return;
         }
-        const profileKey = safeId(profileUser) || (profileUser?.username || '').trim().replace(/^@+/, '').toLowerCase();
+        const profileKey = normalizeProfileMatchKey(profileUser);
         if (!profileKey || lastOpenedProfileKeyRef.current === profileKey) return;
         lastOpenedProfileKeyRef.current = profileKey;
 
+        // Immediately clear previous profile's posts, edit mode, lists, and stale cover errors
+        loadedPostsForIdRef.current = null;
+        activePostsRequestIdRef.current += 1;
+        const lookupId = ++activeProfileLookupRef.current;
         setActiveTab('ALL');
+        setActiveList(null);
+        setIsEditing(false);
+        setCoverPicError(false);
+        setUserData(profileUser);
+        setUserSpecificPosts([]);
+        setLoadingPosts(true);
+
         const refreshFn = fetchSpecificUserRef.current;
         if (profileUser?._id && refreshFn) {
             refreshFn(profileUser._id);
         } else if (profileUser?.username) {
             axios.get(`/users/username/${encodeURIComponent(profileUser.username)}?t=${Date.now()}`, { timeout: 35000, _maxRetries: 4 })
                 .then(res => {
+                    if (activeProfileLookupRef.current !== lookupId) return;
                     if (res.data && res.data._id) {
-                        setUserData(prev => ({ ...(prev || {}), ...res.data }));
+                        setUserData(res.data);
                     } else {
                         setLoadingPosts(false);
                     }
                 })
                 .catch(() => {
+                    if (activeProfileLookupRef.current !== lookupId) return;
                     setLoadingPosts(false);
                 });
         }
@@ -8146,10 +8188,10 @@ const ProfileModal = ({
         const currentUserId = safeId(currentUser);
         const isMe = isSameId(profileUserId, currentUserId);
 
-        // 1. Determine the "base" data source (detailed info like bio)
-        // Prefer local optimistic data first so profile edits are visible instantly,
-        // even before the parent/currentUser poll catches up.
-        const base = isMe ? (userData || currentUser || profileUser) : (userData || profileUser);
+        // 1. Only use userData if it actually belongs to the currently requested profileUser
+        // (prevents previous profile's bio/avatar/posts from leaking during Back or Partner hops).
+        const matchedUserData = (userData && isSameProfileEntity(userData, profileUser)) ? userData : null;
+        const base = isMe ? (matchedUserData || currentUser || profileUser) : (matchedUserData || profileUser);
 
         // 2. Get "live" status (online status, latest follower counts) from global users list
         const live = allUsers.find(u => isSameId(u._id, base?._id)) || {};
@@ -8303,7 +8345,7 @@ const ProfileModal = ({
         const matchesUser = (candidate) => {
             const cid = safeId(candidate);
             if (!cid) return false;
-            if (!expectedUsername) return true;
+            if (!expectedUsername) return false;
             const cu = (candidate?.username || '').trim().replace(/^@+/, '').toLowerCase();
             return cu === expectedUsername || cu.replace(/\s+/g, '') === expectedUsername.replace(/\s+/g, '');
         };
@@ -8311,23 +8353,31 @@ const ProfileModal = ({
             || (matchesUser(displayUser) ? safeId(displayUser) : null);
     }, [profileUser?._id, profileUser?.username, userData?._id, userData?.username, displayUser?._id, displayUser?.username]);
 
+    const postBelongsToProfile = (post, uid, expectedUsername = '') => {
+        if (!post) return false;
+        if (uid) {
+            return isSameId(post.author, uid) || (Boolean(post.isRepost) && isSameId(post.repostedBy, uid));
+        }
+        const normTarget = String(expectedUsername || '').trim().replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
+        if (!normTarget) return false;
+        const authorName = String(post.author?.username || post.username || '').trim().replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
+        const reposterName = String(post.repostedBy?.username || '').trim().replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
+        return (authorName && authorName === normTarget) || (Boolean(post.isRepost) && reposterName && reposterName === normTarget);
+    };
+
     useEffect(() => {
         if (!isOpen) {
             loadedPostsForIdRef.current = null;
             activePostsRequestIdRef.current += 1;
+            setUserSpecificPosts([]);
             setLoadingPosts(false);
             return;
         }
 
         if (!resolvedTargetUserId) {
-            if (preloadedPosts?.length > 0) {
-                setUserSpecificPosts(preloadedPosts);
-                setLoadingPosts(false);
-            } else {
-                setUserSpecificPosts([]);
-                // Keep loading indicator only briefly if username resolution is still in flight
-                setLoadingPosts(Boolean(profileUser?.username));
-            }
+            const safePreloaded = (preloadedPosts || []).filter((p) => postBelongsToProfile(p, null, profileUser?.username));
+            setUserSpecificPosts(safePreloaded);
+            setLoadingPosts(Boolean(profileUser?.username) && safePreloaded.length === 0);
             return;
         }
 
@@ -8336,9 +8386,10 @@ const ProfileModal = ({
             return;
         }
 
-        const hasPreloadedPosts = preloadedPosts?.length > 0;
+        const safePreloaded = (preloadedPosts || []).filter((p) => postBelongsToProfile(p, resolvedTargetUserId, profileUser?.username));
+        const hasPreloadedPosts = safePreloaded.length > 0;
         if (hasPreloadedPosts) {
-            setUserSpecificPosts(preloadedPosts);
+            setUserSpecificPosts(safePreloaded);
             setLoadingPosts(false);
         } else {
             setUserSpecificPosts([]);
@@ -8352,7 +8403,10 @@ const ProfileModal = ({
                 const res = await axios.get(`/posts/user/${resolvedTargetUserId}`, { timeout: 35000, _maxRetries: 4 });
                 if (activePostsRequestIdRef.current !== reqId) return;
                 loadedPostsForIdRef.current = resolvedTargetUserId;
-                setUserSpecificPosts(Array.isArray(res.data) ? res.data : []);
+                const incoming = Array.isArray(res.data)
+                    ? res.data.filter((p) => postBelongsToProfile(p, resolvedTargetUserId, profileUser?.username))
+                    : [];
+                setUserSpecificPosts(incoming);
             } catch (e) {
                 console.error("Profile posts fetch error:", e);
                 if (activePostsRequestIdRef.current !== reqId) return;
@@ -8437,8 +8491,10 @@ const ProfileModal = ({
     }, [posts, isOpen]);
 
     const userPosts = React.useMemo(() => {
-        const uid = safeId(displayUser) || safeId(profileUser) || safeId(userData);
+        const uid = resolvedTargetUserId || safeId(profileUser);
+        const expectedName = profileUser?.username || displayUser?.username || '';
         return (userSpecificPosts || []).filter(p => {
+            if (!postBelongsToProfile(p, uid, expectedName)) return false;
             // Strict exclusion of stories from the main grid, UNLESS it's a repost from someone else
             if (p.isStory === true || String(p.isStory) === 'true') {
                 const isOriginalAuthor = uid && String(p.author?._id || p.author) === String(uid);
@@ -9050,16 +9106,18 @@ const ProfileModal = ({
                                             key: 'posts',
                                             label: t('POSTS', 'Posts'),
                                             value: (() => {
-                                                const uid = safeId(displayUser);
-                                                return (userSpecificPosts || []).filter(p => !(p.isStory === true || String(p.isStory) === 'true') && !p.isRepost && (!uid || isSameId(p.author, uid))).length;
+                                                const uid = resolvedTargetUserId || safeId(displayUser);
+                                                if (!uid) return 0;
+                                                return (userSpecificPosts || []).filter(p => !(p.isStory === true || String(p.isStory) === 'true') && !p.isRepost && isSameId(p.author, uid)).length;
                                             })(),
                                         },
                                         {
                                             key: 'reposts',
                                             label: t('REPOSTS', 'Reposts'),
                                             value: (() => {
-                                                const uid = safeId(displayUser);
-                                                return (userSpecificPosts || []).filter(p => Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid)).length;
+                                                const uid = resolvedTargetUserId || safeId(displayUser);
+                                                if (!uid) return 0;
+                                                return (userSpecificPosts || []).filter(p => postBelongsToProfile(p, uid) && ((p.isRepost && isSameId(p.repostedBy, uid)) || (Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid)))).length;
                                             })(),
                                         },
                                         {
@@ -11117,13 +11175,32 @@ const App = () => {
         }
         
         setPublicProfileUsername(prev => {
-            if (prev !== pProfile && pProfile) {
-                setPublicUserLoading(true);
+            if (normalizeProfileCacheKey(prev || '') !== normalizeProfileCacheKey(pProfile || '')) {
+                setPublicUser(null);
+                setPublicPosts([]);
+                setPublicUserError(null);
+                setPublicPostsReady(false);
+                if (pProfile) {
+                    setPublicUserLoading(true);
+                    setPublicPostsLoading(true);
+                } else {
+                    setPublicUserLoading(false);
+                    setPublicPostsLoading(false);
+                }
             }
             return pProfile;
         });
         setViewPostId(params.get('postId'));
-        setPublicSiteUsername(pSite);
+        setPublicSiteUsername(prev => {
+            if (normalizeProfileCacheKey(prev || '') !== normalizeProfileCacheKey(pSite || '') && pSite) {
+                setPublicUser(null);
+                setPublicPosts([]);
+                setPublicUserLoading(true);
+                setPublicPostsLoading(true);
+                setPublicPostsReady(false);
+            }
+            return pSite;
+        });
         setPublicSiteIndex(pIndex);
     }, []);
 
@@ -11171,9 +11248,21 @@ const App = () => {
         const normalizedUsername = decoded.trim().replace(/^@+/, '');
 
         const loadPublicProfile = async () => {
+            const expectedCacheKey = normalizeProfileCacheKey(normalizedUsername);
             const cachedProfile = publicSiteUsername ? null : readPublicProfileCache(normalizedUsername);
-            let latestUser = cachedProfile?.user || null;
-            let latestPosts = Array.isArray(cachedProfile?.posts) ? cachedProfile.posts : [];
+            const cachedUserMatches = Boolean(
+                cachedProfile?.user && (
+                    safeId(cachedProfile.user) === normalizedUsername ||
+                    normalizeProfileCacheKey(cachedProfile.user.username || '') === expectedCacheKey
+                )
+            );
+            let latestUser = cachedUserMatches ? cachedProfile.user : null;
+            let latestPosts = (cachedUserMatches && Array.isArray(cachedProfile?.posts))
+                ? cachedProfile.posts.filter((p) => {
+                    const uid = safeId(latestUser);
+                    return uid && (isSameId(p.author, uid) || (p.isRepost && isSameId(p.repostedBy, uid)));
+                })
+                : [];
             const syncCachedProfile = () => {
                 if (!latestUser && !latestPosts.length) return;
                 writePublicProfileCache(normalizedUsername, {
@@ -11249,8 +11338,13 @@ const App = () => {
                             _disableAutoRetry: true,
                         });
                         if (!isActive) return;
+                        const expectedUid = safeId(latestUser);
                         const nextPosts = Array.isArray(res?.data)
-                            ? res.data.filter(p => p.isStory !== true && String(p.isStory) !== 'true')
+                            ? res.data.filter((p) => {
+                                if (p.isStory === true || String(p.isStory) === 'true') return false;
+                                if (!expectedUid) return true;
+                                return isSameId(p.author, expectedUid) || (Boolean(p.isRepost) && isSameId(p.repostedBy, expectedUid));
+                            })
                             : [];
                         latestPosts = nextPosts;
                         setPublicPosts(nextPosts);
@@ -11487,8 +11581,44 @@ const App = () => {
         googleLogin();
     };
     
+    const syncActiveUserToSw = useCallback((activeUserId) => {
+        if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+        const msg = { type: 'LEGACY_SET_ACTIVE_USER', userId: activeUserId ? String(activeUserId) : null };
+        try { navigator.serviceWorker.controller?.postMessage(msg); } catch {}
+        navigator.serviceWorker.ready
+            .then((reg) => {
+                try { reg.active?.postMessage(msg); } catch {}
+            })
+            .catch(() => {});
+    }, []);
+
+    const unsubscribeCurrentDevicePush = useCallback(async (authToken = null) => {
+        if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+        try {
+            const reg = await Promise.race([
+                navigator.serviceWorker.ready,
+                new Promise((resolve) => setTimeout(() => resolve(null), 1200)),
+            ]);
+            const sub = reg?.pushManager ? await reg.pushManager.getSubscription().catch(() => null) : null;
+            if (sub?.endpoint) {
+                const headers = authToken ? { Authorization: `Bearer ${authToken}` } : undefined;
+                await Promise.race([
+                    axios.post('/users/push/unsubscribe', { endpoint: sub.endpoint }, { headers, timeout: 2500, _disableAutoRetry: true }),
+                    new Promise((resolve) => setTimeout(resolve, 1800)),
+                ]).catch(() => {});
+                await sub.unsubscribe().catch(() => {});
+            }
+        } catch {}
+    }, []);
+
     const switchAccount = async (acc) => {
         if (!acc || !acc.token || !acc.user) return;
+        const outgoingToken = getSafeToken();
+        if (user?._id) {
+            try { socket.emit('logout', user._id); } catch {}
+        }
+        await unsubscribeCurrentDevicePush(outgoingToken);
+        syncActiveUserToSw(acc.user._id);
         setSafeToken(acc.token);
         
         try {
@@ -12095,6 +12225,9 @@ const App = () => {
             fetchPosts().then(() => fetchUsers());
             fetchNotifications();
 
+            // Bind Service Worker push filter strictly to this account on this device
+            syncActiveUserToSw(user._id);
+
             // <Icons.Streak className="w-[1.2em] h-[1.2em] shrink-0" /> WEB PUSH REGISTRATION
             subscribeToWebPush();
 
@@ -12135,6 +12268,9 @@ const App = () => {
         if (!user || isPublicExperience) return;
 
         const onNotificationRecv = (data) => {
+            if (!data || !user?._id) return;
+            const targetRecipient = data.recipient || data.to || data.userId || null;
+            if (targetRecipient && !isSameId(targetRecipient, user._id)) return;
             console.log("📡 [SOCKET] Real-time notification received", data);
             
             playCyberSFX('notification');
@@ -12801,18 +12937,23 @@ const App = () => {
                 }
 
                 const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-                console.log('Service Worker registered with scope:', registration.scope);
+                await navigator.serviceWorker.ready.catch(() => {});
+                if (user?._id) syncActiveUserToSw(user._id);
 
-                const vapidRes = await axios.get('/users/push/vapidPublicKey');
-                const vapidPublicKey = vapidRes.data;
-                const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
+                let subscription = await registration.pushManager.getSubscription().catch(() => null);
+                if (!subscription) {
+                    const vapidRes = await axios.get('/users/push/vapidPublicKey');
+                    const vapidPublicKey = vapidRes.data;
+                    const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
+                    subscription = await registration.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: convertedVapidKey
+                    });
+                }
 
-                const subscription = await registration.pushManager.subscribe({
-                    userVisibleOnly: true,
-                    applicationServerKey: convertedVapidKey
-                });
-
-                await axios.post('/users/push/subscribe', subscription);
+                // Always re-POST active device endpoint so backend strips it from all other accounts
+                const subPayload = typeof subscription.toJSON === 'function' ? subscription.toJSON() : subscription;
+                await axios.post('/users/push/subscribe', subPayload);
                 if (forcePrompt) addToast(t('PUSH_ENABLED', 'Notifications enabled!'), 'success');
                 console.log('Push subscription successful');
             } catch (error) {
@@ -13598,6 +13739,8 @@ const App = () => {
         }
     };
 
+    const activeViewProfileReqRef = useRef(0);
+
     const viewProfile = async (u) => {
         if (!u) return;
 
@@ -13622,10 +13765,9 @@ const App = () => {
             setProfileNavStack(prev => [...prev, profileUser]);
         }
 
-        React.startTransition(() => {
-            if (target) setProfileUser(target);
-            setIsProfileOpen(true);
-        });
+        const reqId = ++activeViewProfileReqRef.current;
+        if (target) setProfileUser(target);
+        setIsProfileOpen(true);
 
         // Background targeted resolve with cold-start retry & fallback between ID and username lookup
         try {
@@ -13646,33 +13788,37 @@ const App = () => {
                 const res = await axios.get(`/users/username/${encodeURIComponent(uname)}?t=${Date.now()}`, { timeout: 35000, _maxRetries: 4 });
                 resolvedData = res?.data || null;
             }
+            if (activeViewProfileReqRef.current !== reqId) return;
             if (resolvedData && resolvedData._id) {
                 setUsers(prev => {
                     const exists = prev.find(x => isSameId(x._id, resolvedData._id));
                     if (exists) return prev.map(x => isSameId(x._id, resolvedData._id) ? { ...exists, ...resolvedData } : x);
                     return [...prev, resolvedData];
                 });
-                setProfileUser(prev => (
-                    prev && (!prev._id || isSameId(prev._id, resolvedData._id) || (uname && (prev.username || '').toLowerCase() === uname.toLowerCase()))
-                        ? { ...prev, ...resolvedData }
-                        : prev
-                ));
+                setProfileUser(prev => {
+                    if (!prev) return prev;
+                    const matchesId = prev._id && isSameId(prev._id, resolvedData._id);
+                    const prevNorm = String(prev.username || '').trim().replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
+                    const resNorm = String(resolvedData.username || uname || '').trim().replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
+                    if (matchesId || (!prev._id && prevNorm && resNorm && prevNorm === resNorm)) {
+                        return { ...prev, ...resolvedData };
+                    }
+                    return prev;
+                });
             }
         } catch (err) {
             console.error("Targeted profile fetch error:", err);
         }
     };
 
-    // Back button inside an open profile: step back through the nested profile history
-    // (e.g. return to the profile that linked to the one currently shown).
+    // Back button inside an open profile: invalidate any in-flight profile lookup & restore previous profile cleanly
     const goBackProfile = () => {
+        activeViewProfileReqRef.current += 1;
         const stack = profileNavStack;
         if (!stack.length) return;
         const previous = stack[stack.length - 1];
         setProfileNavStack(stack.slice(0, -1));
-        React.startTransition(() => {
-            if (previous) setProfileUser(previous);
-        });
+        if (previous) setProfileUser(previous);
     };
 
     useEffect(() => {
@@ -13862,10 +14008,13 @@ const App = () => {
         };
     }, [user?._id, isPublicExperience]);
 
-    const logout = () => {
+    const logout = async () => {
+        const outgoingToken = getSafeToken();
         if (user) {
-            socket.emit('logout', user._id);
+            try { socket.emit('logout', user._id); } catch {}
         }
+        syncActiveUserToSw(null);
+        await unsubscribeCurrentDevicePush(outgoingToken);
         removeSafeToken();
         localStorage.removeItem('user');
         clearLargeCaches();
@@ -13986,11 +14135,18 @@ const App = () => {
 
     // IF DIRECT LINK TO PUBLIC PROFILE
     if (publicProfileUsername) {
+        const publicProfileMatchesRoute = Boolean(
+            publicUser && (
+                safeId(publicUser) === String(publicProfileUsername || '').trim() ||
+                normalizeProfileCacheKey(publicUser.username || '') === normalizeProfileCacheKey(publicProfileUsername)
+            )
+        );
         return (
             <PublicProfileLinktree 
+                key={normalizeProfileCacheKey(publicProfileUsername)}
                 username={publicProfileUsername} 
-                publicUser={publicUser} 
-                publicPosts={publicPosts} 
+                publicUser={publicProfileMatchesRoute ? publicUser : null} 
+                publicPosts={publicProfileMatchesRoute ? publicPosts : []} 
                 loadingUser={publicUserLoading}
                 loadingPosts={publicPostsLoading}
                 postsReady={publicPostsReady}

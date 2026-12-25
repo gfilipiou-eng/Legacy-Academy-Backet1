@@ -300,6 +300,7 @@ export const sendWebPushNotification = async (userId, payloadOrBuilder) => {
             data: {
                 url: String(rawPayload.url || '/'),
                 type: rawPayload.type || 'system',
+                recipientUserId: String(userId),
                 postId: rawPayload.postId ? String(rawPayload.postId) : undefined,
                 senderId: rawPayload.senderId ? String(rawPayload.senderId) : undefined,
                 senderUsername: rawPayload.senderUsername || undefined,

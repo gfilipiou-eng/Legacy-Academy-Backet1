@@ -1276,27 +1276,39 @@ router.get("/push/vapidPublicKey", (req, res) => {
     }).catch(err => res.status(500).json(err));
 });
 
-// SUBSCRIBE TO WEB PUSH
+// SUBSCRIBE TO WEB PUSH (strict single-account ownership per device endpoint)
 router.post("/push/subscribe", verifyToken, async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
         const subscription = req.body;
+        const endpoint = typeof subscription?.endpoint === "string" ? subscription.endpoint.trim() : "";
+        if (!endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
+            return res.status(400).json({ error: "Invalid push subscription" });
+        }
 
         const user = await User.findById(userId);
         if (!user) return res.status(404).json("User not found");
 
-        // Initialize array if undefined
-        if (!user.pushSubscriptions) {
-            user.pushSubscriptions = [];
-        }
+        // CRITICAL: Strip this device endpoint from EVERY other account so logged-out
+        // accounts can never send push notifications to this device again.
+        await User.updateMany(
+            { _id: { $ne: userId }, "pushSubscriptions.endpoint": endpoint },
+            { $pull: { pushSubscriptions: { endpoint } } }
+        );
 
-        // Check if subscription already exists (by endpoint)
-        const exists = user.pushSubscriptions.some(sub => sub.endpoint === subscription.endpoint);
-        
-        if (!exists) {
-            user.pushSubscriptions.push(subscription);
-            await user.save();
-        }
+        const cleanSub = {
+            endpoint,
+            expirationTime: subscription.expirationTime ?? null,
+            keys: {
+                p256dh: String(subscription.keys.p256dh),
+                auth: String(subscription.keys.auth),
+            },
+        };
+        const currentSubs = Array.isArray(user.pushSubscriptions) ? user.pushSubscriptions : [];
+        const filteredSubs = currentSubs.filter((sub) => sub && sub.endpoint && sub.endpoint !== endpoint);
+        filteredSubs.push(cleanSub);
+        user.pushSubscriptions = filteredSubs;
+        await user.save();
 
         res.status(201).json({ message: "Subscribed to push notifications" });
     } catch (err) {
@@ -1308,10 +1320,13 @@ router.post("/push/subscribe", verifyToken, async (req, res) => {
 router.post("/push/unsubscribe", verifyToken, async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
-        const { endpoint } = req.body;
+        const endpoint = typeof req.body?.endpoint === "string" ? req.body.endpoint.trim() : "";
+        if (!endpoint) {
+            return res.status(200).json({ message: "No endpoint provided" });
+        }
 
         await User.findByIdAndUpdate(userId, {
-            $pull: { pushSubscriptions: { endpoint: endpoint } }
+            $pull: { pushSubscriptions: { endpoint } }
         });
 
         res.status(200).json({ message: "Unsubscribed from push notifications" });

@@ -15,6 +15,36 @@ self.addEventListener('fetch', function(event) {
     }
 });
 
+const SW_STATE_CACHE = 'legacy-sw-state-v1';
+const ACTIVE_USER_KEY = '/__legacy_active_user__';
+
+const setStoredActiveUser = async (userId) => {
+    try {
+        const cache = await caches.open(SW_STATE_CACHE);
+        const value = userId ? String(userId) : '__LOGGED_OUT__';
+        await cache.put(ACTIVE_USER_KEY, new Response(value, { headers: { 'Content-Type': 'text/plain' } }));
+    } catch {
+        // Ignore Cache API errors in restricted private browsing
+    }
+};
+
+const getStoredActiveUser = async () => {
+    try {
+        const cache = await caches.open(SW_STATE_CACHE);
+        const res = await cache.match(ACTIVE_USER_KEY);
+        if (!res) return null; // Not initialized yet
+        return (await res.text()).trim();
+    } catch {
+        return null;
+    }
+};
+
+self.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'LEGACY_SET_ACTIVE_USER') {
+        event.waitUntil(setStoredActiveUser(event.data.userId || null));
+    }
+});
+
 self.addEventListener('push', function(event) {
     let data = {};
     if (event.data) {
@@ -31,6 +61,7 @@ self.addEventListener('push', function(event) {
 
     const title = data.title || 'Legacy';
     const targetUrl = (data.data && data.data.url) || data.url || '/';
+    const recipientUserId = data.data && data.data.recipientUserId ? String(data.data.recipientUserId) : null;
 
     const options = {
         body: data.body || '',
@@ -47,7 +78,14 @@ self.addEventListener('push', function(event) {
         },
     };
 
-    event.waitUntil(self.registration.showNotification(title, options));
+    event.waitUntil(
+        getStoredActiveUser().then((activeUserId) => {
+            // Drop pushes intended for logged-out or different accounts on this device
+            if (activeUserId === '__LOGGED_OUT__') return undefined;
+            if (activeUserId && recipientUserId && activeUserId !== recipientUserId) return undefined;
+            return self.registration.showNotification(title, options);
+        })
+    );
 });
 
 self.addEventListener('notificationclick', function(event) {
