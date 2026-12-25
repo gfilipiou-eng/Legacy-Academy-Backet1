@@ -24,7 +24,7 @@ export const isTopStreak = (u) => {
     return false;
 };
 
-import axios, { getSafeToken, setSafeToken, removeSafeToken, wakeBackend, getServerNow } from './api';
+import axios, { getSafeToken, setSafeToken, removeSafeToken, wakeBackend, subscribeBackendStatus, isTransientRenderError, getServerNow } from './api';
 const decodeJWT = (t) => { try { return JSON.parse(atob(t.split('.')[1])); } catch(e) { return null; } };
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGoogleLogin } from '@react-oauth/google';
@@ -11429,12 +11429,12 @@ const App = () => {
                     headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
                 });
                 
-                // Send real Google info to backend
+                // Send real Google info to backend (auto-retry cleanly if Render is waking up)
                 const res = await axios.post('/auth/google', {
                     email: userInfo.data.email,
                     name: userInfo.data.name,
                     picture: userInfo.data.picture
-                });
+                }, { _retryOnWake: true, _maxRetries: 3, timeout: 45000 });
                 try {
         setSafeToken(res.data.token);
     } catch(e) {
@@ -11472,9 +11472,9 @@ const App = () => {
         try {
             // Fetch full user data to avoid loading missing data on boot
             const res = await axios.get(`/users/find/${acc.user._id}`, { headers: { Authorization: `Bearer ${acc.token}` } });
-            localStorage.setItem('user', JSON.stringify(res.data || acc.user));
+            safeSetItem('user', JSON.stringify(res.data || acc.user));
         } catch(e) {
-            localStorage.setItem('user', JSON.stringify(acc.user));
+            safeSetItem('user', JSON.stringify(acc.user));
         }
         
         window.location.reload();
@@ -12016,10 +12016,13 @@ const App = () => {
                 applyLiquidGlass(parseFloat(e.newValue));
             }
             if (e.key === 'user' && e.newValue) {
-                console.log("🔄 [SYNC] User data changed in another tab, updating...");
-                const updatedUser = JSON.parse(e.newValue);
-                setUser(updatedUser);
-                setImgKey(Date.now()); // Force refresh all avatars
+                try {
+                    const updatedUser = JSON.parse(e.newValue);
+                    if (updatedUser && typeof updatedUser === 'object') {
+                        setUser(updatedUser);
+                        setImgKey(Date.now()); // Force refresh all avatars
+                    }
+                } catch {}
             }
         };
         window.addEventListener('storage', handleStorageChange);
@@ -12552,8 +12555,9 @@ const App = () => {
         const startTime = Date.now();
         try {
             const res = await axios.get(`/posts?limit=30`);
-            setPosts(res.data);
-            safeSetItem('cached_posts', JSON.stringify(res.data.slice(0, 20)));
+            const nextPosts = Array.isArray(res.data) ? res.data : [];
+            setPosts(nextPosts);
+            safeSetItem('cached_posts', JSON.stringify(nextPosts.slice(0, 20)));
         } catch (e) { }
         finally {
             const elapsed = Date.now() - startTime;
@@ -12606,6 +12610,7 @@ const App = () => {
                 return;
             }
             const res = await axios.get(`/users?t=${Date.now()}`);
+            if (!Array.isArray(res.data)) return;
             // Sync self (fix for "Follow" button state not updating without reload)
             if (user) {
                 const me = res.data.find(u => isSameId(u._id, user._id));
@@ -12698,6 +12703,7 @@ const App = () => {
         if (!user || isPublicExperience) return;
         try {
             const res = await axios.get(`/users/notifications`);
+            if (!Array.isArray(res.data)) return;
             if (!silent && res.data.length > (user.notifications?.length || 0)) {
                 const latest = res.data[0];
             }
@@ -13639,26 +13645,64 @@ const App = () => {
         };
     }, [viewProfile]);
 
-    // Keep Render backend warm while the app is open & wake immediately on tab focus
+    // Keep Render backend warm while the app is open & wake/re-sync immediately on focus, online, or cold-start ready
     useEffect(() => {
         if (typeof window === 'undefined' || typeof document === 'undefined') return undefined;
+        let lastBackendState = null;
         wakeBackend().catch(() => {});
-        const onVisible = () => {
-            if (document.visibilityState === 'visible') {
-                wakeBackend({ force: true }).catch(() => {});
+
+        const triggerWakeAndSync = (force = false) => {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            wakeBackend({ force }).catch(() => {});
+            if (user?._id && !isPublicExperience) {
+                try {
+                    if (!socket.connected) socket.connect();
+                } catch {}
             }
         };
+
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') {
+                triggerWakeAndSync(true);
+            }
+        };
+        const onOnlineOrFocus = () => {
+            if (document.visibilityState === 'visible') {
+                triggerWakeAndSync(true);
+            }
+        };
+
+        const unsubscribeStatus = subscribeBackendStatus((status) => {
+            const becameReady = status === 'ready' && lastBackendState && lastBackendState !== 'ready';
+            lastBackendState = status;
+            if (becameReady && user?._id && !isPublicExperience) {
+                fetchPosts();
+                fetchUsers();
+                fetchNotifications(true);
+                try {
+                    if (!socket.connected) socket.connect();
+                    else socket.emit('join', user._id);
+                } catch {}
+            }
+        });
+
         const keepWarmTimer = setInterval(() => {
             if (document.visibilityState === 'visible') {
                 wakeBackend({ force: true }).catch(() => {});
             }
-        }, 8 * 60 * 1000);
+        }, 5 * 60 * 1000);
+
         document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('online', onOnlineOrFocus);
+        window.addEventListener('focus', onOnlineOrFocus);
         return () => {
             clearInterval(keepWarmTimer);
+            unsubscribeStatus();
             document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('online', onOnlineOrFocus);
+            window.removeEventListener('focus', onOnlineOrFocus);
         };
-    }, []);
+    }, [user?._id, isPublicExperience]);
 
     // Deep-link handling for real-app push notifications (open exact chat / comments / alerts)
     useEffect(() => {
@@ -13792,7 +13836,7 @@ const App = () => {
         window.location.replace('/');
     };
 
-    const deleteNotifications = async () => { try { await axios.delete('/users/notifications'); setAlerts([]); setSelectedNotifs([]); const u = { ...user, notifications: [] }; setUser(u); localStorage.setItem('user', JSON.stringify(u)); cyberDeleteEffect(); } catch (e) { } };
+    const deleteNotifications = async () => { try { await axios.delete('/users/notifications'); setAlerts([]); setSelectedNotifs([]); const u = { ...user, notifications: [] }; setUser(u); safeSetItem('user', JSON.stringify(u)); cyberDeleteEffect(); } catch (e) { } };
     const deleteSingleNotification = async (notifId, e) => {
         if (e) { e.stopPropagation(); e.preventDefault(); }
         try {
@@ -13801,7 +13845,7 @@ const App = () => {
             setUser(prev => {
                 if (!prev) return prev;
                 const u = { ...prev, notifications: (prev.notifications || []).filter(n => n._id !== notifId) };
-                localStorage.setItem('user', JSON.stringify(u));
+                safeSetItem('user', JSON.stringify(u));
                 return u;
             });
             cyberDeleteEffect();
@@ -13983,7 +14027,7 @@ const App = () => {
                     {/* MAIN AUTH CARD (clean liquid glass over the live view) */}
                     <div className="relative w-full max-w-[432px] mx-auto z-10 my-auto">
                         <div
-                            className="relative rounded-[26px] overflow-hidden border border-white/12 backdrop-blur-2xl"
+                            className="login-glass-card relative rounded-[26px] overflow-hidden border border-white/12 backdrop-blur-2xl"
                             style={{ background: 'linear-gradient(165deg, rgba(22,22,26,0.52) 0%, rgba(10,10,13,0.66) 50%, rgba(4,4,6,0.82) 100%)' }}
                         >
 
@@ -14015,15 +14059,62 @@ const App = () => {
                                 </div>
 
                                 <div className="space-y-3">
-                                    {authMode === 'login' && (
-                                        <form onSubmit={(e) => { e.preventDefault(); /* login logic handled by button onClick */ }}>
+                                    {authMode === 'login' && (() => {
+                                        const handleLoginSubmit = async (e) => {
+                                            if (e?.preventDefault) e.preventDefault();
+                                            if (authLoading) return;
+                                            if (!formData.email || !formData.password) {
+                                                playCyberSFX('cyber_error');
+                                                setAuthError('Email and Password are required.');
+                                                return;
+                                            }
+                                            setAuthLoading(true);
+                                            setAuthError('');
+                                            const wakeHintTimer = setTimeout(() => {
+                                                setAuthError('Waking server, please wait a moment...');
+                                            }, 3500);
+                                            try {
+                                                const res = await axios.post(
+                                                    '/auth/login',
+                                                    { email: formData.email.trim().toLowerCase(), password: formData.password },
+                                                    { _retryOnWake: true, _maxRetries: 3, timeout: 45000 }
+                                                );
+                                                clearTimeout(wakeHintTimer);
+                                                setAuthError('');
+                                                try {
+                                                    setSafeToken(res.data.token);
+                                                } catch(err) {
+                                                    if (err?.name === 'QuotaExceededError' || err?.message?.toLowerCase()?.includes('quota')) {
+                                                        try {
+                                                            clearLargeCaches();
+                                                            setSafeToken(res.data.token);
+                                                        } catch {}
+                                                    }
+                                                }
+                                                commitAuthenticatedUser(res.data.user);
+                                            } catch (err) {
+                                                clearTimeout(wakeHintTimer);
+                                                playCyberSFX('cyber_error');
+                                                if (err?.response && err.response.status < 500) {
+                                                    setAuthError(err.response?.data?.message || 'Invalid clearance codes or account not found.');
+                                                } else if (isTransientRenderError(err)) {
+                                                    wakeBackend({ force: true }).catch(() => {});
+                                                    setAuthError('Server is waking up. Please try again in a few seconds.');
+                                                } else {
+                                                    setAuthError('Connection error. Please check your internet and try again.');
+                                                }
+                                                setAuthLoading(false);
+                                            }
+                                        };
+                                        return (
+                                        <form onSubmit={handleLoginSubmit}>
                                             <div className="relative group mb-3">
                                                 <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
+                                                <input type="email" autoComplete="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
                                             </div>
                                             <div className="relative group mb-3">
                                                 <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
+                                                <input type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
                                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
@@ -14036,37 +14127,7 @@ const App = () => {
                                                 </div>
                                             )}
 
-                                            <button type="button" disabled={authLoading} onClick={async () => {
-                                                if (!formData.email || !formData.password) {
-                                                    playCyberSFX('cyber_error');
-                                                    setAuthError('Email and Password are required.');
-                                                    return;
-                                                }
-                                                setAuthLoading(true);
-                                                setAuthError('');
-                                                try {
-                                                    const res = await axios.post('/auth/login', { email: formData.email.trim().toLowerCase(), password: formData.password });
-                                                    try {
-                                                        setSafeToken(res.data.token);
-                                                    } catch(e) {
-                                                        if (e.name === 'QuotaExceededError' || e.message?.toLowerCase()?.includes('quota')) {
-                                                              try {
-                                                                  clearLargeCaches();
-                                                                  setSafeToken(res.data.token);
-                                                              } catch(err) {}
-                                                          }
-                                                    }
-                                                    commitAuthenticatedUser(res.data.user);
-                                                } catch (e) {
-                                                    playCyberSFX('cyber_error');
-                                                    if (e.response) {
-                                                        setAuthError(e.response?.data?.message || 'Invalid clearance codes or account not found.');
-                                                    } else {
-                                                        setAuthError('Local Error: ' + (e.message || 'Unknown error. Check Private Browsing or Cookies.'));
-                                                    }
-                                                    setAuthLoading(false);
-                                                } 
-                                            }} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] active:scale-[0.99] text-white border border-[#c91c22]/55 shadow-none transition-all duration-150 cursor-pointer">
+                                            <button type="submit" disabled={authLoading} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-gradient-to-b from-[#9e0b0f] to-[#6e0508] hover:from-[#b01015] hover:to-[#7f070a] active:scale-[0.99] text-white border border-[#c91c22]/55 shadow-none transition-all duration-150 cursor-pointer">
 
                                                 {authLoading ? (
                                                     <div className="w-5 h-5 text-white">
@@ -14079,7 +14140,8 @@ const App = () => {
                                                  <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="cursor-pointer hover:text-white/80 transition-colors bg-transparent border-none outline-none p-0 font-bold text-white uppercase tracking-[0.14em] text-[10px]">Forgot Password?</button>
                                             </div>
                                         </form>
-                                    )}
+                                        );
+                                    })()}
                                     {authMode === 'register' && (
                                         <div className="space-y-3">
                                             {/* Interactive Avatar Picker */}
@@ -14250,8 +14312,8 @@ const App = () => {
               } catch(err) {}
           }
     }
-                                                    if (formData.language) localStorage.setItem('language', formData.language);
-                                                    localStorage.setItem('themeColor', '#ffd700');
+                                                    if (formData.language) safeSetItem('language', formData.language);
+                                                    safeSetItem('themeColor', '#ffd700');
                                                     commitAuthenticatedUser(res.data.user);
                                                 } catch (e) {
                                                     playCyberSFX('cyber_error');
@@ -14492,7 +14554,7 @@ const App = () => {
                     <div id="app-content" className="flex-1 overflow-hidden relative flex flex-col lg:flex-row lg:justify-center min-h-0 w-full">
                         {/* DESKTOP LEFT NAVIGATION RAIL (mounted ONLY >= 1024px so mobile/F12 has zero hidden DOM) */}
                         {desktopMode.lg && (
-                        <aside className="flex w-[228px] xl:w-[248px] shrink-0 h-full border-r border-[var(--app-border)] bg-[var(--app-bg)] flex-col justify-between px-4 py-5 select-none z-20">
+                        <aside className="desktop-nav-aside flex w-[228px] xl:w-[248px] shrink-0 h-full border-r border-[var(--app-border)] flex-col justify-between px-4 py-5 select-none z-20">
                             <div className="flex flex-col gap-5 min-h-0 overflow-y-auto no-scrollbar">
                                 {/* Clean Brand Logo */}
                                 <button
@@ -14589,7 +14651,7 @@ const App = () => {
                         )}
 
                         <main ref={mainScrollRef} className="flex-1 lg:max-w-[680px] overflow-y-auto no-scrollbar app-main-scroll p-0 relative z-10 overscroll-y-contain min-h-0 h-full w-full" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
-                        <header className="relative sm:sticky sm:top-0 w-full z-[35] bg-[var(--app-bg,#000000)]/[0.92] backdrop-blur-xl text-[var(--app-text,#ffffff)] border-b border-[var(--app-border)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
+                        <header className="liquid-glass-header relative sm:sticky sm:top-0 w-full z-[35] text-[var(--app-text,#ffffff)] border-b border-[var(--app-border)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
                             <div className="max-w-[620px] lg:max-w-[680px] mx-auto px-3 sm:px-4 h-[52px] sm:h-[56px] flex items-center justify-between">
                                 <div className="w-10 flex items-center justify-start lg:hidden">
                                     <EnhancedButton

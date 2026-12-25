@@ -35,6 +35,7 @@ app.use((req, res, next) => {
   res.header('Access-Control-Allow-Credentials', 'true');
   res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
   res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-Requested-With');
+  res.header('Access-Control-Expose-Headers', 'Date,Retry-After');
   if (req.method === 'OPTIONS') {
     return res.sendStatus(200);
   }
@@ -60,6 +61,10 @@ app.use(express.urlencoded({ extended: true, limit: '500mb' }));
 
 // --- SOCKET.IO SETUP ---
 const server = http.createServer(app);
+// Allow reverse proxies / Render to keep persistent HTTP connections alive cleanly (prevents spurious 502 resets)
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;
+
 const io = new Server(server, {
   cors: {
     origin: (origin, callback) => callback(null, true),
@@ -296,9 +301,25 @@ io.on('connection', (socket) => {
   });
 });
 
+let mongoListenersBound = false;
+const bindMongoListeners = () => {
+  if (mongoListenersBound) return;
+  mongoListenersBound = true;
+  mongoose.connection.on('disconnected', () => {
+    console.warn('MongoDB disconnected — scheduling reconnect...');
+    setTimeout(() => {
+      connectMongo().catch(() => {});
+    }, 2500);
+  });
+  mongoose.connection.on('error', (err) => {
+    console.error('MongoDB runtime error:', err?.message || err);
+  });
+};
+
 // DB Connection with auto-retry and readiness guard (prevents cold-start profile 404/500 on Render)
 let activeConnectPromise = null;
 const connectMongo = async () => {
+  bindMongoListeners();
   if (mongoose.connection.readyState === 1) return mongoose.connection;
   if (activeConnectPromise) return activeConnectPromise;
   if (!process.env.MONGO_URL) {
@@ -358,6 +379,7 @@ const connectMongo = async () => {
 connectMongo().catch(() => {});
 
 app.get("/", (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.status(200).json({
     status: "alive",
     dbReady: mongoose.connection.readyState === 1,
@@ -366,9 +388,10 @@ app.get("/", (req, res) => {
 });
 
 app.get("/api/health", (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.status(200).json({
     status: "healthy",
-    deployed: "V23 (Exact Real-App Localized Push Notifications & Deep Links)",
+    deployed: "V24 (Fast Wake & Cross-Platform Stability)",
     dbReady: mongoose.connection.readyState === 1,
     timestamp: new Date(),
     uptime: process.uptime()
@@ -387,6 +410,7 @@ const ensureDbReady = async (req, res, next) => {
   } catch (err) {
     console.warn("DB still warming up for", req.originalUrl, err?.message || err);
   }
+  res.set('Retry-After', '2');
   return res.status(503).json({
     error: "Server is waking up. Please retry in a moment.",
     code: "SERVER_WAKING"
@@ -407,21 +431,40 @@ app.use("/api/messages", ensureDbReady, messageRoute);
 app.use("/api/bubbles", ensureDbReady, bubbleRoute);
 
 const PORT = process.env.PORT || 8800;
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log("🟢 Server initialization started...");
-  console.log(`🚀 DEPLOYMENT VERSION: V23 (Exact Real-App Localized Push Notifications & Deep Links)`);
+  console.log(`🚀 DEPLOYMENT VERSION: V24 (Fast Wake & Cross-Platform Stability)`);
   console.log(`Backend server is running on port ${PORT}!`);
 
-  // Self keep-alive pulse on Render so the instance stays warm. Render free instances idle
-  // out after 15 min; pinging our own public URL every 9 min keeps us constantly "active"
-  // so the app never hits a cold start for the next visitor.
+  // Self keep-alive pulse on Render so the instance stays warm while active.
   if (process.env.RENDER || process.env.NODE_ENV === 'production') {
     const keepAliveUrl = process.env.RENDER_EXTERNAL_URL
       ? `${process.env.RENDER_EXTERNAL_URL.replace(/\/$/, '')}/api/health`
       : 'https://legacy-academy-backet1.onrender.com/api/health';
-    const pingSelf = () => { fetch(keepAliveUrl).catch(() => {}); };
-    pingSelf();
-    const keepAliveInterval = setInterval(pingSelf, 9 * 60 * 1000);
+    const pingSelf = () => {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
+      fetch(keepAliveUrl, { signal: controller?.signal, cache: 'no-store' })
+        .catch(() => {})
+        .finally(() => { if (timer) clearTimeout(timer); });
+    };
+    // Wait briefly after bind so Render's router is ready before the first self-ping
+    const initialPingTimer = setTimeout(pingSelf, 30000);
+    initialPingTimer.unref?.();
+    const keepAliveInterval = setInterval(pingSelf, 8 * 60 * 1000);
     keepAliveInterval.unref?.();
   }
+});
+
+// Prevent transient promise rejections from crashing the server into a cold start
+process.on('unhandledRejection', (reason) => {
+  console.error('UNHANDLED REJECTION:', reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('UNCAUGHT EXCEPTION:', err);
+});
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received — closing server gracefully');
+  try { server.close(() => process.exit(0)); } catch { process.exit(0); }
+  setTimeout(() => process.exit(0), 5000).unref?.();
 });

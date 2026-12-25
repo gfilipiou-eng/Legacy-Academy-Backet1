@@ -38,50 +38,119 @@ const API_BASE_URL = isLocal ? "http://localhost:5000/api" : "https://legacy-aca
 
 const API = axios.create({
     baseURL: API_BASE_URL,
-    timeout: 35000,
+    timeout: 45000,
 });
 
-// Single deduplicated Render wake-up ping so cold-start bursts share one probe
+// Single deduplicated Render wake-up engine with status subscribers & MongoDB readiness polling
 let wakePromise = null;
 let lastWakeSuccessAt = 0;
+let backendStatus = "idle"; // 'idle' | 'waking' | 'ready' | 'offline'
+const statusListeners = new Set();
 
-export const wakeBackend = ({ force = false } = {}) => {
+const setBackendStatus = (next) => {
+    if (backendStatus === next) return;
+    backendStatus = next;
+    statusListeners.forEach((cb) => {
+        try { cb(next); } catch {}
+    });
+};
+
+export const getBackendStatus = () => backendStatus;
+
+export const subscribeBackendStatus = (cb) => {
+    if (typeof cb !== "function") return () => {};
+    statusListeners.add(cb);
+    return () => statusListeners.delete(cb);
+};
+
+const probeHealthOnce = async (timeoutMs = 20000) => {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+        const res = await fetch(`${API_BASE_URL}/health?t=${Date.now()}`, {
+            method: "GET",
+            mode: "cors",
+            cache: "no-store",
+            keepalive: true,
+            signal: controller?.signal,
+        });
+        if (!res.ok) return { reachable: true, ready: false };
+        try {
+            const data = await res.json();
+            return { reachable: true, ready: data?.dbReady !== false };
+        } catch {
+            return { reachable: true, ready: true };
+        }
+    } catch {
+        return { reachable: false, ready: false };
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+};
+
+export const wakeBackend = ({ force = false, maxWaitMs = 55000 } = {}) => {
     if (typeof window === "undefined") return Promise.resolve(false);
-    if (!force && Date.now() - lastWakeSuccessAt < 60000) return Promise.resolve(true);
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        setBackendStatus("offline");
+        return Promise.resolve(false);
+    }
+    if (!force && Date.now() - lastWakeSuccessAt < 45000) return Promise.resolve(true);
     if (wakePromise) return wakePromise;
 
-    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 30000) : null;
+    if (backendStatus !== "ready") {
+        setBackendStatus("waking");
+    }
 
-    wakePromise = fetch(`${API_BASE_URL}/health?t=${Date.now()}`, {
-        method: "GET",
-        cache: "no-store",
-        signal: controller?.signal,
-    })
-        .then(async (res) => {
-            if (!res.ok) return false;
+    const startedAt = Date.now();
+    wakePromise = (async () => {
+        // Reuse the ultra-early inline HTML <head> wake probe on initial boot if fresh
+        const earlyPromise = window.__EARLY_WAKE_PROMISE__;
+        const earlyStarted = window.__EARLY_WAKE_STARTED_AT__ || 0;
+        if (earlyPromise && Date.now() - earlyStarted < 30000) {
+            window.__EARLY_WAKE_PROMISE__ = null;
             try {
-                const data = await res.json();
-                if (data?.dbReady !== false) {
+                const earlyData = await Promise.race([
+                    earlyPromise,
+                    new Promise((resolve) => setTimeout(() => resolve(null), 12000)),
+                ]);
+                if (earlyData && earlyData.dbReady !== false) {
                     lastWakeSuccessAt = Date.now();
+                    setBackendStatus("ready");
                     return true;
                 }
+            } catch {}
+        }
+
+        let attempt = 0;
+        while (Date.now() - startedAt < maxWaitMs) {
+            if (typeof navigator !== "undefined" && navigator.onLine === false) {
+                setBackendStatus("offline");
                 return false;
-            } catch {
+            }
+            const remaining = Math.max(4000, maxWaitMs - (Date.now() - startedAt));
+            const result = await probeHealthOnce(Math.min(18000, remaining));
+            if (result.ready) {
                 lastWakeSuccessAt = Date.now();
+                setBackendStatus("ready");
                 return true;
             }
-        })
-        .catch(() => false)
-        .finally(() => {
-            if (timer) clearTimeout(timer);
-            wakePromise = null;
-        });
+            setBackendStatus("waking");
+            attempt += 1;
+            const waitMs = result.reachable ? 1200 : Math.min(1200 + attempt * 600, 3500);
+            if (Date.now() - startedAt + waitMs >= maxWaitMs) break;
+            await new Promise((resolve) => setTimeout(resolve, waitMs));
+        }
+
+        setBackendStatus(typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "waking");
+        return false;
+    })().finally(() => {
+        wakePromise = null;
+    });
 
     return wakePromise;
 };
 
-const isTransientRenderError = (error) => {
+export const isTransientRenderError = (error) => {
     if (!error) return false;
     if (error.code === "ERR_CANCELED") return false;
     // Network error / CORS during Render 502 waking page / timeout
@@ -130,33 +199,38 @@ const updateServerClockOffset = (response) => {
 API.interceptors.response.use(
     (response) => {
         lastWakeSuccessAt = Date.now();
+        setBackendStatus("ready");
         updateServerClockOffset(response);
         return response;
     },
     async (error) => {
         const config = error?.config;
 
-        // Auto-retry safe idempotent GET requests when Render is waking up or MongoDB is connecting
+        // Auto-retry safe GET requests (and explicit _retryOnWake calls) when Render is waking up or MongoDB is connecting
         if (config && isTransientRenderError(error)) {
+            const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
             const method = String(config.method || "get").toLowerCase();
-            const isRetryable = method === "get" && config._disableAutoRetry !== true;
+            const isRetryable = isOnline && (method === "get" || config._retryOnWake === true) && config._disableAutoRetry !== true;
             const maxRetries = typeof config._maxRetries === "number" ? config._maxRetries : 3;
             const attempt = config._retryCount || 0;
 
             if (isRetryable && attempt < maxRetries) {
                 config._retryCount = attempt + 1;
-                const delayMs = [1500, 3000, 5000][attempt] || 5000;
-                // Trigger wake-up probe in parallel with backoff wait
-                wakeBackend({ force: true }).catch(() => {});
-                await new Promise((resolve) => setTimeout(resolve, delayMs));
+                const delayMs = [1200, 2500, 4500][attempt] || 4500;
+                // Wait briefly or wake backend before retrying so cold starts succeed cleanly
+                await Promise.race([
+                    wakeBackend({ force: true, maxWaitMs: 25000 }).catch(() => false),
+                    new Promise((resolve) => setTimeout(resolve, Math.max(delayMs, 18000))),
+                ]);
+                await new Promise((resolve) => setTimeout(resolve, Math.min(delayMs, 800)));
                 return API.request(config);
             }
         }
 
         if (error.response && error.response.status === 401) {
             const url = error.config?.url || '';
-            if (!url.includes('/auth/login') && !url.includes('/auth/register') && !isPublicRouteLocation()) {
-                console.warn('[AUTH] Session expired or invalid token. Logging out...');
+            const hadToken = Boolean(getSafeToken());
+            if (hadToken && !url.includes('/auth/login') && !url.includes('/auth/register') && !url.includes('/auth/google') && !isPublicRouteLocation()) {
                 removeSafeToken();
                 try { localStorage.removeItem('user'); } catch(e) {}
                 window.location.href = '/';

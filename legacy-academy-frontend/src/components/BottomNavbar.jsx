@@ -167,12 +167,24 @@ const BottomNavbar = memo(({
         };
 
         const checkKeyboard = () => {
-            resetWindowScroll();
-            if (!window.visualViewport) {
+            const vp = window.visualViewport;
+            const scale = vp?.scale || 1;
+            if (scale <= 1.05) {
+                resetWindowScroll();
+            }
+            if (!vp) {
                 setIsKeyboardVisible(false);
                 return;
             }
-            const isKb = (window.innerHeight - window.visualViewport.height) > 130;
+            const active = document.activeElement;
+            const isTextFocused = Boolean(
+                active &&
+                ((active.tagName === 'INPUT' && !['button', 'submit', 'reset', 'checkbox', 'radio', 'file', 'range', 'color', 'hidden'].includes((active.type || 'text').toLowerCase())) ||
+                    active.tagName === 'TEXTAREA' ||
+                    active.isContentEditable)
+            );
+            // Ignore browser address-bar collapse & pinch-zoom; only hide when keyboard is genuinely open
+            const isKb = isTextFocused && scale <= 1.05 && (window.innerHeight - vp.height) > 140;
             setIsKeyboardVisible(isKb);
         };
 
@@ -232,20 +244,28 @@ const BottomNavbar = memo(({
     const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
     const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[25px] h-[25px] sm:w-[23px] sm:h-[23px] text-[var(--app-text,#ffffff)] ${isActive ? 'opacity-100' : 'opacity-70 sm:group-hover:opacity-100'}`;
 
+    const handleTouchCancel = () => {
+        touchStartX.current = 0;
+        touchEndX.current = 0;
+        touchStartY.current = 0;
+        touchEndY.current = 0;
+    };
+
     return (
         <nav
             ref={navRef}
             className={`lg:hidden fixed bottom-0 left-0 right-0 z-[100] pointer-events-none flex justify-center transition-[transform,opacity] duration-[220ms] ease-out ${
-                isKeyboardVisible ? 'translate-y-full opacity-0' : 'translate-y-0 opacity-100'
+                isKeyboardVisible ? 'translate-y-full opacity-0' : 'opacity-100'
             }`}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchCancel}
             aria-label="Bottom Navigation"
         >
             {/* LIQUID-GLASS DOCK — gathers horizontally into a floating capsule on scroll */}
             <div
-                className={`bottom-nav-glass threads-bottom-bar w-full max-w-[2000px] sm:max-w-[500px] sm:mx-auto rounded-none sm:rounded-[20px] px-2 sm:px-4 pt-0 pb-[max(18px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1 sm:mb-4 grid grid-cols-5 items-center relative origin-bottom pointer-events-auto will-change-transform transition-[max-width,padding,margin,border-radius,border-color,box-shadow,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`bottom-nav-glass threads-bottom-bar w-full max-w-[2000px] sm:max-w-[500px] sm:mx-auto rounded-[24px] px-2 sm:px-3 pt-0 pb-[max(16px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1.5 sm:mb-4 grid grid-cols-5 items-center relative origin-bottom pointer-events-auto transition-[max-width,padding,margin,border-radius,border-color,box-shadow,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isCollapsed ? 'threads-nav-compact' : ''
                 }`}
             >
@@ -255,9 +275,11 @@ const BottomNavbar = memo(({
                     tabIndex={0}
                     onClick={() => { triggerTabPress('home', true); playCyberSFX('menu'); onTabChange('home'); }}
                     aria-label="Home"
+                    aria-current={activeTab === 'home' ? 'page' : undefined}
                     className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
                 >
                     <div className={navItemClass(activeTab === 'home', 'home')}>
+                        {activeTab === 'home' && <span className="threads-nav-active-lens" aria-hidden="true" />}
                         <Icons.Home className={iconClass(activeTab === 'home')} fill={activeTab === 'home' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'home' ? '2.1' : '1.9'} shapeRendering="geometricPrecision" />
                     </div>
                 </button>
@@ -268,9 +290,11 @@ const BottomNavbar = memo(({
                     tabIndex={0}
                     onClick={() => { triggerTabPress('search', true); playCyberSFX('menu'); onTabChange('search'); }}
                     aria-label="Search"
+                    aria-current={activeTab === 'search' ? 'page' : undefined}
                     className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
                 >
                     <div className={navItemClass(activeTab === 'search', 'search')}>
+                        {activeTab === 'search' && <span className="threads-nav-active-lens" aria-hidden="true" />}
                         <Icons.Search className={iconClass(activeTab === 'search')} fill="none" stroke="currentColor" strokeWidth={activeTab === 'search' ? '2.5' : '1.9'} shapeRendering="geometricPrecision" />
                     </div>
                 </button>
@@ -283,7 +307,7 @@ const BottomNavbar = memo(({
                     aria-label="Create post"
                     className="threads-nav-btn flex items-center justify-center relative z-20 w-full min-w-0 group cursor-pointer"
                 >
-                    <div className={`threads-create-pill w-[48px] h-[36px] sm:w-[48px] sm:h-[34px] flex items-center justify-center rounded-[12px] ${pressedTab === 'create' ? 'is-nav-pressed' : ''}`}>
+                    <div className={`threads-create-pill w-[48px] h-[36px] sm:w-[48px] sm:h-[34px] flex items-center justify-center rounded-[13px] ${pressedTab === 'create' ? 'is-nav-pressed' : ''}`}>
                         <Icons.Plus className="threads-nav-icon w-[22px] h-[22px] sm:w-[20px] sm:h-[20px] stroke-[2.3]" stroke="currentColor" shapeRendering="geometricPrecision" />
                     </div>
                 </button>
@@ -294,13 +318,15 @@ const BottomNavbar = memo(({
                     tabIndex={0}
                     onClick={() => { triggerTabPress('alerts', true); playCyberSFX('menu'); onTabChange('alerts'); }}
                     aria-label="Alerts"
+                    aria-current={activeTab === 'alerts' ? 'page' : undefined}
                     className="threads-nav-btn flex items-center justify-center relative w-full min-w-0 group"
                 >
                     <div className={navItemClass(activeTab === 'alerts', 'alerts')}>
-                        <span className="relative inline-flex items-center justify-center">
+                        {activeTab === 'alerts' && <span className="threads-nav-active-lens" aria-hidden="true" />}
+                        <span className="relative z-10 inline-flex items-center justify-center">
                             <Icons.Bell className={iconClass(activeTab === 'alerts')} fill={activeTab === 'alerts' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'alerts' ? '2.1' : '1.9'} shapeRendering="geometricPrecision" />
                             {unreadCount > 0 && (
-                                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 bg-[#FF3040] rounded-full flex items-center justify-center border-[1.5px] border-[var(--app-bg,#000000)] z-20">
+                                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 bg-[#FF3040] rounded-full flex items-center justify-center border-[1.5px] border-black/50 z-20">
                                     <span className="text-[9px] font-bold text-white leading-none tabular-nums">
                                         {unreadCount > 9 ? '9+' : unreadCount}
                                     </span>
@@ -316,10 +342,12 @@ const BottomNavbar = memo(({
                     tabIndex={0}
                     onClick={() => { triggerTabPress('profile', true); playCyberSFX('menu'); onProfile(); }}
                     aria-label="Profile"
+                    aria-current={isProfileActive ? 'page' : undefined}
                     className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
                 >
                     <div className={navItemClass(isProfileActive, 'profile')}>
-                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 w-[28px] h-[28px] sm:w-[27px] sm:h-[27px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-[var(--app-bg,#000000)]' : 'border border-white/15 opacity-85 group-hover:opacity-100'}`}>
+                        {isProfileActive && <span className="threads-nav-active-lens" aria-hidden="true" />}
+                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 w-[28px] h-[28px] sm:w-[27px] sm:h-[27px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-transparent' : 'border border-white/20 opacity-85 group-hover:opacity-100'}`}>
                             {ProfileAvatar ? (
                                 <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
                             ) : (

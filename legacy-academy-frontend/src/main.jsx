@@ -11,6 +11,85 @@ import { installGlobalTouchSound } from './utils/sounds'
 installGlobalMobileKeyboardFix();
 installGlobalTouchSound();
 
+// Recover gracefully when a new deploy invalidates cached lazy JS chunks on PC/Mac/iOS/Android
+if (typeof window !== 'undefined') {
+    window.addEventListener('vite:preloadError', () => {
+        try {
+            const key = '__legacy_chunk_reload__';
+            if (!sessionStorage.getItem(key)) {
+                sessionStorage.setItem(key, '1');
+                window.location.reload();
+            }
+        } catch {
+            window.location.reload();
+        }
+    });
+}
+
+class AppErrorBoundary extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+    }
+    static getDerivedStateFromError() {
+        return { hasError: true };
+    }
+    componentDidCatch() {
+        // Error captured by recovery UI so no device ever gets stuck on a blank screen
+    }
+    handleReload = () => {
+        try { sessionStorage.removeItem('__legacy_chunk_reload__'); } catch {}
+        window.location.reload();
+    };
+    handleResetAndReload = () => {
+        try {
+            localStorage.removeItem('cached_posts');
+            localStorage.removeItem('cached_messages');
+            localStorage.removeItem('cached_users');
+            sessionStorage.clear();
+        } catch {}
+        window.location.reload();
+    };
+    render() {
+        if (!this.state.hasError) return this.props.children;
+        return (
+            <div style={{
+                position: 'fixed', inset: 0, background: '#000', color: '#fff',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                padding: '24px', textAlign: 'center', fontFamily: 'Inter, system-ui, -apple-system, sans-serif', gap: '14px'
+            }}>
+                <img src="/logo.png?v=20261213b" alt="Legacy" style={{ width: 96, height: 32, objectFit: 'cover' }} />
+                <div style={{ fontSize: 18, fontWeight: 700 }}>Something went wrong</div>
+                <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', maxWidth: 320, lineHeight: 1.5 }}>
+                    Tap below to refresh Legacy and restore your session.
+                </div>
+                <div style={{ display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+                    <button
+                        type="button"
+                        onClick={this.handleReload}
+                        style={{
+                            padding: '10px 20px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.2)',
+                            background: '#fff', color: '#000', fontWeight: 700, fontSize: 13, cursor: 'pointer'
+                        }}
+                    >
+                        Reload
+                    </button>
+                    <button
+                        type="button"
+                        onClick={this.handleResetAndReload}
+                        style={{
+                            padding: '10px 18px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.22)',
+                            background: 'rgba(255,255,255,0.08)', color: '#fff', fontWeight: 600, fontSize: 13, cursor: 'pointer'
+                        }}
+                    >
+                        Clear Cache
+                    </button>
+                </div>
+            </div>
+        );
+    }
+}
+
 if (import.meta.env.PROD || process.env.NODE_ENV === 'production' || window.location.hostname !== 'localhost') {
     console.log = () => { };
     console.info = () => { };
@@ -32,9 +111,11 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "93245251788-a
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
-        <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-            <App />
-        </GoogleOAuthProvider>
+        <AppErrorBoundary>
+            <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                <App />
+            </GoogleOAuthProvider>
+        </AppErrorBoundary>
         <Analytics />
     </React.StrictMode>,
 )

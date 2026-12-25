@@ -1,4 +1,5 @@
 import { io } from "socket.io-client";
+import { wakeBackend } from "./api";
 
 const SOCKET_URL = "https://legacy-academy-backet1.onrender.com";
 
@@ -8,22 +9,24 @@ const socket = io(SOCKET_URL, {
     transports: ["websocket", "polling"],
     upgrade: true,
     rememberUpgrade: true,
-    timeout: 20000,
+    timeout: 25000,
     autoConnect: true,
     reconnection: true,
     reconnectionAttempts: Infinity,
-    reconnectionDelay: 1200,
-    reconnectionDelayMax: 6000,
-    randomizationFactor: 0.5,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 5000,
+    randomizationFactor: 0.4,
     withCredentials: false,
 });
 
+let lastWakeTriggerAt = 0;
+
 socket.on("connect", () => {
-    console.log("🔌 [SOCKET] Connected:", socket.id, socket.io?.engine?.transport?.name);
+    lastWakeTriggerAt = 0;
 });
 
-socket.on("disconnect", (reason) => {
-    console.log("🔌 [SOCKET] Disconnected:", reason);
+socket.on("disconnect", () => {
+    // Reconnection handled automatically by Socket.IO
 });
 
 socket.on("connect_error", (error) => {
@@ -36,6 +39,24 @@ socket.on("connect_error", (error) => {
             // ignore
         }
     }
+    // Kick Render wake-up probe (throttled) whenever socket fails during cold start / proxy restart
+    if (Date.now() - lastWakeTriggerAt > 12000 && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+        lastWakeTriggerAt = Date.now();
+        wakeBackend({ force: true }).catch(() => {});
+    }
 });
+
+// Immediately wake & reconnect after sleep/wake or network changes across PC, Mac, iOS, and Android
+if (typeof window !== "undefined") {
+    const ensureReconnect = () => {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+        wakeBackend().catch(() => {});
+        if (!socket.connected) {
+            try { socket.connect(); } catch {}
+        }
+    };
+    window.addEventListener("online", ensureReconnect);
+    window.addEventListener("pageshow", ensureReconnect);
+}
 
 export default socket;

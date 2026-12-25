@@ -81,15 +81,17 @@ export const scrollFocusedInputIntoView = (el) => {
 export const useVisualViewportBounds = (isActive = true) => {
     const [viewportBounds, setViewportBounds] = useState(null);
     const frameRef = useRef(null);
+    const timersRef = useRef([]);
     const baselineHeightRef = useRef(typeof window !== 'undefined' ? window.innerHeight : 0);
 
     const syncViewport = useCallback(() => {
         if (typeof window === 'undefined') return;
         const vp = window.visualViewport;
         if (!vp) return;
+        const scale = vp.scale || 1;
 
         // Track largest observed viewport height (keyboard-closed baseline)
-        if (vp.height > baselineHeightRef.current) {
+        if (scale <= 1.05 && vp.height > baselineHeightRef.current) {
             baselineHeightRef.current = vp.height;
         }
         const referenceHeight = Math.max(window.innerHeight, baselineHeightRef.current || 0);
@@ -99,20 +101,23 @@ export const useVisualViewportBounds = (isActive = true) => {
             setViewportBounds({
                 top: vp.offsetTop,
                 height: vp.height,
-                isKeyboardOpen: (referenceHeight - vp.height) > 110
+                isKeyboardOpen: scale <= 1.05 && (referenceHeight - vp.height) > 110
             });
         });
     }, []);
 
     const resyncViewportSoon = useCallback((focusedEl = null) => {
+        timersRef.current.forEach(clearTimeout);
+        timersRef.current = [];
         syncViewport();
         [60, 160, 300, 480].forEach((delay) => {
-            setTimeout(() => {
+            const id = setTimeout(() => {
                 syncViewport();
                 if (focusedEl && document.activeElement === focusedEl) {
                     scrollFocusedInputIntoView(focusedEl);
                 }
             }, delay);
+            timersRef.current.push(id);
         });
     }, [syncViewport]);
 
@@ -137,16 +142,20 @@ export const useVisualViewportBounds = (isActive = true) => {
             vp.addEventListener('scroll', syncViewport);
         }
         window.addEventListener('resize', syncViewport);
+        window.addEventListener('orientationchange', handleFocusOut);
         window.addEventListener('focusin', handleFocusIn, true);
         window.addEventListener('focusout', handleFocusOut, true);
 
         return () => {
             if (frameRef.current) cancelAnimationFrame(frameRef.current);
+            timersRef.current.forEach(clearTimeout);
+            timersRef.current = [];
             if (vp) {
                 vp.removeEventListener('resize', syncViewport);
                 vp.removeEventListener('scroll', syncViewport);
             }
             window.removeEventListener('resize', syncViewport);
+            window.removeEventListener('orientationchange', handleFocusOut);
             window.removeEventListener('focusin', handleFocusIn, true);
             window.removeEventListener('focusout', handleFocusOut, true);
         };
@@ -207,15 +216,23 @@ export const installGlobalMobileKeyboardFix = () => {
 
     const onViewportChange = () => {
         updateCssVars();
+        const vp = window.visualViewport;
+        if (vp && (vp.scale || 1) > 1.05) return;
         const active = document.activeElement;
         if (isTextEntryElement(active) && (window.innerWidth <= 1024 || 'ontouchstart' in window)) {
             requestAnimationFrame(() => scrollFocusedInputIntoView(active));
         }
     };
 
+    const onOrientationChange = () => {
+        while (timers.length) clearTimeout(timers.pop());
+        [80, 250].forEach((ms) => timers.push(setTimeout(updateCssVars, ms)));
+    };
+
     updateCssVars();
     document.addEventListener('focusin', onFocusIn, true);
     window.addEventListener('resize', updateCssVars, { passive: true });
+    window.addEventListener('orientationchange', onOrientationChange, { passive: true });
     window.visualViewport?.addEventListener('resize', onViewportChange);
     window.visualViewport?.addEventListener('scroll', updateCssVars);
 
@@ -224,6 +241,7 @@ export const installGlobalMobileKeyboardFix = () => {
         while (timers.length) clearTimeout(timers.pop());
         document.removeEventListener('focusin', onFocusIn, true);
         window.removeEventListener('resize', updateCssVars);
+        window.removeEventListener('orientationchange', onOrientationChange);
         window.visualViewport?.removeEventListener('resize', onViewportChange);
         window.visualViewport?.removeEventListener('scroll', updateCssVars);
     };

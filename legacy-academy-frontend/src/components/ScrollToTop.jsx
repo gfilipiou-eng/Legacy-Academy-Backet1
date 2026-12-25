@@ -25,6 +25,7 @@ const ScrollToTop = ({ mainScrollRef, onScrollToTop }) => {
 
     return (
         <button
+            type="button"
             onClick={() => {
                 if (mainScrollRef?.current) {
                     mainScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
