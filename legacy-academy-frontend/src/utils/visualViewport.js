@@ -185,18 +185,57 @@ export const installGlobalMobileKeyboardFix = () => {
     if (globalInstalled || typeof window === 'undefined') return () => {};
     globalInstalled = true;
 
+    const root = document.documentElement;
+    let baselineHeight = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+    let wasKeyboardOpen = false;
+    const isTouchOrCompact = () =>
+        window.innerWidth <= 1024 || 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
+
     const updateCssVars = () => {
         const vp = window.visualViewport;
-        const root = document.documentElement;
-        if (!vp || !root) return;
-        root.style.setProperty('--vvh', `${vp.height}px`);
-        root.style.setProperty('--vv-top', `${vp.offsetTop}px`);
+        if (!root) return;
+        const innerH = window.innerHeight || 0;
+        const scale = vp ? (vp.scale || 1) : 1;
+
+        // Ignore pinch-zoom / transient Safari zoom frames so fixed UI never collapses
+        if (scale > 1.05) return;
+
+        const vpHeight = vp ? vp.height : innerH;
+        const activeIsText = isTextEntryElement(document.activeElement);
+
+        if (vpHeight > baselineHeight) {
+            baselineHeight = vpHeight;
+        }
+        const referenceHeight = Math.max(innerH, baselineHeight || 0);
+        const heightDelta = referenceHeight - vpHeight;
+        const isKeyboardOpen =
+            isTouchOrCompact() &&
+            heightDelta > 110 &&
+            (activeIsText || wasKeyboardOpen);
+
+        wasKeyboardOpen = isKeyboardOpen;
+        const nextTop = isKeyboardOpen && vp ? Math.max(0, Math.round(vp.offsetTop || 0)) : 0;
+        const nextHeight = Math.round(vpHeight);
+
+        root.style.setProperty('--vvh', `${nextHeight}px`);
+        root.style.setProperty('--vv-top', `${nextTop}px`);
+
+        const nextAttr = isKeyboardOpen ? 'true' : 'false';
+        if (root.dataset.keyboardOpen !== nextAttr) {
+            root.dataset.keyboardOpen = nextAttr;
+        }
+
+        // Recover from iOS Safari document scroll drift once keyboard closes
+        if (!isKeyboardOpen && !activeIsText && (window.scrollY !== 0 || window.scrollX !== 0)) {
+            window.scrollTo(0, 0);
+        }
     };
 
     const timers = [];
     const scheduleAdjust = (target) => {
         while (timers.length) clearTimeout(timers.pop());
-        [70, 200, 380].forEach((ms) => {
+        updateCssVars();
+        [70, 180, 320, 480].forEach((ms) => {
             timers.push(setTimeout(() => {
                 updateCssVars();
                 if (target && document.activeElement === target) {
@@ -209,9 +248,21 @@ export const installGlobalMobileKeyboardFix = () => {
     const onFocusIn = (e) => {
         const target = e.target?.closest?.(FOCUSABLE_SELECTOR) || e.target;
         if (!isTextEntryElement(target)) return;
-        const isMobileViewport = window.innerWidth <= 1024 || 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
-        if (!isMobileViewport) return;
+        if (!isTouchOrCompact()) return;
         scheduleAdjust(target);
+    };
+
+    const onFocusOut = () => {
+        if (!isTouchOrCompact()) return;
+        while (timers.length) clearTimeout(timers.pop());
+        [80, 220, 420].forEach((ms) => {
+            timers.push(setTimeout(() => {
+                updateCssVars();
+                if (!isTextEntryElement(document.activeElement) && (window.scrollY !== 0 || window.scrollX !== 0)) {
+                    window.scrollTo(0, 0);
+                }
+            }, ms));
+        });
     };
 
     const onViewportChange = () => {
@@ -219,18 +270,25 @@ export const installGlobalMobileKeyboardFix = () => {
         const vp = window.visualViewport;
         if (vp && (vp.scale || 1) > 1.05) return;
         const active = document.activeElement;
-        if (isTextEntryElement(active) && (window.innerWidth <= 1024 || 'ontouchstart' in window)) {
+        if (isTextEntryElement(active) && isTouchOrCompact()) {
             requestAnimationFrame(() => scrollFocusedInputIntoView(active));
         }
     };
 
     const onOrientationChange = () => {
         while (timers.length) clearTimeout(timers.pop());
-        [80, 250].forEach((ms) => timers.push(setTimeout(updateCssVars, ms)));
+        [100, 280, 500].forEach((ms) => {
+            timers.push(setTimeout(() => {
+                baselineHeight = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+                wasKeyboardOpen = false;
+                updateCssVars();
+            }, ms));
+        });
     };
 
     updateCssVars();
     document.addEventListener('focusin', onFocusIn, true);
+    document.addEventListener('focusout', onFocusOut, true);
     window.addEventListener('resize', updateCssVars, { passive: true });
     window.addEventListener('orientationchange', onOrientationChange, { passive: true });
     window.visualViewport?.addEventListener('resize', onViewportChange);
@@ -240,6 +298,7 @@ export const installGlobalMobileKeyboardFix = () => {
         globalInstalled = false;
         while (timers.length) clearTimeout(timers.pop());
         document.removeEventListener('focusin', onFocusIn, true);
+        document.removeEventListener('focusout', onFocusOut, true);
         window.removeEventListener('resize', updateCssVars);
         window.removeEventListener('orientationchange', onOrientationChange);
         window.visualViewport?.removeEventListener('resize', onViewportChange);

@@ -4362,6 +4362,81 @@ body.bg-light .cyber-link-card {
   }
 }
 
+/* === Mobile Keyboard-Safe Auth Layout (iOS Safari / PWA / Android Chrome / Tablets) === */
+.auth-viewport-shell {
+  padding-top: max(18px, calc(env(safe-area-inset-top, 0px) + 12px));
+  padding-bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px));
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: 16px;
+  scroll-padding-bottom: 24px;
+}
+
+.auth-viewport-shell input,
+.auth-viewport-shell textarea {
+  scroll-margin-top: 18px;
+  scroll-margin-bottom: 24px;
+}
+
+@media screen and (max-width: 1024px) {
+  .auth-viewport-shell input,
+  .auth-viewport-shell textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .auth-viewport-shell .auth-text-link {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+  }
+  .auth-viewport-shell .auth-eye-btn {
+    font-size: 14px !important;
+  }
+}
+
+html[data-keyboard-open="true"] .auth-viewport-shell {
+  padding-top: max(10px, calc(env(safe-area-inset-top, 0px) + 6px)) !important;
+  padding-bottom: 20px !important;
+}
+
+html[data-keyboard-open="true"] .auth-card-wrap {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Disable heavy blur over live video while keyboard is open to stop WebKit caret glitches & flicker */
+html[data-keyboard-open="true"] .login-glass-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(9, 9, 12, 0.94) !important;
+}
+
+html[data-keyboard-open="true"] .auth-card-body {
+  padding: 14px 16px 16px !important;
+}
+
+html[data-keyboard-open="true"] .auth-logo-wrap {
+  margin-bottom: 10px !important;
+}
+
+html[data-keyboard-open="true"] .auth-logo-box {
+  height: 38px !important;
+  margin-bottom: 0 !important;
+}
+
+html[data-keyboard-open="true"] .auth-logo-img {
+  height: 120px !important;
+}
+
+html[data-keyboard-open="true"] .auth-subtitle-row {
+  margin-top: 4px !important;
+}
+
+html[data-keyboard-open="true"] .auth-install-banner,
+html[data-keyboard-open="true"] .auth-footer {
+  display: none !important;
+}
+
 /* === Threads-Inspired Legacy PWA Launch Splash Animation (Logo Only) === */
 @keyframes legacy-logo-emerge {
   0% {

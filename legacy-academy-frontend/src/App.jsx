@@ -14187,13 +14187,11 @@ const App = () => {
             {!user ? (
                 <>
                     <div
-                        className="fixed left-0 right-0 bottom-auto bg-[var(--app-bg)] flex flex-col items-center overflow-y-auto overflow-x-hidden overscroll-contain px-3.5 sm:px-4"
+                        className="auth-viewport-shell fixed left-0 right-0 bottom-auto bg-[var(--app-bg)] flex flex-col items-center overflow-y-auto overflow-x-hidden overscroll-contain px-3.5 sm:px-4"
                         data-dark-surface="true"
                         style={{
                             top: 'var(--vv-top, 0px)',
                             height: 'var(--vvh, 100dvh)',
-                            paddingTop: 'max(18px, calc(env(safe-area-inset-top, 0px) + 12px))',
-                            paddingBottom: 'max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px))',
                         }}
                     >
                     {/* CINEMATIC ANCIENT GREEK BACKGROUND */}
@@ -14227,31 +14225,26 @@ const App = () => {
                     </div>
 
                     {/* MAIN AUTH CARD (clean liquid glass over the live view) */}
-                    <div className="relative w-full max-w-[432px] mx-auto z-10 my-auto">
+                    <div className="auth-card-wrap relative w-full max-w-[432px] mx-auto z-10 my-auto">
                         <div
                             className="login-glass-card relative rounded-[26px] overflow-hidden border border-white/12 backdrop-blur-2xl"
                             style={{ background: 'linear-gradient(165deg, rgba(22,22,26,0.52) 0%, rgba(10,10,13,0.66) 50%, rgba(4,4,6,0.82) 100%)' }}
                         >
 
-                            <div
-                                className="relative p-5 sm:p-7 pb-6 overflow-y-auto no-scrollbar"
-                                style={{
-                                    maxHeight: 'calc(var(--vvh, 100dvh) - max(36px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 32px)))',
-                                }}
-                            >
+                            <div className="auth-card-body relative p-5 sm:p-7 pb-6">
                                 {/* LOGO & HEADER */}
-                                <div className="flex flex-col items-center mb-5 relative">
-                                    <div className="relative flex justify-center items-center w-full h-14 sm:h-16 overflow-hidden mb-1">
+                                <div className="auth-logo-wrap flex flex-col items-center mb-5 relative">
+                                    <div className="auth-logo-box relative flex justify-center items-center w-full h-14 sm:h-16 overflow-hidden mb-1">
                                         <img
                                             src={ASSET_PATHS.logo}
                                             alt="Legacy"
-                                            className={`h-44 sm:h-48 w-auto max-w-none object-contain ${authLoading ? 'opacity-50' : 'opacity-100'}`}
+                                            className={`auth-logo-img h-44 sm:h-48 w-auto max-w-none object-contain ${authLoading ? 'opacity-50' : 'opacity-100'}`}
                                             decoding="async"
                                             fetchPriority="high"
                                             loading="eager"
                                         />
                                     </div>
-                                    <div className="mt-3 flex items-center justify-center gap-2.5 w-full">
+                                    <div className="auth-subtitle-row mt-3 flex items-center justify-center gap-2.5 w-full">
                                         <span className="h-[1px] w-6 bg-white/15" />
                                         <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-white/55">
                                             {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Reset access' : 'New password'}
@@ -14312,12 +14305,12 @@ const App = () => {
                                         <form onSubmit={handleLoginSubmit}>
                                             <div className="relative group mb-3">
                                                 <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type="email" autoComplete="email" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
+                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} onKeyDown={(e) => { if (e.key === 'Enter' && !formData.password) { e.preventDefault(); document.getElementById('l-password')?.focus(); } }} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
                                             </div>
                                             <div className="relative group mb-3">
                                                 <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
-                                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors z-20 cursor-pointer">
+                                                <input type={showPassword ? "text" : "password"} autoComplete="current-password" enterKeyHint="go" placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3.5 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10" />
+                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/50 hover:text-white transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
@@ -14337,9 +14330,9 @@ const App = () => {
                                                     </div>
                                                 ) : <span className="relative">SIGN IN</span>}
                                             </button>
-                                            <div className="flex justify-between items-center text-xs px-1 pt-3 font-bold tracking-wide">
-                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="cursor-pointer hover:text-white/80 transition-colors bg-transparent border-none outline-none p-0 font-bold text-white uppercase tracking-[0.14em] text-[10px]">Create Account</button>
-                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="cursor-pointer hover:text-white/80 transition-colors bg-transparent border-none outline-none p-0 font-bold text-white uppercase tracking-[0.14em] text-[10px]">Forgot Password?</button>
+                                            <div className="flex justify-between items-center gap-3 flex-wrap text-xs px-1 pt-3 font-bold tracking-wide">
+                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="auth-text-link cursor-pointer hover:text-white/80 transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold text-white uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Create Account</button>
+                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="auth-text-link cursor-pointer hover:text-white/80 transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold text-white uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Forgot Password?</button>
                                             </div>
                                         </form>
                                         );
@@ -14391,8 +14384,12 @@ const App = () => {
                                                         aria-label="Username"
                                                         value={formData.username}
                                                         maxLength={19}
+                                                        autoCapitalize="none"
+                                                        autoCorrect="off"
+                                                        spellCheck={false}
+                                                        enterKeyHint="next"
                                                         onChange={(e) => { if (e.target.value.length <= 19) handleAuthInputChange(e); }}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3 pl-9 pr-12 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3 pl-9 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150"
                                                     />
                                                     <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10.5px] font-mono text-white/35 tabular-nums pointer-events-none">
                                                         {(formData.username || '').length}/19
@@ -14403,13 +14400,19 @@ const App = () => {
                                                     <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type="email"
+                                                        inputMode="email"
+                                                        autoComplete="email"
+                                                        autoCapitalize="none"
+                                                        autoCorrect="off"
+                                                        spellCheck={false}
+                                                        enterKeyHint="next"
                                                         placeholder="Email address"
                                                         id="r-email"
                                                         name="r-email"
                                                         aria-label="Email address"
                                                         value={formData.email}
                                                         onChange={handleAuthInputChange}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3 pl-10 pr-4 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3 pl-10 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150"
                                                     />
                                                 </div>
 
@@ -14417,15 +14420,17 @@ const App = () => {
                                                     <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type={showPassword ? "text" : "password"}
+                                                        autoComplete="new-password"
+                                                        enterKeyHint="next"
                                                         placeholder="Password"
                                                         id="r-password"
                                                         name="r-password"
                                                         aria-label="Password"
                                                         value={formData.password}
                                                         onChange={handleAuthInputChange}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3 pl-10 pr-11 text-white text-[15px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-3 pl-10 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150"
                                                     />
-                                                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/45 hover:text-white transition-colors cursor-pointer">
+                                                    <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:text-white transition-colors cursor-pointer">
                                                         {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                     </button>
                                                 </div>
@@ -14439,7 +14444,7 @@ const App = () => {
                                                         value={formData.bio || ''}
                                                         onChange={handleAuthInputChange}
                                                         maxLength={500}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-2.5 px-3.5 pb-6 text-white text-[14.5px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/40 resize-none h-[72px] transition-colors duration-150 leading-[1.45]"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-2.5 px-3.5 pb-6 text-white text-[16px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/40 resize-none h-[72px] transition-colors duration-150 leading-[1.45]"
                                                     />
                                                     <div className="absolute bottom-2 right-3 text-[10px] font-mono text-white/35 tabular-nums pointer-events-none">{(formData.bio || '').length}/500</div>
                                                 </div>
@@ -14532,7 +14537,7 @@ const App = () => {
                                                     </>
                                                 )}
                                             </button>
-                                            <button type="button" className="w-full text-[12.5px] text-white/75 cursor-pointer text-center pt-1 font-semibold hover:text-white transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>Back to sign in</button>
+                                            <button type="button" className="auth-text-link w-full text-[12.5px] text-white/75 cursor-pointer text-center pt-1 font-semibold hover:text-white transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>Back to sign in</button>
                                         </div>
                                     )}
                                     {authMode === 'forgot' && (
@@ -14540,7 +14545,7 @@ const App = () => {
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your email address to receive a secure password reset link.</p>
                                             <div className="relative group mb-3">
                                                 <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type="email" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-4 pl-11 pr-4 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
+                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-4 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
                                             </div>
 
                                             {authError && (
@@ -14575,7 +14580,7 @@ const App = () => {
                                                     </div>
                                                 ) : <span>SEND RESET LINK</span>}
                                             </button>
-                                             <button type="button" className="w-full text-xs text-white cursor-pointer text-center pt-1 font-bold hover:text-white/80 transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
+                                             <button type="button" className="auth-text-link w-full text-xs text-white cursor-pointer text-center pt-1 font-bold hover:text-white/80 transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
                                         </form>
                                     )}
                                     {authMode === 'reset' && (
@@ -14583,8 +14588,8 @@ const App = () => {
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your new clearance codes.</p>
                                             <div className="relative group mb-3">
                                                 <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#ff5a3c]/80 group-focus-within:text-[#ff5a3c] transition-colors duration-300 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-4 pl-11 pr-11 text-white text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
-                                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors z-20">
+                                                <input type={showPassword ? "text" : "password"} autoComplete="new-password" enterKeyHint="done" placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-white/35 rounded-[12px] py-4 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-all duration-300 z-10" />
+                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/40 hover:text-white transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
@@ -14618,13 +14623,13 @@ const App = () => {
                                                     </div>
                                                 ) : <span>UPDATE PASSWORD</span>}
                                             </button>
-                                            <button type="button" className="mt-3.5 w-full text-xs text-white cursor-pointer text-center pt-1 font-bold hover:text-white/80 transition-colors bg-transparent border-none outline-none" onClick={() => { window.location.href = '/'; }}>BACK TO LOGIN</button>
+                                            <button type="button" className="auth-text-link mt-3.5 w-full text-xs text-white cursor-pointer text-center pt-1 font-bold hover:text-white/80 transition-colors bg-transparent border-none outline-none" onClick={() => { window.location.href = '/'; }}>BACK TO LOGIN</button>
                                         </form>
                                     )}
                                 </div>
 
                                 {/* IPHONE / IOS PWA INSTALL BANNER BUTTON */}
-                                <div className="mt-4 pt-4 border-t border-white/10 flex flex-col items-center">
+                                <div className="auth-install-banner mt-4 pt-4 border-t border-white/10 flex flex-col items-center">
                                     <button
                                         type="button"
                                         onClick={() => { playCyberSFX('cyber_open'); setShowIosInstallModal(true); }}
@@ -14656,7 +14661,7 @@ const App = () => {
                         </div>
 
                         {/* SIGNATURE FOOTER */}
-                        <div className="mt-8 text-center flex flex-col items-center justify-center select-none relative group px-2">
+                        <div className="auth-footer mt-8 text-center flex flex-col items-center justify-center select-none relative group px-2">
                             {/* Stylized Calligraphy Signature */}
                             <div className="relative inline-flex flex-col items-center">
                                 <span className="text-3xl sm:text-4xl text-white hover:opacity-90 transition-opacity duration-300" style={{ fontFamily: "'Great Vibes', cursive", fontWeight: 400 }}>
