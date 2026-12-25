@@ -8531,7 +8531,6 @@ const ProfileModal = ({
                                 onError={() => setCoverPicError(true)} 
                             />
                         )}
-                        <div className="absolute inset-0 cia-cover-grid" />
                         <div className="absolute inset-0 hype-cover-scrim" />
                     </div>
                 )}
@@ -8542,14 +8541,13 @@ const ProfileModal = ({
                         else if (isEditing) setIsEditing(false);
                         else if (canProfileBack && onProfileBack) onProfileBack();
                         else onClose();
-                    }} aria-label="Back" className="cia-glass-pill w-10 h-10 shrink-0 rounded-full text-white active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer">
+                    }} aria-label="Back" className="w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer">
                         <Icons.Back className="w-5 h-5 text-white" />
                     </button>
-                    <div className="cia-glass-pill font-mono font-bold text-white leading-none flex items-center gap-1.5 justify-center px-3.5 py-2 rounded-full min-w-0">
-                        {activeList ? <span className="uppercase tracking-[0.2em] text-[10px]">{activeList === 'followers' ? t('FOLLOWERS') : t('FOLLOWING')}</span> : (isEditing ? <span className="uppercase tracking-[0.2em] text-[10px]">{t('EDIT_PROFILE')}</span> : <>
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                            <span className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] truncate max-w-[165px] sm:max-w-[240px]">{displayUser?.username}</span>
-                            {getActiveStreak(displayUser) > 0 && <span className="text-orange-400 font-bold text-[10.5px] flex items-center gap-0.5 tabular-nums"><Icons.Streak className="w-[1.1em] h-[1.1em] shrink-0" />{getActiveStreak(displayUser)}</span>}
+                    <div className="font-bold text-white leading-none flex items-center gap-1.5 justify-center px-3.5 py-1.5 rounded-full bg-black/65 border border-white/12 min-w-0">
+                        {activeList ? <span className="uppercase tracking-[0.16em] text-[11px]">{activeList === 'followers' ? t('FOLLOWERS') : t('FOLLOWING')}</span> : (isEditing ? <span className="uppercase tracking-[0.16em] text-[11px]">{t('EDIT_PROFILE')}</span> : <>
+                            <span className="text-[13.5px] sm:text-[14.5px] tracking-tight truncate max-w-[165px] sm:max-w-[240px]">{displayUser?.username}</span>
+                            {getActiveStreak(displayUser) > 0 && <span className="text-orange-400 font-bold text-[12px] flex items-center gap-0.5 tabular-nums"><Icons.Streak className="w-[1.15em] h-[1.15em] shrink-0" />{getActiveStreak(displayUser)}</span>}
                         </>)}
                     </div>
                     {!activeList && !isEditing && canShowProfileShareButton ? (
@@ -8559,7 +8557,7 @@ const ProfileModal = ({
                                 if (onShareProfile) onShareProfile(displayUser);
                             }}
                             aria-label="Share profile"
-                            className="cia-glass-pill w-10 h-10 shrink-0 rounded-full text-white active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
+                            className="w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>
                         </button>
@@ -10586,13 +10584,12 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             decoding="async" 
                         />
                     )}
-                    <div className="absolute inset-0 cia-cover-grid" />
                     <div className="absolute inset-0 hype-cover-scrim" />
                 </div>
             )}
 
-            <div className="profile-page-inner relative z-10 w-full max-w-lg lg:max-w-[680px] flex flex-col items-stretch px-4 sm:px-5 pt-[max(70px,calc(56px+env(safe-area-inset-top,0px)))] pb-24">
-                {/* TOP FLOATING LIQUID-GLASS CIA DOSSIER BAR */}
+            <div className="profile-page-inner relative z-10 w-full max-w-lg lg:max-w-[680px] flex flex-col items-stretch px-4 sm:px-5 pt-[max(68px,calc(54px+env(safe-area-inset-top,0px)))] pb-24">
+                {/* TOP FLOATING ACTION BAR */}
                 <button 
                     type="button"
                     onClick={(e) => {
@@ -10606,17 +10603,10 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     }} 
                     aria-label="Back"
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
-                    className="cia-glass-pill fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] w-[42px] h-[42px] rounded-full text-white active:scale-95 transition-all flex items-center justify-center cursor-pointer touch-manipulation select-none"
+                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] w-[42px] h-[42px] bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none"
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="w-5 h-5"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
                 </button>
-
-                <div className="cia-glass-pill fixed top-[max(16px,calc(12px+env(safe-area-inset-top,0px)))] left-1/2 -translate-x-1/2 z-[55] h-[38px] max-w-[54vw] px-3.5 rounded-full text-white flex items-center gap-2 pointer-events-none select-none">
-                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isFounder ? 'bg-[#ff3b14]' : 'bg-emerald-400'}`} />
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] truncate">
-                        DOSSIER · @{String(publicUser?.username || username).toLowerCase().replace(/\s+/g, '')}
-                    </span>
-                </div>
 
                 <button
                     type="button"
@@ -10639,26 +10629,25 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     }}
                     aria-label="Copy profile link"
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
-                    className="cia-glass-pill fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] h-[42px] min-w-[42px] px-3.5 rounded-full text-white active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer touch-manipulation select-none"
+                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] h-[42px] min-w-[42px] px-3.5 bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center gap-2 cursor-pointer touch-manipulation select-none"
                 >
                     {copiedLink ? (
                         <>
                             <Icons.Check className="w-4 h-4 text-emerald-400" />
-                            <span className="text-[10.5px] font-mono font-bold uppercase tracking-[0.14em] text-emerald-400">{t('COPIED', 'Copied')}</span>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">{t('COPIED', 'Copied')}</span>
                         </>
                     ) : (
                         <>
                             <Icons.Link className="w-4 h-4 text-[#ff4522]" />
-                            <span className="text-[10.5px] font-mono font-bold uppercase tracking-[0.14em] hidden sm:inline">{t('SHARE', 'Share')}</span>
+                            <span className="text-[11px] font-bold uppercase tracking-wider hidden sm:inline">{t('SHARE', 'Share')}</span>
                         </>
                     )}
                 </button>
 
-                {/* CIA INTELLIGENCE DOSSIER HERO FOR LINKPROFILE */}
+                {/* CLEAN EDITORIAL HERO FOR LINKPROFILE */}
                 <div className="w-full mt-1">
                     <PlayerCardHeader
                         profileUser={publicUser}
-                        dossierMode="linkprofile"
                         hasCover={Boolean(resolvedPublicCoverPic)}
                         avatarNode={
                             resolvedPublicProfilePic ? (
@@ -10747,60 +10736,50 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     if (visibleSites.length === 0 && !hasExternalWebsite) return null;
 
                     return (
-                        <div className="w-full mt-6 space-y-2.5">
-                            <div className="flex items-center justify-between gap-2 px-1">
-                                <div className="flex items-center gap-2 min-w-0">
-                                    <span className="w-1.5 h-3 bg-[#ff3b14] rounded-[1px] shrink-0" />
-                                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[var(--app-secondary,#71767b)] truncate">
-                                        {t('OFFICIAL_SPACES', 'Verified Channels')}
-                                    </span>
-                                </div>
-                                <span className="text-[9.5px] font-mono text-[var(--app-secondary)] uppercase tracking-[0.16em] tabular-nums shrink-0">
-                                    {String(visibleSites.length + (hasExternalWebsite ? 1 : 0)).padStart(2, '0')} ACTIVE
+                        <div className="w-full mt-6 space-y-3">
+                            <div className="flex items-center gap-2 px-1">
+                                <Icons.Globe className="w-4 h-4 text-[#ff3b14]" />
+                                <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[var(--app-secondary,#71767b)]">
+                                    {t('OFFICIAL_SPACES', 'Official Websites & Links')}
                                 </span>
                                 {isHiddenBySetting && (
-                                    <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-red-600/10 text-red-400 border border-red-600/30">
-                                        {t('HIDDEN_FROM_PUBLIC', 'Hidden')}
+                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600/10 text-red-400 border border-red-600/30">
+                                        {t('HIDDEN_FROM_PUBLIC', 'Hidden from public')}
                                     </span>
                                 )}
                             </div>
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-2.5">
                                 {visibleSites.map((site, siteIdx) => {
                                     const siteUrl = `${window.location.origin}/?site=${encodeURIComponent(publicUser?.username || '')}&index=${site.originalIndex}`;
                                     const isFeatured = siteIdx === 0;
-                                    const chCode = `CH-${String(siteIdx + 1).padStart(2, '0')}`;
                                     return (
                                         <a
                                             key={site.originalIndex}
                                             href={siteUrl}
                                             style={{ WebkitTapHighlightColor: 'transparent' }}
-                                            className={`cyber-link-card hype-link-row cia-link-card ${isFeatured ? 'hype-link-row--featured cia-link-card--featured' : ''} group flex items-center justify-between gap-3.5 px-4 py-3.5 select-none cursor-pointer`}
+                                            className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} group flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer`}
                                         >
                                             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/[0.16] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.05] border-white/[0.12] text-[var(--app-text)]/85'}`}>
-                                                    <Icons.Globe className="w-[18px] h-[18px]" />
+                                                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/[0.18] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
+                                                    <Icons.Globe className="w-5 h-5" />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="flex items-center gap-2 min-w-0">
-                                                        <span className="text-[9px] font-mono font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)] shrink-0">
-                                                            {chCode}
-                                                        </span>
-                                                        <span className="opacity-30 text-[10px]">/</span>
-                                                        <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-mono font-bold uppercase tracking-[0.12em] text-emerald-400">
+                                                    <div className="flex items-center gap-2">
+                                                        <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
+                                                            {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
+                                                        </h4>
+                                                        <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
                                                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
                                                             {t('LIVE', 'Live')}
                                                         </span>
                                                     </div>
-                                                    <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.015em] mt-0.5" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
-                                                        {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
-                                                    </h4>
-                                                    <p className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate mt-0.5">
+                                                    <p className="text-[12px] text-[var(--app-secondary)] truncate mt-0.5">
                                                         {site.slogan || `site/${publicUser?.username || ''}`}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="w-8 h-8 rounded-full border border-white/[0.12] bg-white/[0.04] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black group-hover:border-white transition-all duration-150 shrink-0">
-                                                <Icons.ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                                            <div className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black transition-all duration-150 shrink-0">
+                                                <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                                             </div>
                                         </a>
                                     );
@@ -10812,26 +10791,23 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         style={{ WebkitTapHighlightColor: 'transparent' }}
-                                        className="cyber-link-card hype-link-row cia-link-card group flex items-center justify-between gap-3.5 px-4 py-3.5 select-none cursor-pointer"
+                                        className="cyber-link-card hype-link-row group flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer"
                                     >
                                         <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                            <div className="w-10 h-10 rounded-xl border border-white/[0.12] bg-white/[0.05] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
-                                                <Icons.Link className="w-[18px] h-[18px]" />
+                                            <div className="w-11 h-11 rounded-2xl border border-white/[0.12] bg-white/[0.06] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
+                                                <Icons.Link className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <div className="flex items-center gap-1.5 text-[9px] font-mono font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)]">
-                                                    <span>EXT-UPLINK</span>
-                                                </div>
-                                                <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.015em] mt-0.5" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
+                                                <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
                                                     {t('OFFICIAL_LINK', 'Official Link')}
                                                 </h4>
-                                                <p className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate mt-0.5">
+                                                <p className="text-[12px] text-[var(--app-secondary)] truncate mt-0.5">
                                                     {formatDisplayUrl(externalUrl)}
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className="w-8 h-8 rounded-full border border-white/[0.12] bg-white/[0.04] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black group-hover:border-white transition-all duration-150 shrink-0">
-                                            <Icons.ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                                        <div className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black transition-all duration-150 shrink-0">
+                                            <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                                         </div>
                                     </a>
                                 )}
@@ -10840,18 +10816,18 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     );
                 })()}
 
-                {/* MEMBERSHIP INVITATION BANNER — CLASSIFIED ACCESS CLEARANCE PANEL */}
-                <div className="hype-membership-banner cia-access-panel w-full mt-5 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5">
+                {/* MEMBERSHIP INVITATION BANNER */}
+                <div className="hype-membership-banner w-full mt-5 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5">
                     <div className="flex items-center gap-3.5 min-w-0 flex-1 w-full">
-                        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#ff3b14]/22 to-red-950/30 border border-[#ff3b14]/40 flex items-center justify-center text-[#ff4e2a] shrink-0">
+                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#ff3b14]/25 to-red-900/20 border border-[#ff3b14]/35 flex items-center justify-center text-[#ff4e2a] shrink-0">
                             <Icons.Crown className="w-5 h-5" />
                         </div>
                         <div className="space-y-0.5 min-w-0 flex-1 text-left">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[9.5px] font-mono font-bold uppercase tracking-[0.18em] text-[#ff5533]">
-                                    ACCESS // {t('MEMBERSHIP', 'Clearance')}
+                                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#ff5533]">
+                                    {t('MEMBERSHIP', 'Membership')}
                                 </span>
-                                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-white/[0.07] border border-white/[0.10] text-[var(--app-text)]/90 tabular-nums">
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.08] text-[var(--app-text)]/90 tabular-nums">
                                     49€ / {t('MONTH', 'month')}
                                 </span>
                             </div>

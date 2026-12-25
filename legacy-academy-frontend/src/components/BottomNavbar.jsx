@@ -239,10 +239,10 @@ const BottomNavbar = memo(({
         };
     }, []);
 
-    // Icons keep full size — on scroll the dock only gathers horizontally into a glass capsule.
+    // High-contrast icons — clearly readable on mobile over any photo, text, or theme
     const navItemBaseClass = 'threads-nav-item relative h-[44px] w-full max-w-[72px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent';
-    const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#777777)] sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
-    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[25px] h-[25px] sm:w-[23px] sm:h-[23px] text-[var(--app-text,#ffffff)] ${isActive ? 'opacity-100' : 'opacity-70 sm:group-hover:opacity-100'}`;
+    const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-text,#ffffff)] sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
+    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[26px] h-[26px] sm:w-[23px] sm:h-[23px] text-[var(--app-text,#ffffff)] ${isActive ? 'opacity-100' : 'opacity-90 sm:opacity-80 sm:group-hover:opacity-100'}`;
 
     const handleTouchCancel = () => {
         touchStartX.current = 0;
@@ -280,7 +280,7 @@ const BottomNavbar = memo(({
                 >
                     <div className={navItemClass(activeTab === 'home', 'home')}>
                         {activeTab === 'home' && <span className="threads-nav-active-lens" aria-hidden="true" />}
-                        <Icons.Home className={iconClass(activeTab === 'home')} fill={activeTab === 'home' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'home' ? '2.1' : '1.9'} shapeRendering="geometricPrecision" />
+                        <Icons.Home className={iconClass(activeTab === 'home')} fill={activeTab === 'home' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'home' ? '2.2' : '2.0'} shapeRendering="geometricPrecision" />
                     </div>
                 </button>
 
@@ -295,7 +295,7 @@ const BottomNavbar = memo(({
                 >
                     <div className={navItemClass(activeTab === 'search', 'search')}>
                         {activeTab === 'search' && <span className="threads-nav-active-lens" aria-hidden="true" />}
-                        <Icons.Search className={iconClass(activeTab === 'search')} fill="none" stroke="currentColor" strokeWidth={activeTab === 'search' ? '2.5' : '1.9'} shapeRendering="geometricPrecision" />
+                        <Icons.Search className={iconClass(activeTab === 'search')} fill="none" stroke="currentColor" strokeWidth={activeTab === 'search' ? '2.6' : '2.1'} shapeRendering="geometricPrecision" />
                     </div>
                 </button>
 
@@ -308,7 +308,7 @@ const BottomNavbar = memo(({
                     className="threads-nav-btn flex items-center justify-center relative z-20 w-full min-w-0 group cursor-pointer"
                 >
                     <div className={`threads-create-pill w-[48px] h-[36px] sm:w-[48px] sm:h-[34px] flex items-center justify-center rounded-[13px] ${pressedTab === 'create' ? 'is-nav-pressed' : ''}`}>
-                        <Icons.Plus className="threads-nav-icon w-[22px] h-[22px] sm:w-[20px] sm:h-[20px] stroke-[2.3]" stroke="currentColor" shapeRendering="geometricPrecision" />
+                        <Icons.Plus className="threads-nav-icon w-[22px] h-[22px] sm:w-[20px] sm:h-[20px] stroke-[2.5]" stroke="currentColor" shapeRendering="geometricPrecision" />
                     </div>
                 </button>
 
@@ -324,9 +324,9 @@ const BottomNavbar = memo(({
                     <div className={navItemClass(activeTab === 'alerts', 'alerts')}>
                         {activeTab === 'alerts' && <span className="threads-nav-active-lens" aria-hidden="true" />}
                         <span className="relative z-10 inline-flex items-center justify-center">
-                            <Icons.Bell className={iconClass(activeTab === 'alerts')} fill={activeTab === 'alerts' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'alerts' ? '2.1' : '1.9'} shapeRendering="geometricPrecision" />
+                            <Icons.Bell className={iconClass(activeTab === 'alerts')} fill={activeTab === 'alerts' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'alerts' ? '2.2' : '2.0'} shapeRendering="geometricPrecision" />
                             {unreadCount > 0 && (
-                                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 bg-[#FF3040] rounded-full flex items-center justify-center border-[1.5px] border-black/50 z-20">
+                                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 bg-[#FF3040] rounded-full flex items-center justify-center border-[1.5px] border-black/80 z-20">
                                     <span className="text-[9px] font-bold text-white leading-none tabular-nums">
                                         {unreadCount > 9 ? '9+' : unreadCount}
                                     </span>
@@ -347,7 +347,7 @@ const BottomNavbar = memo(({
                 >
                     <div className={navItemClass(isProfileActive, 'profile')}>
                         {isProfileActive && <span className="threads-nav-active-lens" aria-hidden="true" />}
-                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 w-[28px] h-[28px] sm:w-[27px] sm:h-[27px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-transparent' : 'border border-white/20 opacity-85 group-hover:opacity-100'}`}>
+                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 w-[28px] h-[28px] sm:w-[27px] sm:h-[27px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-black/70' : 'ring-1 ring-white/40 opacity-95 group-hover:opacity-100'}`}>
                             {ProfileAvatar ? (
                                 <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
                             ) : (
