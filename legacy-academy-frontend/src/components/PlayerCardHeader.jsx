@@ -50,9 +50,7 @@ const PlayerCardHeader = ({
                         onAvatarClick ? 'cursor-pointer active:scale-[0.97] transition-transform duration-150' : ''
                     }`}
                     style={{
-                        background: isFounder
-                            ? 'linear-gradient(135deg, #ff3b14 0%, #b91c1c 50%, rgba(255,255,255,0.28) 100%)'
-                            : 'linear-gradient(135deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.12) 100%)',
+                        background: 'linear-gradient(135deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.10) 100%)',
                         boxShadow: '0 12px 30px rgba(0,0,0,0.58)',
                     }}
                 >
