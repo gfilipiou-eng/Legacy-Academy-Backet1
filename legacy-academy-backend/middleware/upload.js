@@ -10,28 +10,33 @@ const hasCloudinary = process.env.CLOUDINARY_CLOUD_NAME &&
 
 let storage;
 
+const isDesktopUploadRequest = (req) => {
+    const header = String(req?.headers?.['x-client-platform'] || '').toLowerCase();
+    if (header === 'desktop') return true;
+    if (header === 'mobile') return false;
+    const ua = String(req?.headers?.['user-agent'] || '');
+    if (!ua) return false;
+    return !/Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+};
+
 if (hasCloudinary) {
     storage = new CloudinaryStorage({
         cloudinary,
         params: async (req, file) => {
             const isVideo = file.mimetype.startsWith('video');
+            const isDesktop = isDesktopUploadRequest(req);
             return {
                 folder: "legacyacademy",
-                // allowed_formats: ["jpg", "png", "jpeg", "webp", "gif", "heic", "heif", "mp4", "mov", "avi", "webm", "mp3", "wav", "ogg", "m4v"],
                 resource_type: "auto",
-                transformation: isVideo ? [
-                    {
-                        width: 720,
-                        crop: "limit"
-                    }
-                ] : [
-                    {
-                        width: 1200,
-                        crop: "limit",
-                        quality: "auto",
-                        fetch_format: "auto"
-                    }
-                ]
+                transformation: isVideo ? (
+                    isDesktop
+                        ? [{ width: 3840, crop: "limit", quality: "auto:good" }]
+                        : [{ width: 720, crop: "limit", quality: "auto:eco" }]
+                ) : (
+                    isDesktop
+                        ? [{ width: 3840, crop: "limit", quality: "auto:best", fetch_format: "auto" }]
+                        : [{ width: 1200, crop: "limit", quality: "auto", fetch_format: "auto" }]
+                )
             };
         }
     });

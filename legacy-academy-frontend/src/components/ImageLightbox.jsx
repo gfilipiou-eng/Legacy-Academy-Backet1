@@ -10,7 +10,7 @@ const isSameId = (a, b) => {
     return String(idA) === String(idB);
 };
 
-// Deliver full crisp 4K Cloudinary quality dynamically on CDN (0 extra storage)
+// Deliver full 4K on desktop/PC, crisp bandwidth-saving resolution on mobile/Data Saver
 const upgradeToHighResUrl = (rawUrl) => {
     if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
     if (
@@ -20,16 +20,24 @@ const upgradeToHighResUrl = (rawUrl) => {
         return rawUrl;
     }
     if (rawUrl.includes('cloudinary.com') && rawUrl.includes('/image/upload/')) {
+        const ua = typeof navigator !== 'undefined' ? String(navigator.userAgent || '') : '';
+        const isMobileUA = /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+        const conn = typeof navigator !== 'undefined' ? (navigator.connection || navigator.mozConnection || navigator.webkitConnection) : null;
+        const isEcoNetwork = Boolean(conn && (conn.saveData || /^(slow-)?2g|3g$/i.test(String(conn.effectiveType || ''))));
+        const isDesktop = typeof window !== 'undefined' && !isMobileUA && window.innerWidth >= 1024 && !isEcoNetwork;
+        const tx = isDesktop
+            ? 'w_3840,c_limit,q_auto:best,f_auto,e_sharpen:35'
+            : (isEcoNetwork ? 'w_960,c_limit,q_auto:eco,f_auto' : 'w_1280,c_limit,q_auto:good,f_auto');
         const clean = rawUrl.replace(/([?&])t=[^&]+(&|$)/, '$1').replace(/[?&]$/, '');
         if (/\/image\/upload\/[^/]+\/v\d+\//i.test(clean)) {
             return clean.replace(
                 /\/image\/upload\/[^/]+\/(v\d+\/)/i,
-                '/image/upload/w_3840,c_limit,q_auto:best,f_auto,e_sharpen:45/$1'
+                `/image/upload/${tx}/$1`
             );
         }
         return clean.replace(
             '/image/upload/',
-            '/image/upload/w_3840,c_limit,q_auto:best,f_auto,e_sharpen:45/'
+            `/image/upload/${tx}/`
         );
     }
     return rawUrl;

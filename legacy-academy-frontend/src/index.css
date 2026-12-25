@@ -134,16 +134,17 @@ body.bg-light {
 
 body.bg-dark {
   --app-bg: #000000;
-  --app-text: #f3f5f7;
-  --app-secondary: #777777;
-  --app-border: rgba(255, 255, 255, 0.085);
-  --app-border-hover: rgba(255, 255, 255, 0.16);
-  --app-card-bg: #0a0a0a;
-  --app-hover: rgba(255, 255, 255, 0.045);
-  --app-active: rgba(255, 255, 255, 0.09);
-  --glass-bg: rgba(12, 12, 12, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.085);
-  color: #f3f5f7;
+  --app-text: #e7e9ea;
+  --app-secondary: #71767b;
+  --app-border: rgba(255, 255, 255, 0.11);
+  --app-border-hover: rgba(255, 255, 255, 0.20);
+  --app-card-bg: #000000;
+  --app-surface: #070708;
+  --app-hover: rgba(255, 255, 255, 0.04);
+  --app-active: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(0, 0, 0, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  color: #e7e9ea;
   background-color: #000000;
 }
 
@@ -464,10 +465,10 @@ button:active {
 }
 
 .nav-drawer-panel {
-  background: #0a0a0a;
+  background: #000000;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 12px 0 42px rgba(0, 0, 0, 0.75);
+  box-shadow: 12px 0 48px rgba(0, 0, 0, 0.92);
 }
 
 .nav-drawer-profile {
@@ -3002,12 +3003,12 @@ textarea:focus {
 /* Bottom nav glass β€” stronger refraction */
 
 
-/* Nav drawer — solid clean matte panel (NO liquid glass) */
+/* Nav drawer — pure OLED black panel (NO liquid glass) */
 .nav-drawer-panel {
-  background: #0a0a0a !important;
+  background: #000000 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 12px 0 42px rgba(0, 0, 0, 0.78) !important;
+  box-shadow: 12px 0 48px rgba(0, 0, 0, 0.95) !important;
 }
 
 /* Modals / sheets β€” glass overlay */
@@ -3364,7 +3365,7 @@ body.bg-light .threads-create-pill:hover {
   }
 }
 
-/* Sticky top header — clean SOLID bar (NOT liquid glass) */
+/* Sticky top header — pure SOLID bar (NOT liquid glass) */
 .liquid-glass-header {
   background: var(--app-bg, #000000) !important;
   backdrop-filter: none !important;
@@ -3454,7 +3455,7 @@ body.bg-light .orb-glass-btn {
   animation: none !important;
 }
 
-.battery-saver-mode *:not(.bottom-nav-glass):not(.bottom-nav-glass *):not(.orb-glass-btn):not(.orb-glass-btn *):not(.login-glass-card) {
+.battery-saver-mode *:not(.bottom-nav-glass):not(.bottom-nav-glass *):not(.orb-glass-btn):not(.orb-glass-btn *) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -3512,38 +3513,39 @@ body.bg-light .orb-glass-btn {
 .hype-link-row {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.025) 100%);
+  background: #050506;
   border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 18px;
+  border-radius: 16px;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
 .hype-link-row::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 18px;
-  right: 18px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
-  pointer-events: none;
+  display: none;
 }
 
 .hype-link-row--featured {
-  background: linear-gradient(135deg, rgba(220, 38, 38, 0.12) 0%, rgba(255, 255, 255, 0.035) 58%, rgba(255, 255, 255, 0.02) 100%);
-  border-color: rgba(255, 69, 34, 0.3);
+  background: #080606;
+  border-color: rgba(255, 69, 34, 0.34);
 }
 
 .hype-link-row--featured::before {
-  background: linear-gradient(90deg, transparent, rgba(255, 80, 40, 0.72), transparent);
+  display: block;
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 69, 34, 0.65), transparent);
+  pointer-events: none;
 }
 
 @media (hover: hover) {
   .hype-link-row:hover {
-    border-color: rgba(255, 255, 255, 0.24);
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 100%);
+    border-color: rgba(255, 255, 255, 0.22);
+    background: #0c0c0e;
     transform: translateY(-1px);
   }
   .hype-link-row--featured:hover {
@@ -3558,9 +3560,9 @@ body.bg-light .orb-glass-btn {
 .hype-membership-banner {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(127, 29, 29, 0.26) 0%, rgba(18, 18, 22, 0.85) 52%, rgba(255, 255, 255, 0.03) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 20px;
+  background: #050506;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
 }
 
 .hype-membership-banner::before {
@@ -3569,8 +3571,8 @@ body.bg-light .orb-glass-btn {
   top: 0;
   left: 0;
   right: 0;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent 5%, rgba(255, 59, 20, 0.85) 45%, rgba(255, 255, 255, 0.35) 65%, transparent 95%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 8%, rgba(255, 59, 20, 0.72) 50%, transparent 92%);
   pointer-events: none;
 }
 
@@ -3618,9 +3620,9 @@ body.bg-light .orb-glass-btn {
 }
 
 .hype-pill-btn-secondary {
-  background: rgba(255, 255, 255, 0.06);
+  background: #060607;
   color: var(--app-text, #ffffff);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -3643,15 +3645,15 @@ body.bg-light .orb-glass-btn {
   );
 }
 
-/* Clean bordered 4-column profile stats card */
+/* Clean bordered 4-column profile stats card (OLED black) */
 .profile-stats-card {
-  border: 1px solid var(--app-border, rgba(255, 255, 255, 0.10));
+  border: 1px solid var(--app-border, rgba(255, 255, 255, 0.11));
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.025);
+  background: #050506;
   overflow: hidden;
 }
 .profile-stats-divider {
-  border-left: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
+  border-left: 1px solid var(--app-border, rgba(255, 255, 255, 0.09));
 }
 body.bg-light .profile-stats-card {
   background: rgba(15, 20, 25, 0.025);
@@ -3840,6 +3842,15 @@ body.bg-light .profile-stats-card {
   -webkit-backdrop-filter: none !important;
   background-blend-mode: normal;
 }
+body.bg-dark .settings-modal-shell {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92) !important;
+}
+body.bg-dark .settings-group {
+  background-color: #050506 !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
 
 /* Row dividers: sleek Threads hairline */
 .settings-group .settings-row {
@@ -3946,6 +3957,7 @@ body.bg-light .settings-range::-moz-range-track {
 
 
 /* === Liquid Glass Aesthetic (User Setting - Expanded for Premium UI) === */
+/* Keep cards pure OLED black like X — only bottom navbar and scroll-to-top orb stay liquid glass */
 body.liquid-glass-aesthetic .premium-post-card,
 body.liquid-glass-aesthetic .post-card,
 body.liquid-glass-aesthetic .profile-card,
@@ -3955,20 +3967,19 @@ body.liquid-glass-aesthetic .cartel-panel,
 body.liquid-glass-aesthetic .glass-panel,
 body.liquid-glass-aesthetic .comment-card,
 body.liquid-glass-aesthetic .match-widget-container {
-  background: rgba(18, 18, 22, calc(var(--lg-opacity, 1) * 0.45)) !important;
-  backdrop-filter: blur(var(--lg-blur, 25px)) saturate(var(--dynamic-saturate, 180%)) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur, 25px)) saturate(var(--dynamic-saturate, 180%)) !important;
-  border: 1px solid rgba(255, 255, 255, var(--lg-border-opacity, 0.12)) !important;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  transition: background 0.2s ease, backdrop-filter 0.2s ease, border-color 0.2s ease !important;
+  background: var(--app-card-bg, #000000) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: var(--app-border, rgba(255, 255, 255, 0.11)) !important;
+  box-shadow: none !important;
 }
 
 body.liquid-glass-aesthetic .nav-drawer-panel {
-  background: #0a0a0a !important;
+  background: #000000 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 12px 0 48px rgba(0, 0, 0, 0.78) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 12px 0 48px rgba(0, 0, 0, 0.95) !important;
 }
 
 @media (max-width: 640px) {

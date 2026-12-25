@@ -174,45 +174,53 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
     cleanUrl = cleanUrl.replace(/([?&])t=[^&]+(&|$)/, '$1').replace(/[?&]$/, '');
     url = cleanUrl;
 
-    // Respect browser Data Saver & slow mobile networks automatically
+    // Detect PC vs Mobile + Data Saver / slow cellular network
+    const ua = typeof navigator !== 'undefined' ? String(navigator.userAgent || '') : '';
+    const isMobileUA = /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
     const conn = typeof navigator !== 'undefined' ? (navigator.connection || navigator.mozConnection || navigator.webkitConnection) : null;
     const isEcoNetwork = Boolean(conn && (conn.saveData || /^(slow-)?2g|3g$/i.test(String(conn.effectiveType || ''))));
+    const isDesktop4K = typeof window !== 'undefined' && !isMobileUA && window.innerWidth >= 1024 && !isEcoNetwork;
 
-    // AUTO-OPTIMIZE CLOUDINARY (bandwidth-first, crisp WebP/AVIF + adaptive video codecs)
+    // AUTO-OPTIMIZE CLOUDINARY: Full crisp 4K on PC, smart data-saving on mobile
     const isVersionedCloudinary = cleanUrl.includes('cloudinary.com') && /\/v\d+\//.test(cleanUrl);
     if (cleanUrl.includes('cloudinary.com') && cleanUrl.includes('/upload/')) {
         const parts = cleanUrl.split('/upload/');
         if (parts.length < 2) return cleanUrl;
         if (!parts[1].startsWith('c_') && !parts[1].startsWith('w_') && !parts[1].startsWith('so_') && !parts[1].startsWith('q_')) {
             const isVideo = cleanUrl.includes('/video/upload/');
-            const imgQ = isEcoNetwork ? 'q_auto:eco' : 'q_auto:good';
+            const imgQ = isDesktop4K ? 'q_auto:best' : (isEcoNetwork ? 'q_auto:eco' : 'q_auto:good');
+            const vidQ = isDesktop4K ? 'q_auto:good' : 'q_auto:eco';
 
             if (isCover) {
                 const coverTx = isVideo
-                    ? `w_${isEcoNetwork ? 720 : 960},c_limit,q_auto:eco,vc_auto`
-                    : `w_${isEcoNetwork ? 960 : 1280},c_limit,${imgQ},f_auto`;
+                    ? `w_${isDesktop4K ? 2160 : (isEcoNetwork ? 720 : 960)},c_limit,${vidQ},vc_auto`
+                    : `w_${isDesktop4K ? 3840 : (isEcoNetwork ? 960 : 1280)},c_limit,${imgQ},f_auto`;
                 url = parts[0] + '/upload/' + coverTx + '/' + parts[1];
             } else {
                 let transform = '';
                 if (isPoster && isVideo) {
-                    transform = `so_0.0,w_${isEcoNetwork ? 480 : 720},c_limit,f_auto,q_auto:eco`;
+                    transform = `so_0.0,w_${isDesktop4K ? 1920 : (isEcoNetwork ? 480 : 720)},c_limit,f_auto,${isDesktop4K ? 'q_auto:good' : 'q_auto:eco'}`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.jpg');
                 } else if (isAvatar && isVideo) {
-                    transform = `w_192,h_192,c_fill,so_0,eo_2,q_auto:eco,f_webp,fl_animated`;
+                    const avVid = isDesktop4K ? 320 : 192;
+                    transform = `w_${avVid},h_${avVid},c_fill,so_0,eo_2,${isDesktop4K ? 'q_auto:good' : 'q_auto:eco'},f_webp,fl_animated`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.webp');
                 } else if (isAvatar) {
-                    const avSize = (width && !isNaN(width) && width >= 240) ? 320 : 160;
-                    const avQ = avSize <= 160 ? 'q_auto:eco' : imgQ;
+                    const avSize = isDesktop4K
+                        ? ((width && !isNaN(width) && width >= 240) ? 512 : 240)
+                        : ((width && !isNaN(width) && width >= 240) ? 320 : 160);
+                    const avQ = avSize <= 160 ? 'q_auto:eco' : (isDesktop4K ? 'q_auto:good' : imgQ);
                     transform = `w_${avSize},h_${avSize},c_fill,g_face,${avQ},f_auto`;
                 } else if (width && !isNaN(width)) {
-                    const safeW = Math.min(Math.max(Math.round(width), 120), isEcoNetwork ? 960 : 1600);
+                    const maxCap = isDesktop4K ? 3840 : (isEcoNetwork ? 960 : 1440);
+                    const safeW = Math.min(Math.max(Math.round(width), 120), maxCap);
                     transform = isVideo
-                        ? `w_${Math.min(safeW, isEcoNetwork ? 720 : 1080)},c_limit,q_auto:eco,vc_auto`
+                        ? `w_${Math.min(safeW, isDesktop4K ? 2160 : (isEcoNetwork ? 720 : 1080))},c_limit,${vidQ},vc_auto`
                         : `w_${safeW},c_limit,${imgQ},f_auto`;
                 } else {
                     transform = isVideo
-                        ? `c_limit,w_${isEcoNetwork ? 720 : 960},q_auto:eco,vc_auto`
-                        : `c_limit,w_${isEcoNetwork ? 720 : 960},${imgQ},f_auto`;
+                        ? `c_limit,w_${isDesktop4K ? 2160 : (isEcoNetwork ? 720 : 960)},${vidQ},vc_auto`
+                        : `c_limit,w_${isDesktop4K ? 3840 : (isEcoNetwork ? 720 : 960)},${imgQ},f_auto`;
                 }
 
                 url = parts[0] + '/upload/' + transform + '/' + parts[1];
@@ -1255,8 +1263,9 @@ const ProfileAvatar = ({ user, size = "normal", className, onClick, priority = f
         );
     }
 
+    const wrapperClassName = finalClassName.replace(/\b(w-full|h-full|object-cover)\b/g, '').trim();
     return (
-        <div className={`relative w-full h-full overflow-hidden bg-neutral-900 ${finalClassName}`}>
+        <div className={`relative w-full h-full overflow-hidden bg-black ${wrapperClassName}`}>
             {!imgLoaded && (
                 <div className="absolute inset-0 z-10 animate-pulse">
                     <DefaultAvatar name={name} size={size} />
@@ -5120,7 +5129,7 @@ const SectionHeader = ({ label }) => (
 );
 
 const SettingsGroup = ({ children, className = '' }) => (
-    <div className={`rounded-[16px] overflow-hidden bg-[var(--app-card-bg,#0a0a0a)] settings-group border border-[var(--app-border)] ${className}`}>
+    <div className={`rounded-[16px] overflow-hidden bg-[var(--app-surface,#050506)] settings-group border border-[var(--app-border)] ${className}`}>
         {children}
     </div>
 );
@@ -5498,7 +5507,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                 }}
         >
             <div
-                className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity touch-none"
+                className="absolute inset-0 bg-black/88 transition-opacity touch-none"
                 onClick={onClose}
             />
 
@@ -5508,8 +5517,8 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
                     height: settingsViewportBounds?.isKeyboardOpen ? `${Math.max(260, Math.min(720, settingsViewportBounds.height - 24))}px` : undefined,
                     maxHeight: settingsViewportBounds?.isKeyboardOpen ? `${Math.max(260, settingsViewportBounds.height - 20)}px` : undefined,
                     backgroundColor: 'var(--app-bg, #000000)',
-                    borderColor: 'var(--app-border)',
-                    color: 'var(--app-text, #ffffff)'
+                    borderColor: 'var(--app-border, rgba(255,255,255,0.11))',
+                    color: 'var(--app-text, #e7e9ea)'
                 }}
             >
                 {/* HEADER */}
@@ -7302,21 +7311,21 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
     return (
         <div className="fixed inset-0 z-[2000] flex pointer-events-none overscroll-contain">
             <div
-                className={`absolute inset-0 bg-black/75 pointer-events-auto z-[100] backdrop-blur-sm ${isClosing ? 'drawer-backdrop closing' : 'drawer-backdrop'}`}
+                className={`absolute inset-0 bg-black/84 pointer-events-auto z-[100] ${isClosing ? 'drawer-backdrop closing' : 'drawer-backdrop'}`}
                 onClick={handleClose}
                 onTouchMove={(e) => e.preventDefault()}
                 style={{ touchAction: 'none' }}
             />
 
             <div className={`
-                nav-drawer-panel fixed top-0 left-0 bottom-0 h-[100dvh] max-h-[100dvh] w-[min(84vw,320px)] sm:w-[320px]
-                flex flex-col pointer-events-auto z-[101] overflow-hidden border-r border-white/[0.08]
+                nav-drawer-panel fixed top-0 left-0 bottom-0 h-full w-[min(84vw,320px)] sm:w-[320px]
+                flex flex-col pointer-events-auto z-[101] overflow-hidden border-r border-white/[0.11]
                 ${isClosing ? 'drawer-panel closing' : 'drawer-panel'}
             `}
             data-dark-surface="true"
             style={{
-                color: '#ffffff',
-                backgroundColor: '#0a0a0a'
+                color: '#e7e9ea',
+                backgroundColor: '#000000'
             }}>
                 {/* 1. CLEAN HEADER + PROFILE */}
                 <div className="relative z-10 flex-none px-5 pt-[max(18px,calc(12px+env(safe-area-inset-top,0px)))] pb-4 select-none border-b border-white/[0.08]">
@@ -7379,8 +7388,8 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                 </div>
 
                 {/* 2. CLEAN PLATFORM NAV ITEMS */}
-                <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar py-2.5 flex flex-col justify-between" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex flex-col gap-0.5 px-3">
+                <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar py-2" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
+                    <div className="flex flex-col gap-0.5 px-3 pb-2">
                         {[
                             { id: 'home', icon: Icons.Home, label: t('HOME') || 'Home', action: () => handleLink('home') },
                             { id: 'cartels', icon: Icons.Users, label: t('CARTELS', 'Sessions'), action: () => handleLink('cartels') },
@@ -7393,7 +7402,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                         ].map((item, idx) => {
                             if (item.divider) {
                                 return (
-                                    <div key={`div-${idx}`} className="my-2 mx-2 h-[1px] bg-white/[0.08]" />
+                                    <div key={`div-${idx}`} className="my-2 mx-2 h-[1px] bg-white/[0.09]" />
                                 );
                             }
                             const isActive = activeTab === item.id;
@@ -7414,8 +7423,8 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                     }}
                                     className={`nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-xl group select-none cursor-pointer transition-colors duration-150 relative ${
                                         isActive
-                                            ? 'bg-white/[0.1] text-white'
-                                            : 'text-white/85 sm:hover:bg-white/[0.06] sm:hover:text-white'
+                                            ? 'bg-white/[0.09] text-white'
+                                            : 'text-white/85 sm:hover:bg-white/[0.05] sm:hover:text-white'
                                     }`}
                                 >
                                     <IconComponent
@@ -7450,33 +7459,33 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                             );
                         })}
                     </div>
+                </div>
 
-                    {/* 3. LOGOUT & FOOTER */}
-                    <div className="px-3 pt-2.5 pb-[max(14px,calc(10px+env(safe-area-inset-bottom,0px)))] border-t border-white/[0.08] mt-2 flex flex-col gap-2">
-                        <button
-                            type="button"
-                            onClick={() => { onLogout(); onClose(); }}
-                            style={{
-                                outline: 'none',
-                                WebkitTapHighlightColor: 'transparent',
-                                touchAction: 'manipulation'
-                            }}
-                            className="nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-xl text-white/90 sm:hover:bg-white/[0.06] sm:hover:text-white transition-colors duration-150 cursor-pointer touch-manipulation select-none"
+                {/* 3. PINNED LOGOUT & FOOTER (never clipped behind iOS/Android home bar) */}
+                <div className="relative z-10 flex-none px-3 pt-2.5 pb-[max(24px,calc(env(safe-area-inset-bottom,0px)+14px))] border-t border-white/[0.10] bg-black flex flex-col gap-1.5">
+                    <button
+                        type="button"
+                        onClick={() => { onLogout(); onClose(); }}
+                        style={{
+                            outline: 'none',
+                            WebkitTapHighlightColor: 'transparent',
+                            touchAction: 'manipulation'
+                        }}
+                        className="nav-drawer-item w-full px-3.5 py-2.5 flex items-center gap-3.5 rounded-xl text-white/90 sm:hover:bg-white/[0.05] sm:hover:text-white transition-colors duration-150 cursor-pointer touch-manipulation select-none"
+                    >
+                        <Icons.Logout className="w-[21px] h-[21px] shrink-0 text-white/75" strokeWidth="1.9" stroke="currentColor" shapeRendering="geometricPrecision" />
+                        <span
+                            className="text-[15.5px] font-medium leading-snug text-left font-sans text-white"
+                            style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif", textTransform: 'none' }}
                         >
-                            <Icons.Logout className="w-[21px] h-[21px] shrink-0 text-white/75" strokeWidth="1.9" stroke="currentColor" shapeRendering="geometricPrecision" />
-                            <span
-                                className="text-[15.5px] font-medium leading-snug text-left font-sans text-white"
-                                style={{ fontFamily: "'Inter', system-ui, -apple-system, sans-serif", textTransform: 'none' }}
-                            >
-                                {t('LOGOUT')}
-                            </span>
-                        </button>
+                            {t('LOGOUT')}
+                        </span>
+                    </button>
 
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-3.5 pt-1 text-[11px] text-white/45">
-                            <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('TERMS_OF_SERVICE')}</button>
-                            <span className="text-white/25">·</span>
-                            <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('PRIVACY_POLICY')}</button>
-                        </div>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-3.5 pt-0.5 text-[11px] text-white/45">
+                        <button type="button" onClick={() => { onOpenTerms(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('TERMS_OF_SERVICE')}</button>
+                        <span className="text-white/25">·</span>
+                        <button type="button" onClick={() => { onOpenPrivacy(); handleClose(); }} className="sm:hover:text-white transition-colors cursor-pointer text-left">{t('PRIVACY_POLICY')}</button>
                     </div>
                 </div>
             </div>
@@ -7488,8 +7497,8 @@ const LegalModal = ({ isOpen, onClose, title, content, t }) => {
     if (!isOpen) return null;
     return (
         <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={onClose} />
-            <div className="relative w-full max-w-2xl max-h-[80vh] bg-[#0a0a0a]  rounded-[2rem] overflow-hidden flex flex-col shadow-2xl animate-zoom-in">
+            <div className="absolute inset-0 bg-black/90" onClick={onClose} />
+            <div className="relative w-full max-w-2xl max-h-[80vh] bg-black border border-white/[0.11] rounded-[22px] overflow-hidden flex flex-col shadow-2xl animate-zoom-in">
                 <div className="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between gap-3">
                     <h2 className="text-base sm:text-xl font-black text-white uppercase tracking-widest truncate min-w-0">{title}</h2>
                     <button onClick={() => { onClose(); }} className="p-2  rounded-full  text-gray-400  shrink-0  touch-manipulation">
@@ -8562,9 +8571,9 @@ const ProfileModal = ({
             className="fixed inset-0 z-[2500] flex items-end sm:items-center justify-center overflow-hidden"
             style={getViewportOverlayStyle(profileViewportBounds)}
         >
-            <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={onClose} />
+            <div className="absolute inset-0 bg-black/92" onClick={onClose} />
             <div 
-                className={`profile-modal-shell relative w-full max-w-full mx-auto my-auto h-full sm:w-[96%] sm:max-w-[560px] lg:max-w-[680px] sm:mx-auto sm:h-[88vh] rounded-none sm:rounded-[24px] overflow-hidden flex flex-col border-0 border-white/10 sm:border animate-zoom-in profile-shell-bg ${isEditing ? 'bg-black' : profileBackground.className}`}
+                className={`profile-modal-shell relative w-full max-w-full mx-auto my-auto h-full sm:w-[96%] sm:max-w-[560px] lg:max-w-[680px] sm:mx-auto sm:h-[88vh] rounded-none sm:rounded-[24px] overflow-hidden flex flex-col border-0 border-white/[0.11] sm:border animate-zoom-in profile-shell-bg ${isEditing ? 'bg-black' : profileBackground.className}`}
                 style={{ boxSizing: 'border-box', overflow: 'hidden', backgroundColor: isEditing ? '#000000' : profileBackground.color, '--app-bg': isEditing ? '#000000' : profileBackground.color, '--gold-primary': '#ff2a00' }}>
 
 
@@ -9320,7 +9329,7 @@ const ProfileModal = ({
                                 );
                             })()}
 
-                            <div className="hype-tabs-bar flex items-stretch gap-0.5 w-full mb-5 mt-3 relative overflow-x-auto no-scrollbar">
+                            <div className={`hype-tabs-bar grid ${isMe ? 'grid-cols-6' : 'grid-cols-5'} w-full mb-5 mt-3 relative overflow-hidden`}>
                                 {(isMe ? ['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS', 'MISSIONS'] : ['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS']).map((tab) => {
                                     const isActive = activeTab === tab;
                                     const renderIcon = (isActive) => {
@@ -9348,14 +9357,14 @@ const ProfileModal = ({
                                                     setActiveTab(tab);
                                                 }
                                             }}
-                                            className={`hype-tab-item flex-1 min-w-0 py-2.5 px-1 flex flex-col items-center justify-center gap-1 select-none cursor-pointer group ${
+                                            className={`hype-tab-item min-w-0 w-full py-2.5 px-0.5 flex flex-col items-center justify-center gap-1 select-none cursor-pointer group ${
                                                 isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#71767b)] hover:text-[var(--app-text,#ffffff)]'
                                             }`}
                                         >
                                             {renderIcon(isActive)}
                                             <span
-                                                className={`max-w-full truncate text-center leading-none whitespace-nowrap ${
-                                                    isLongTabLabel ? 'text-[9px] tracking-[0.01em]' : 'text-[10px] tracking-[0.03em]'
+                                                className={`w-full max-w-full truncate text-center leading-none whitespace-nowrap ${
+                                                    isLongTabLabel ? 'text-[8.5px] sm:text-[9.5px] tracking-tight' : 'text-[9px] sm:text-[10px] tracking-[0.02em]'
                                                 } ${isActive ? 'font-bold' : 'font-medium'}`}
                                             >
                                                 {tabLabel}
@@ -10913,7 +10922,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 </div>
 
                 {/* EDITORIAL UNDERLINE TABS FOR PUBLIC LINKPROFILE */}
-                <div className="hype-tabs-bar flex items-stretch gap-0.5 w-full mt-7 mb-5 relative overflow-x-auto no-scrollbar">
+                <div className="hype-tabs-bar grid grid-cols-5 w-full mt-7 mb-5 relative overflow-hidden">
                     {['ALL', 'POSTS', 'PHOTOS', 'VIDEO', 'REPOSTS'].map((tab) => {
                         const isActive = activeTab === tab;
                         const iconClass = `w-[16px] h-[16px] sm:w-[17px] sm:h-[17px] shrink-0 transition-colors duration-150 ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#71767b)] group-hover:text-[var(--app-text,#ffffff)]'}`;
@@ -10939,14 +10948,14 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         setActiveTab(tab);
                                     }
                                 }}
-                                className={`hype-tab-item flex-1 min-w-0 py-2.5 px-1 flex flex-col items-center justify-center gap-1 select-none cursor-pointer group ${
+                                className={`hype-tab-item min-w-0 w-full py-2.5 px-0.5 flex flex-col items-center justify-center gap-1 select-none cursor-pointer group ${
                                     isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-secondary,#71767b)] hover:text-[var(--app-text,#ffffff)]'
                                 }`}
                             >
                                 {renderIcon()}
                                 <span
-                                    className={`max-w-full truncate text-center leading-none whitespace-nowrap ${
-                                        isLongTabLabel ? 'text-[9px] tracking-[0.01em]' : 'text-[10px] tracking-[0.03em]'
+                                    className={`w-full max-w-full truncate text-center leading-none whitespace-nowrap ${
+                                        isLongTabLabel ? 'text-[8.5px] sm:text-[9.5px] tracking-tight' : 'text-[9px] sm:text-[10px] tracking-[0.02em]'
                                     } ${isActive ? 'font-bold' : 'font-medium'}`}
                                 >
                                     {tabLabel}
@@ -11043,7 +11052,7 @@ const StreakLeaderboardModal = ({ users, onClose, currentUser }) => {
 
     return (
         <div className="fixed inset-0 z-[6000] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-[#0f0f13] border border-white/10 rounded-3xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh] shadow-2xl">
+            <div className="bg-black border border-white/[0.11] rounded-3xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh] shadow-2xl">
                 <div className="p-5 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
                     <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-orange-500 to-red-600 flex items-center justify-center ">
@@ -15156,7 +15165,7 @@ const App = () => {
                                                             initial={{ opacity: 0, y: -5 }}
                                                             animate={{ opacity: 1, y: 0 }}
                                                             exit={{ opacity: 0, y: -5 }}
-                                                            className="absolute top-10 left-1/2 -translate-x-1/2 w-48 bg-[#111113] border border-white/10 rounded-xl shadow-2xl flex flex-col p-1 z-[50]"
+                                                            className="absolute top-10 left-1/2 -translate-x-1/2 w-48 bg-black border border-white/[0.12] rounded-xl shadow-2xl flex flex-col p-1 z-[50]"
                                                         >
                                                             {[
                                                                 { id: 'bubbles', label: t('BUBBLES', 'Thought Bubbles'), Icon: Icons.ThoughtBubble, colorClass: 'text-white', activeClass: 'bg-white/15 text-white' },
@@ -15539,66 +15548,97 @@ const App = () => {
                         {/* DESKTOP RIGHT CONTEXTUAL RAIL (mounted ONLY >= 1280px so mobile/F12 has zero hidden DOM) */}
                         {desktopMode.xl && (
                         <aside className="flex w-[300px] 2xl:w-[320px] shrink-0 h-full border-l border-[var(--app-border)] bg-[var(--app-bg)] flex-col gap-4 px-5 py-5 overflow-y-auto no-scrollbar z-20">
-                            {/* Quick Search Box */}
+                            {/* Quick Search Box — X-style pill */}
                             <button
                                 type="button"
                                 onClick={() => setActiveTab('search')}
-                                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--app-card-bg,#0d1015)] border border-[var(--app-border)] hover:border-red-600/45 text-[var(--app-secondary)] text-[13.5px] transition-colors cursor-pointer text-left"
+                                className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[var(--app-surface,#08080a)] border border-[var(--app-border)] hover:border-white/25 text-[var(--app-secondary)] text-[14px] transition-colors cursor-pointer text-left"
                             >
                                 <Icons.Search className="w-4 h-4 shrink-0" />
-                                <span className="truncate">{t('SEARCH_PH', 'Search members & posts...')}</span>
+                                <span className="truncate">{t('SEARCH_PH', 'Search')}</span>
                             </button>
 
-                            {/* Mini Profile Card — FBI dossier */}
+                            {/* Mini Profile Card — Sleek OLED X-style */}
                             {(() => {
                                 const myId = safeId(user);
                                 const handle = String(user?.username || '').toLowerCase().replace(/\s+/g, '');
                                 const myPostCount = (posts || []).filter(p => isSameId(p.author, myId) && p.isStory !== true && String(p.isStory) !== 'true').length;
-                                const dossierStats = [
-                                    { k: 'posts', v: myPostCount, l: t('POSTS_LABEL', 'posts') },
-                                    { k: 'followers', v: getUniqueCount(user?.followers), l: t('FOLLOWERS_LABEL', 'followers') },
-                                    { k: 'following', v: getUniqueCount(user?.following), l: t('FOLLOWING', 'following') },
+                                const myCover = user?.coverPic ? resolveMediaUrl(user.coverPic, 960, false, false, true) : null;
+                                const isVideoCover = myCover && /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(myCover);
+                                const profileStats = [
+                                    { k: 'posts', v: myPostCount, l: t('POSTS', 'Posts') },
+                                    { k: 'followers', v: getUniqueCount(user?.followers), l: t('FOLLOWERS', 'Followers') },
+                                    { k: 'following', v: getUniqueCount(user?.following), l: t('FOLLOWING', 'Following') },
                                 ];
                                 return (
-                                    <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
-                                        <div className="h-[3px] w-full" style={{ background: 'linear-gradient(90deg, #dc2626 0%, transparent 100%)' }} />
-                                        <div className="px-3.5 pt-2.5 pb-1.5 flex items-center justify-between">
-                                            <span className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[var(--app-secondary)]">{t('PROFILE', 'Profile')}</span>
-                                            <span className="inline-flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-emerald-400">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                                                {t('ONLINE', 'Online')}
-                                            </span>
+                                    <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
+                                        {/* Compact Banner Header */}
+                                        <div className="relative h-[68px] w-full overflow-hidden bg-[#060607]">
+                                            {myCover && !isVideoCover ? (
+                                                <img src={myCover} alt="" className="w-full h-full object-cover opacity-85" loading="lazy" decoding="async" />
+                                            ) : (
+                                                <div className="w-full h-full" style={{ background: 'linear-gradient(135deg, #101012 0%, #040405 60%, #09090b 100%)' }} />
+                                            )}
+                                            <div className="absolute inset-0 bg-gradient-to-t from-[var(--app-card-bg,#000000)] via-black/30 to-transparent" />
                                         </div>
-                                        <div className="px-3.5 pb-3 flex items-center gap-3">
-                                            <div className="relative w-12 h-12 shrink-0">
-                                                <div className="w-12 h-12 rounded-full overflow-hidden ring-2 ring-[var(--app-border)] bg-[#14171d]">
+
+                                        {/* Overlapping Avatar + Streak */}
+                                        <div className="px-4 -mt-7 relative z-10 flex items-end justify-between gap-2">
+                                            <div className="relative w-14 h-14 shrink-0">
+                                                <div className="w-14 h-14 rounded-full overflow-hidden ring-[3px] ring-[var(--app-card-bg,#000000)] bg-black">
                                                     <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
                                                 </div>
-                                                <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[var(--app-card-bg,#0d1015)]" aria-label={t('ONLINE', 'Online')} />
+                                                <span
+                                                    className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-[2.5px] ring-[var(--app-card-bg,#000000)]"
+                                                    aria-label={t('ONLINE', 'Online')}
+                                                />
                                             </div>
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex items-center gap-1 min-w-0">
-                                                    <span className="text-[14px] font-bold text-[var(--app-text)] truncate">{user?.username}</span>
-                                                    <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={user} />
-                                                </div>
-                                                <span className="block text-[11.5px] font-mono text-[var(--app-secondary)] truncate">@{handle}</span>
+                                            {getActiveStreak(user) > 0 && (
+                                                <span className="mb-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-500/12 border border-orange-400/25 text-orange-300 text-[10.5px] font-bold tabular-nums">
+                                                    <Icons.Streak className="w-3 h-3 shrink-0" />
+                                                    {getActiveStreak(user)}
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        <div className="px-4 pt-2.5 pb-4">
+                                            <div className="flex items-center gap-1.5 min-w-0">
+                                                <span className="text-[15.5px] font-bold text-[var(--app-text)] truncate tracking-[-0.015em]">
+                                                    {user?.username}
+                                                </span>
+                                                <VerifiedBadge isFounder={user?.role === 'Founder'} isUser={user?.role !== 'Founder'} className="w-[15px] h-[15px] shrink-0" user={user} />
                                             </div>
+                                            <span className="block text-[12.5px] text-[var(--app-secondary)] truncate mt-0.5">
+                                                @{handle}
+                                            </span>
+                                            {user?.bio && user.bio.trim() && (
+                                                <p className="mt-2 text-[12.5px] text-[var(--app-text)]/80 leading-[1.42] line-clamp-2 break-words">
+                                                    {user.bio}
+                                                </p>
+                                            )}
+
+                                            {/* Clean 3-column inline stats */}
+                                            <div className="mt-3 pt-3 border-t border-[var(--app-border)] grid grid-cols-3 gap-1">
+                                                {profileStats.map((s) => (
+                                                    <div key={s.k} className="flex flex-col items-start min-w-0">
+                                                        <span className="text-[14px] font-bold text-[var(--app-text)] tabular-nums leading-tight">
+                                                            {s.v}
+                                                        </span>
+                                                        <span className="text-[11px] text-[var(--app-secondary)] truncate max-w-full">
+                                                            {s.l}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => viewProfile(user)}
+                                                className="mt-3.5 w-full py-2 rounded-full bg-[var(--app-text,#e7e9ea)] text-[var(--app-bg,#000000)] hover:opacity-90 active:scale-[0.985] text-[13px] font-bold transition-all cursor-pointer"
+                                            >
+                                                {t('VIEW_PROFILE', 'View profile')}
+                                            </button>
                                         </div>
-                                        <div className="grid grid-cols-3 border-t border-[var(--app-border)] divide-x divide-[var(--app-border)]">
-                                            {dossierStats.map((s) => (
-                                                <div key={s.k} className="py-2 flex flex-col items-center">
-                                                    <span className="text-[13px] font-mono font-bold text-[var(--app-text)] tabular-nums">{s.v}</span>
-                                                    <span className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[var(--app-secondary)]">{s.l}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => viewProfile(user)}
-                                            className="w-full py-2 border-t border-[var(--app-border)] bg-[var(--app-hover)] hover:text-red-500 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-text)] transition-colors cursor-pointer"
-                                        >
-                                            {t('VIEW_PROFILE', 'View Profile')}
-                                        </button>
                                     </div>
                                 );
                             })()}
@@ -15612,9 +15652,9 @@ const App = () => {
                                     .slice(0, 5);
                                 if (squadList.length === 0) return null;
                                 return (
-                                    <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
-                                        <div className="px-3.5 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
-                                            <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)]">{t('MEMBERS_LABEL', 'Members')}</span>
+                                    <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
+                                        <div className="px-4 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
+                                            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--app-secondary)]">{t('MEMBERS_LABEL', 'Members')}</span>
                                             <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold tabular-nums ${onlineCount > 0 ? 'text-emerald-400' : 'text-[var(--app-secondary)]/70'}`}>
                                                 <span className={`w-1.5 h-1.5 rounded-full ${onlineCount > 0 ? 'bg-emerald-400' : 'bg-white/25'}`} />
                                                 {`${onlineCount} ${t('ONLINE', 'Online')}`}
@@ -15653,9 +15693,9 @@ const App = () => {
 
                             {/* Trending Tags */}
                             {Array.isArray(trendingHashtagStats) && trendingHashtagStats.length > 0 && (
-                                <div className="rounded-[16px] border border-[var(--app-border)] bg-[var(--app-card-bg,#0d1015)] overflow-hidden">
-                                    <div className="px-3.5 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
-                                        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)]">{t('TRENDING_TAGS', 'Trending')}</span>
+                                <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
+                                    <div className="px-4 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
+                                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--app-secondary)]">{t('TRENDING_TAGS', 'Trending')}</span>
                                         <Icons.Hash className="w-3.5 h-3.5 text-red-500" />
                                     </div>
                                     <div className="p-2 flex flex-col gap-0.5">

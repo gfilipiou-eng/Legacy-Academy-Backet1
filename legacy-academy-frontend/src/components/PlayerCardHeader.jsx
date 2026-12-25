@@ -70,7 +70,7 @@ const PlayerCardHeader = ({
                 {/* Compact status chips */}
                 <div className="flex items-center justify-end gap-1.5 pb-1.5 shrink-0">
                     {streak > 0 && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-300 text-[11px] font-bold tabular-nums whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/12 border border-orange-400/25 text-orange-300 text-[11px] font-bold tabular-nums whitespace-nowrap">
                             <Icons.Streak className="w-3 h-3 shrink-0" />
                             <span>{streak}</span>
                         </span>
@@ -79,13 +79,13 @@ const PlayerCardHeader = ({
                         <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap ${
                                 isOnline
-                                    ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
-                                    : 'bg-black/55 border-white/[0.14] text-[var(--app-secondary)]'
+                                    ? 'bg-black/80 border-emerald-500/35 text-emerald-400'
+                                    : 'bg-black/80 border-white/[0.12] text-[var(--app-secondary)]'
                             }`}
                         >
                             <span
                                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                    isOnline ? 'bg-emerald-400' : 'bg-[var(--app-secondary)]/70'
+                                    isOnline ? 'bg-emerald-400' : 'bg-[var(--app-secondary)]/65'
                                 }`}
                             />
                             <span>{isOnline ? t('ONLINE', 'Online') : t('OFFLINE', 'Offline')}</span>
@@ -123,8 +123,8 @@ const PlayerCardHeader = ({
                 <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap shrink-0 ${
                         isFounder
-                            ? 'bg-red-600/15 border-red-500/35 text-[#ff5a3c]'
-                            : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/90'
+                            ? 'bg-[#120606] border-red-500/35 text-[#ff5a3c]'
+                            : 'bg-[#060607] border-white/[0.12] text-[var(--app-text)]/90'
                     }`}
                 >
                     {isFounder ? (
@@ -136,7 +136,7 @@ const PlayerCardHeader = ({
                 </span>
 
                 {tagLabel && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/[0.12] bg-white/[0.06] text-[var(--app-text)]/90 text-[11px] font-semibold whitespace-nowrap shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/[0.12] bg-[#060607] text-[var(--app-text)]/90 text-[11px] font-semibold whitespace-nowrap shrink-0">
                         {DescriptorIcon && (
                             <DescriptorIcon className="w-3 h-3 shrink-0" style={{ color: cardAccent }} />
                         )}

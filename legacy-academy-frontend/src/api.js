@@ -169,10 +169,24 @@ const isPublicRouteLocation = () => {
     }
 };
 
+export const isDesktopClient = () => {
+    if (typeof window === "undefined") return false;
+    const ua = typeof navigator !== "undefined" ? String(navigator.userAgent || "") : "";
+    const isMobileUA = /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    if (isMobileUA) return false;
+    return window.innerWidth >= 1024;
+};
+
 API.interceptors.request.use((config) => {
     const token = getSafeToken();
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
+    }
+    // Tag uploads with client platform so PC preserves up to 4K while mobile stays data-saving
+    const method = String(config.method || "get").toLowerCase();
+    const isFormData = typeof FormData !== "undefined" && config.data instanceof FormData;
+    if (isFormData || (method !== "get" && method !== "head" && method !== "options")) {
+        config.headers["X-Client-Platform"] = isDesktopClient() ? "desktop" : "mobile";
     }
     return config;
 });
