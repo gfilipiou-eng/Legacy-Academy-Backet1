@@ -3530,7 +3530,7 @@ body.bg-light .orb-glass-btn {
   animation: none !important;
 }
 
-.battery-saver-mode *:not(.bottom-nav-glass):not(.bottom-nav-glass *):not(.orb-glass-btn):not(.orb-glass-btn *):not(.liquid-glass-header):not(.liquid-glass-header *):not(.desktop-nav-aside):not(.login-glass-card) {
+.battery-saver-mode *:not(.bottom-nav-glass):not(.bottom-nav-glass *):not(.orb-glass-btn):not(.orb-glass-btn *):not(.liquid-glass-header):not(.liquid-glass-header *):not(.desktop-nav-aside):not(.login-glass-card):not(.cia-glass-pill):not(.cia-glass-pill *) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -3712,11 +3712,155 @@ body.bg-light .orb-glass-btn {
 .hype-cover-scrim {
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.36) 0%,
-    rgba(0, 0, 0, 0.08) 38%,
-    rgba(0, 0, 0, 0.52) 74%,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(0, 0, 0, 0.12) 34%,
+    rgba(0, 0, 0, 0.62) 72%,
     var(--app-bg, #000000) 100%
   );
+}
+
+/* =========================================================
+   CIA INTELLIGENCE DOSSIER UI — Profile & LinkProfile
+   Minimal tactical precision (Apple x Palantir x Dossier)
+   ========================================================= */
+.cia-cover-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.18) 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.18) 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.cia-glass-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(18, 20, 26, 0.52) 100%);
+  backdrop-filter: blur(20px) saturate(200%) brightness(1.06);
+  -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 10px 26px -10px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.cia-glass-pill:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.19) 0%, rgba(22, 24, 30, 0.64) 100%);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.cia-dossier-strip {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.018) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cia-avatar-reticle {
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.cia-reticle-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: rgba(255, 255, 255, 0.38);
+  pointer-events: none;
+}
+.cia-reticle-tl { top: 0; left: 0; border-top: 1.5px solid; border-left: 1.5px solid; border-top-left-radius: 3px; }
+.cia-reticle-tr { top: 0; right: 0; border-top: 1.5px solid; border-right: 1.5px solid; border-top-right-radius: 3px; }
+.cia-reticle-bl { bottom: 0; left: 0; border-bottom: 1.5px solid; border-left: 1.5px solid; border-bottom-left-radius: 3px; }
+.cia-reticle-br { bottom: 0; right: 0; border-bottom: 1.5px solid; border-right: 1.5px solid; border-bottom-right-radius: 3px; }
+
+.cia-meta-chip {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.cia-stats-matrix {
+  border-top: 1px solid var(--app-border, rgba(255, 255, 255, 0.10));
+  border-bottom: 1px solid var(--app-border, rgba(255, 255, 255, 0.10));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.010) 100%);
+  border-radius: 12px;
+  border-left: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
+  border-right: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
+  overflow: hidden;
+}
+
+.cia-stat-cell--divider {
+  border-left: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
+}
+
+.cia-link-card {
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0%, rgba(16, 18, 22, 0.62) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.cia-link-card--featured {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.12) 0%, rgba(18, 18, 22, 0.72) 55%, rgba(255, 255, 255, 0.03) 100%) !important;
+  border-color: rgba(255, 69, 34, 0.34) !important;
+}
+
+.cia-access-panel {
+  border-radius: 16px !important;
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.24) 0%, rgba(12, 13, 18, 0.88) 54%, rgba(255, 255, 255, 0.025) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px -16px rgba(0, 0, 0, 0.65);
+}
+
+/* Light theme CIA Dossier parity */
+body.bg-light .cia-cover-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 20, 25, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 20, 25, 0.06) 1px, transparent 1px);
+}
+body.bg-light .cia-dossier-strip {
+  background: rgba(15, 20, 25, 0.035);
+  border-color: rgba(15, 20, 25, 0.10);
+}
+body.bg-light .cia-reticle-corner {
+  border-color: rgba(15, 20, 25, 0.34);
+}
+body.bg-light .cia-stats-matrix {
+  background: rgba(15, 20, 25, 0.025);
+  border-color: rgba(15, 20, 25, 0.10);
+}
+body.bg-light .cia-stat-cell--divider {
+  border-left-color: rgba(15, 20, 25, 0.08);
+}
+body.bg-light .cia-meta-chip {
+  background: rgba(15, 20, 25, 0.045);
+  border-color: rgba(15, 20, 25, 0.12);
+}
+body.bg-light .cia-link-card {
+  background: rgba(15, 20, 25, 0.03) !important;
+  border-color: rgba(15, 20, 25, 0.11) !important;
+}
+body.bg-light .cia-link-card--featured {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.07) 0%, rgba(15, 20, 25, 0.025) 100%) !important;
+  border-color: rgba(220, 38, 38, 0.28) !important;
+}
+body.bg-light .cia-access-panel {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(248, 250, 252, 0.96) 65%) !important;
+  border-color: rgba(15, 20, 25, 0.12) !important;
+  box-shadow: 0 10px 26px -14px rgba(15, 20, 25, 0.16);
+}
+body.bg-light .cia-glass-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(240, 244, 248, 0.62) 100%);
+  border-color: rgba(15, 20, 25, 0.12);
+  color: #0f1419 !important;
+  box-shadow: 0 8px 20px -10px rgba(15, 20, 25, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+body.bg-light .cia-glass-pill svg,
+body.bg-light .cia-glass-pill span {
+  color: #0f1419;
+}
+
+/* Dim theme CIA Dossier subtle tint */
+body.bg-dim .cia-stats-matrix,
+body.bg-dim .cia-dossier-strip {
+  background: rgba(180, 210, 240, 0.04);
 }
 
 

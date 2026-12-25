@@ -48,12 +48,16 @@ router.get("/:id/translate", verifyToken, async (req, res) => {
 // GET ALL POSTS (Feed)
 router.get("/", verifyToken, async (req, res) => {
     try {
-        const limit = parseInt(req.query.limit) || 20;
+        const rawLimit = parseInt(req.query.limit, 10) || 20;
+        const limit = Math.min(Math.max(rawLimit, 1), 50);
+        // Bound DB scan and project only badge-related settings (cuts MongoDB + Render egress dramatically)
+        const queryLimit = Math.min(Math.max(limit * 3, 60), 150);
         const posts = await Post.find({ cartelId: null })
-            .populate("author", "username profilePic role isPrivate isFollowersOnly followers settings")
-            .populate("repostedBy", "username profilePic role isPrivate isFollowersOnly followers settings")
-            .populate("comments.user", "username profilePic role settings")
+            .populate("author", "username profilePic role isPrivate isFollowersOnly followers settings.showBadge settings.badgeColor")
+            .populate("repostedBy", "username profilePic role isPrivate isFollowersOnly followers settings.showBadge settings.badgeColor")
+            .populate("comments.user", "username profilePic role settings.showBadge settings.badgeColor")
             .sort({ createdAt: -1 })
+            .limit(queryLimit)
             .lean();
 
         const currentUserId = String(req.user?.id || req.user?.userId || '');

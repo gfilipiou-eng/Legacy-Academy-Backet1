@@ -160,7 +160,8 @@ const cleanIdArray = (arr) => {
 // GET ALL USERS (Search)
 router.get("/", verifyToken, async (req, res) => {
     try {
-        const users = await User.find().select('username role profilePic coverPic isPrivate isBot followers following followRequests bio profileDescriptor founderAffiliation settings lastSeen missionsStreak lastMissionCompleted');
+        // Exclude heavy businessWebsites payloads from bulk directory polls (hydrated on demand via /users/find/:id)
+        const users = await User.find().select('username role profilePic coverPic isPrivate isBot followers following followRequests bio profileDescriptor founderAffiliation settings.showBadge settings.badgeColor settings.showProfileShareButton settings.hideOfficialWebsites settings.is18PlusProfile settings.language settings.website settings.theme settings.background settings.displayMode settings.zoom settings.enableGlow settings.liquidGlassIntensity settings.batterySaver settings.blur18Plus settings.cyberSFX settings.neuralNarrator settings.enableProfileZoom lastSeen missionsStreak lastMissionCompleted');
         
         // Get all valid user IDs and authoritative active foreground sockets
         const validUserIds = new Set(users.map(u => u._id.toString()));

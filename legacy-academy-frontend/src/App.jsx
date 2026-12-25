@@ -173,36 +173,46 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
     // Strip legacy t= timestamps from URL that break Cloudinary caching/transforms
     cleanUrl = cleanUrl.replace(/([?&])t=[^&]+(&|$)/, '$1').replace(/[?&]$/, '');
     url = cleanUrl;
-    // AUTO-OPTIMIZE CLOUDINARY
+
+    // Respect browser Data Saver & slow mobile networks automatically
+    const conn = typeof navigator !== 'undefined' ? (navigator.connection || navigator.mozConnection || navigator.webkitConnection) : null;
+    const isEcoNetwork = Boolean(conn && (conn.saveData || /^(slow-)?2g|3g$/i.test(String(conn.effectiveType || ''))));
+
+    // AUTO-OPTIMIZE CLOUDINARY (bandwidth-first, crisp WebP/AVIF + adaptive video codecs)
+    const isVersionedCloudinary = cleanUrl.includes('cloudinary.com') && /\/v\d+\//.test(cleanUrl);
     if (cleanUrl.includes('cloudinary.com') && cleanUrl.includes('/upload/')) {
         const parts = cleanUrl.split('/upload/');
-        if (parts.length < 2) return cleanUrl; // Ensure there's a path after /upload/
-        // Only inject if not already transformed
+        if (parts.length < 2) return cleanUrl;
         if (!parts[1].startsWith('c_') && !parts[1].startsWith('w_') && !parts[1].startsWith('so_') && !parts[1].startsWith('q_')) {
             const isVideo = cleanUrl.includes('/video/upload/');
+            const imgQ = isEcoNetwork ? 'q_auto:eco' : 'q_auto:good';
 
-            // 4K CDN Delivery: Crisp 4K resolution + sharpening on-the-fly (0 extra storage)
             if (isCover) {
-                const coverTx = isVideo ? 'w_3840,c_limit,q_auto:best,vc_auto' : 'w_3840,c_limit,q_auto:best,f_auto,e_sharpen:30';
-                url = cleanUrl.replace(/\/upload\/.*?(v\d+\/)/i, `/upload/${coverTx}/$1`);
+                const coverTx = isVideo
+                    ? `w_${isEcoNetwork ? 720 : 960},c_limit,q_auto:eco,vc_auto`
+                    : `w_${isEcoNetwork ? 960 : 1280},c_limit,${imgQ},f_auto`;
+                url = parts[0] + '/upload/' + coverTx + '/' + parts[1];
             } else {
                 let transform = '';
                 if (isPoster && isVideo) {
-                    transform = `so_0.0,f_auto,q_auto:best,w_1200,c_limit`;
+                    transform = `so_0.0,w_${isEcoNetwork ? 480 : 720},c_limit,f_auto,q_auto:eco`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.jpg');
                 } else if (isAvatar && isVideo) {
-                    transform = `w_500,h_500,c_fill,so_0,eo_2,q_auto:best,f_webp,fl_animated`;
+                    transform = `w_192,h_192,c_fill,so_0,eo_2,q_auto:eco,f_webp,fl_animated`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.webp');
                 } else if (isAvatar) {
-                    transform = `w_800,h_800,c_fill,q_auto:best,f_auto`;
-                } else if (width === 2000 || isCover) {
-                    transform = `w_3840,c_limit,q_auto:best,${isVideo ? 'vc_auto' : 'f_auto,e_sharpen:30'}`;
+                    const avSize = (width && !isNaN(width) && width >= 240) ? 320 : 160;
+                    const avQ = avSize <= 160 ? 'q_auto:eco' : imgQ;
+                    transform = `w_${avSize},h_${avSize},c_fill,g_face,${avQ},f_auto`;
                 } else if (width && !isNaN(width)) {
-                    transform = `w_${Math.min(width, 3840)},c_limit,q_auto:best,${isVideo ? 'vc_auto' : 'f_auto,e_sharpen:35'}`;
+                    const safeW = Math.min(Math.max(Math.round(width), 120), isEcoNetwork ? 960 : 1600);
+                    transform = isVideo
+                        ? `w_${Math.min(safeW, isEcoNetwork ? 720 : 1080)},c_limit,q_auto:eco,vc_auto`
+                        : `w_${safeW},c_limit,${imgQ},f_auto`;
                 } else {
                     transform = isVideo
-                        ? `c_limit,w_2400,q_auto:best,vc_auto`
-                        : `c_limit,w_3840,q_auto:best,f_auto,e_sharpen:35`;
+                        ? `c_limit,w_${isEcoNetwork ? 720 : 960},q_auto:eco,vc_auto`
+                        : `c_limit,w_${isEcoNetwork ? 720 : 960},${imgQ},f_auto`;
                 }
 
                 url = parts[0] + '/upload/' + transform + '/' + parts[1];
@@ -210,8 +220,8 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
         }
     }
 
-    // Add cache-busting parameter if provided
-    if (cacheKey && url && !url.startsWith('blob:')) {
+    // Never bust browser/CDN cache on immutable versioned Cloudinary URLs (saves massive egress)
+    if (cacheKey && url && !url.startsWith('blob:') && !isVersionedCloudinary) {
         const sep = url.includes('?') ? '&' : '?';
         url = `${url}${sep}v=${cacheKey}`;
     }
@@ -1168,7 +1178,7 @@ const ProfileAvatar = ({ user, size = "normal", className, onClick, priority = f
         ? (user.username || user.fromUsername || user.author?.username || user.name) 
         : null;
 
-    const optimizedUrl = resolveMediaUrl(rawUrl, size === 'large' ? 800 : 300, !String(rawUrl || '').includes('/video/upload/'), false, false, cacheKey);
+    const optimizedUrl = resolveMediaUrl(rawUrl, size === 'large' ? 320 : 144, !String(rawUrl || '').includes('/video/upload/'), false, false, cacheKey);
     const flatMediaUrl = useRawFallback ? rawUrl : (optimizedUrl || rawUrl);
     const isVideo = rawUrl && (String(rawUrl).match(/\.(mp4|mov|webm)($|\?)/i) || String(rawUrl).includes('/video/upload/')) && flatMediaUrl;
 
@@ -2823,6 +2833,7 @@ const NeuralVideoPlayer = memo(({ src, poster, className, onExpand, forcePause }
                             muted={isMuted}
                             playsInline
                             loop
+                            preload="metadata"
                             onTimeUpdate={handleTimeUpdate}
                             onPlay={() => { setIsPlaying(true); if (videoRef.current) setDuration(videoRef.current.duration); }}
                             onPause={() => setIsPlaying(false)}
@@ -3041,8 +3052,10 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
             {note.postImage && (
                 <div className="w-12 h-12 rounded-xl border border-white/10 overflow-hidden shrink-0 self-center">
                     <img 
-                        src={resolveMediaUrl(note.postImage)} 
+                        src={resolveMediaUrl(note.postImage, 144)} 
                         className="w-full h-full object-cover" 
+                        loading="lazy"
+                        decoding="async"
                         onError={(e) => { e.target.style.display = 'none'; }} 
                         alt=""
                     />
@@ -6350,11 +6363,15 @@ const SubscriptionModal = ({ isOpen, onClose, user, onUpdateUser }) => {
     useEffect(() => {
         if (isOpen) {
             fetchPrice();
-            const interval = setInterval(fetchPrice, 5000); // Live price updates every 5 seconds
+            const interval = setInterval(() => {
+                if (document.visibilityState === 'visible') fetchPrice();
+            }, 15000);
             
             if (isFounder) {
                 fetchGlobalPool();
-                const globalInterval = setInterval(fetchGlobalPool, 10000);
+                const globalInterval = setInterval(() => {
+                    if (document.visibilityState === 'visible') fetchGlobalPool();
+                }, 30000);
                 return () => {
                     clearInterval(interval);
                     clearInterval(globalInterval);
@@ -8514,28 +8531,35 @@ const ProfileModal = ({
                                 onError={() => setCoverPicError(true)} 
                             />
                         )}
+                        <div className="absolute inset-0 cia-cover-grid" />
                         <div className="absolute inset-0 hype-cover-scrim" />
                     </div>
                 )}
 
                 <div className={`flex-none px-4 sm:px-5 py-3 pt-[max(12px,calc(10px+env(safe-area-inset-top,0px)))] flex items-center justify-between z-20 relative`}>
-                    <button onClick={() => {
+                    <button type="button" onClick={() => {
                         if (activeList) setActiveList(null);
                         else if (isEditing) setIsEditing(false);
                         else if (canProfileBack && onProfileBack) onProfileBack();
                         else onClose();
-                    }} aria-label="Back" className="w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-xl border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer">
+                    }} aria-label="Back" className="cia-glass-pill w-10 h-10 shrink-0 rounded-full text-white active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer">
                         <Icons.Back className="w-5 h-5 text-white" />
                     </button>
-                    <div className="font-bold text-white leading-none flex items-center gap-1.5 justify-center px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/10 min-w-0">{activeList ? <span className="uppercase tracking-[0.2em] text-[11px]">{activeList === 'followers' ? t('FOLLOWERS') : t('FOLLOWING')}</span> : (isEditing ? <span className="uppercase tracking-[0.2em] text-[11px]">{t('EDIT_PROFILE')}</span> : <><span className="text-[13.5px] sm:text-[14.5px] tracking-tight truncate max-w-[160px] sm:max-w-[240px]">{displayUser?.username}</span>
-    {getActiveStreak(displayUser) > 0 && <span className="text-orange-400 font-bold text-[12px] flex items-center gap-0.5"><Icons.Streak className="w-[1.15em] h-[1.15em] shrink-0" />{getActiveStreak(displayUser)}</span>}</>)}</div>
+                    <div className="cia-glass-pill font-mono font-bold text-white leading-none flex items-center gap-1.5 justify-center px-3.5 py-2 rounded-full min-w-0">
+                        {activeList ? <span className="uppercase tracking-[0.2em] text-[10px]">{activeList === 'followers' ? t('FOLLOWERS') : t('FOLLOWING')}</span> : (isEditing ? <span className="uppercase tracking-[0.2em] text-[10px]">{t('EDIT_PROFILE')}</span> : <>
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                            <span className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] truncate max-w-[165px] sm:max-w-[240px]">{displayUser?.username}</span>
+                            {getActiveStreak(displayUser) > 0 && <span className="text-orange-400 font-bold text-[10.5px] flex items-center gap-0.5 tabular-nums"><Icons.Streak className="w-[1.1em] h-[1.1em] shrink-0" />{getActiveStreak(displayUser)}</span>}
+                        </>)}
+                    </div>
                     {!activeList && !isEditing && canShowProfileShareButton ? (
                         <button
+                            type="button"
                             onClick={async () => {
                                 if (onShareProfile) onShareProfile(displayUser);
                             }}
                             aria-label="Share profile"
-                            className="w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-xl border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
+                            className="cia-glass-pill w-10 h-10 shrink-0 rounded-full text-white active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>
                         </button>
@@ -10526,7 +10550,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
     }
 
     const isFounder = publicUser.role === 'Founder';
-    const resolvedPublicProfilePic = resolveMediaUrl(publicUser.profilePic, null, true);
+    const resolvedPublicProfilePic = resolveMediaUrl(publicUser.profilePic, 320, true);
     const resolvedPublicCoverPic = resolveMediaUrl(publicUser.coverPic, null, false, false, true);
     const publicFounderAffiliation = getFounderAffiliation(publicUser);
     const publicBackground = getBackgroundEntry(getBackgroundMode(publicUser));
@@ -10562,12 +10586,13 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             decoding="async" 
                         />
                     )}
+                    <div className="absolute inset-0 cia-cover-grid" />
                     <div className="absolute inset-0 hype-cover-scrim" />
                 </div>
             )}
 
-            <div className="profile-page-inner relative z-10 w-full max-w-lg lg:max-w-[680px] flex flex-col items-stretch px-4 sm:px-5 pt-[max(68px,calc(54px+env(safe-area-inset-top,0px)))] pb-24">
-                {/* TOP FLOATING ACTION BAR */}
+            <div className="profile-page-inner relative z-10 w-full max-w-lg lg:max-w-[680px] flex flex-col items-stretch px-4 sm:px-5 pt-[max(70px,calc(56px+env(safe-area-inset-top,0px)))] pb-24">
+                {/* TOP FLOATING LIQUID-GLASS CIA DOSSIER BAR */}
                 <button 
                     type="button"
                     onClick={(e) => {
@@ -10581,10 +10606,17 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     }} 
                     aria-label="Back"
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
-                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] w-[42px] h-[42px] bg-black/45 backdrop-blur-md border border-white/15 rounded-full text-white sm:hover:bg-black/65 transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none"
+                    className="cia-glass-pill fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] w-[42px] h-[42px] rounded-full text-white active:scale-95 transition-all flex items-center justify-center cursor-pointer touch-manipulation select-none"
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="w-5 h-5"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
                 </button>
+
+                <div className="cia-glass-pill fixed top-[max(16px,calc(12px+env(safe-area-inset-top,0px)))] left-1/2 -translate-x-1/2 z-[55] h-[38px] max-w-[54vw] px-3.5 rounded-full text-white flex items-center gap-2 pointer-events-none select-none">
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isFounder ? 'bg-[#ff3b14]' : 'bg-emerald-400'}`} />
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] truncate">
+                        DOSSIER · @{String(publicUser?.username || username).toLowerCase().replace(/\s+/g, '')}
+                    </span>
+                </div>
 
                 <button
                     type="button"
@@ -10607,25 +10639,26 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     }}
                     aria-label="Copy profile link"
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
-                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] h-[42px] min-w-[42px] px-3.5 bg-black/45 backdrop-blur-md border border-white/15 rounded-full text-white sm:hover:bg-black/65 transition-colors flex items-center justify-center gap-2 cursor-pointer touch-manipulation select-none"
+                    className="cia-glass-pill fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] h-[42px] min-w-[42px] px-3.5 rounded-full text-white active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer touch-manipulation select-none"
                 >
                     {copiedLink ? (
                         <>
                             <Icons.Check className="w-4 h-4 text-emerald-400" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">{t('COPIED', 'Copied')}</span>
+                            <span className="text-[10.5px] font-mono font-bold uppercase tracking-[0.14em] text-emerald-400">{t('COPIED', 'Copied')}</span>
                         </>
                     ) : (
                         <>
                             <Icons.Link className="w-4 h-4 text-[#ff4522]" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider hidden sm:inline">{t('SHARE', 'Share')}</span>
+                            <span className="text-[10.5px] font-mono font-bold uppercase tracking-[0.14em] hidden sm:inline">{t('SHARE', 'Share')}</span>
                         </>
                     )}
                 </button>
 
-                {/* OPEN EDITORIAL HERO FOR LINKPROFILE (matches in-app profile, never covers wallpaper) */}
+                {/* CIA INTELLIGENCE DOSSIER HERO FOR LINKPROFILE */}
                 <div className="w-full mt-1">
                     <PlayerCardHeader
                         profileUser={publicUser}
+                        dossierMode="linkprofile"
                         hasCover={Boolean(resolvedPublicCoverPic)}
                         avatarNode={
                             resolvedPublicProfilePic ? (
@@ -10714,50 +10747,60 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     if (visibleSites.length === 0 && !hasExternalWebsite) return null;
 
                     return (
-                        <div className="w-full mt-6 space-y-3">
-                            <div className="flex items-center gap-2 px-1">
-                                <Icons.Globe className="w-4 h-4 text-[#ff3b14]" />
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--app-secondary,#71767b)]">
-                                    {t('OFFICIAL_SPACES', 'Official Websites & Links')}
+                        <div className="w-full mt-6 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2 px-1">
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <span className="w-1.5 h-3 bg-[#ff3b14] rounded-[1px] shrink-0" />
+                                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[var(--app-secondary,#71767b)] truncate">
+                                        {t('OFFICIAL_SPACES', 'Verified Channels')}
+                                    </span>
+                                </div>
+                                <span className="text-[9.5px] font-mono text-[var(--app-secondary)] uppercase tracking-[0.16em] tabular-nums shrink-0">
+                                    {String(visibleSites.length + (hasExternalWebsite ? 1 : 0)).padStart(2, '0')} ACTIVE
                                 </span>
                                 {isHiddenBySetting && (
-                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600/10 text-red-400 border border-red-600/30">
-                                        {t('HIDDEN_FROM_PUBLIC', 'Hidden from public')}
+                                    <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-red-600/10 text-red-400 border border-red-600/30">
+                                        {t('HIDDEN_FROM_PUBLIC', 'Hidden')}
                                     </span>
                                 )}
                             </div>
-                            <div className="flex flex-col gap-2.5">
+                            <div className="flex flex-col gap-2">
                                 {visibleSites.map((site, siteIdx) => {
                                     const siteUrl = `${window.location.origin}/?site=${encodeURIComponent(publicUser?.username || '')}&index=${site.originalIndex}`;
                                     const isFeatured = siteIdx === 0;
+                                    const chCode = `CH-${String(siteIdx + 1).padStart(2, '0')}`;
                                     return (
                                         <a
                                             key={site.originalIndex}
                                             href={siteUrl}
                                             style={{ WebkitTapHighlightColor: 'transparent' }}
-                                            className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} group flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer`}
+                                            className={`cyber-link-card hype-link-row cia-link-card ${isFeatured ? 'hype-link-row--featured cia-link-card--featured' : ''} group flex items-center justify-between gap-3.5 px-4 py-3.5 select-none cursor-pointer`}
                                         >
                                             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/[0.18] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
-                                                    <Icons.Globe className="w-5 h-5" />
+                                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/[0.16] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.05] border-white/[0.12] text-[var(--app-text)]/85'}`}>
+                                                    <Icons.Globe className="w-[18px] h-[18px]" />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="flex items-center gap-2">
-                                                        <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
-                                                            {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
-                                                        </h4>
-                                                        <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <span className="text-[9px] font-mono font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)] shrink-0">
+                                                            {chCode}
+                                                        </span>
+                                                        <span className="opacity-30 text-[10px]">/</span>
+                                                        <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-mono font-bold uppercase tracking-[0.12em] text-emerald-400">
                                                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
                                                             {t('LIVE', 'Live')}
                                                         </span>
                                                     </div>
-                                                    <p className="text-[12px] font-mono text-[var(--app-secondary)] truncate mt-0.5">
+                                                    <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.015em] mt-0.5" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
+                                                        {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
+                                                    </h4>
+                                                    <p className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate mt-0.5">
                                                         {site.slogan || `site/${publicUser?.username || ''}`}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black transition-all duration-150 shrink-0">
-                                                <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                                            <div className="w-8 h-8 rounded-full border border-white/[0.12] bg-white/[0.04] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black group-hover:border-white transition-all duration-150 shrink-0">
+                                                <Icons.ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                                             </div>
                                         </a>
                                     );
@@ -10769,23 +10812,26 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         style={{ WebkitTapHighlightColor: 'transparent' }}
-                                        className="cyber-link-card hype-link-row group flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer"
+                                        className="cyber-link-card hype-link-row cia-link-card group flex items-center justify-between gap-3.5 px-4 py-3.5 select-none cursor-pointer"
                                     >
                                         <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                            <div className="w-11 h-11 rounded-2xl border border-white/[0.12] bg-white/[0.06] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
-                                                <Icons.Link className="w-5 h-5" />
+                                            <div className="w-10 h-10 rounded-xl border border-white/[0.12] bg-white/[0.05] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
+                                                <Icons.Link className="w-[18px] h-[18px]" />
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
+                                                <div className="flex items-center gap-1.5 text-[9px] font-mono font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)]">
+                                                    <span>EXT-UPLINK</span>
+                                                </div>
+                                                <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.015em] mt-0.5" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
                                                     {t('OFFICIAL_LINK', 'Official Link')}
                                                 </h4>
-                                                <p className="text-[12px] font-mono text-[var(--app-secondary)] truncate mt-0.5">
+                                                <p className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate mt-0.5">
                                                     {formatDisplayUrl(externalUrl)}
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black transition-all duration-150 shrink-0">
-                                            <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                                        <div className="w-8 h-8 rounded-full border border-white/[0.12] bg-white/[0.04] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black group-hover:border-white transition-all duration-150 shrink-0">
+                                            <Icons.ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
                                         </div>
                                     </a>
                                 )}
@@ -10794,18 +10840,18 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     );
                 })()}
 
-                {/* MEMBERSHIP INVITATION BANNER — HYPE CREATOR DROP STYLE */}
-                <div className="hype-membership-banner w-full mt-5 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5">
+                {/* MEMBERSHIP INVITATION BANNER — CLASSIFIED ACCESS CLEARANCE PANEL */}
+                <div className="hype-membership-banner cia-access-panel w-full mt-5 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5">
                     <div className="flex items-center gap-3.5 min-w-0 flex-1 w-full">
-                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#ff3b14]/25 to-red-900/20 border border-[#ff3b14]/35 flex items-center justify-center text-[#ff4e2a] shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#ff3b14]/22 to-red-950/30 border border-[#ff3b14]/40 flex items-center justify-center text-[#ff4e2a] shrink-0">
                             <Icons.Crown className="w-5 h-5" />
                         </div>
                         <div className="space-y-0.5 min-w-0 flex-1 text-left">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#ff5533]">
-                                    {t('MEMBERSHIP', 'Membership')}
+                                <span className="text-[9.5px] font-mono font-bold uppercase tracking-[0.18em] text-[#ff5533]">
+                                    ACCESS // {t('MEMBERSHIP', 'Clearance')}
                                 </span>
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.08] text-[var(--app-text)]/90 tabular-nums">
+                                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-white/[0.07] border border-white/[0.10] text-[var(--app-text)]/90 tabular-nums">
                                     49€ / {t('MONTH', 'month')}
                                 </span>
                             </div>
@@ -10984,7 +11030,7 @@ const StreakLeaderboardModal = ({ users, onClose, currentUser }) => {
                     ) : sortedUsers.map((u, i) => (
                         <div key={u._id} className={`flex items-center gap-3 p-3 rounded-2xl border transition-all ${u._id === currentUser?._id ? 'bg-orange-500/10 border-orange-500/30 scale-[1.02]' : 'bg-black/40 border-white/5 hover:bg-white/[0.02]'}`}>
                             <div className="w-8 font-black text-gray-500 text-center text-xs tracking-widest">#{i + 1}</div>
-                            <img src={u.profilePic || 'https://via.placeholder.com/150'} alt={u.username} className="w-12 h-12 rounded-full object-cover border border-white/10" />
+                            <img src={resolveMediaUrl(u.profilePic, 144, true) || 'https://via.placeholder.com/96'} alt={u.username} loading="lazy" decoding="async" className="w-12 h-12 rounded-full object-cover border border-white/10" />
                             <div className="flex-1 min-w-0 flex items-center gap-2">
                                 <div className="font-bold text-white text-base truncate">{u.username}</div>
 
@@ -12755,8 +12801,13 @@ const App = () => {
     const startNotificationPoll = () => {
         if (!user || isPublicExperience) return;
         if (_notifInterval.current) clearInterval(_notifInterval.current);
+        let tick = 0;
         _notifInterval.current = setInterval(() => {
-            if (document.visibilityState === 'visible') fetchNotifications();
+            if (document.visibilityState !== 'visible') return;
+            tick += 1;
+            // Socket pushes live notifications; only fall back to HTTP poll occasionally while connected
+            if (socket.connected && tick % 2 !== 0) return;
+            fetchNotifications(true);
         }, 90000);
     };
     const stopNotificationPoll = () => { if (_notifInterval.current) { clearInterval(_notifInterval.current); _notifInterval.current = null; } };
@@ -12799,32 +12850,42 @@ const App = () => {
         stopHeartbeat();
         const doHb = () => {
             if (!user || document.visibilityState !== 'visible') return;
+            if (socket.connected && user?._id) {
+                // Zero-HTTP presence heartbeat over existing WebSocket frame
+                try { socket.emit('ping_active', user._id); } catch {}
+                return;
+            }
             axios.put('/users/heartbeat').catch(() => { });
-            try {
-                if (socket.connected && user?._id) {
-                    socket.emit('ping_active', user._id);
-                }
-            } catch {}
         };
         if (document.visibilityState === 'visible') doHb();
-        _hbInterval.current = setInterval(doHb, 25000);
+        _hbInterval.current = setInterval(doHb, 28000);
     };
     const stopHeartbeat = () => { if (_hbInterval.current) { clearInterval(_hbInterval.current); _hbInterval.current = null; } };
 
     const startUserPoll = () => {
         if (!user || isPublicExperience) return;
         if (_userInterval.current) clearInterval(_userInterval.current);
+        let tick = 0;
         _userInterval.current = setInterval(() => {
-            if (document.visibilityState === 'visible') fetchUsers();
-        }, 25000);
+            if (document.visibilityState !== 'visible') return;
+            tick += 1;
+            // When WebSocket is live, status updates arrive in real time (poll every ~90s instead of 25s)
+            if (socket.connected && tick % 3 !== 0) return;
+            fetchUsers();
+        }, 30000);
     };
     const stopUserPoll = () => { if (_userInterval.current) { clearInterval(_userInterval.current); _userInterval.current = null; } };
 
     const startPostPoll = () => {
         if (!user || isPublicExperience) return;
         if (_postInterval.current) clearInterval(_postInterval.current);
+        let tick = 0;
         _postInterval.current = setInterval(() => {
-            if (document.visibilityState === 'visible') fetchPosts();
+            if (document.visibilityState !== 'visible') return;
+            tick += 1;
+            // When WebSocket is live, new posts arrive in real time (fallback poll every 3 min instead of 1 min)
+            if (socket.connected && tick % 3 !== 0) return;
+            fetchPosts();
         }, 60000);
     };
     const stopPostPoll = () => { if (_postInterval.current) { clearInterval(_postInterval.current); _postInterval.current = null; } };
@@ -13998,20 +14059,20 @@ const App = () => {
                     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 bg-black">
                         {/* Greek base image (Santorini) — always visible even if the video is slow or blocked */}
                         <img
-                            src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=2000&q=80"
+                            src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1440&q=72"
                             alt=""
                             loading="eager"
                             fetchPriority="high"
                             decoding="async"
                             className="absolute inset-0 w-full h-full object-cover"
                         />
-                        {/* Live Greece (Santorini) video fades in only once it can actually play */}
+                        {/* Live Greece (Santorini) video fades in only once it can actually play (skip heavy preload on mobile/save-data) */}
                         <video
                             autoPlay
                             loop
                             muted
                             playsInline
-                            preload="auto"
+                            preload={(typeof navigator !== 'undefined' && navigator.connection?.saveData) || (typeof window !== 'undefined' && window.innerWidth < 768) ? 'none' : 'metadata'}
                             onPlaying={(e) => { e.currentTarget.style.opacity = '1'; }}
                             className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000"
                         >
@@ -15208,7 +15269,7 @@ const App = () => {
                                                                     {postHasMedia(post) ? (
                                                                          isYouTubeUrl(post.videoUrl || post.thumbnailUrl || post.image || '') ? (
                                                                              <div className="w-full h-full relative">
-                                                                                 <img src={`https://img.youtube.com/vi/${getYouTubeId(post.videoUrl || post.thumbnailUrl || post.image)}/maxresdefault.jpg`} className="w-full h-full object-cover" alt="" />
+                                                                                 <img src={`https://img.youtube.com/vi/${getYouTubeId(post.videoUrl || post.thumbnailUrl || post.image)}/hqdefault.jpg`} className="w-full h-full object-cover" loading="lazy" decoding="async" alt="" />
                                                                                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/10 transition-colors">
                                                                                      <div className="w-12 h-12 rounded-none border border-white bg-white text-black flex items-center justify-center shadow-none backdrop-blur-sm">
                                                                                          <Icons.Play className="w-6 h-6 text-black ml-1" />
@@ -15217,19 +15278,21 @@ const App = () => {
                                                                              </div>
                                                                          ) : (post.videoUrl || (post.image && post.image.match(/\.(mp4|mov|webm)$/i))) ? (
                                                                              <video
-                                                                                src={resolveMediaUrl(post.videoUrl || post.image)}
-                                                                                poster={resolveMediaUrl(post.thumbnailUrl || post.videoUrl || post.image, null, false, true)}
+                                                                                src={resolveMediaUrl(post.videoUrl || post.image, 640)}
+                                                                                poster={resolveMediaUrl(post.thumbnailUrl || post.videoUrl || post.image, 640, false, true)}
                                                                                 className="w-full h-full object-cover pointer-events-none"
-                                                                                autoPlay
                                                                                 muted
                                                                                 loop
                                                                                 playsInline
+                                                                                preload="metadata"
                                                                             />
                                                                          ) : (
                                                                              <img
-                                                                                 src={resolveMediaUrl(post.image || post.thumbnailUrl)}
+                                                                                 src={resolveMediaUrl(post.image || post.thumbnailUrl, 640)}
                                                                                  className="w-full h-full object-cover"
                                                                                  loading="lazy"
+                                                                                 decoding="async"
+                                                                                 alt=""
                                                                              />
                                                                          )
                                                                     ) : (
@@ -15913,15 +15976,19 @@ const App = () => {
                                 <div className="w-full rounded-[14px] overflow-hidden  bg-black mb-2 flex items-center justify-center">
                                     {shareModalPost.videoUrl && !shareModalPost.image && !shareModalPost.thumbnailUrl ? (
                                         <video 
-                                            src={resolveMediaUrl(shareModalPost.videoUrl, 1200)} 
+                                            src={resolveMediaUrl(shareModalPost.videoUrl, 960)} 
+                                            poster={resolveMediaUrl(shareModalPost.thumbnailUrl || shareModalPost.videoUrl, 720, false, true)}
                                             className="w-full h-auto object-contain max-h-[400px]" 
                                             controls
+                                            preload="metadata"
                                             controlsList="nodownload"
                                         />
                                     ) : (
                                         <img 
-                                            src={resolveMediaUrl(shareModalPost.image || shareModalPost.thumbnailUrl, 1200)} 
+                                            src={resolveMediaUrl(shareModalPost.image || shareModalPost.thumbnailUrl, 960)} 
                                             className="w-full h-auto object-contain max-h-[400px]" 
+                                            loading="lazy"
+                                            decoding="async"
                                             alt="" 
                                         />
                                     )}
