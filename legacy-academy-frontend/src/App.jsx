@@ -9263,16 +9263,16 @@ const ProfileModal = ({
                                                         href={siteUrl}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        style={{ WebkitTapHighlightColor: 'transparent' }}
-                                                        className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} group flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer`}
+                                                        style={{ WebkitTapHighlightColor: 'transparent', WebkitTouchCallout: 'none' }}
+                                                        className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer`}
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/[0.18] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
+                                                            <div className={`hype-link-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-red-600/[0.18] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
                                                                 <Icons.Globe className="w-[18px] h-[18px]" />
                                                             </div>
                                                             <div className="min-w-0 flex-1">
                                                                 <div className="flex items-center gap-2">
-                                                                    <h4 className="text-[14px] sm:text-[14.5px] font-bold text-[var(--app-text,#ffffff)] group-hover:text-[#ff4522] transition-colors truncate leading-tight">
+                                                                    <h4 className="hype-link-title text-[14px] sm:text-[14.5px] font-bold text-[var(--app-text,#ffffff)] transition-colors truncate leading-tight">
                                                                         {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
                                                                     </h4>
                                                                     {site.isDraft ? (
@@ -9291,8 +9291,8 @@ const ProfileModal = ({
                                                                 </p>
                                                             </div>
                                                         </div>
-                                                        <div className="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black transition-all duration-150 shrink-0">
-                                                            <Icons.ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                                                        <div className="hype-link-arrow w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] transition-all duration-150 shrink-0">
+                                                            <Icons.ArrowRight className="hype-link-arrow-svg w-3.5 h-3.5 transition-transform duration-150" />
                                                         </div>
                                                     </a>
                                                 );
@@ -9303,15 +9303,15 @@ const ProfileModal = ({
                                                     href={externalUrl.startsWith('http') ? externalUrl : `https://${externalUrl}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    style={{ WebkitTapHighlightColor: 'transparent' }}
-                                                    className="cyber-link-card hype-link-row group flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer"
+                                                    style={{ WebkitTapHighlightColor: 'transparent', WebkitTouchCallout: 'none' }}
+                                                    className="cyber-link-card hype-link-row flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer"
                                                 >
                                                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                        <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.12] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
+                                                        <div className="hype-link-icon w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.12] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200">
                                                             <Icons.Link className="w-[18px] h-[18px]" />
                                                         </div>
                                                         <div className="min-w-0 flex-1">
-                                                            <h4 className="text-[14px] sm:text-[14.5px] font-bold text-[var(--app-text,#ffffff)] truncate leading-tight group-hover:text-[#ff4522] transition-colors">
+                                                            <h4 className="hype-link-title text-[14px] sm:text-[14.5px] font-bold text-[var(--app-text,#ffffff)] truncate leading-tight transition-colors">
                                                                 {t('OFFICIAL_LINK', 'Official Link')}
                                                             </h4>
                                                             <p className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate mt-0.5">
@@ -9319,8 +9319,8 @@ const ProfileModal = ({
                                                             </p>
                                                         </div>
                                                     </div>
-                                                    <div className="w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black transition-all duration-150 shrink-0">
-                                                        <Icons.ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                                                    <div className="hype-link-arrow w-8 h-8 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] transition-all duration-150 shrink-0">
+                                                        <Icons.ArrowRight className="hype-link-arrow-svg w-3.5 h-3.5 transition-transform duration-150" />
                                                     </div>
                                                 </a>
                                             )}
@@ -10823,16 +10823,16 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         <a
                                             key={site.originalIndex}
                                             href={siteUrl}
-                                            style={{ WebkitTapHighlightColor: 'transparent' }}
-                                            className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} group flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer`}
+                                            style={{ WebkitTapHighlightColor: 'transparent', WebkitTouchCallout: 'none' }}
+                                            className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer`}
                                         >
                                             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 group-hover:scale-105 ${isFeatured ? 'bg-red-600/[0.18] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
+                                                <div className={`hype-link-icon w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-red-600/[0.18] border-red-500/40 text-[#ff4522]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
                                                     <Icons.Globe className="w-5 h-5" />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex items-center gap-2">
-                                                        <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
+                                                        <h4 className="hype-link-title text-[15px] font-bold text-[var(--app-text)] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
                                                             {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
                                                         </h4>
                                                         <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
@@ -10845,8 +10845,8 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black transition-all duration-150 shrink-0">
-                                                <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                                            <div className="hype-link-arrow w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] transition-all duration-150 shrink-0">
+                                                <Icons.ArrowRight className="hype-link-arrow-svg w-4 h-4 transition-transform duration-150" />
                                             </div>
                                         </a>
                                     );
@@ -10857,15 +10857,15 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         href={externalUrl.startsWith('http') ? externalUrl : `https://${externalUrl}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        style={{ WebkitTapHighlightColor: 'transparent' }}
-                                        className="cyber-link-card hype-link-row group flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer"
+                                        style={{ WebkitTapHighlightColor: 'transparent', WebkitTouchCallout: 'none' }}
+                                        className="cyber-link-card hype-link-row flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer"
                                     >
                                         <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                            <div className="w-11 h-11 rounded-2xl border border-white/[0.12] bg-white/[0.06] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200 group-hover:scale-105">
+                                            <div className="hype-link-icon w-11 h-11 rounded-2xl border border-white/[0.12] bg-white/[0.06] flex items-center justify-center text-[#ff4522] shrink-0 transition-transform duration-200">
                                                 <Icons.Link className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <h4 className="text-[15px] font-bold text-[var(--app-text)] group-hover:text-[#ff4522] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
+                                                <h4 className="hype-link-title text-[15px] font-bold text-[var(--app-text)] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
                                                     {t('OFFICIAL_LINK', 'Official Link')}
                                                 </h4>
                                                 <p className="text-[12px] text-[var(--app-secondary)] truncate mt-0.5">
@@ -10873,8 +10873,8 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] group-hover:bg-white group-hover:text-black transition-all duration-150 shrink-0">
-                                            <Icons.ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                                        <div className="hype-link-arrow w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] transition-all duration-150 shrink-0">
+                                            <Icons.ArrowRight className="hype-link-arrow-svg w-4 h-4 transition-transform duration-150" />
                                         </div>
                                     </a>
                                 )}

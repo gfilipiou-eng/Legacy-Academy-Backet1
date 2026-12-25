@@ -3510,15 +3510,29 @@ body.bg-light .orb-glass-btn {
   box-shadow: none !important;
 }
 
-.hype-link-row {
+.hype-link-row,
+.cyber-link-card {
   position: relative;
   overflow: hidden;
   background: #050506;
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 16px;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease;
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none;
   touch-action: manipulation;
+  outline: none !important;
+}
+
+.hype-link-row *,
+.cyber-link-card * {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none;
 }
 
 .hype-link-row::before {
@@ -3542,7 +3556,21 @@ body.bg-light .orb-glass-btn {
   pointer-events: none;
 }
 
-@media (hover: hover) {
+a.cyber-link-card:active,
+a.hype-link-row:active,
+.cyber-link-card.hype-link-row:active,
+a.cyber-link-card:focus:not(:focus-visible),
+a.hype-link-row:focus:not(:focus-visible) {
+  opacity: 1 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hype-link-row {
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease;
+  }
   .hype-link-row:hover {
     border-color: rgba(255, 255, 255, 0.22);
     background: #0c0c0e;
@@ -3551,10 +3579,19 @@ body.bg-light .orb-glass-btn {
   .hype-link-row--featured:hover {
     border-color: rgba(255, 80, 40, 0.55);
   }
-}
-
-.hype-link-row:active {
-  transform: scale(0.985);
+  .hype-link-row:hover .hype-link-icon {
+    transform: scale(1.05);
+  }
+  .hype-link-row:hover .hype-link-title {
+    color: #ff4522;
+  }
+  .hype-link-row:hover .hype-link-arrow {
+    background-color: #ffffff;
+    color: #000000;
+  }
+  .hype-link-row:hover .hype-link-arrow-svg {
+    transform: translateX(2px);
+  }
 }
 
 .hype-membership-banner {
@@ -4087,9 +4124,15 @@ body.bg-light .hype-link-row {
   background: rgba(15, 20, 25, 0.03);
   border-color: rgba(15, 20, 25, 0.1);
 }
-body.bg-light .hype-link-row:hover {
-  background: rgba(15, 20, 25, 0.06);
-  border-color: rgba(230, 36, 0, 0.4);
+@media (hover: hover) and (pointer: fine) {
+  body.bg-light .hype-link-row:hover {
+    background: rgba(15, 20, 25, 0.06);
+    border-color: rgba(230, 36, 0, 0.4);
+  }
+  body.bg-light .hype-link-row:hover .hype-link-arrow {
+    background-color: #0f1419;
+    color: #ffffff;
+  }
 }
 body.bg-light .hype-membership-banner {
   background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(15, 20, 25, 0.03) 100%);
@@ -4311,10 +4354,12 @@ body.bg-light .cyber-link-card {
   box-shadow: none !important;
 }
 
-body.bg-light .cyber-link-card:hover {
-  background: rgba(15, 20, 25, 0.05) !important;
-  border-color: rgba(230, 36, 0, 0.45) !important;
-  box-shadow: none !important;
+@media (hover: hover) and (pointer: fine) {
+  body.bg-light .cyber-link-card:hover {
+    background: rgba(15, 20, 25, 0.05) !important;
+    border-color: rgba(230, 36, 0, 0.45) !important;
+    box-shadow: none !important;
+  }
 }
 
 /* === Threads-Inspired Legacy PWA Launch Splash Animation (Logo Only) === */
