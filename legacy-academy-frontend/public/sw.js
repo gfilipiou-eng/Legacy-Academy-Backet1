@@ -8,11 +8,48 @@ self.addEventListener('activate', function(event) {
 
 // Satisfies PWA install criteria on Chrome/Android without locking stale bundles
 self.addEventListener('fetch', function(event) {
-    if (event.request.method === 'GET' && event.request.url.startsWith(self.location.origin)) {
-        event.respondWith(
-            fetch(event.request).catch(() => caches.match(event.request))
-        );
+    const req = event.request;
+    if (req.method !== 'GET') return;
+    if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return;
+
+    let url;
+    try {
+        url = new URL(req.url);
+    } catch {
+        return;
     }
+
+    if (url.origin !== self.location.origin) return;
+    // Never intercept Vercel platform scripts, SW itself, or internal SW state keys
+    if (
+        url.pathname.startsWith('/_vercel/') ||
+        url.pathname === '/sw.js' ||
+        url.pathname.startsWith('/__legacy_')
+    ) {
+        return;
+    }
+
+    event.respondWith(
+        fetch(req).catch(async () => {
+            try {
+                const cached = await caches.match(req);
+                if (cached) return cached;
+            } catch {
+                // Ignore Cache API errors in restricted private browsing
+            }
+            if (req.mode === 'navigate') {
+                return new Response(
+                    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legacy</title><style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px}button{margin-top:16px;padding:10px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#fff;color:#000;font-weight:700;cursor:pointer}</style></head><body><h2>Connection unavailable</h2><p style="opacity:.65;max-width:300px">Check your internet connection and try again.</p><button onclick="location.reload()">Retry</button></body></html>',
+                    {
+                        status: 503,
+                        statusText: 'Service Unavailable',
+                        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+                    }
+                );
+            }
+            return Response.error();
+        })
+    );
 });
 
 const SW_STATE_CACHE = 'legacy-sw-state-v1';
