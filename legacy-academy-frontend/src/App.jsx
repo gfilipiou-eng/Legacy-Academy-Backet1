@@ -15088,22 +15088,7 @@ const App = () => {
                 </>
             ) : (
                 <div className="fixed inset-0 w-full h-full bg-[var(--app-bg)] text-[var(--app-text)] font-sans overflow-hidden flex flex-col">
-                    <div className="app-global-bg fixed inset-0 z-0 pointer-events-none overflow-hidden" style={{ backgroundColor: 'var(--app-bg)' }}>
-                        <img
-                            src="/office-4k.jpg?v=20261229a"
-                            alt=""
-                            loading="eager"
-                            fetchPriority="high"
-                            decoding="async"
-                            className="w-full h-full object-cover object-center opacity-[0.6]"
-                        />
-                        <div
-                            className="absolute inset-0"
-                            style={{
-                                background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.68) 78%, rgba(0,0,0,0.92) 100%)'
-                            }}
-                        />
-                    </div>
+                    <div className="fixed inset-0 z-0 pointer-events-none" style={{ backgroundColor: 'var(--app-bg)' }}></div>
                     <div id="app-content" className="flex-1 overflow-hidden relative flex flex-col lg:flex-row lg:justify-center min-h-0 w-full">
                         {/* DESKTOP LEFT NAVIGATION RAIL (mounted ONLY >= 1024px so mobile/F12 has zero hidden DOM) */}
                         {desktopMode.lg && (

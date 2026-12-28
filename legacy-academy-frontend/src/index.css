@@ -138,11 +138,6 @@ body.bg-light {
   background-color: #ffffff;
 }
 
-/* Global app backdrop image is dark; hide it on light theme to keep text readable */
-body.bg-light .app-global-bg {
-  display: none !important;
-}
-
 body.bg-dark {
   --app-bg: #000000;
   --app-text: #e7e9ea;
