@@ -35,23 +35,8 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
 
     return (
         <div className="w-full flex flex-col relative z-10 min-h-[calc(100dvh-110px)] overflow-hidden">
-            {/* Executive Office Backdrop (sharp 4K, zero grid) */}
-            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black">
-                <img
-                    src="/office-4k.jpg?v=20261229a"
-                    alt=""
-                    loading="eager"
-                    fetchPriority="high"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center opacity-[0.6]"
-                />
-                <div
-                    className="absolute inset-0"
-                    style={{
-                        background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.68) 78%, rgba(0,0,0,0.92) 100%)'
-                    }}
-                />
-            </div>
+            {/* Solid black backdrop */}
+            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black" />
 
             {/* Clean Executive Office Header */}
             <div className="relative z-10 px-4 py-4 flex justify-between items-center gap-3 border-b border-white/[0.12] bg-black/55 backdrop-blur-md">
