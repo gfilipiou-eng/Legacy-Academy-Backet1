@@ -4,6 +4,7 @@ import * as Icons from 'lucide-react';
 import { WebsiteTemplateRenderer } from './WebsiteTemplates';
 import { THEME_COLORS, getContrastInk, ensureGoogleFontLoaded } from './themePresets';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
+import { playCyberSFX } from '../../utils/sounds';
 
 const XIcon = ({ className }) => (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -97,6 +98,7 @@ export const PublicWebsiteViewer = ({ config }) => {
     }, [config?.font, config?.bodyFont]);
 
     const handleOpenProduct = (product) => {
+        playCyberSFX('cyber_open');
         setSelectedProduct(product);
         const sizes = product.sizes || [];
         setSelectedSize(sizes.length > 0 ? sizes[0] : null);
@@ -104,6 +106,7 @@ export const PublicWebsiteViewer = ({ config }) => {
     };
 
     const handleStripeCheckout = (product) => {
+        playCyberSFX('cyber_success');
         let stripeUrl = product.stripeLink || product.buyLink;
         if (selectedSize && product.sizeLinks && product.sizeLinks[selectedSize]) {
             stripeUrl = product.sizeLinks[selectedSize];
@@ -116,6 +119,7 @@ export const PublicWebsiteViewer = ({ config }) => {
 
     return (
         <div 
+            data-website-builder="true"
             className="wb-typography-root h-[100dvh] w-full flex flex-col font-sans overflow-y-auto overflow-x-hidden relative"
             style={{ 
                 fontFamily: (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : 'Inter, sans-serif',
@@ -343,7 +347,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                             <span className="text-[10px] font-black uppercase tracking-widest text-white/50 block">Checkout</span>
                                             <h3 className="text-xl sm:text-2xl font-black tracking-tight">Complete Order</h3>
                                         </div>
-                                        <button onClick={() => setSelectedProduct(null)} className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity">
+                                        <button onClick={() => { playCyberSFX('cyber_close'); setSelectedProduct(null); }} className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity">
                                             <Icons.X className="w-4 h-4" />
                                         </button>
                                     </div>
