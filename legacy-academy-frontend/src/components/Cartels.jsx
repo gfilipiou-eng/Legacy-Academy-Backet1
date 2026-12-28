@@ -35,20 +35,20 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
 
     return (
         <div className="w-full flex flex-col relative z-10 min-h-[calc(100dvh-110px)] overflow-hidden">
-            {/* Luxury Night Executive Office Backdrop (full-color, crisp, zero grid) */}
+            {/* Football Manager Sideline Backdrop (cinematic, crisp 4K, zero grid) */}
             <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black">
                 <img
-                    src="/sessions-office.jpg?v=20261228c"
+                    src="/sessions-manager.jpg?v=20261229a"
                     alt=""
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"
-                    className="w-full h-full object-cover object-center opacity-[0.72]"
+                    className="w-full h-full object-cover object-center opacity-[0.68]"
                 />
                 <div
                     className="absolute inset-0"
                     style={{
-                        background: 'linear-gradient(180deg, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.34) 38%, rgba(0,0,0,0.68) 78%, rgba(0,0,0,0.92) 100%)'
+                        background: 'linear-gradient(180deg, rgba(0,0,0,0.56) 0%, rgba(0,0,0,0.38) 38%, rgba(0,0,0,0.72) 78%, rgba(0,0,0,0.94) 100%)'
                     }}
                 />
             </div>
