@@ -51,6 +51,7 @@ import LaunchSplash from './components/LaunchSplash';
 import EmojiReactionTray from './components/EmojiReactionTray';
 import HashtagHubModal from './components/HashtagHubModal';
 import PlayerCardHeader from './components/PlayerCardHeader';
+import SmartNotificationsCenter from './components/SmartNotificationsCenter';
 import './components/Whispers/whispers.css';
 import {
     WHISPER_DEFAULT_BURN_MS,
@@ -15356,119 +15357,38 @@ const App = () => {
                                     </div>
                                 </div>
                             ) : activeTab === 'alerts' ? (
-                                <div className="animate-fade-in p-4 sm:p-8">
-                                    <div className="mb-5 px-1">
-                                        <div className="flex items-center justify-between gap-3">
-                                            <div className="flex flex-col min-w-0">
-                                                <h2 className="text-[19px] font-bold text-white tracking-tight truncate">{t('NOTIFICATIONS_TITLE')}</h2>
-                                                <div className="text-[11px] text-white/45 font-medium mt-0.5 truncate">{t('INTELLIGENCE_ALERTS', 'Intelligence Alerts')}</div>
-                                            </div>
-                                            {alerts.length > 0 && (
-                                                <div className="flex items-center gap-2 shrink-0">
-                                                    {/* Slot 1 (ALWAYS left): Mark all read */}
-                                                    <button
-                                                        type="button"
-                                                        onClick={markAllNotificationsRead}
-                                                        title={t('MARK_ALL_READ', 'Mark all as read')}
-                                                        aria-label={t('MARK_ALL_READ', 'Mark all as read')}
-                                                        className="h-9 min-w-[36px] px-2.5 sm:px-3.5 rounded-full bg-white/[0.07] border border-white/[0.12] text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 sm:hover:bg-white/[0.14] active:scale-95 transition-colors cursor-pointer touch-manipulation shrink-0"
-                                                    >
-                                                        <Icons.Check className="w-4 h-4 text-emerald-400 shrink-0" strokeWidth={2.4} />
-                                                        <span className="hidden sm:inline whitespace-nowrap">{t('MARK_ALL_READ', 'Mark all as read')}</span>
-                                                    </button>
-                                                    {/* Slot 2 (ALWAYS right): Delete selected (when ticked) OR Clear all */}
-                                                    <button
-                                                        type="button"
-                                                        onClick={selectedNotifs.length > 0 ? deleteSelectedNotifications : deleteNotifications}
-                                                        title={selectedNotifs.length > 0 ? `${t('DELETE_SELECTED', 'Delete Selected')} (${selectedNotifs.length})` : t('CLEAR_ALL', 'Clear all')}
-                                                        aria-label={selectedNotifs.length > 0 ? `${t('DELETE_SELECTED', 'Delete Selected')} (${selectedNotifs.length})` : t('CLEAR_ALL', 'Clear all')}
-                                                        className={`h-9 min-w-[36px] px-2.5 sm:px-3.5 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-colors cursor-pointer touch-manipulation shrink-0 ${
-                                                            selectedNotifs.length > 0
-                                                                ? 'bg-red-600 border border-red-600 text-white sm:hover:bg-red-500'
-                                                                : 'bg-red-500/10 border border-red-500/25 text-red-400 sm:hover:bg-red-500/20'
-                                                        }`}
-                                                    >
-                                                        <Icons.Trash className="w-4 h-4 shrink-0" />
-                                                        {selectedNotifs.length > 0 ? (
-                                                            <span className="tabular-nums font-bold">{selectedNotifs.length}</span>
-                                                        ) : (
-                                                            <span className="hidden sm:inline whitespace-nowrap">{t('CLEAR_ALL', 'Clear all')}</span>
-                                                        )}
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {alerts.length > 0 && selectedNotifs.length > 0 && (
-                                            <div className="mt-3 px-3 py-2 rounded-2xl bg-[#111114] border border-white/[0.1] flex items-center justify-between gap-2">
-                                                <div className="flex items-center gap-2.5 min-w-0">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const allIds = alerts.map(a => a._id).filter(Boolean);
-                                                            setSelectedNotifs(prev => prev.length === allIds.length ? [] : allIds);
-                                                        }}
-                                                        className="px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.12] text-white text-[12px] font-semibold hover:bg-white/[0.14] active:scale-95 transition-colors cursor-pointer whitespace-nowrap"
-                                                    >
-                                                        {selectedNotifs.length === alerts.filter(a => a._id).length
-                                                            ? t('DESELECT_ALL', 'Clear selection')
-                                                            : t('SELECT_ALL', 'Select all')}
-                                                    </button>
-                                                    <span className="text-[12px] text-white/70 font-medium tabular-nums truncate">
-                                                        {selectedNotifs.length} {t('SELECTED_COUNT', 'selected')}
-                                                    </span>
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setSelectedNotifs([])}
-                                                    aria-label={t('CANCEL', 'Cancel')}
-                                                    className="w-8 h-8 rounded-full bg-white/[0.06] text-white/75 flex items-center justify-center sm:hover:bg-white/[0.14] sm:hover:text-white active:scale-95 transition-colors cursor-pointer shrink-0"
-                                                >
-                                                    <Icons.X className="w-4 h-4" />
-                                                </button>
-                                            </div>
-                                        )}
-
-                                        {typeof Notification !== 'undefined' && Notification.permission !== 'granted' && Notification.permission !== 'denied' && (
-                                            <button
-                                                type="button"
-                                                onClick={() => subscribeToWebPush(true)}
-                                                className="mt-4 w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-white text-black hover:bg-white/90 active:scale-[0.98] font-bold text-[13px] tracking-tight flex items-center justify-center gap-2.5 transition-all duration-150 cursor-pointer touch-manipulation select-none"
-                                            >
-                                                <span className="w-6 h-6 rounded-full bg-black/10 flex items-center justify-center shrink-0">
-                                                    <Icons.Bell className="w-3.5 h-3.5 text-black" strokeWidth={2.2} />
-                                                </span>
-                                                <span>{t('ENABLE_PUSH', 'Enable Push')}</span>
-                                            </button>
-                                        )}
-                                    </div>
-                                    {alerts.length === 0 ? (
-                                        <div className="text-center text-white/45 py-12 font-semibold text-xs">{t('NO_NOTIFS')}</div>
-                                    ) : (
-                                        alerts.map((n, i) => {
-                                            const resolvedSender = users?.find(u => isSameId(u._id, n.from)) || n.sender;
-                                            const enrichedNote = { ...n, sender: resolvedSender };
-                                            return (
-                                                <NotificationItem
-                                                    key={n._id || i}
-                                                    note={enrichedNote}
-                                                    onViewProfile={viewProfile}
-                                                    onOpenChat={handleOpenChat}
-                                                    onAcceptRequest={handleAcceptRequest}
-                                                    onRejectRequest={handleRejectRequest}
-                                                    onOpenPost={(id) => { const p = posts.find(p => p._id === id); if (p) setSelectedPost(p); }}
-                                                    isSelected={selectedNotifs.includes(n._id)}
-                                                    selectionMode={selectedNotifs.length > 0}
-                                                    onToggleSelect={(id) => {
-                                                        setSelectedNotifs(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
-                                                    }}
-                                                    t={t}
-                                                    lang={lang}
-                                                />
-                                            );
-                                        })
-                                    )}
-                                </div>
+                                <SmartNotificationsCenter
+                                    alerts={alerts}
+                                    users={users}
+                                    selectedNotifs={selectedNotifs}
+                                    setSelectedNotifs={setSelectedNotifs}
+                                    onMarkAllRead={markAllNotificationsRead}
+                                    onDeleteSelected={deleteSelectedNotifications}
+                                    onDeleteAll={deleteNotifications}
+                                    onEnablePush={() => subscribeToWebPush(true)}
+                                    onViewProfile={viewProfile}
+                                    onOpenChat={handleOpenChat}
+                                    onAcceptRequest={handleAcceptRequest}
+                                    onRejectRequest={handleRejectRequest}
+                                    onOpenPost={(id) => {
+                                        if (!id) return;
+                                        const local = posts.find(p => isSameId(p._id, id));
+                                        if (local) {
+                                            setSelectedPost(local);
+                                            return;
+                                        }
+                                        axios.get(`/posts/find/${id}`)
+                                            .then((res) => { if (res.data?._id) setSelectedPost(res.data); })
+                                            .catch(() => {});
+                                    }}
+                                    ProfileAvatar={ProfileAvatar}
+                                    VerifiedBadge={VerifiedBadge}
+                                    CyberDate={CyberDate}
+                                    resolveMediaUrl={resolveMediaUrl}
+                                    getActiveStreak={getActiveStreak}
+                                    t={t}
+                                    lang={lang}
+                                />
                             ) : (
                                 <>
                                     
