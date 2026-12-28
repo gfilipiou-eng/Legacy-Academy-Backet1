@@ -15297,7 +15297,7 @@ const App = () => {
                                         {activeTab === 'search' && (
                                             <div className="mb-8 space-y-5 animate-fade-in">
                                                 <div className="relative">
-                                                    <Icons.Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-[var(--app-secondary)] z-10 pointer-events-none" />
+                                                    <Icons.Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[var(--app-secondary)] z-10 pointer-events-none" />
                                                     <input
                                                         id="main-search"
                                                         name="search"
