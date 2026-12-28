@@ -94,6 +94,7 @@ export const PublicWebsiteViewer = ({ config }) => {
     // "text breaks then snaps to normal" font-swap flash).
     useLayoutEffect(() => {
         if (config?.font) ensureGoogleFontLoaded(config.font);
+        else ensureGoogleFontLoaded('Playfair Display');
         if (config?.bodyFont) ensureGoogleFontLoaded(config.bodyFont);
     }, [config?.font, config?.bodyFont]);
 

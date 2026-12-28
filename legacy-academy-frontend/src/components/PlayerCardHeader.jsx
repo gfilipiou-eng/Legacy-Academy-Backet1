@@ -98,7 +98,7 @@ const PlayerCardHeader = ({
                     <h1
                         className="profile-headline text-[23px] sm:text-[28px] font-bold text-[var(--app-text)] leading-[1.14] tracking-[-0.03em] truncate"
                         style={{
-                            fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
+                            fontFamily: 'var(--font-sans)',
                             textShadow: hasCover ? '0 2px 14px rgba(0,0,0,0.45)' : 'none',
                         }}
                     >
@@ -177,7 +177,7 @@ const PlayerCardHeader = ({
                             >
                                 <span
                                     className="font-bold text-[16px] sm:text-[17.5px] text-[var(--app-text)] leading-none tabular-nums tracking-[-0.02em]"
-                                    style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}
+                                    style={{ fontFamily: 'var(--font-sans)' }}
                                 >
                                     {formatCompactStat(item.value)}
                                 </span>

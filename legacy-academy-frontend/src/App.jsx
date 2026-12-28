@@ -8912,7 +8912,7 @@ const ProfileModal = ({
                                     <div className="flex items-center justify-between gap-3">
                                         <label
                                             className="text-[13.5px] font-bold text-white tracking-[-0.01em]"
-                                            style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}
+                                            style={{ fontFamily: 'var(--font-sans)' }}
                                         >
                                             {t('WHAT_BEST_DESCRIBES_YOU', 'Identity tag')}
                                         </label>
@@ -10813,7 +10813,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                 </div>
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex items-center gap-2">
-                                                        <h4 className="hype-link-title text-[15px] font-bold text-[var(--app-text)] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
+                                                        <h4 className="hype-link-title text-[15px] font-bold text-[var(--app-text)] transition-colors truncate leading-tight tracking-[-0.01em]">
                                                             {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
                                                         </h4>
                                                         <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
@@ -10846,7 +10846,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                 <Icons.Link className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <h4 className="hype-link-title text-[15px] font-bold text-[var(--app-text)] transition-colors truncate leading-tight tracking-[-0.01em]" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
+                                                <h4 className="hype-link-title text-[15px] font-bold text-[var(--app-text)] transition-colors truncate leading-tight tracking-[-0.01em]">
                                                     {t('OFFICIAL_LINK', 'Official Link')}
                                                 </h4>
                                                 <p className="text-[12px] text-[var(--app-secondary)] truncate mt-0.5">
@@ -10879,7 +10879,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     49€ / {t('MONTH', 'month')}
                                 </span>
                             </div>
-                            <h3 className="text-[16px] sm:text-[17.5px] font-bold tracking-[-0.02em] text-[var(--app-text)] leading-snug" style={{ fontFamily: '"Space Grotesk", "Inter", sans-serif' }}>
+                            <h3 className="text-[16px] sm:text-[17.5px] font-bold tracking-[-0.02em] text-[var(--app-text)] leading-snug">
                                 {(() => {
                                     const raw = t('JOIN_ELITE', 'Unlock Platform Access');
                                     return raw === raw.toUpperCase() ? raw.charAt(0) + raw.slice(1).toLowerCase() : raw;
@@ -14704,10 +14704,10 @@ const App = () => {
                                 <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-white/80">
                                     The Premium Social & Wealth Network
                                 </div>
-                                <div className="text-[9px] sm:text-[9.5px] font-semibold uppercase tracking-[0.28em] text-white/45">
+                                <div className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white/50">
                                     Global Elite Community
                                 </div>
-                                <div className="mt-1 text-[8px] font-mono tracking-[0.35em] uppercase text-white/30">
+                                <div className="mt-1 text-[10px] font-mono tracking-[0.26em] uppercase text-white/35">
                                     LEGACY © 2026 • ALL RIGHTS RESERVED
                                 </div>
                             </div>

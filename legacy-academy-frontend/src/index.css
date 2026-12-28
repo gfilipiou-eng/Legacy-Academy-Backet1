@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Great+Vibes&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -47,19 +45,30 @@ button:focus, a:focus, div:focus, input:focus, textarea:focus, select:focus {
   --glass-border: rgba(255, 255, 255, 0.08);
   --app-bg: rgb(var(--c-black));
   --app-text: rgb(var(--c-white));
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 }
 
 html {
   background-color: var(--app-bg);
   height: 100%;
   overflow: hidden;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  font-synthesis-weight: none;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   background-color: var(--app-bg) !important;
   color: var(--app-text);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-variant-ligatures: contextual;
   overflow: hidden !important;
   height: 100%;
   min-height: 100%;
@@ -69,6 +78,10 @@ body {
   position: relative;
   transition: background-color 0.3s ease;
   overscroll-behavior: none;
+}
+
+input, textarea, select, button {
+  font-family: inherit;
 }
 
 #root {
@@ -1007,17 +1020,11 @@ textarea.profile-edit-field:focus {
   position: relative;
   z-index: 25;
   background-color: #000000 !important;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
 }
 
 .profile-tab-btn {
   -webkit-user-select: none;
   user-select: none;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -2003,20 +2010,17 @@ button, a, [role="button"], .cursor-pointer, .nav-drawer-item, .bottom-nav-item,
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   overflow: hidden;
-  /* Anti-pixelation layer isolation */
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  transform: translateZ(0);
+  /* Keep text on native vector rasterization (no translateZ GPU bitmap blur) */
   image-rendering: auto;
 }
 
-/* Ensure every image inside cards stays subpixel-smooth */
-.premium-post-card img,
-.premium-post-card svg {
+/* Ensure every image & vector icon inside cards stays crisp */
+.premium-post-card img {
   image-rendering: auto;
   image-rendering: high-quality;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+}
+.premium-post-card svg {
+  shape-rendering: geometricPrecision;
 }
 
 /* Hover: micro-border brighten — NO transform scale on container
@@ -2811,9 +2815,7 @@ button:active,
 
 .founder-affiliation-badge img {
   image-rendering: auto;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  transform: translateZ(0) scale(1.001);
+  transform: none;
 }
 
 .founder-affiliation-badge::before {
@@ -4513,7 +4515,7 @@ html[data-keyboard-open="true"] .auth-footer {
 
 /* Clean plain platform typography for menu labels */
 .menu-graffiti-text {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
   text-transform: none !important;
   font-style: normal;
