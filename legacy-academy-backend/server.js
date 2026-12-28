@@ -396,7 +396,8 @@ app.get("/api/health", (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.status(200).json({
     status: "healthy",
-    deployed: "V24 (Fast Wake & Cross-Platform Stability)",
+    deployed: "V25 (Accurate Global Trending Hashtags)",
+    trendingHashtags: true,
     dbReady: mongoose.connection.readyState === 1,
     timestamp: new Date(),
     uptime: process.uptime()

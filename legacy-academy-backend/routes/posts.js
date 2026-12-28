@@ -91,6 +91,189 @@ router.get("/", verifyToken, async (req, res) => {
     }
 });
 
+// ACCURATE GLOBAL TRENDING HASHTAGS (all accessible non-story, non-repost posts + deduplicated followers)
+const normalizeTrendingTagKey = (raw) => {
+    const clean = String(raw || '').trim().replace(/^#+/, '').trim();
+    return clean ? `#${clean}`.toLowerCase() : '';
+};
+
+let trendingPostsCache = { at: 0, rows: [] };
+let trendingFollowCache = { at: 0, counts: {} };
+
+const loadTrendingFollowCounts = async () => {
+    const now = Date.now();
+    if (now - trendingFollowCache.at < 25000) return trendingFollowCache.counts;
+    const agg = await User.aggregate([
+        { $match: { followedHashtags: { $exists: true, $ne: [] } } },
+        { $unwind: "$followedHashtags" },
+        {
+            $project: {
+                uid: "$_id",
+                tag: { $toLower: { $trim: { input: { $toString: "$followedHashtags" } } } }
+            }
+        },
+        { $match: { tag: { $ne: "" } } },
+        { $group: { _id: { uid: "$uid", tag: "$tag" } } },
+        { $group: { _id: "$_id.tag", count: { $sum: 1 } } }
+    ]);
+    const counts = {};
+    agg.forEach((row) => {
+        const key = normalizeTrendingTagKey(row._id);
+        if (key) counts[key] = (counts[key] || 0) + row.count;
+    });
+    trendingFollowCache = { at: now, counts };
+    return counts;
+};
+
+router.get("/hashtags/trending", verifyToken, async (req, res) => {
+    try {
+        const now = Date.now();
+        const currentUserId = String(req.user?.id || req.user?.userId || '');
+        const isFounder = req.user?.role === 'Founder';
+
+        const [rows, followCounts] = await Promise.all([
+            (async () => {
+                if (now - trendingPostsCache.at < 20000) return trendingPostsCache.rows;
+                const found = await Post.find({
+                    cartelId: null,
+                    isStory: { $ne: true },
+                    isRepost: { $ne: true },
+                    desc: { $regex: "#" }
+                })
+                    .select("desc likes reposts reactions comments author createdAt originalPost")
+                    .populate("author", "username profilePic role isPrivate isFollowersOnly followers settings.showBadge settings.badgeColor")
+                    .sort({ createdAt: -1 })
+                    .limit(1000)
+                    .lean();
+                trendingPostsCache = { at: now, rows: found };
+                return found;
+            })(),
+            loadTrendingFollowCounts()
+        ]);
+
+        const dayMs = 24 * 60 * 60 * 1000;
+        const weekMs = 7 * dayMs;
+        const tagMap = new Map();
+
+        const ensureEntry = (lower, fallbackLabel) => {
+            let entry = tagMap.get(lower);
+            if (!entry) {
+                entry = {
+                    key: lower,
+                    casingCounts: {},
+                    postIds: new Set(),
+                    authorIds: new Set(),
+                    recent24h: 0,
+                    recent7d: 0,
+                    engagement: 0,
+                    contributors: [],
+                    contributorIds: new Set(),
+                    fallbackLabel: fallbackLabel || lower
+                };
+                tagMap.set(lower, entry);
+            }
+            return entry;
+        };
+
+        rows.forEach((p) => {
+            if (!p?.desc) return;
+            const a = p.author || {};
+            const isAuthorOwner = String(a?._id || a) === currentUserId;
+            const isAuthorFollower = Array.isArray(a?.followers) && a.followers.some(id => String(id) === currentUserId);
+            const isAuthorPrivate = !!(a?.isPrivate || a?.isFollowersOnly);
+            if (isAuthorPrivate && !isAuthorOwner && !isAuthorFollower && !isFounder) return;
+
+            const tags = String(p.desc).match(/#[\p{L}\p{N}_]+/gu);
+            if (!tags || tags.length === 0) return;
+
+            const canonicalPostId = String(p.originalPost || p._id || '');
+            const likes = Array.isArray(p.likes) ? p.likes.length : 0;
+            const reposts = Array.isArray(p.reposts) ? p.reposts.length : 0;
+            const comments = Array.isArray(p.comments) ? p.comments.length : 0;
+            const reactions = Object.values(p.reactions || {}).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
+            const postEng = likes + reactions + reposts * 2 + comments * 2;
+            const ageMs = p.createdAt ? (now - new Date(p.createdAt).getTime()) : Infinity;
+            const is24h = ageMs <= dayMs;
+            const is7d = ageMs <= weekMs;
+            const authorId = a?._id ? String(a._id) : (typeof p.author === 'string' ? p.author : '');
+
+            tags.forEach((rawTag) => {
+                const lower = normalizeTrendingTagKey(rawTag);
+                if (!lower) return;
+                const entry = ensureEntry(lower, rawTag);
+                if (canonicalPostId && entry.postIds.has(canonicalPostId)) return;
+                if (canonicalPostId) entry.postIds.add(canonicalPostId);
+                if (is24h) entry.recent24h += 1;
+                if (is7d) entry.recent7d += 1;
+                entry.engagement += postEng;
+                entry.casingCounts[rawTag] = (entry.casingCounts[rawTag] || 0) + 1;
+                if (authorId) entry.authorIds.add(authorId);
+                if (a?._id && !entry.contributorIds.has(authorId) && entry.contributors.length < 3) {
+                    entry.contributorIds.add(authorId);
+                    entry.contributors.push({
+                        _id: a._id,
+                        username: a.username,
+                        profilePic: a.profilePic,
+                        role: a.role
+                    });
+                }
+            });
+        });
+
+        // Include followed hashtags with active followers even if outside the scanned window
+        Object.entries(followCounts).forEach(([key, count]) => {
+            if (count > 0 && !tagMap.has(key)) {
+                ensureEntry(key, key);
+            }
+        });
+
+        const items = Array.from(tagMap.values())
+            .map((entry) => {
+                const label = Object.entries(entry.casingCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || entry.fallbackLabel || entry.key;
+                const count = entry.postIds.size;
+                const authorCount = entry.authorIds.size;
+                const followers = Math.max(0, Number(followCounts[entry.key] || 0));
+                const score = Number((
+                    entry.recent24h * 6 +
+                    entry.recent7d * 2.5 +
+                    count * 3 +
+                    authorCount * 4 +
+                    followers * 4.5 +
+                    entry.engagement * 0.5
+                ).toFixed(2));
+                return {
+                    key: entry.key,
+                    label,
+                    count,
+                    recent24h: entry.recent24h,
+                    recent7d: entry.recent7d,
+                    engagement: entry.engagement,
+                    authorCount,
+                    followers,
+                    contributors: entry.contributors,
+                    score
+                };
+            })
+            .filter((item) => item.count > 0 || item.followers > 0)
+            .sort((a, b) =>
+                (b.score - a.score) ||
+                (b.followers - a.followers) ||
+                (b.count - a.count) ||
+                (b.recent24h - a.recent24h) ||
+                (b.engagement - a.engagement) ||
+                a.label.localeCompare(b.label)
+            )
+            .slice(0, 50)
+            .map((item, idx) => ({ ...item, rank: idx + 1 }));
+
+        res.set('Cache-Control', 'no-store');
+        res.status(200).json({ items, followCounts });
+    } catch (err) {
+        console.error("TRENDING HASHTAGS ERROR:", err);
+        res.status(500).json({ error: "Failed to load trending hashtags" });
+    }
+});
+
 const getPostPushImage = (post) => {
     if (!post) return undefined;
     const candidate = post.thumbnailUrl || (post.image && !/\.(mp4|mov|webm|m4v|mp3|wav|ogg|m4a)$/i.test(post.image) ? post.image : undefined);

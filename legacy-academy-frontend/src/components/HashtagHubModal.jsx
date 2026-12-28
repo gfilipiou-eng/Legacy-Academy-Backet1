@@ -63,6 +63,7 @@ const HashtagHubModal = ({
         contributors,
         totalEngagement,
         recent24hCount,
+        totalPostsCount,
         displayTag,
         trendingRank,
     } = useMemo(() => {
@@ -86,12 +87,16 @@ const HashtagHubModal = ({
         let engagementSum = 0;
         let last24h = 0;
 
+        const seenPostIds = new Set();
         const filtered = (posts || []).filter((p) => {
             const isStory = p.isStory === true || String(p.isStory) === 'true';
             if (isStory) return false;
+            const canonicalId = String(p.originalPost || p._id || '');
+            if (canonicalId && seenPostIds.has(canonicalId)) return false;
             const tagsInPost = extractHashtagsFromText(p.desc || '');
             const matched = tagsInPost.some((raw) => raw.toLowerCase() === tagKey);
             if (!matched) return false;
+            if (canonicalId) seenPostIds.add(canonicalId);
 
             // Count original casing frequency
             tagsInPost.forEach((raw) => {
@@ -141,8 +146,9 @@ const HashtagHubModal = ({
             mediaPosts: media,
             relatedTags: related,
             contributors: contribList,
-            totalEngagement: engagementSum,
-            recent24hCount: last24h,
+            totalEngagement: Math.max(engagementSum, Number(trendInfo?.engagement || 0)),
+            recent24hCount: Math.max(last24h, Number(trendInfo?.recent24h || 0)),
+            totalPostsCount: Math.max(filtered.length, Number(trendInfo?.count || 0)),
             displayTag: bestCasing,
             trendingRank: trendInfo?.rank || null,
         };
@@ -230,7 +236,7 @@ const HashtagHubModal = ({
                                     </div>
                                     <div className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-0.5 mt-0.5 text-[11.5px] sm:text-[12.5px]">
                                         <span className="inline-flex items-baseline gap-1">
-                                            <span className="font-bold text-[var(--app-text)] tabular-nums">{matchingPosts.length}</span>
+                                            <span className="font-bold text-[var(--app-text)] tabular-nums">{totalPostsCount}</span>
                                             <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
                                         </span>
                                         <span className="inline-flex items-baseline gap-1">

@@ -11796,6 +11796,8 @@ const App = () => {
     };
     const [followedHashtags, setFollowedHashtags] = useState([]);
     const [hashtagFollowCounts, setHashtagFollowCounts] = useState({});
+    const [serverTrendingHashtags, setServerTrendingHashtags] = useState([]);
+    const serverSupportsTrendingRef = useRef(false);
     const followedHashtagsRef = useRef([]);
     const hashtagCountsRef = useRef({});
     const followReqSeqRef = useRef({});
@@ -11900,6 +11902,38 @@ const App = () => {
                 }
             })
             .catch(() => {});
+
+        // Use authoritative global MongoDB trending endpoint ONLY when /api/health advertises it (zero 404s on older deploys)
+        const checkHealthAndLoadTrending = async () => {
+            try {
+                let healthData = null;
+                if (window.__EARLY_WAKE_PROMISE__) {
+                    healthData = await window.__EARLY_WAKE_PROMISE__.catch(() => null);
+                }
+                if (!healthData || typeof healthData !== 'object' || healthData.trendingHashtags !== true) {
+                    const hRes = await axios.get(`/health?t=${Date.now()}`, { timeout: 10000, _disableAutoRetry: true }).catch(() => null);
+                    if (hRes?.data && typeof hRes.data === 'object') healthData = hRes.data;
+                }
+                if (cancelled || healthData?.trendingHashtags !== true) {
+                    serverSupportsTrendingRef.current = false;
+                    return;
+                }
+                serverSupportsTrendingRef.current = true;
+                const tRes = await axios.get(`/posts/hashtags/trending?t=${Date.now()}`, { timeout: 15000, _disableAutoRetry: true });
+                if (cancelled || !tRes?.data) return;
+                if (Array.isArray(tRes.data.items)) {
+                    setServerTrendingHashtags(tRes.data.items);
+                }
+                if (tRes.data.followCounts && typeof tRes.data.followCounts === 'object') {
+                    setHashtagFollowCounts((prev) => ({ ...prev, ...tRes.data.followCounts }));
+                }
+            } catch {
+                // Silent fallback to local accurate calculation
+            }
+        };
+        if (getSafeToken()) {
+            checkHealthAndLoadTrending();
+        }
 
         if (getSafeToken()) {
             axios.get(`/users/find/${uid}?t=${Date.now()}`)
@@ -12721,62 +12755,134 @@ const App = () => {
     const trendingHashtagStats = React.useMemo(() => {
         const tagMap = new Map();
         const now = Date.now();
+        const dayMs = 24 * 60 * 60 * 1000;
+        const weekMs = 7 * dayMs;
+
+        const ensureEntry = (lower, fallbackLabel) => {
+            let entry = tagMap.get(lower);
+            if (!entry) {
+                entry = {
+                    key: lower,
+                    casingCounts: {},
+                    postIds: new Set(),
+                    authorIds: new Set(),
+                    recent24h: 0,
+                    recent7d: 0,
+                    engagement: 0,
+                    contributorMap: new Map(),
+                    fallbackLabel: fallbackLabel || lower,
+                    serverItem: null
+                };
+                tagMap.set(lower, entry);
+            }
+            return entry;
+        };
+
         (posts || []).forEach(p => {
             const isStory = p.isStory === true || String(p.isStory) === 'true';
             if (isStory || !p.desc) return;
             const tags = p.desc.match(/#[\p{L}\p{N}_]+/gu);
             if (!tags || tags.length === 0) return;
 
+            const canonicalPostId = String(p.originalPost || p._id || '');
             const likes = Array.isArray(p.likes) ? p.likes.length : 0;
             const reposts = Array.isArray(p.reposts) ? p.reposts.length : 0;
             const comments = Array.isArray(p.comments) ? p.comments.length : 0;
             const reactions = Object.values(p.reactions || {}).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0);
             const postEng = likes + reactions + reposts * 2 + comments * 2;
-            const is24h = p.createdAt && (now - new Date(p.createdAt).getTime() <= 24 * 60 * 60 * 1000);
+            const ageMs = p.createdAt ? (now - new Date(p.createdAt).getTime()) : Infinity;
+            const is24h = ageMs <= dayMs;
+            const is7d = ageMs <= weekMs;
 
             const authorObj = (p.author && typeof p.author === 'object' ? p.author : null) || users?.find(u => isSameId(u._id, p.author));
-            const seenInPost = new Set();
+            const authorId = authorObj?._id ? String(authorObj._id) : (typeof p.author === 'string' ? p.author : '');
 
             tags.forEach(rawTag => {
-                const lower = rawTag.toLowerCase();
-                if (seenInPost.has(lower)) return;
-                seenInPost.add(lower);
-
-                const entry = tagMap.get(lower) || {
-                    key: lower,
-                    casingCounts: {},
-                    count: 0,
-                    recent24h: 0,
-                    engagement: 0,
-                    contributorMap: new Map()
-                };
-                entry.count += 1;
+                const lower = normalizeTagKey(rawTag);
+                if (!lower) return;
+                const entry = ensureEntry(lower, rawTag);
+                if (canonicalPostId && entry.postIds.has(canonicalPostId)) return;
+                if (canonicalPostId) entry.postIds.add(canonicalPostId);
                 if (is24h) entry.recent24h += 1;
+                if (is7d) entry.recent7d += 1;
                 entry.engagement += postEng;
                 entry.casingCounts[rawTag] = (entry.casingCounts[rawTag] || 0) + 1;
+                if (authorId) entry.authorIds.add(authorId);
                 if (authorObj?._id) entry.contributorMap.set(String(authorObj._id), authorObj);
-                tagMap.set(lower, entry);
             });
+        });
+
+        // Merge authoritative global server stats (covers all posts in DB beyond the 30-post feed slice)
+        (serverTrendingHashtags || []).forEach(item => {
+            const lower = normalizeTagKey(item?.key || item?.label);
+            if (!lower) return;
+            const entry = ensureEntry(lower, item.label || lower);
+            entry.serverItem = item;
+        });
+
+        // Ensure followed hashtags with active followers appear even if older than loaded feed window
+        Object.entries(hashtagFollowCounts || {}).forEach(([rawKey, count]) => {
+            const lower = normalizeTagKey(rawKey);
+            if (lower && Number(count) > 0 && !tagMap.has(lower)) {
+                ensureEntry(lower, rawKey);
+            }
         });
 
         return Array.from(tagMap.values())
             .map(entry => {
-                const label = Object.entries(entry.casingCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || entry.key;
-                const score = entry.recent24h * 5 + entry.count * 2 + entry.engagement * 0.35;
+                const s = entry.serverItem;
+                const localCount = entry.postIds.size;
+                const localLabel = Object.entries(entry.casingCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+                const label = (s?.count > localCount && s?.label) ? s.label : (localLabel || s?.label || entry.fallbackLabel || entry.key);
+                const count = Math.max(localCount, Number(s?.count || 0));
+                const recent24h = Math.max(entry.recent24h, Number(s?.recent24h || 0));
+                const recent7d = Math.max(entry.recent7d, Number(s?.recent7d || 0));
+                const engagement = Math.max(entry.engagement, Number(s?.engagement || 0));
+                const authorCount = Math.max(entry.authorIds.size, Number(s?.authorCount || 0));
+                const followers = Math.max(
+                    0,
+                    Number(
+                        Object.prototype.hasOwnProperty.call(hashtagFollowCounts || {}, entry.key)
+                            ? hashtagFollowCounts[entry.key]
+                            : (s?.followers || 0)
+                    )
+                );
+                const score = Number((
+                    recent24h * 6 +
+                    recent7d * 2.5 +
+                    count * 3 +
+                    authorCount * 4 +
+                    followers * 4.5 +
+                    engagement * 0.5
+                ).toFixed(2));
+                const contributors = entry.contributorMap.size > 0
+                    ? Array.from(entry.contributorMap.values()).slice(0, 3)
+                    : (Array.isArray(s?.contributors) ? s.contributors.slice(0, 3) : []);
                 return {
                     key: entry.key,
                     label,
-                    count: entry.count,
-                    recent24h: entry.recent24h,
-                    engagement: entry.engagement,
-                    contributors: Array.from(entry.contributorMap.values()).slice(0, 3),
+                    count,
+                    recent24h,
+                    recent7d,
+                    engagement,
+                    authorCount,
+                    followers,
+                    contributors,
                     score
                 };
             })
-            .sort((a, b) => b.score - a.score)
+            .filter(item => item.count > 0 || item.followers > 0)
+            .sort((a, b) =>
+                (b.score - a.score) ||
+                (b.followers - a.followers) ||
+                (b.count - a.count) ||
+                (b.recent24h - a.recent24h) ||
+                (b.engagement - a.engagement) ||
+                a.label.localeCompare(b.label)
+            )
             .slice(0, 50)
             .map((item, idx) => ({ ...item, rank: idx + 1 }));
-    }, [posts, users]);
+    }, [posts, users, hashtagFollowCounts, serverTrendingHashtags]);
 
     const trendingHashtags = React.useMemo(() => trendingHashtagStats.slice(0, 8).map(item => item.key), [trendingHashtagStats]);
 
