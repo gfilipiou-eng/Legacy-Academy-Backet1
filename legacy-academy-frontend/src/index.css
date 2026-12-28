@@ -1409,6 +1409,39 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
   -ms-overflow-style: auto; /* IE/Edge */
 }
 
+/* Subtle OLED monochrome scrollbar for PC right-rail & Trending hashtag lists */
+.oled-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+.oled-scrollbar::-webkit-scrollbar,
+.oled-scrollbar::-webkit-scrollbar:vertical {
+  width: 5px;
+}
+.oled-scrollbar::-webkit-scrollbar-track,
+.oled-scrollbar::-webkit-scrollbar-track:vertical {
+  background: transparent;
+  border-left: none;
+}
+.oled-scrollbar::-webkit-scrollbar-thumb,
+.oled-scrollbar::-webkit-scrollbar-thumb:vertical {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+}
+.oled-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+body.bg-light .oled-scrollbar {
+  scrollbar-color: rgba(0, 0, 0, 0.24) transparent;
+}
+body.bg-light .oled-scrollbar::-webkit-scrollbar-thumb,
+body.bg-light .oled-scrollbar::-webkit-scrollbar-thumb:vertical {
+  background: rgba(0, 0, 0, 0.2);
+}
+body.bg-light .oled-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.36);
+}
+
 .animate-pop-in {
   /* All shadows removed per user request (no glow) */
   box-shadow: none !important;

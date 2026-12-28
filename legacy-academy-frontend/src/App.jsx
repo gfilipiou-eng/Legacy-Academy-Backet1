@@ -12690,7 +12690,7 @@ const App = () => {
                 };
             })
             .sort((a, b) => b.score - a.score)
-            .slice(0, 12)
+            .slice(0, 50)
             .map((item, idx) => ({ ...item, rank: idx + 1 }));
     }, [posts, users]);
 
@@ -15444,8 +15444,8 @@ const App = () => {
                                                 {trendingHashtagStats.length > 0 && (() => {
                                                     const qClean = searchQuery.trim().toLowerCase().replace(/^#/, '');
                                                     const visibleTrends = qClean
-                                                        ? trendingHashtagStats.filter((item) => item.key.slice(1).includes(qClean)).slice(0, 6)
-                                                        : trendingHashtagStats.slice(0, 6);
+                                                        ? trendingHashtagStats.filter((item) => item.key.slice(1).includes(qClean))
+                                                        : trendingHashtagStats;
                                                     if (visibleTrends.length === 0) return null;
                                                     return (
                                                         <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
@@ -15454,10 +15454,10 @@ const App = () => {
                                                                     {qClean ? t('MATCHING_HASHTAGS', 'Matching Hashtags') : t('TRENDING_HASHTAGS', 'Trending')}
                                                                 </h3>
                                                                 <span className="text-[11px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0">
-                                                                    {trendingHashtagStats.length}
+                                                                    {visibleTrends.length}
                                                                 </span>
                                                             </div>
-                                                            <div className="divide-y divide-[var(--app-border)]">
+                                                            <div className="divide-y divide-[var(--app-border)] max-h-[420px] overflow-y-auto oled-scrollbar overscroll-contain">
                                                                 {visibleTrends.map((item) => {
                                                                     const isFollowed = followedHashtags.includes(item.key);
                                                                     const followerCount = Math.max(0, Number(hashtagFollowCounts[item.key] || 0));
@@ -15639,12 +15639,12 @@ const App = () => {
 
                         {/* DESKTOP RIGHT CONTEXTUAL RAIL (mounted ONLY >= 1280px so mobile/F12 has zero hidden DOM) */}
                         {desktopMode.xl && (
-                        <aside className="flex w-[300px] 2xl:w-[320px] shrink-0 h-full border-l border-[var(--app-border)] bg-[var(--app-bg)] flex-col gap-4 px-5 py-5 overflow-y-auto no-scrollbar z-20">
+                        <aside className="flex w-[300px] 2xl:w-[320px] shrink-0 h-full min-h-0 border-l border-[var(--app-border)] bg-[var(--app-bg)] flex-col gap-4 px-5 py-5 overflow-y-auto oled-scrollbar overscroll-contain z-20">
                             {/* Quick Search Box — X-style pill */}
                             <button
                                 type="button"
                                 onClick={() => setActiveTab('search')}
-                                className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[var(--app-surface,#08080a)] border border-[var(--app-border)] hover:border-white/25 text-[var(--app-secondary)] text-[14px] transition-colors cursor-pointer text-left"
+                                className="shrink-0 w-full flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[var(--app-surface,#08080a)] border border-[var(--app-border)] hover:border-white/25 text-[var(--app-secondary)] text-[14px] transition-colors cursor-pointer text-left"
                             >
                                 <Icons.Search className="w-4 h-4 shrink-0" />
                                 <span className="truncate">{t('SEARCH_PH', 'Search')}</span>
@@ -15663,7 +15663,7 @@ const App = () => {
                                     { k: 'following', v: getUniqueCount(user?.following), l: t('FOLLOWING', 'Following') },
                                 ];
                                 return (
-                                    <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
+                                    <div className="shrink-0 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
                                         {/* Compact Banner Header */}
                                         <div className="relative h-[68px] w-full overflow-hidden bg-[#060607]">
                                             {myCover && !isVideoCover ? (
@@ -15744,7 +15744,7 @@ const App = () => {
                                     .slice(0, 5);
                                 if (squadList.length === 0) return null;
                                 return (
-                                    <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
+                                    <div className="shrink-0 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
                                         <div className="px-4 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
                                             <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--app-secondary)]">{t('MEMBERS_LABEL', 'Members')}</span>
                                             <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold tabular-nums ${onlineCount > 0 ? 'text-emerald-400' : 'text-[var(--app-secondary)]/70'}`}>
@@ -15783,17 +15783,20 @@ const App = () => {
                                 );
                             })()}
 
-                            {/* Trending Tags — Authentic X Dark OLED Style */}
+                            {/* Trending Tags — Authentic X Dark OLED Style (all tags, scrollable on PC) */}
                             {Array.isArray(trendingHashtagStats) && trendingHashtagStats.length > 0 && (
-                                <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
+                                <div className="shrink-0 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
                                     <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
                                         <span className="text-[13.5px] font-bold text-[var(--app-text)] tracking-[-0.01em]">
                                             {t('TRENDING_TAGS', 'Trending')}
                                         </span>
-                                        <Icons.Hash className="w-3.5 h-3.5 text-[var(--app-secondary)]" />
+                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--app-secondary)] tabular-nums">
+                                            <span>{trendingHashtagStats.length}</span>
+                                            <Icons.Hash className="w-3.5 h-3.5" />
+                                        </span>
                                     </div>
-                                    <div className="divide-y divide-[var(--app-border)]">
-                                        {trendingHashtagStats.slice(0, 6).map((item) => {
+                                    <div className="divide-y divide-[var(--app-border)] max-h-[340px] overflow-y-auto oled-scrollbar overscroll-contain">
+                                        {trendingHashtagStats.map((item) => {
                                             const isFollowed = followedHashtags.includes(item.key);
                                             const followerCount = Math.max(0, Number(hashtagFollowCounts[item.key] || 0));
                                             return (
@@ -15830,7 +15833,7 @@ const App = () => {
                             )}
 
                             {/* Clean Footer */}
-                            <div className="mt-auto px-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--app-secondary)]">
+                            <div className="shrink-0 mt-auto pb-2 px-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--app-secondary)]">
                                 <button type="button" onClick={() => setIsTermsOpen(true)} className="hover:text-[var(--app-text)] transition-colors cursor-pointer">{t('TERMS_OF_SERVICE')}</button>
                                 <span>·</span>
                                 <button type="button" onClick={() => setIsPrivacyOpen(true)} className="hover:text-[var(--app-text)] transition-colors cursor-pointer">{t('PRIVACY_POLICY')}</button>
