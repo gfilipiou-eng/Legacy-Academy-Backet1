@@ -15,7 +15,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
         try {
             setLoading(true);
             const res = await axios.get('/cartels');
-            setCartels(res.data);
+            setCartels(Array.isArray(res.data) ? res.data : []);
         } catch (err) {
             console.error(err);
         } finally {
@@ -27,85 +27,130 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
         fetchCartels();
     }, []);
 
-    const filtered = cartels.filter(c => (c.name || '').toLowerCase().includes(search.toLowerCase()));
+    const q = search.trim().toLowerCase();
+    const filtered = q
+        ? cartels.filter(c => (c.name || '').toLowerCase().includes(q) || (c.description || '').toLowerCase().includes(q))
+        : cartels;
 
     return (
-        <>
-            <div className="fixed inset-0 pointer-events-none opacity-20 z-0 mix-blend-overlay" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1595590424283-b8f1784cb2c2?q=80&w=1080&auto=format&fit=crop')", backgroundSize: 'cover', backgroundPosition: 'center' }}></div>
-            <div className="fixed inset-0 pointer-events-none opacity-20 z-0 bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')]"></div>
-            <div className="w-full h-full flex flex-col relative z-10 pt-safe mt-[80px] sm:mt-0">
-            <div className="px-4 py-4 flex justify-between items-center sticky top-0 bg-[var(--app-bg)] z-20 border-b border-[var(--app-border)]">
-                <h1 className="text-xl sm:text-2xl font-black text-[var(--app-text)] tracking-widest flex items-center gap-2">
-                    <span className="text-[var(--gold-primary)] text-2xl">◆</span>
-                    {t('CARTELS_TITLE', 'The Sessions')}
-                </h1>
-                <button onClick={() => setIsCreateOpen(true)} className="bg-[var(--gold-primary)] text-black px-4 py-2 rounded-xl font-bold tracking-wider text-xs shadow-lg hover:opacity-90 active:scale-95 transition-all">
-                    {t('CREATE', 'Create')}
+        <div className="w-full flex flex-col relative z-10 min-h-0">
+            {/* Clean OLED Header */}
+            <div className="px-4 py-3.5 flex justify-between items-center gap-3 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]">
+                <div className="min-w-0">
+                    <h1 className="text-[18px] sm:text-[20px] font-bold text-[var(--app-text)] tracking-[-0.02em] leading-tight truncate">
+                        {t('CARTELS_TITLE', 'Sessions')}
+                    </h1>
+                    <p className="text-[12px] text-[var(--app-secondary)] truncate mt-0.5">
+                        {t('CARTELS_SUBTITLE', 'Group spaces for members')}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setIsCreateOpen(true)}
+                    className="shrink-0 inline-flex items-center gap-1.5 bg-[var(--app-text,#e7e9ea)] text-[var(--app-bg,#000000)] px-3.5 py-1.5 rounded-full font-bold text-[12.5px] hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
+                >
+                    <Icons.Plus className="w-3.5 h-3.5 stroke-[2.6]" />
+                    <span>{t('CREATE', 'Create')}</span>
                 </button>
             </div>
 
+            {/* Clean Search Pill */}
             <div className="px-4 py-3">
                 <div className="relative">
-                    <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--app-secondary)]" />
+                    <Icons.Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-[var(--app-secondary)] pointer-events-none" />
                     <input
                         type="text"
                         placeholder={t('CARTELS_SEARCH', 'Search sessions...')}
-                        className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-xl py-3 pl-10 pr-4 text-base sm:text-sm text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:outline-none focus:border-[var(--gold-primary)] transition-colors"
+                        className="w-full bg-[var(--app-card-bg,#000000)] border border-[var(--app-border)] rounded-full py-2.5 pl-10 pr-9 text-[16px] sm:text-[14px] text-[var(--app-text)] placeholder:text-[var(--app-secondary)] focus:outline-none focus:border-white/35 transition-colors"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
+                    {search && (
+                        <button
+                            type="button"
+                            onClick={() => setSearch('')}
+                            aria-label="Clear search"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/[0.08] text-[var(--app-secondary)] hover:text-[var(--app-text)] flex items-center justify-center cursor-pointer"
+                        >
+                            <Icons.X className="w-3.5 h-3.5" />
+                        </button>
+                    )}
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-4 pb-32">
+            {/* Sessions List */}
+            <div className="flex-1 px-4 pb-28">
                 {loading ? (
-                    <div className="flex justify-center py-10"><Icons.Loader className="animate-spin text-[var(--gold-primary)] w-8 h-8" /></div>
+                    <div className="flex justify-center py-12">
+                        <Icons.Loader className="animate-spin text-[var(--app-secondary)] w-7 h-7" />
+                    </div>
                 ) : filtered.length === 0 ? (
-                    <div className="text-center text-[var(--app-secondary)] py-10 font-bold tracking-widest text-sm">{t('CARTELS_NO_FOUND', 'No sessions found')}</div>
+                    <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] py-12 px-6 text-center space-y-2">
+                        <Icons.Users className="w-7 h-7 text-[var(--app-secondary)]/60 mx-auto" />
+                        <p className="text-[14px] font-semibold text-[var(--app-text)]">
+                            {t('CARTELS_NO_FOUND', 'No sessions found')}
+                        </p>
+                        <p className="text-[12.5px] text-[var(--app-secondary)]">
+                            {t('CARTELS_EMPTY_HINT', 'Create a session to start sharing with members.')}
+                        </p>
+                    </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {filtered.map(cartel => (
-                            <div key={cartel._id} onClick={() => onViewCartel(cartel)} className="bg-[var(--app-card-bg,rgba(255,255,255,0.05))] border border-[var(--app-border)] rounded-2xl p-4 cursor-pointer hover:bg-[var(--app-hover)] transition-colors group">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-16 h-16 rounded-xl bg-[var(--app-hover)] overflow-hidden shrink-0 border border-[var(--app-border)] group-hover:border-[var(--gold-primary)] transition-colors">
+                            <button
+                                type="button"
+                                key={cartel._id}
+                                onClick={() => onViewCartel(cartel)}
+                                className="w-full text-left bg-[var(--app-card-bg,#000000)] border border-[var(--app-border)] hover:border-white/25 rounded-[18px] p-3.5 cursor-pointer hover:bg-[var(--app-hover)] transition-colors group"
+                            >
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                    <div className="w-14 h-14 rounded-2xl bg-neutral-900 overflow-hidden shrink-0 border border-[var(--app-border)] flex items-center justify-center">
                                         {cartel.image ? (
-                                            <img src={cartel.image} alt={cartel.name} className="w-full h-full object-cover object-center bg-black" />
+                                            <img src={cartel.image} alt={cartel.name} className="w-full h-full object-cover" loading="lazy" />
                                         ) : (
-                                            <Icons.Users className="w-8 h-8 m-4 text-[var(--app-secondary)]/40" />
+                                            <Icons.Users className="w-6 h-6 text-[var(--app-secondary)]/60" />
                                         )}
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <h3 className="text-[var(--app-text)] font-bold text-lg truncate tracking-widest">{cartel.name}</h3>
-                                        <p className="text-[var(--app-secondary)] text-xs truncate mt-1">{cartel.description || t('CARTELS_NO_DESC', 'No description')}</p>
-                                        <div className="text-[var(--gold-primary)] text-xs font-bold mt-2 tracking-wider">
-                                            {cartel.members?.length || 0} {t('CARTELS_MEMBERS', 'Members')}
+                                        <div className="flex items-center gap-1.5 min-w-0">
+                                            <h3 className="text-[var(--app-text)] font-bold text-[15px] leading-[1.3] pb-[1px] truncate">
+                                                {cartel.name}
+                                            </h3>
+                                            {cartel.isPrivate && (
+                                                <Icons.Lock className="w-3.5 h-3.5 text-[var(--app-secondary)] shrink-0" />
+                                            )}
+                                        </div>
+                                        <p className="text-[var(--app-secondary)] text-[12.5px] truncate mt-0.5">
+                                            {cartel.description || t('CARTELS_NO_DESC', 'No description')}
+                                        </p>
+                                        <div className="text-[var(--app-secondary)] text-[11.5px] font-medium mt-1.5 tabular-nums flex items-center gap-1.5">
+                                            <span>{cartel.members?.length || 0} {t('CARTELS_MEMBERS', 'Members')}</span>
+                                            {cartel.isPrivate && (
+                                                <>
+                                                    <span>·</span>
+                                                    <span>{t('CARTELS_PRIVATE', 'Private')}</span>
+                                                </>
+                                            )}
                                         </div>
                                     </div>
+                                    <Icons.ChevronRight className="w-4 h-4 text-[var(--app-secondary)] shrink-0" />
                                 </div>
-                            </div>
+                            </button>
                         ))}
                     </div>
                 )}
             </div>
 
-            <button 
-                onClick={() => setIsCreateOpen(true)} 
-                className="fixed bottom-[calc(120px+env(safe-area-inset-bottom))] right-4 sm:right-10 z-[5000] w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 ease-out"
-                style={{ background: 'linear-gradient(135deg, var(--gold-primary), var(--gold-secondary))' }}
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 sm:w-10 sm:h-10 text-black">
-                    <line x1="12" y1="5" x2="12" y2="19" />
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-            </button>
-
             <AnimatePresence>
                 {isCreateModalOpen && (
-                    <CreateCartelModal t={t} onClose={() => setIsCreateOpen(false)} onCreated={(c) => { setCartels([c, ...cartels]); setIsCreateOpen(false); }} />
+                    <CreateCartelModal
+                        t={t}
+                        onClose={() => setIsCreateOpen(false)}
+                        onCreated={(c) => { setCartels([c, ...cartels]); setIsCreateOpen(false); }}
+                    />
                 )}
             </AnimatePresence>
         </div>
-        </>
     );
 };
 
@@ -120,19 +165,32 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
     const fileInputRef = React.useRef(null);
     const { viewportBounds } = useVisualViewportBounds(true);
 
+    const previewUrl = React.useMemo(() => {
+        if (imageFile) return URL.createObjectURL(imageFile);
+        return imageUrl || '';
+    }, [imageFile, imageUrl]);
+
+    useEffect(() => {
+        return () => {
+            if (imageFile && previewUrl) {
+                try { URL.revokeObjectURL(previewUrl); } catch {}
+            }
+        };
+    }, [imageFile, previewUrl]);
+
     const handleSubmit = async (e) => {
-        e.preventDefault();
+        if (e?.preventDefault) e.preventDefault();
         if (!name.trim()) return;
         try {
             setLoading(true);
             const formData = new FormData();
-            formData.append('name', name);
-            formData.append('description', desc);
-            if (enablePin && pin.trim()) formData.append('pin', pin);
+            formData.append('name', name.trim());
+            formData.append('description', desc.trim());
+            if (enablePin && pin.trim()) formData.append('pin', pin.trim());
             if (imageFile) {
                 formData.append('image', imageFile);
-            } else if (imageUrl) {
-                formData.append('image', imageUrl);
+            } else if (imageUrl.trim()) {
+                formData.append('image', imageUrl.trim());
             }
             const res = await axios.post('/cartels', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
             onCreated(res.data);
@@ -145,96 +203,145 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
     };
 
     return ReactDOM.createPortal(
-      (
         <div
             className="fixed inset-0 z-[99999] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden"
             style={getViewportOverlayStyle(viewportBounds)}
         >
-            <div className="absolute inset-0 bg-black/70 backdrop-blur-xl" onClick={onClose} />
-            <motion.div 
-                initial={{ y: '100%' }} 
-                animate={{ y: 0 }} 
+            <div className="absolute inset-0 bg-black/85" onClick={onClose} />
+            <motion.div
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
                 exit={{ y: '100%' }}
-                transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-                className="relative w-full sm:max-w-md bg-[var(--app-bg)] border-t border-[var(--app-border)] sm:border sm:rounded-3xl rounded-t-3xl flex flex-col overflow-hidden shadow-2xl"
+                transition={{ type: 'spring', damping: 32, stiffness: 320 }}
+                className="relative w-full sm:max-w-md bg-[#000000] border-t border-[var(--app-border)] sm:border sm:rounded-[24px] rounded-t-[24px] flex flex-col overflow-hidden"
+                data-dark-surface="true"
                 style={{
                     maxHeight: viewportBounds
                         ? (viewportBounds.isKeyboardOpen ? '98%' : `min(${Math.round(viewportBounds.height * 0.9)}px, 700px)`)
                         : 'min(88dvh, 700px)',
-                    paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 4px))',
-                    paddingBottom: viewportBounds?.isKeyboardOpen ? '0.5rem' : 'max(1.25rem, env(safe-area-inset-bottom, 0px))'
+                    paddingTop: 'max(1rem, calc(env(safe-area-inset-top, 0px) + 4px))',
+                    paddingBottom: viewportBounds?.isKeyboardOpen ? '0.5rem' : 'max(1rem, env(safe-area-inset-bottom, 0px))'
                 }}
             >
-                {/* Drag handle indicator */}
-                <div className="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[var(--app-secondary)]/30 sm:hidden" />
+                <div className="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-white/20 sm:hidden" />
 
                 {/* Header */}
-                <div className="flex-none flex items-center justify-between px-5 pb-3 border-b border-[var(--app-border)] mb-2">
-                    <button type="button" onClick={onClose} className="sm:hidden text-sm font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors">
+                <div className="flex-none flex items-center justify-between px-5 pb-3 pt-1 border-b border-white/[0.09]">
+                    <button type="button" onClick={onClose} className="sm:hidden text-[14px] font-medium text-white/60 hover:text-white cursor-pointer">
                         {t('CANCEL', 'Cancel')}
                     </button>
-                    <h2 className="text-base sm:text-xl font-black italic text-[var(--app-text)] uppercase tracking-tighter truncate px-1">{t('CARTELS_ESTABLISH', 'Create Session')}</h2>
-                    <button type="button" disabled={loading} onClick={handleSubmit} className="sm:hidden px-3 py-1.5 bg-[var(--gold-primary)] hover:opacity-90 disabled:opacity-50 text-black font-black text-xs uppercase tracking-normal rounded-full shadow-md transition-all whitespace-nowrap shrink-0">
+                    <h2 className="text-[16px] sm:text-[17px] font-bold text-white tracking-[-0.015em] truncate px-1">
+                        {t('CARTELS_ESTABLISH', 'Create Session')}
+                    </h2>
+                    <button
+                        type="button"
+                        disabled={loading || !name.trim()}
+                        onClick={handleSubmit}
+                        className="sm:hidden px-3.5 py-1.5 bg-white hover:opacity-90 disabled:opacity-40 text-black font-bold text-[12.5px] rounded-full cursor-pointer whitespace-nowrap shrink-0"
+                    >
                         {loading ? '...' : t('CREATE', 'Create')}
                     </button>
-                    <button type="button" onClick={onClose} className="hidden sm:flex p-1.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors">
-                        <Icons.X className="w-5 h-5" />
+                    <button type="button" onClick={onClose} className="hidden sm:flex w-8 h-8 items-center justify-center rounded-full bg-white/[0.06] border border-white/[0.1] text-white/70 hover:text-white cursor-pointer">
+                        <Icons.X className="w-4 h-4" />
                     </button>
                 </div>
 
-                {/* Scrollable Content */}
-                <div className="flex-1 overflow-y-auto px-5 pb-4 flex flex-col gap-4 min-h-0">
-                    <form onSubmit={handleSubmit} id="cartelForm" className="flex flex-col gap-4 pt-2">
-                        <div className="flex flex-col gap-2">
-                            <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_NAME', 'Session Name')}</label>
-                            <input type="text" required value={name} onChange={e=>setName(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_NAME_PH', 'e.g. The Syndicate')} />
+                {/* Form */}
+                <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4 min-h-0 oled-scrollbar">
+                    <form onSubmit={handleSubmit} id="cartelForm" className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-1.5">
+                            <label className="text-[12px] font-semibold text-white/65 pl-0.5">{t('CARTELS_NAME', 'Session name')}</label>
+                            <input
+                                type="text"
+                                required
+                                value={name}
+                                onChange={e => setName(e.target.value)}
+                                className="w-full bg-[#0b0b0c] border border-white/[0.12] rounded-xl px-3.5 py-3 text-[16px] sm:text-[14.5px] text-white placeholder:text-white/35 focus:border-white/35 outline-none"
+                                placeholder={t('CARTELS_NAME_PH', 'e.g. Founders Club')}
+                            />
                         </div>
-                        <div className="flex flex-col gap-2">
-                            <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_DESC', 'Description')}</label>
-                            <textarea value={desc} onChange={e=>setDesc(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[1.5rem] p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none min-h-[80px] resize-none custom-scrollbar" placeholder={t('CARTELS_DESC_PH', 'What is this session about?')} />
+
+                        <div className="flex flex-col gap-1.5">
+                            <label className="text-[12px] font-semibold text-white/65 pl-0.5">{t('CARTELS_DESC', 'Description')}</label>
+                            <textarea
+                                value={desc}
+                                onChange={e => setDesc(e.target.value)}
+                                className="w-full bg-[#0b0b0c] border border-white/[0.12] rounded-xl px-3.5 py-3 text-[16px] sm:text-[14.5px] text-white placeholder:text-white/35 focus:border-white/35 outline-none min-h-[84px] resize-none oled-scrollbar"
+                                placeholder={t('CARTELS_DESC_PH', 'What is this session about?')}
+                            />
                         </div>
-                        <div className="flex flex-col gap-2">
-                            <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest pl-1">{t('CARTELS_IMAGE', 'Cover Image')}</label>
-                            {(imageFile || imageUrl) && (
-                                <div className="relative w-full rounded-2xl overflow-hidden bg-black border border-[var(--app-border)] mb-1">
-                                    <img src={imageFile ? URL.createObjectURL(imageFile) : imageUrl} className="absolute inset-0 w-full h-full object-cover opacity-20 blur-md" />
-                                    <img src={imageFile ? URL.createObjectURL(imageFile) : imageUrl} className="relative z-10 w-full max-h-40 object-contain" />
-                                    <button type="button" onClick={() => { setImageFile(null); setImageUrl(''); }} className="absolute top-2 right-2 z-20 p-2 bg-black/80 rounded-full hover:bg-red-500 transition-colors">
+
+                        <div className="flex flex-col gap-1.5">
+                            <label className="text-[12px] font-semibold text-white/65 pl-0.5">{t('CARTELS_IMAGE', 'Cover image')}</label>
+                            {previewUrl && (
+                                <div className="relative w-full rounded-xl overflow-hidden bg-neutral-950 border border-white/[0.1]">
+                                    <img src={previewUrl} className="relative z-10 w-full max-h-44 object-contain" alt="" />
+                                    <button
+                                        type="button"
+                                        onClick={() => { setImageFile(null); setImageUrl(''); if (fileInputRef.current) fileInputRef.current.value = ''; }}
+                                        className="absolute top-2 right-2 z-20 w-8 h-8 bg-black/80 border border-white/15 rounded-full hover:bg-black flex items-center justify-center cursor-pointer"
+                                    >
                                         <Icons.X className="w-4 h-4 text-white" />
                                     </button>
                                 </div>
                             )}
-                            <div className="flex gap-2">
-                                <input type="file" accept="image/*" ref={fileInputRef} onChange={e => { if(e.target.files[0]) { setImageFile(e.target.files[0]); setImageUrl(''); } }} className="hidden" />
-                                <button type="button" onClick={() => fileInputRef.current?.click()} className="flex-1 bg-[var(--app-hover)] border border-dashed border-[var(--app-border)] rounded-2xl p-3.5 text-[var(--app-text)] hover:border-[var(--gold-primary)] transition-all text-sm flex justify-center items-center gap-2 font-bold">
-                                    <Icons.Image className="w-5 h-5 text-[var(--gold-primary)]" />
-                                    {imageFile ? imageFile.name : t('CARTELS_UPLOAD_IMG', 'Upload Image')}
-                                </button>
-                            </div>
+                            <input type="file" accept="image/*" ref={fileInputRef} onChange={e => { if (e.target.files?.[0]) { setImageFile(e.target.files[0]); setImageUrl(''); } }} className="hidden" />
+                            <button
+                                type="button"
+                                onClick={() => fileInputRef.current?.click()}
+                                className="w-full bg-[#0b0b0c] border border-dashed border-white/20 rounded-xl p-3 text-white/85 hover:border-white/35 transition-colors text-[13px] flex justify-center items-center gap-2 font-semibold cursor-pointer"
+                            >
+                                <Icons.Image className="w-4 h-4 text-white/70" />
+                                <span className="truncate">{imageFile ? imageFile.name : t('CARTELS_UPLOAD_IMG', 'Upload image')}</span>
+                            </button>
                             {!imageFile && !imageUrl && (
-                                <input type="text" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none" placeholder={t('CARTELS_IMAGE_URL_PH', 'Or paste image URL...')} />
+                                <input
+                                    type="text"
+                                    value={imageUrl}
+                                    onChange={e => setImageUrl(e.target.value)}
+                                    className="w-full bg-[#0b0b0c] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-[16px] sm:text-[13.5px] text-white placeholder:text-white/35 focus:border-white/35 outline-none"
+                                    placeholder={t('CARTELS_IMAGE_URL_PH', 'Or paste image link...')}
+                                />
                             )}
                         </div>
-                        <div className="flex flex-col gap-2">
-                            <div className="flex items-center justify-between pl-1">
-                                <label className="text-[10px] font-black text-[var(--app-secondary)] uppercase tracking-widest">{t('CARTELS_PIN_TOGGLE', 'Enable PIN Access')}</label>
-                                <button type="button" onClick={() => { setEnablePin(!enablePin); if(enablePin) setPin(''); }} className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${enablePin ? 'bg-[var(--gold-primary)]' : 'bg-[var(--app-secondary)]/30'}`}>
-                                    <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${enablePin ? 'translate-x-4' : 'translate-x-1'}`} />
+
+                        <div className="flex flex-col gap-2 pt-1">
+                            <div className="flex items-center justify-between px-0.5">
+                                <div>
+                                    <label className="text-[13px] font-semibold text-white block">{t('CARTELS_PIN_TOGGLE', 'Require PIN')}</label>
+                                    <span className="text-[11px] text-white/45">{t('CARTELS_PRIVATE', 'Private')}</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => { setEnablePin(!enablePin); if (enablePin) setPin(''); }}
+                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${enablePin ? 'bg-white' : 'bg-white/20'}`}
+                                >
+                                    <span className={`inline-block h-4 w-4 transform rounded-full transition-transform ${enablePin ? 'translate-x-6 bg-black' : 'translate-x-1 bg-white'}`} />
                                 </button>
                             </div>
                             {enablePin && (
-                                <input type="text" value={pin} onChange={e=>setPin(e.target.value)} className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-2xl p-4 text-[16px] sm:text-[15px] text-[var(--app-text)] placeholder-[var(--app-secondary)] focus:border-[var(--gold-primary)] outline-none mt-1" placeholder={t('CARTELS_PIN_PH', 'Enter Secret Code...')} />
+                                <input
+                                    type="text"
+                                    value={pin}
+                                    onChange={e => setPin(e.target.value)}
+                                    className="w-full bg-[#0b0b0c] border border-white/[0.12] rounded-xl px-3.5 py-3 text-[16px] sm:text-[14.5px] text-white placeholder:text-white/35 focus:border-white/35 outline-none"
+                                    placeholder={t('CARTELS_PIN_PH', 'Enter PIN code...')}
+                                />
                             )}
                         </div>
-                        <button disabled={loading} type="submit" form="cartelForm" className="w-full bg-[var(--gold-primary)] text-black font-black uppercase tracking-widest py-4 rounded-xl active:scale-95 transition-transform disabled:opacity-50 mt-2">
-                            {loading ? '...' : t('CARTELS_ESTABLISH', 'Create Session')}
+
+                        <button
+                            disabled={loading || !name.trim()}
+                            type="submit"
+                            form="cartelForm"
+                            className="hidden sm:flex w-full bg-white hover:opacity-90 text-black font-bold text-[14px] py-3 rounded-full items-center justify-center active:scale-[0.985] transition-all disabled:opacity-40 mt-1 cursor-pointer"
+                        >
+                            {loading ? t('CARTELS_FOUNDING', 'Creating...') : t('CARTELS_ESTABLISH', 'Create Session')}
                         </button>
                     </form>
                 </div>
             </motion.div>
-        </div>
-      ), document.body
+        </div>,
+        document.body
     );
 };
-
-
