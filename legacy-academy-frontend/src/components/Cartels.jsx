@@ -35,25 +35,26 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
 
     return (
         <div className="w-full flex flex-col relative z-10 min-h-[calc(100dvh-110px)] overflow-hidden">
-            {/* Clean Executive Office Backdrop (smooth full-bleed, no grid/blocks) */}
+            {/* Luxury Night Executive Office Backdrop (full-color, crisp, zero grid) */}
             <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black">
                 <img
-                    src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=75"
+                    src="/sessions-office.jpg?v=20261228c"
                     alt=""
                     loading="eager"
+                    fetchPriority="high"
                     decoding="async"
-                    className="w-full h-full object-cover opacity-[0.28] saturate-[0.2]"
+                    className="w-full h-full object-cover object-center opacity-[0.72]"
                 />
                 <div
                     className="absolute inset-0"
                     style={{
-                        background: 'radial-gradient(ellipse at 50% 20%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.82) 68%, rgba(0,0,0,0.97) 100%)'
+                        background: 'linear-gradient(180deg, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.34) 38%, rgba(0,0,0,0.68) 78%, rgba(0,0,0,0.92) 100%)'
                     }}
                 />
             </div>
 
             {/* Clean Executive Office Header */}
-            <div className="relative z-10 px-4 py-4 flex justify-between items-center gap-3 border-b border-white/[0.1] bg-black/55 backdrop-blur-md">
+            <div className="relative z-10 px-4 py-4 flex justify-between items-center gap-3 border-b border-white/[0.12] bg-black/55 backdrop-blur-md">
                 <div className="min-w-0">
                     <h1 className="text-[19px] sm:text-[21px] font-bold text-white tracking-[-0.02em] leading-tight truncate">
                         {t('CARTELS_TITLE', 'Sessions')}
@@ -79,7 +80,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                     <input
                         type="text"
                         placeholder={t('CARTELS_SEARCH', 'Search sessions...')}
-                        className="w-full bg-black/60 backdrop-blur-md border border-white/[0.12] rounded-full py-2.5 pl-10 pr-9 text-[16px] sm:text-[14px] text-white placeholder:text-white/45 focus:outline-none focus:border-white/35 transition-colors"
+                        className="w-full bg-black/55 backdrop-blur-md border border-white/[0.16] rounded-full py-2.5 pl-10 pr-9 text-[16px] sm:text-[14px] text-white placeholder:text-white/55 focus:outline-none focus:border-white/40 transition-colors"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -119,7 +120,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                                 type="button"
                                 key={cartel._id}
                                 onClick={() => onViewCartel(cartel)}
-                                className="w-full text-left bg-black/65 backdrop-blur-md border border-white/[0.11] hover:border-white/25 rounded-[20px] p-4 cursor-pointer hover:bg-black/80 transition-colors group"
+                                className="w-full text-left bg-black/62 backdrop-blur-md border border-white/[0.14] hover:border-white/30 rounded-[20px] p-4 cursor-pointer hover:bg-black/75 transition-colors group"
                             >
                                 <div className="flex items-center gap-3.5 min-w-0">
                                     <div className="w-14 h-14 rounded-2xl bg-neutral-900 overflow-hidden shrink-0 border border-white/[0.12] flex items-center justify-center">
