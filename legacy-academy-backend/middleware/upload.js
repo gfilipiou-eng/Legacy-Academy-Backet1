@@ -19,23 +19,30 @@ const isDesktopUploadRequest = (req) => {
     return !/Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
 };
 
+const VIDEO_EXT_RE = /\.(mp4|mov|webm|avi|mkv|m4v|3gp|wmv|flv|mpeg|mpg)$/i;
+
+export const isVideoUploadFile = (file) => {
+    if (!file) return false;
+    const mime = String(file.mimetype || '').toLowerCase();
+    const name = String(file.originalname || file.name || '').toLowerCase();
+    return mime.startsWith('video/') || VIDEO_EXT_RE.test(name);
+};
+
 if (hasCloudinary) {
     storage = new CloudinaryStorage({
         cloudinary,
         params: async (req, file) => {
-            const isVideo = file.mimetype.startsWith('video');
+            const isVideo = isVideoUploadFile(file);
             const isDesktop = isDesktopUploadRequest(req);
             return {
                 folder: "legacyacademy",
-                resource_type: "auto",
+                resource_type: isVideo ? "video" : "image",
                 transformation: isVideo ? (
                     isDesktop
                         ? [{ width: 3840, crop: "limit", quality: "auto:good" }]
                         : [{ width: 720, crop: "limit", quality: "auto:eco" }]
                 ) : (
-                    isDesktop
-                        ? [{ width: 3840, crop: "limit", quality: "auto:best", fetch_format: "auto" }]
-                        : [{ width: 1200, crop: "limit", quality: "auto", fetch_format: "auto" }]
+                    [{ width: 3840, crop: "limit", quality: "auto:good", fetch_format: "auto" }]
                 )
             };
         }
@@ -57,5 +64,41 @@ const upload = multer({
     storage,
     limits: { fileSize: 50000 * 1024 * 1024 } // 50GB limit
 });
+
+// Strict image-only upload (blocks videos before touching Cloudinary/disk)
+export const imageOnlyUpload = multer({
+    storage,
+    limits: { fileSize: 150 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        if (isVideoUploadFile(file)) {
+            const err = new Error('Videos are not allowed here. Please upload an image.');
+            err.statusCode = 400;
+            return cb(err, false);
+        }
+        const mime = String(file.mimetype || '').toLowerCase();
+        const name = String(file.originalname || '').toLowerCase();
+        const isImg = mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i.test(name);
+        if (!isImg) {
+            const err = new Error('Only image files are allowed.');
+            err.statusCode = 400;
+            return cb(err, false);
+        }
+        return cb(null, true);
+    }
+});
+
+// Helper middleware wrapper so multer errors return clean JSON 400 instead of HTML 500
+export const handleImageUpload = (fieldName = 'image') => (req, res, next) => {
+    imageOnlyUpload.single(fieldName)(req, res, (err) => {
+        if (err) {
+            const status = err.statusCode || (err.code === 'LIMIT_FILE_SIZE' ? 400 : 400);
+            const message = err.code === 'LIMIT_FILE_SIZE'
+                ? 'Image is too large.'
+                : (err.message || 'Image upload failed.');
+            return res.status(status).json({ message });
+        }
+        next();
+    });
+};
 
 export default upload;

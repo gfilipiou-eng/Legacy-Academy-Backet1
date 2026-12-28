@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import User from "../models/User.js";
 import Post from "../models/Post.js";
 import { verifyToken } from "../middleware/auth.js";
-import upload from "../middleware/upload.js";
+import upload, { handleImageUpload } from "../middleware/upload.js";
 import { deleteCloudinaryFile } from "../utils/cloudinaryCleanup.js";
 import { sendWebPushNotification } from "../utils/pushHelper.js";
 
@@ -13,7 +13,7 @@ const router = express.Router();
 let hashtagFollowCountsCache = { at: 0, data: {} };
 
 // UPDATE PROFILE PICTURE
-router.post("/profile-pic", verifyToken, upload.single("image"), async (req, res) => {
+router.post("/profile-pic", verifyToken, handleImageUpload("image"), async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
         const user = await User.findById(userId);
@@ -122,7 +122,7 @@ router.delete("/cover-pic", verifyToken, async (req, res) => {
 });
 
 // UPDATE COVER PICTURE (Premium Background)
-router.post("/cover-pic", verifyToken, upload.single("image"), async (req, res) => {
+router.post("/cover-pic", verifyToken, handleImageUpload("image"), async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
         const user = await User.findById(userId);

@@ -910,5 +910,7 @@
   "CARTELS_EMPTY_HINT": "Create a session to start sharing with members.",
   "CARTELS_PRIVATE": "Private",
   "CARTELS_DELETE_CONFIRM": "Delete this session permanently?",
-  "CARTELS_POST_DELETE_CONFIRM": "Delete this post?"
+  "CARTELS_POST_DELETE_CONFIRM": "Delete this post?",
+  "NO_VIDEO_ALLOWED_PROFILE": "Videos are not allowed on profiles. Please upload an image.",
+  "NO_VIDEO_ALLOWED_SESSIONS": "Videos are not allowed in Sessions. Please upload an image."
 }

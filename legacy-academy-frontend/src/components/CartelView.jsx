@@ -4,6 +4,7 @@ import axios from '../api';
 import { Icons } from './Icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../utils/visualViewport';
+import { compressImageTo4K, isVideoFile } from '../utils/imageCompress';
 
 /* ─── Shared Session Post Modal (used for both Create and Edit) ────────────── */
 const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }) => {
@@ -26,6 +27,11 @@ const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }
     const handleFile = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
+        if (isVideoFile(file)) {
+            alert(t('NO_VIDEO_ALLOWED_SESSIONS', 'Videos are not allowed in Sessions. Please upload an image.'));
+            e.target.value = '';
+            return;
+        }
         setImageFile(file);
         setImagePreview(URL.createObjectURL(file));
     };
@@ -37,7 +43,10 @@ const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }
             const fd = new FormData();
             fd.append('desc', desc);
             if (!isEdit) fd.append('cartelId', cartel._id);
-            if (imageFile) fd.append('image', imageFile);
+            if (imageFile) {
+                const optimized = await compressImageTo4K(imageFile, { maxDim: 3840, maxBytes: 8.5 * 1024 * 1024 });
+                fd.append('image', optimized);
+            }
 
             let res;
             if (isEdit) {
@@ -137,14 +146,14 @@ const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }
                         </div>
                     )}
 
-                    <input type="file" accept="image/*,video/*" ref={fileRef} onChange={handleFile} className="hidden" />
+                    <input type="file" accept="image/*" ref={fileRef} onChange={handleFile} className="hidden" />
                     <button
                         type="button"
                         onClick={() => fileRef.current?.click()}
                         className="w-full bg-[#0b0b0c] border border-dashed border-white/20 rounded-xl p-3.5 text-white/85 hover:border-white/35 transition-colors text-[13px] flex justify-center items-center gap-2 font-semibold cursor-pointer"
                     >
                         <Icons.Image className="w-4 h-4 text-white/70" />
-                        <span className="truncate">{imageFile ? imageFile.name : t('UPLOAD_MEDIA', 'Add photo or video')}</span>
+                        <span className="truncate">{imageFile ? imageFile.name : t('CARTELS_UPLOAD_IMG', 'Upload image')}</span>
                     </button>
                 </div>
 
@@ -199,7 +208,8 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
             formData.append('name', name.trim());
             formData.append('description', desc.trim());
             if (imageFile) {
-                formData.append('image', imageFile);
+                const optimized = await compressImageTo4K(imageFile, { maxDim: 2560, maxBytes: 8.5 * 1024 * 1024 });
+                formData.append('image', optimized);
             } else if (imageUrl) {
                 formData.append('image', imageUrl);
             }
@@ -274,7 +284,23 @@ const EditCartelModal = ({ onClose, onUpdated, cartel, t }) => {
                                     </button>
                                 </div>
                             )}
-                            <input type="file" accept="image/*" ref={fileInputRef} onChange={e => { if (e.target.files?.[0]) { setImageFile(e.target.files[0]); setImageUrl(''); } }} className="hidden" />
+                            <input
+                                type="file"
+                                accept="image/*"
+                                ref={fileInputRef}
+                                onChange={e => {
+                                    const picked = e.target.files?.[0];
+                                    if (!picked) return;
+                                    if (isVideoFile(picked)) {
+                                        alert(t('NO_VIDEO_ALLOWED_SESSIONS', 'Videos are not allowed in Sessions. Please upload an image.'));
+                                        e.target.value = '';
+                                        return;
+                                    }
+                                    setImageFile(picked);
+                                    setImageUrl('');
+                                }}
+                                className="hidden"
+                            />
                             <button type="button" onClick={() => fileInputRef.current?.click()} className="w-full bg-[#0b0b0c] border border-dashed border-white/20 rounded-xl p-3 text-white/85 hover:border-white/35 transition-colors text-[13px] flex justify-center items-center gap-2 font-semibold cursor-pointer">
                                 <Icons.Image className="w-4 h-4 text-white/70" />
                                 <span className="truncate">{imageFile ? imageFile.name : t('CARTELS_UPLOAD_IMG', 'Upload image')}</span>
@@ -328,6 +354,42 @@ const CartelPostCard = ({ post, user, onEdit, onDelete, t }) => {
     const author = post.author || {};
     const isMe = String(author._id || author) === String(user?._id);
     const [showMenu, setShowMenu] = useState(false);
+    const [menuPos, setMenuPos] = useState({ top: 0, right: 16, openUp: false });
+    const menuBtnRef = useRef(null);
+
+    const openMenu = (e) => {
+        e.stopPropagation();
+        if (showMenu) {
+            setShowMenu(false);
+            return;
+        }
+        const rect = menuBtnRef.current?.getBoundingClientRect();
+        if (rect) {
+            const vw = window.innerWidth || 360;
+            const vh = window.innerHeight || 700;
+            const openUp = vh - rect.bottom < 120 && rect.top > 120;
+            setMenuPos({
+                top: openUp ? rect.top - 6 : rect.bottom + 6,
+                right: Math.max(12, vw - rect.right),
+                openUp
+            });
+        }
+        setShowMenu(true);
+    };
+
+    useEffect(() => {
+        if (!showMenu) return undefined;
+        const close = () => setShowMenu(false);
+        const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+        window.addEventListener('keydown', onKey);
+        window.addEventListener('resize', close);
+        window.addEventListener('scroll', close, true);
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            window.removeEventListener('resize', close);
+            window.removeEventListener('scroll', close, true);
+        };
+    }, [showMenu]);
 
     const d = new Date(post.createdAt);
     const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -337,7 +399,7 @@ const CartelPostCard = ({ post, user, onEdit, onDelete, t }) => {
 
     return (
         <div className="w-full px-3 sm:px-4 mb-3">
-            <div className="relative rounded-[18px] overflow-hidden border border-white/[0.1] bg-[#000000]">
+            <div className="relative rounded-[18px] overflow-hidden border border-white/[0.11] bg-black/70 backdrop-blur-md">
                 <div className="p-4">
                     {/* Header row */}
                     <div className="flex items-start gap-3 mb-2.5">
@@ -370,37 +432,46 @@ const CartelPostCard = ({ post, user, onEdit, onDelete, t }) => {
                         {isMe && (
                             <div className="relative shrink-0">
                                 <button
+                                    ref={menuBtnRef}
                                     type="button"
-                                    onClick={() => setShowMenu(v => !v)}
+                                    onClick={openMenu}
                                     aria-label="Post options"
-                                    className="w-8 h-8 flex items-center justify-center rounded-full text-white/50 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
+                                    aria-expanded={showMenu}
+                                    className="w-8 h-8 flex items-center justify-center rounded-full text-white/55 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
                                 >
                                     <Icons.MoreHorizontal className="w-4 h-4" />
                                 </button>
-                                {showMenu && (
-                                    <div className="absolute top-9 right-0 bg-[#0b0b0c] border border-white/[0.12] rounded-xl overflow-hidden min-w-[140px] z-20">
-                                        <button
-                                            type="button"
-                                            onClick={() => { setShowMenu(false); onEdit(post); }}
-                                            className="flex items-center gap-2.5 w-full px-3.5 py-2.5 text-[13px] text-white hover:bg-white/[0.08] transition font-medium cursor-pointer"
-                                        >
-                                            <Icons.Edit className="w-4 h-4 text-white/70" />
-                                            {t('EDIT_POST', 'Edit')}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setShowMenu(false);
-                                                if (window.confirm(t('CARTELS_POST_DELETE_CONFIRM', 'Delete this post?'))) {
-                                                    onDelete(post._id);
-                                                }
+                                {showMenu && ReactDOM.createPortal(
+                                    <div className="fixed inset-0 z-[99999]" onClick={() => setShowMenu(false)}>
+                                        <div
+                                            onClick={(e) => e.stopPropagation()}
+                                            className="fixed bg-[#0a0a0c] border border-white/[0.16] rounded-2xl overflow-hidden min-w-[168px] py-1 shadow-[0_14px_38px_rgba(0,0,0,0.85)]"
+                                            style={{
+                                                top: menuPos.top,
+                                                right: menuPos.right,
+                                                transform: menuPos.openUp ? 'translateY(-100%)' : 'none',
                                             }}
-                                            className="flex items-center gap-2.5 w-full px-3.5 py-2.5 text-[13px] text-red-400 hover:bg-red-500/10 transition font-medium cursor-pointer"
                                         >
-                                            <Icons.Trash className="w-4 h-4" />
-                                            {t('DELETE', 'Delete')}
-                                        </button>
-                                    </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => { setShowMenu(false); onEdit(post); }}
+                                                className="flex items-center gap-2.5 w-full px-4 py-3 text-[13.5px] text-white hover:bg-white/[0.08] transition font-medium cursor-pointer text-left"
+                                            >
+                                                <Icons.Edit className="w-4 h-4 text-white/75 shrink-0" />
+                                                <span>{t('EDIT_POST', 'Edit')}</span>
+                                            </button>
+                                            <div className="h-px bg-white/[0.08] mx-2" />
+                                            <button
+                                                type="button"
+                                                onClick={() => { setShowMenu(false); onDelete(post._id); }}
+                                                className="flex items-center gap-2.5 w-full px-4 py-3 text-[13.5px] text-red-400 hover:bg-red-500/12 transition font-medium cursor-pointer text-left"
+                                            >
+                                                <Icons.Trash className="w-4 h-4 shrink-0" />
+                                                <span>{t('DELETE', 'Delete')}</span>
+                                            </button>
+                                        </div>
+                                    </div>,
+                                    document.body
                                 )}
                             </div>
                         )}
@@ -504,7 +575,6 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
     };
 
     const handleDeleteCartel = async () => {
-        if (!window.confirm(t('CARTELS_DELETE_CONFIRM', 'Delete this session permanently?'))) return;
         try {
             await axios.delete(`/cartels/${liveCartel._id}`);
             onBack();
@@ -559,6 +629,30 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
 
     return (
         <div className="w-full h-full flex flex-col bg-[#000000] z-[2000] fixed inset-0 overflow-y-auto pb-24 oled-scrollbar">
+            {/* Sleek Executive Boardroom / Architectural Office Backdrop */}
+            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+                <img
+                    src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=75"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover opacity-[0.2] grayscale contrast-[1.08]"
+                />
+                <div
+                    className="absolute inset-0"
+                    style={{
+                        background: 'linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(4,5,7,0.88) 42%, rgba(0,0,0,0.97) 100%)'
+                    }}
+                />
+                <div
+                    className="absolute inset-0 opacity-[0.04]"
+                    style={{
+                        backgroundImage: 'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
+                        backgroundSize: '48px 48px'
+                    }}
+                />
+            </div>
+
             <div className="relative z-10 w-full max-w-[680px] mx-auto flex-1 flex flex-col">
                 {/* Cover Banner */}
                 <div className="relative w-full h-44 sm:h-56 bg-[#060607] shrink-0 overflow-hidden">
@@ -650,7 +744,7 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
                 {(isMember || user?.role === 'Founder') && (
                     <button
                         type="button"
-                        className="mx-4 mt-4 mb-3 px-4 py-3 flex items-center gap-3 bg-[#0a0a0b] border border-white/[0.1] rounded-full cursor-pointer hover:border-white/25 transition text-left"
+                        className="mx-4 mt-4 mb-3 px-4 py-3 flex items-center gap-3 bg-black/70 backdrop-blur-md border border-white/[0.12] rounded-full cursor-pointer hover:border-white/25 transition text-left"
                         onClick={() => setIsCreatePostOpen(true)}
                     >
                         <div className="w-8 h-8 rounded-full bg-neutral-900 border border-white/[0.1] flex items-center justify-center shrink-0 overflow-hidden">

@@ -904,5 +904,7 @@
   "CARTELS_EMPTY_HINT": "Создайте сессию, чтобы делиться с участниками.",
   "CARTELS_PRIVATE": "Закрытая",
   "CARTELS_DELETE_CONFIRM": "Удалить эту сессию навсегда?",
-  "CARTELS_POST_DELETE_CONFIRM": "Удалить эту публикацию?"
+  "CARTELS_POST_DELETE_CONFIRM": "Удалить эту публикацию?",
+  "NO_VIDEO_ALLOWED_PROFILE": "Видео запрещены в профилях. Загрузите изображение.",
+  "NO_VIDEO_ALLOWED_SESSIONS": "Видео запрещены в сессиях. Загрузите изображение."
 }

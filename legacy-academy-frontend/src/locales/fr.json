@@ -904,5 +904,7 @@
   "CARTELS_EMPTY_HINT": "Créez une session pour partager avec les membres.",
   "CARTELS_PRIVATE": "Privée",
   "CARTELS_DELETE_CONFIRM": "Supprimer définitivement cette session ?",
-  "CARTELS_POST_DELETE_CONFIRM": "Supprimer cette publication ?"
+  "CARTELS_POST_DELETE_CONFIRM": "Supprimer cette publication ?",
+  "NO_VIDEO_ALLOWED_PROFILE": "Les vidéos ne sont pas autorisées sur les profils. Veuillez importer une image.",
+  "NO_VIDEO_ALLOWED_SESSIONS": "Les vidéos ne sont pas autorisées dans les sessions. Veuillez importer une image."
 }

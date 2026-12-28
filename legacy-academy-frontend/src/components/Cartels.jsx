@@ -4,6 +4,7 @@ import axios from '../api';
 import { Icons } from './Icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../utils/visualViewport';
+import { compressImageTo4K, isVideoFile } from '../utils/imageCompress';
 
 export const CartelsExplore = ({ user, onViewCartel, t }) => {
     const [cartels, setCartels] = useState([]);
@@ -33,21 +34,45 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
         : cartels;
 
     return (
-        <div className="w-full flex flex-col relative z-10 min-h-0">
-            {/* Clean OLED Header */}
-            <div className="px-4 py-3.5 flex justify-between items-center gap-3 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]">
+        <div className="w-full flex flex-col relative z-10 min-h-[calc(100dvh-110px)] overflow-hidden">
+            {/* Sleek Executive Office / Glass Workspace Backdrop */}
+            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+                <img
+                    src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=75"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover opacity-[0.22] grayscale contrast-[1.08]"
+                />
+                <div
+                    className="absolute inset-0"
+                    style={{
+                        background: 'linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(4,5,7,0.86) 45%, rgba(0,0,0,0.97) 100%)'
+                    }}
+                />
+                <div
+                    className="absolute inset-0 opacity-[0.045]"
+                    style={{
+                        backgroundImage: 'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
+                        backgroundSize: '48px 48px'
+                    }}
+                />
+            </div>
+
+            {/* Clean Executive Office Header */}
+            <div className="relative z-10 px-4 py-4 flex justify-between items-center gap-3 border-b border-white/[0.1] bg-black/55 backdrop-blur-md">
                 <div className="min-w-0">
-                    <h1 className="text-[18px] sm:text-[20px] font-bold text-[var(--app-text)] tracking-[-0.02em] leading-tight truncate">
+                    <h1 className="text-[19px] sm:text-[21px] font-bold text-white tracking-[-0.02em] leading-tight truncate">
                         {t('CARTELS_TITLE', 'Sessions')}
                     </h1>
-                    <p className="text-[12px] text-[var(--app-secondary)] truncate mt-0.5">
+                    <p className="text-[12px] text-white/55 truncate mt-0.5">
                         {t('CARTELS_SUBTITLE', 'Group spaces for members')}
                     </p>
                 </div>
                 <button
                     type="button"
                     onClick={() => setIsCreateOpen(true)}
-                    className="shrink-0 inline-flex items-center gap-1.5 bg-[var(--app-text,#e7e9ea)] text-[var(--app-bg,#000000)] px-3.5 py-1.5 rounded-full font-bold text-[12.5px] hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
+                    className="shrink-0 inline-flex items-center gap-1.5 bg-white text-black px-4 py-1.5 rounded-full font-bold text-[12.5px] hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
                 >
                     <Icons.Plus className="w-3.5 h-3.5 stroke-[2.6]" />
                     <span>{t('CREATE', 'Create')}</span>
@@ -55,13 +80,13 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
             </div>
 
             {/* Clean Search Pill */}
-            <div className="px-4 py-3">
+            <div className="relative z-10 px-4 py-3">
                 <div className="relative">
-                    <Icons.Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-[var(--app-secondary)] pointer-events-none" />
+                    <Icons.Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-white/45 pointer-events-none" />
                     <input
                         type="text"
                         placeholder={t('CARTELS_SEARCH', 'Search sessions...')}
-                        className="w-full bg-[var(--app-card-bg,#000000)] border border-[var(--app-border)] rounded-full py-2.5 pl-10 pr-9 text-[16px] sm:text-[14px] text-[var(--app-text)] placeholder:text-[var(--app-secondary)] focus:outline-none focus:border-white/35 transition-colors"
+                        className="w-full bg-black/60 backdrop-blur-md border border-white/[0.12] rounded-full py-2.5 pl-10 pr-9 text-[16px] sm:text-[14px] text-white placeholder:text-white/45 focus:outline-none focus:border-white/35 transition-colors"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -70,7 +95,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                             type="button"
                             onClick={() => setSearch('')}
                             aria-label="Clear search"
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/[0.08] text-[var(--app-secondary)] hover:text-[var(--app-text)] flex items-center justify-center cursor-pointer"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center cursor-pointer"
                         >
                             <Icons.X className="w-3.5 h-3.5" />
                         </button>
@@ -78,19 +103,19 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                 </div>
             </div>
 
-            {/* Sessions List */}
-            <div className="flex-1 px-4 pb-28">
+            {/* Sessions Workspace Cards */}
+            <div className="relative z-10 flex-1 px-4 pb-28">
                 {loading ? (
                     <div className="flex justify-center py-12">
-                        <Icons.Loader className="animate-spin text-[var(--app-secondary)] w-7 h-7" />
+                        <Icons.Loader className="animate-spin text-white/60 w-7 h-7" />
                     </div>
                 ) : filtered.length === 0 ? (
-                    <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] py-12 px-6 text-center space-y-2">
-                        <Icons.Users className="w-7 h-7 text-[var(--app-secondary)]/60 mx-auto" />
-                        <p className="text-[14px] font-semibold text-[var(--app-text)]">
+                    <div className="rounded-[20px] border border-white/[0.11] bg-black/60 backdrop-blur-md py-12 px-6 text-center space-y-2">
+                        <Icons.Users className="w-7 h-7 text-white/45 mx-auto" />
+                        <p className="text-[14px] font-semibold text-white">
                             {t('CARTELS_NO_FOUND', 'No sessions found')}
                         </p>
-                        <p className="text-[12.5px] text-[var(--app-secondary)]">
+                        <p className="text-[12.5px] text-white/55">
                             {t('CARTELS_EMPTY_HINT', 'Create a session to start sharing with members.')}
                         </p>
                     </div>
@@ -101,29 +126,29 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                                 type="button"
                                 key={cartel._id}
                                 onClick={() => onViewCartel(cartel)}
-                                className="w-full text-left bg-[var(--app-card-bg,#000000)] border border-[var(--app-border)] hover:border-white/25 rounded-[18px] p-3.5 cursor-pointer hover:bg-[var(--app-hover)] transition-colors group"
+                                className="w-full text-left bg-black/65 backdrop-blur-md border border-white/[0.11] hover:border-white/25 rounded-[20px] p-4 cursor-pointer hover:bg-black/80 transition-colors group"
                             >
                                 <div className="flex items-center gap-3.5 min-w-0">
-                                    <div className="w-14 h-14 rounded-2xl bg-neutral-900 overflow-hidden shrink-0 border border-[var(--app-border)] flex items-center justify-center">
+                                    <div className="w-14 h-14 rounded-2xl bg-neutral-900 overflow-hidden shrink-0 border border-white/[0.12] flex items-center justify-center">
                                         {cartel.image ? (
                                             <img src={cartel.image} alt={cartel.name} className="w-full h-full object-cover" loading="lazy" />
                                         ) : (
-                                            <Icons.Users className="w-6 h-6 text-[var(--app-secondary)]/60" />
+                                            <Icons.Users className="w-6 h-6 text-white/45" />
                                         )}
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-1.5 min-w-0">
-                                            <h3 className="text-[var(--app-text)] font-bold text-[15px] leading-[1.3] pb-[1px] truncate">
+                                            <h3 className="text-white font-bold text-[15px] leading-[1.3] pb-[1px] truncate">
                                                 {cartel.name}
                                             </h3>
                                             {cartel.isPrivate && (
-                                                <Icons.Lock className="w-3.5 h-3.5 text-[var(--app-secondary)] shrink-0" />
+                                                <Icons.Lock className="w-3.5 h-3.5 text-white/55 shrink-0" />
                                             )}
                                         </div>
-                                        <p className="text-[var(--app-secondary)] text-[12.5px] truncate mt-0.5">
+                                        <p className="text-white/55 text-[12.5px] truncate mt-0.5">
                                             {cartel.description || t('CARTELS_NO_DESC', 'No description')}
                                         </p>
-                                        <div className="text-[var(--app-secondary)] text-[11.5px] font-medium mt-1.5 tabular-nums flex items-center gap-1.5">
+                                        <div className="text-white/45 text-[11.5px] font-medium mt-1.5 tabular-nums flex items-center gap-1.5">
                                             <span>{cartel.members?.length || 0} {t('CARTELS_MEMBERS', 'Members')}</span>
                                             {cartel.isPrivate && (
                                                 <>
@@ -133,7 +158,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                                             )}
                                         </div>
                                     </div>
-                                    <Icons.ChevronRight className="w-4 h-4 text-[var(--app-secondary)] shrink-0" />
+                                    <Icons.ChevronRight className="w-4 h-4 text-white/40 group-hover:text-white/80 shrink-0 transition-colors" />
                                 </div>
                             </button>
                         ))}
@@ -188,7 +213,8 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
             formData.append('description', desc.trim());
             if (enablePin && pin.trim()) formData.append('pin', pin.trim());
             if (imageFile) {
-                formData.append('image', imageFile);
+                const optimized = await compressImageTo4K(imageFile, { maxDim: 2560, maxBytes: 8.5 * 1024 * 1024 });
+                formData.append('image', optimized);
             } else if (imageUrl.trim()) {
                 formData.append('image', imageUrl.trim());
             }
@@ -285,7 +311,23 @@ const CreateCartelModal = ({ onClose, onCreated, t }) => {
                                     </button>
                                 </div>
                             )}
-                            <input type="file" accept="image/*" ref={fileInputRef} onChange={e => { if (e.target.files?.[0]) { setImageFile(e.target.files[0]); setImageUrl(''); } }} className="hidden" />
+                            <input
+                                type="file"
+                                accept="image/*"
+                                ref={fileInputRef}
+                                onChange={e => {
+                                    const picked = e.target.files?.[0];
+                                    if (!picked) return;
+                                    if (isVideoFile(picked)) {
+                                        alert(t('NO_VIDEO_ALLOWED_SESSIONS', 'Videos are not allowed in Sessions. Please upload an image.'));
+                                        e.target.value = '';
+                                        return;
+                                    }
+                                    setImageFile(picked);
+                                    setImageUrl('');
+                                }}
+                                className="hidden"
+                            />
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}

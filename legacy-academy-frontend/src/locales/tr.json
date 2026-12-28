@@ -904,5 +904,7 @@
   "CARTELS_EMPTY_HINT": "Üyelerle paylaşmak için bir oturum oluştur.",
   "CARTELS_PRIVATE": "Özel",
   "CARTELS_DELETE_CONFIRM": "Bu oturum kalıcı olarak silinsin mi?",
-  "CARTELS_POST_DELETE_CONFIRM": "Bu gönderi silinsin mi?"
+  "CARTELS_POST_DELETE_CONFIRM": "Bu gönderi silinsin mi?",
+  "NO_VIDEO_ALLOWED_PROFILE": "Profillerde videolara izin verilmiyor. Lütfen bir görsel yükle.",
+  "NO_VIDEO_ALLOWED_SESSIONS": "Oturumlarda videolara izin verilmiyor. Lütfen bir görsel yükle."
 }

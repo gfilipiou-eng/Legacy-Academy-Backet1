@@ -3,7 +3,7 @@ import Post from "../models/Post.js";
 import User from "../models/User.js";
 import { verifyToken } from "../middleware/auth.js";
 import { sendWebPushNotification, truncatePreview } from "../utils/pushHelper.js";
-import upload from "../middleware/upload.js";
+import upload, { isVideoUploadFile } from "../middleware/upload.js";
 import mongoose from "mongoose";
 import { deleteCloudinaryFile, deleteCloudinaryFiles } from "../utils/cloudinaryCleanup.js";
 
@@ -516,8 +516,13 @@ router.post("/", verifyToken, upload.fields([{ name: 'image', maxCount: 1 }, { n
         // Check if image is actually video
         let mediaType = "text";
         if (imageUrl) {
-            // We need to check mimetype—wait, we don't have req.file here, let's get from req.files.image[0]
-            mediaType = req.files.image[0].mimetype.startsWith("video") ? "video" : "image";
+            const uploadedImgFile = req.files.image[0];
+            const isVid = isVideoUploadFile(uploadedImgFile);
+            if (isVid && req.body.cartelId) {
+                deleteCloudinaryFile(imageUrl).catch(() => { });
+                return res.status(400).json({ message: "Videos are not allowed in Sessions. Please upload an image." });
+            }
+            mediaType = isVid ? "video" : "image";
             if (mediaType === "video") {
                 videoUrl = imageUrl;
             }
@@ -1236,8 +1241,14 @@ router.put("/:id", verifyToken, upload.fields([{ name: 'image', maxCount: 1 }, {
 
             // Handle Media Update if provided
             if (req.files && req.files.image && req.files.image[0]) {
-                const mediaUrl = req.files.image[0].path;
-                const mediaType = req.files.image[0].mimetype.startsWith("video") ? "video" : "image";
+                const uploadedImgFile = req.files.image[0];
+                const mediaUrl = uploadedImgFile.path;
+                const isVid = isVideoUploadFile(uploadedImgFile);
+                if (isVid && post.cartelId) {
+                    deleteCloudinaryFile(mediaUrl).catch(() => { });
+                    return res.status(400).json({ message: "Videos are not allowed in Sessions. Please upload an image." });
+                }
+                const mediaType = isVid ? "video" : "image";
                 updateData.image = mediaUrl;
                 updateData.videoUrl = mediaType === "video" ? mediaUrl : "";
                 updateData.audioUrl = ""; // Clear audio if uploading image/video

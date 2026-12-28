@@ -904,5 +904,7 @@
   "CARTELS_EMPTY_HINT": "Creează o sesiune pentru a distribui cu membrii.",
   "CARTELS_PRIVATE": "Privată",
   "CARTELS_DELETE_CONFIRM": "Ștergi definitiv această sesiune?",
-  "CARTELS_POST_DELETE_CONFIRM": "Ștergi această postare?"
+  "CARTELS_POST_DELETE_CONFIRM": "Ștergi această postare?",
+  "NO_VIDEO_ALLOWED_PROFILE": "Videoclipurile nu sunt permise pe profiluri. Încarcă o imagine.",
+  "NO_VIDEO_ALLOWED_SESSIONS": "Videoclipurile nu sunt permise în sesiuni. Încarcă o imagine."
 }

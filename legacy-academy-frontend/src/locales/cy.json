@@ -904,5 +904,7 @@
   "CARTELS_EMPTY_HINT": "Κάμε μια συνεδρία για να μοιράζεσαι με μέλη.",
   "CARTELS_PRIVATE": "Ιδιωτική",
   "CARTELS_DELETE_CONFIRM": "Να σβηστεί οριστικά τούτη η συνεδρία;",
-  "CARTELS_POST_DELETE_CONFIRM": "Να σβηστεί τούτη η δημοσίευση;"
+  "CARTELS_POST_DELETE_CONFIRM": "Να σβηστεί τούτη η δημοσίευση;",
+  "NO_VIDEO_ALLOWED_PROFILE": "Δεν επιτρέπονται βίντεο στο προφίλ. Ανέβασε μια εικόνα.",
+  "NO_VIDEO_ALLOWED_SESSIONS": "Δεν επιτρέπονται βίντεο στις συνεδρίες. Ανέβασε μια εικόνα."
 }

@@ -3,12 +3,12 @@ import Cartel from "../models/Cartel.js";
 import Post from "../models/Post.js";
 import User from "../models/User.js";
 import { verifyToken } from "../middleware/auth.js";
-import upload from "../middleware/upload.js";
+import upload, { handleImageUpload } from "../middleware/upload.js";
 
 const router = express.Router();
 
 // CREATE CARTEL
-router.post("/", verifyToken, upload.single("image"), async (req, res) => {
+router.post("/", verifyToken, handleImageUpload("image"), async (req, res) => {
     try {
         const { name, description, coverImage, pin } = req.body;
         let image = req.body.image || "";
@@ -69,7 +69,7 @@ router.get("/:id", verifyToken, async (req, res) => {
 
 
 // EDIT CARTEL
-router.put("/:id", verifyToken, upload.single("image"), async (req, res) => {
+router.put("/:id", verifyToken, handleImageUpload("image"), async (req, res) => {
     try {
         const cartel = await Cartel.findById(req.params.id);
         if (!cartel) return res.status(404).json("Cartel not found");

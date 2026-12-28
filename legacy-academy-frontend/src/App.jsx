@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import EnhancedButton from './components/EnhancedButton';
 import { urlBase64ToUint8Array } from './utils/urlBase64ToUint8Array';
 import { useVisualViewportBounds, getViewportOverlayStyle } from './utils/visualViewport';
+import { compressImageTo4K, isVideoFile } from './utils/imageCompress';
 
 export const getActiveStreak = (u) => {
     if (!u) return 0;
@@ -7682,7 +7683,7 @@ const MissionsLeaderboardModal = ({ isOpen, onClose, t, currentUser }) => {
                                         <div className="flex-1 min-w-0">
                                             <div className="font-black text-white text-sm sm:text-base flex items-center gap-2 min-w-0">
                                                 <span className="truncate">{u.username}</span>
-                                                {u._id === currentUser?._id && <span className="shrink-0 text-[9px] bg-[#bf953f]/20 text-[#bf953f] px-2 py-0.5 rounded-full uppercase tracking-widest border border-[#bf953f]/30">{t('YOU', 'You')}</span>}
+                                                {u._id === currentUser?._id && <span className="shrink-0 text-[10.5px] font-semibold bg-[#bf953f]/20 text-[#d1b987] px-2 py-0.5 rounded-full border border-[#bf953f]/30">{t('YOU', 'You')}</span>}
                                             </div>
                                             <div className="flex items-center gap-3 mt-1">
                                                 <div className={`font-black text-xs sm:text-sm flex items-center gap-1.5 ${currentStreak > 0 ? 'text-orange-400' : 'text-gray-500'}`}>
@@ -8837,14 +8838,19 @@ const ProfileModal = ({
                                 </div>
                             </div>
 
-                            {/* Hidden File Inputs */}
+                            {/* Hidden File Inputs (Images only — auto-scales up to 8K → crisp 4K, zero videos) */}
                             <input type="file" id="profile-pic-input" ref={fileRef} hidden accept="image/*" onChange={async (e) => {
-                                const file = e.target.files[0];
-                                if (file) {
-                                    if (file.size > 90 * 1024 * 1024) { alert("File too large. Max 90MB"); return e.target.value = ''; }
+                                const rawFile = e.target.files?.[0];
+                                if (rawFile) {
+                                    if (isVideoFile(rawFile)) {
+                                        alert(t('NO_VIDEO_ALLOWED_PROFILE', 'Videos are not allowed on profiles. Please upload an image.'));
+                                        return e.target.value = '';
+                                    }
+                                    if (rawFile.size > 150 * 1024 * 1024) { alert("Image too large. Max 150MB"); return e.target.value = ''; }
                                     setProfileUploading(true);
-                                    const fd = new FormData(); fd.append('image', file);
                                     try {
+                                        const file = await compressImageTo4K(rawFile, { maxDim: 1024, maxBytes: 5 * 1024 * 1024 });
+                                        const fd = new FormData(); fd.append('image', file);
                                         const res = await axios.post('/users/profile-pic', fd);
                                         const updatedUser = res.data;
                                         optimisticProfileEditRef.current = { user: updatedUser, until: Date.now() + 6000 };
@@ -8853,26 +8859,30 @@ const ProfileModal = ({
                                         if (onUpdateUser) onUpdateUser(updatedUser);
                                         if (setImgKey) setImgKey(Date.now());
                                         if (addToast) addToast(t('PROFILE_UPDATED') || 'Profile picture updated!', 'success');
-                                    } catch (e) {
-                                        console.error("❌ Profile picture upload error:", e.response?.data || e.message);
-                                        alert("Failed to update profile picture: " + (e.response?.data?.message || e.message));
+                                    } catch (err) {
+                                        console.error("❌ Profile picture upload error:", err.response?.data || err.message);
+                                        alert("Failed to update profile picture: " + (err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : '') || err.message));
                                     } finally {
                                         setProfileUploading(false);
                                         e.target.value = '';
                                     }
                                 }
                             }} />
-                            <input type="file" id="cover-pic-input" ref={coverFileRef} hidden accept="image/*, video/*" onChange={async (e) => {
-                                const file = e.target.files[0];
-                                if (file) {
-                                    const maxUploadSize = 50000 * 1024 * 1024;
-                                    if (file.size > maxUploadSize) {
-                                        alert('File too large. Please keep under 50GB');
+                            <input type="file" id="cover-pic-input" ref={coverFileRef} hidden accept="image/*" onChange={async (e) => {
+                                const rawFile = e.target.files?.[0];
+                                if (rawFile) {
+                                    if (isVideoFile(rawFile)) {
+                                        alert(t('NO_VIDEO_ALLOWED_PROFILE', 'Videos are not allowed on profiles. Please upload an image.'));
+                                        return e.target.value = '';
+                                    }
+                                    if (rawFile.size > 150 * 1024 * 1024) {
+                                        alert('Image too large. Max 150MB');
                                         return e.target.value = '';
                                     }
                                     setCoverUploading(true);
-                                    const fd = new FormData(); fd.append('image', file);
                                     try {
+                                        const file = await compressImageTo4K(rawFile, { maxDim: 3840, maxBytes: 8.5 * 1024 * 1024 });
+                                        const fd = new FormData(); fd.append('image', file);
                                         const res = await axios.post('/users/cover-pic', fd);
                                         const updatedUser = res.data;
                                         optimisticProfileEditRef.current = { user: updatedUser, until: Date.now() + 6000 };
@@ -8884,7 +8894,7 @@ const ProfileModal = ({
                                         if (addToast) addToast(t('PROFILE_UPDATED') || 'Background updated!', 'success');
                                     } catch (err) {
                                         console.error("❌ Background upload error:", err.response?.data || err.message);
-                                        alert("Failed to update background: " + (err.response?.data?.message || err.message));
+                                        alert("Failed to update background: " + (err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : '') || err.message));
                                     } finally {
                                         setCoverUploading(false);
                                         e.target.value = '';
@@ -9797,8 +9807,11 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
         if (file) {
             if (file.type.startsWith('audio')) {
                 fd.append('audio', file);
-            } else {
+            } else if (file.type.startsWith('video')) {
                 fd.append('image', file);
+            } else {
+                const optimized = await compressImageTo4K(file, { maxDim: 3840, maxBytes: 8.5 * 1024 * 1024 });
+                fd.append('image', optimized);
             }
         }
         fd.append('isStory', isStory);
@@ -10143,8 +10156,11 @@ const EditPostModal = ({ isOpen, onClose, onSuccess, post, user }) => {
         if (file) {
             if (file.type.startsWith('audio')) {
                 fd.append('audio', file);
-            } else {
+            } else if (file.type.startsWith('video')) {
                 fd.append('image', file);
+            } else {
+                const optimized = await compressImageTo4K(file, { maxDim: 3840, maxBytes: 8.5 * 1024 * 1024 });
+                fd.append('image', optimized);
             }
         } 
 
@@ -14577,7 +14593,10 @@ const App = () => {
                                                 fd.append('language', formData.language || 'en');
                                                 fd.append('theme', '#ffd700');
                                                 const pickedFile = registerFileRef.current?.files?.[0];
-                                                if (pickedFile) fd.append('image', pickedFile);
+                                                if (pickedFile) {
+                                                    const optimizedAvatar = await compressImageTo4K(pickedFile, { maxDim: 1024, maxBytes: 5 * 1024 * 1024 });
+                                                    fd.append('image', optimizedAvatar);
+                                                }
                                                 const res = await axios.post('/auth/register', fd);
                                                 try {
                                                     setSafeToken(res.data.token);
@@ -14668,6 +14687,11 @@ const App = () => {
                                                     onChange={(e) => {
                                                         const file = e.target.files?.[0];
                                                         if (!file) return;
+                                                        if (isVideoFile(file)) {
+                                                            alert(t('NO_VIDEO_ALLOWED_PROFILE', 'Videos are not allowed on profiles. Please upload an image.'));
+                                                            e.target.value = '';
+                                                            return;
+                                                        }
                                                         if (registerPreview) {
                                                             try { URL.revokeObjectURL(registerPreview); } catch {}
                                                         }
