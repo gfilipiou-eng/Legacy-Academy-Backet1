@@ -35,26 +35,19 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
 
     return (
         <div className="w-full flex flex-col relative z-10 min-h-[calc(100dvh-110px)] overflow-hidden">
-            {/* Sleek Executive Office / Glass Workspace Backdrop */}
-            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+            {/* Clean Executive Office Backdrop (smooth full-bleed, no grid/blocks) */}
+            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black">
                 <img
                     src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=75"
                     alt=""
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
-                    className="w-full h-full object-cover opacity-[0.22] grayscale contrast-[1.08]"
+                    className="w-full h-full object-cover opacity-[0.28] saturate-[0.2]"
                 />
                 <div
                     className="absolute inset-0"
                     style={{
-                        background: 'linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(4,5,7,0.86) 45%, rgba(0,0,0,0.97) 100%)'
-                    }}
-                />
-                <div
-                    className="absolute inset-0 opacity-[0.045]"
-                    style={{
-                        backgroundImage: 'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
-                        backgroundSize: '48px 48px'
+                        background: 'radial-gradient(ellipse at 50% 20%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.82) 68%, rgba(0,0,0,0.97) 100%)'
                     }}
                 />
             </div>

@@ -629,26 +629,19 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
 
     return (
         <div className="w-full h-full flex flex-col bg-[#000000] z-[2000] fixed inset-0 overflow-y-auto pb-24 oled-scrollbar">
-            {/* Sleek Executive Boardroom / Architectural Office Backdrop */}
-            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+            {/* Clean Executive Boardroom Backdrop (smooth full-bleed, no grid/blocks) */}
+            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black">
                 <img
                     src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=75"
                     alt=""
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
-                    className="w-full h-full object-cover opacity-[0.2] grayscale contrast-[1.08]"
+                    className="w-full h-full object-cover opacity-[0.26] saturate-[0.2]"
                 />
                 <div
                     className="absolute inset-0"
                     style={{
-                        background: 'linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(4,5,7,0.88) 42%, rgba(0,0,0,0.97) 100%)'
-                    }}
-                />
-                <div
-                    className="absolute inset-0 opacity-[0.04]"
-                    style={{
-                        backgroundImage: 'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
-                        backgroundSize: '48px 48px'
+                        background: 'radial-gradient(ellipse at 50% 20%, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0.84) 68%, rgba(0,0,0,0.97) 100%)'
                     }}
                 />
             </div>
