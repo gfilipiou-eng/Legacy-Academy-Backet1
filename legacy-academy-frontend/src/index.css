@@ -4441,6 +4441,14 @@ html[data-keyboard-open="true"] .auth-subtitle-row {
   margin-top: 4px !important;
 }
 
+html[data-keyboard-open="true"] nav[aria-label="Bottom Navigation"],
+html[data-keyboard-open="true"] .bottom-nav-glass {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateY(150%) !important;
+}
+
 html[data-keyboard-open="true"] .auth-install-banner,
 html[data-keyboard-open="true"] .auth-footer {
   display: none !important;

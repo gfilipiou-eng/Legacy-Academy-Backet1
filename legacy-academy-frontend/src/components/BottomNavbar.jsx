@@ -166,37 +166,45 @@ const BottomNavbar = memo(({
             }
         };
 
+        const baselineHeightRef = { current: Math.max(window.innerHeight || 0, window.visualViewport?.height || 0) };
+        const isTouchOrCompact = () =>
+            window.innerWidth <= 1024 || 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
+        const isTextEl = (el) => Boolean(
+            el &&
+            ((el.tagName === 'INPUT' && !['button', 'submit', 'reset', 'checkbox', 'radio', 'file', 'range', 'color', 'hidden'].includes((el.type || 'text').toLowerCase())) ||
+                el.tagName === 'TEXTAREA' ||
+                el.isContentEditable)
+        );
+
         const checkKeyboard = () => {
             const vp = window.visualViewport;
             const scale = vp?.scale || 1;
+            const vpH = vp?.height || window.innerHeight || 0;
             if (scale <= 1.05) {
                 resetWindowScroll();
+                if (vpH > baselineHeightRef.current) baselineHeightRef.current = vpH;
+                if ((window.innerHeight || 0) > baselineHeightRef.current) {
+                    baselineHeightRef.current = window.innerHeight || 0;
+                }
             }
-            if (!vp) {
-                setIsKeyboardVisible(false);
-                return;
-            }
-            const active = document.activeElement;
-            const isTextFocused = Boolean(
-                active &&
-                ((active.tagName === 'INPUT' && !['button', 'submit', 'reset', 'checkbox', 'radio', 'file', 'range', 'color', 'hidden'].includes((active.type || 'text').toLowerCase())) ||
-                    active.tagName === 'TEXTAREA' ||
-                    active.isContentEditable)
-            );
-            // Ignore browser address-bar collapse & pinch-zoom; only hide when keyboard is genuinely open
-            const isKb = isTextFocused && scale <= 1.05 && (window.innerHeight - vp.height) > 140;
+            const isTextFocused = isTextEl(document.activeElement);
+            const heightDelta = baselineHeightRef.current - vpH;
+            // On mobile/Android Chrome with interactive-widget=resizes-content, window.innerHeight shrinks WITH
+            // the keyboard so (innerHeight - vp.height) === 0. Hiding whenever a text input is focused OR
+            // when visualViewport drops below baseline keeps the navbar from ever riding up over the keyboard.
+            const isKb = isTouchOrCompact() && (isTextFocused || (scale <= 1.05 && heightDelta > 130));
             setIsKeyboardVisible(isKb);
         };
 
         let recheckTimers = [];
         const scheduleCheck = () => {
             recheckTimers.forEach(clearTimeout);
-            recheckTimers = [0, 120, 320, 640].map((delay) => setTimeout(checkKeyboard, delay));
+            recheckTimers = [0, 80, 200, 420].map((delay) => setTimeout(checkKeyboard, delay));
         };
 
         const handleFocusIn = (e) => {
-            const tag = e.target?.tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) {
+            if (isTextEl(e.target)) {
+                if (isTouchOrCompact()) setIsKeyboardVisible(true);
                 scheduleCheck();
             }
         };
@@ -205,11 +213,19 @@ const BottomNavbar = memo(({
             scheduleCheck();
         };
 
+        const handleOrientationReset = () => {
+            resetWindowScroll();
+            setTimeout(() => {
+                baselineHeightRef.current = Math.max(window.innerHeight || 0, window.visualViewport?.height || 0);
+                checkKeyboard();
+            }, 220);
+        };
+
         window.addEventListener('scroll', resetWindowScroll, { passive: true });
-        window.addEventListener('focusin', handleFocusIn, { passive: true });
-        window.addEventListener('focusout', handleFocusOut, { passive: true });
+        window.addEventListener('focusin', handleFocusIn, { capture: true, passive: true });
+        window.addEventListener('focusout', handleFocusOut, { capture: true, passive: true });
         window.addEventListener('resize', checkKeyboard, { passive: true });
-        window.addEventListener('orientationchange', resetWindowScroll, { passive: true });
+        window.addEventListener('orientationchange', handleOrientationReset, { passive: true });
 
         if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', checkKeyboard);
@@ -228,10 +244,10 @@ const BottomNavbar = memo(({
                 el.removeEventListener('wheel', blockWheel);
             }
             window.removeEventListener('scroll', resetWindowScroll);
-            window.removeEventListener('focusin', handleFocusIn);
-            window.removeEventListener('focusout', handleFocusOut);
+            window.removeEventListener('focusin', handleFocusIn, { capture: true });
+            window.removeEventListener('focusout', handleFocusOut, { capture: true });
             window.removeEventListener('resize', checkKeyboard);
-            window.removeEventListener('orientationchange', resetWindowScroll);
+            window.removeEventListener('orientationchange', handleOrientationReset);
             if (window.visualViewport) {
                 window.visualViewport.removeEventListener('resize', checkKeyboard);
                 window.visualViewport.removeEventListener('scroll', resetWindowScroll);
@@ -254,8 +270,8 @@ const BottomNavbar = memo(({
     return (
         <nav
             ref={navRef}
-            className={`lg:hidden fixed bottom-0 left-0 right-0 z-[100] pointer-events-none flex justify-center transition-[transform,opacity] duration-[220ms] ease-out ${
-                isKeyboardVisible ? 'translate-y-full opacity-0' : 'opacity-100'
+            className={`lg:hidden fixed bottom-0 left-0 right-0 z-[100] pointer-events-none flex justify-center transition-[transform,opacity] duration-[180ms] ease-out ${
+                isKeyboardVisible ? 'translate-y-[150%] opacity-0 invisible' : 'opacity-100 visible'
             }`}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}

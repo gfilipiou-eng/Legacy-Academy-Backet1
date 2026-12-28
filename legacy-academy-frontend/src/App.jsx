@@ -15297,19 +15297,124 @@ const App = () => {
                                         {activeTab === 'search' && (
                                             <div className="mb-8 space-y-5 animate-fade-in">
                                                 <div className="relative">
-                                                    <Icons.Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--app-secondary)] z-10 pointer-events-none" />
-                                                    <input id="main-search" name="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('SEARCH_PH')} className="w-full bg-[var(--app-card-bg,var(--app-hover))] backdrop-blur-xl border border-[var(--app-border)] hover:border-red-600/50 rounded-2xl py-4 pl-12 pr-4 font-bold tracking-wide outline-none focus:ring-2 focus:ring-red-600/60 text-[var(--app-text)] placeholder:text-[var(--app-secondary)] shadow-sm transition-all duration-300 touch-manipulation" />
+                                                    <Icons.Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-[var(--app-secondary)] z-10 pointer-events-none" />
+                                                    <input
+                                                        id="main-search"
+                                                        name="search"
+                                                        type="search"
+                                                        enterKeyHint="search"
+                                                        autoCapitalize="none"
+                                                        autoCorrect="off"
+                                                        spellCheck={false}
+                                                        value={searchQuery}
+                                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                                        placeholder={t('SEARCH_PH', 'Search people, posts, #tags')}
+                                                        className="w-full bg-[var(--app-card-bg,#000000)] border border-[var(--app-border)] focus:border-white/35 rounded-full py-3.5 pl-11 pr-10 text-[16px] sm:text-[14.5px] font-medium outline-none text-[var(--app-text)] placeholder:text-[var(--app-secondary)] transition-colors touch-manipulation"
+                                                    />
+                                                    {searchQuery && (
+                                                        <button
+                                                            type="button"
+                                                            aria-label="Clear search"
+                                                            onClick={() => setSearchQuery('')}
+                                                            className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-[var(--app-text)] cursor-pointer"
+                                                        >
+                                                            <Icons.X className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    )}
                                                 </div>
 
-                                                {/* Live presence recognition engine — who is genuinely inside right now */}
-                                                <LiveOnlineStrip
-                                                    users={users}
-                                                    currentUser={user}
-                                                    t={t}
-                                                    onViewProfile={viewProfile}
-                                                    ProfileAvatar={ProfileAvatar}
-                                                    imgKey={imgKey}
-                                                />
+                                                {/* Instant User Search Results (always shown right below the search bar) */}
+                                                {searchQuery.trim() && (() => {
+                                                    const qRaw = searchQuery.trim().toLowerCase();
+                                                    const qClean = qRaw.replace(/^@+/, '');
+                                                    const qNoSpace = qClean.replace(/\s+/g, '');
+                                                    const matchedUsers = (users || [])
+                                                        .filter((u) => {
+                                                            if (!u || !u.username) return false;
+                                                            const uname = String(u.username).toLowerCase();
+                                                            const unameNoSpace = uname.replace(/\s+/g, '');
+                                                            const bio = String(u.bio || '').toLowerCase();
+                                                            return (
+                                                                (qClean && uname.includes(qClean)) ||
+                                                                (qNoSpace && unameNoSpace.includes(qNoSpace)) ||
+                                                                (!qRaw.startsWith('@') && qClean.length >= 2 && bio.includes(qClean))
+                                                            );
+                                                        })
+                                                        .sort((a, b) => {
+                                                            const au = String(a.username || '').toLowerCase();
+                                                            const bu = String(b.username || '').toLowerCase();
+                                                            const aStarts = au.startsWith(qClean) ? 0 : 1;
+                                                            const bStarts = bu.startsWith(qClean) ? 0 : 1;
+                                                            if (aStarts !== bStarts) return aStarts - bStarts;
+                                                            const aMe = isSameId(a._id, user?._id) ? 1 : 0;
+                                                            const bMe = isSameId(b._id, user?._id) ? 1 : 0;
+                                                            return aMe - bMe;
+                                                        })
+                                                        .slice(0, 10);
+
+                                                    return (
+                                                        <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
+                                                            <div className="px-4 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
+                                                                <span className="text-[13px] font-bold text-[var(--app-text)]">
+                                                                    {t('PEOPLE_TAB', 'People')}
+                                                                </span>
+                                                                <span className="text-[11px] font-mono text-[var(--app-secondary)] tabular-nums">
+                                                                    {matchedUsers.length}
+                                                                </span>
+                                                            </div>
+                                                            {matchedUsers.length === 0 ? (
+                                                                <div className="px-4 py-5 text-center text-[13px] text-[var(--app-secondary)]">
+                                                                    {t('NO_AGENTS_FOUND', 'No users found')}
+                                                                </div>
+                                                            ) : (
+                                                                <div className="divide-y divide-[var(--app-border)]">
+                                                                    {matchedUsers.map((u) => {
+                                                                        const handle = String(u.username || '').toLowerCase().replace(/\s+/g, '');
+                                                                        return (
+                                                                            <div
+                                                                                key={u._id}
+                                                                                onClick={() => viewProfile(u)}
+                                                                                className="flex items-center gap-3 px-4 py-2.5 sm:hover:bg-[var(--app-hover)] cursor-pointer transition-colors"
+                                                                            >
+                                                                                <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)] bg-neutral-900">
+                                                                                    <ProfileAvatar user={u} cacheKey={imgKey} />
+                                                                                </div>
+                                                                                <div className="min-w-0 flex-1">
+                                                                                    <div className="flex items-center gap-1.5 min-w-0">
+                                                                                        <span className="font-bold text-[14px] text-[var(--app-text)] truncate">{u.username}</span>
+                                                                                        <VerifiedBadge isFounder={u.role === 'Founder'} isUser={u.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={u} />
+                                                                                    </div>
+                                                                                    <div className="text-[12px] text-[var(--app-secondary)] truncate">
+                                                                                        @{handle} · {getUniqueCount(u.followers)} {t('FOLLOWERS_COUNT', 'followers')}
+                                                                                    </div>
+                                                                                </div>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={(e) => { e.stopPropagation(); viewProfile(u); }}
+                                                                                    className="shrink-0 px-3.5 py-1 rounded-full bg-[var(--app-text,#e7e9ea)] text-[var(--app-bg,#000000)] text-[11.5px] font-bold hover:opacity-90 cursor-pointer"
+                                                                                >
+                                                                                    {t('VIEW', 'View')}
+                                                                                </button>
+                                                                            </div>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })()}
+
+                                                {/* Live presence recognition engine — hidden while actively searching */}
+                                                {!searchQuery.trim() && (
+                                                    <LiveOnlineStrip
+                                                        users={users}
+                                                        currentUser={user}
+                                                        t={t}
+                                                        onViewProfile={viewProfile}
+                                                        ProfileAvatar={ProfileAvatar}
+                                                        imgKey={imgKey}
+                                                    />
+                                                )}
 
                                                 {/* Followed Hashtags Quick Bar */}
                                                 {followedHashtags.length > 0 && (
@@ -15392,11 +15497,11 @@ const App = () => {
                                                     );
                                                 })()}
 
+                                                {!searchQuery.trim() && (
                                                 <div className="flex flex-col gap-3">
                                                     <div className="flex items-center justify-between px-1">
-                                                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--app-text)] flex items-center gap-2">
-                                                            <div className="w-1 h-3 bg-[var(--app-text)] rounded-none" />
-                                                            {t('TRENDING_NOW') || 'TOP POSTS'}
+                                                        <h3 className="text-[13px] font-bold text-[var(--app-text)] tracking-[-0.01em] flex items-center gap-2">
+                                                            {t('TRENDING_NOW', 'Top posts')}
                                                         </h3>
                                                     </div>
                                                     <div 
@@ -15477,33 +15582,12 @@ const App = () => {
                                                         ))}
                                                     </div>
                                                 </div>
+                                                )}
                                             </div>
                                         )}
                                         <div className={activeTab === 'home' ? '' : 'space-y-6'}>
-                                            {isLoadingFeed ? (
+                                            {isLoadingFeed && (
                                                 <PlatformLoadingPanel label={t('DECRYPTING_FEED')} />
-                                            ) : activeTab === 'search' && searchQuery && (
-                                                <div className="space-y-2">
-                                                    {users.filter(u => u.username.toLowerCase().includes(searchQuery.toLowerCase()) && u._id !== user._id).slice(0, 5).map(u => (
-                                                        <div key={u._id} onClick={() => viewProfile(u)} className="group flex items-center gap-3 p-2.5 bg-white/5 hover:bg-white/10 backdrop-blur-[24px] border border-white/10 rounded-[100px] shadow-sm cursor-pointer transition-all duration-300 relative overflow-hidden max-w-full">
-                                                            <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/5 to-white/0 pointer-events-none rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                                                            <div className="w-10 h-10 relative group shrink-0 border border-white/20 shadow-inner group-hover:scale-[1.03] transition-all duration-300 rounded-full z-10 overflow-hidden">
-                                                                <ProfileAvatar user={u} cacheKey={imgKey} />
-                                                            </div>
-                                                            <div className="flex-1">
-                                                                <div className="flex items-center gap-1.5">
-                                                                    <div className="font-bold text-white text-xs sm:text-sm">
-                                                                        {u.username}
-                                                                    </div>
-                                                                    <VerifiedBadge isFounder={u.role === 'Founder'} isUser={u.role !== 'Founder'} className="w-3.5 h-3.5 shrink-0" user={u} />
-                                                                    {getActiveStreak(u) > 0 && <span className="text-orange-500 font-bold text-xs shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em] shrink-0" />{getActiveStreak(u)}{isTopStreak(u) && <span className="ml-1.5 px-1.5 py-0.5 bg-gradient-to-r from-orange-400 to-red-500 text-black text-[9px] font-black uppercase rounded-sm shadow-md tracking-widest leading-none align-middle inline-flex items-center gap-0.5"><Icons.TrendingUp className="w-2.5 h-2.5" /> TOP</span>}</span>}
-                                                                </div>
-                                                                <div className="text-[10px] text-gray-500 uppercase tracking-widest">{getUniqueCount(u.followers)} {t('FOLLOWERS_COUNT')}</div>
-                                                            </div>
-                                                            <button className="px-3 py-1.5 bg-white text-black rounded-2xl text-[10px] font-black uppercase tracking-widest">{t('VIEW')}</button>
-                                                        </div>
-                                                    ))}
-                                                </div>
                                             )}
                                             <div className={activeTab === 'home' ? '' : 'space-y-4'}>
 
