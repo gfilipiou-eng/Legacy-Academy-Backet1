@@ -103,7 +103,7 @@ self.addEventListener('push', function(event) {
     const options = {
         body: data.body || '',
         icon: data.icon || '/Applogo.png?v=20261228a',
-        badge: data.badge || '/favicon.png?v=20261228a',
+        badge: data.badge || '/favicon.png?v=20261228b',
         vibrate: [180, 70, 180],
         timestamp: data.timestamp || Date.now(),
         renotify: Boolean(data.tag ? (data.renotify !== false) : false),

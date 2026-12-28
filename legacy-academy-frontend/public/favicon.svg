@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="legacyGold" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e8ca7a" />
+      <stop offset="48%" stop-color="#cfa750" />
+      <stop offset="100%" stop-color="#b28432" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="14" ry="14" fill="#000000" />
+  <rect x="1" y="1" width="62" height="62" rx="13" ry="13" fill="none" stroke="#cfa750" stroke-opacity="0.28" stroke-width="1.5" />
+  <path d="M18 13 H25.2 V44.2 H42.6 L48.2 50.8 H18 Z" fill="url(#legacyGold)" />
+</svg>

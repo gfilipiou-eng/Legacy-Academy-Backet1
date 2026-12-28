@@ -12,7 +12,7 @@ webpush.setVapidDetails(
 );
 
 const DEFAULT_ICON = '/Applogo.png?v=20261228a';
-const DEFAULT_BADGE = '/favicon.png?v=20261228a';
+const DEFAULT_BADGE = '/favicon.png?v=20261228b';
 
 export const truncatePreview = (text, maxLen = 115) => {
     if (!text || typeof text !== 'string') return '';

@@ -62,8 +62,11 @@ import {
 const API_URL = axios.defaults.baseURL;
 const BASE_URL = API_URL.replace('/api', '');
 const APP_ASSET_VERSION = '20261228a';
+const FAVICON_VERSION = '20261228b';
 const ASSET_PATHS = {
-    favicon: `/favicon.png?v=${APP_ASSET_VERSION}`,
+    faviconSvg: `/favicon.svg?v=${FAVICON_VERSION}`,
+    favicon32: `/favicon-32.png?v=${FAVICON_VERSION}`,
+    favicon: `/favicon.png?v=${FAVICON_VERSION}`,
     applogo: `/Applogo.png?v=${APP_ASSET_VERSION}`,
     applogoIos: `/Applogo-ios.png?v=${APP_ASSET_VERSION}`,
     logo: `/logo.png?v=${APP_ASSET_VERSION}`,
@@ -78,7 +81,11 @@ if (typeof window !== 'undefined') {
 
 const upsertHeadLink = ({ rel, href, sizes, type = 'image/png' }) => {
     if (typeof document === 'undefined' || !rel || !href) return;
-    const selector = sizes ? `link[rel="${rel}"][sizes="${sizes}"]` : `link[rel="${rel}"]`;
+    const selector = sizes
+        ? `link[rel="${rel}"][sizes="${sizes}"]`
+        : type === 'image/svg+xml'
+            ? `link[rel="${rel}"][type="image/svg+xml"]`
+            : `link[rel="${rel}"]`;
     let link = document.head.querySelector(selector);
     if (!link) {
         link = document.createElement('link');
@@ -93,8 +100,9 @@ const upsertHeadLink = ({ rel, href, sizes, type = 'image/png' }) => {
 const applyHeadBranding = ({ title } = {}) => {
     if (typeof document === 'undefined') return;
     document.title = title || 'Legacy';
-    upsertHeadLink({ rel: 'icon', sizes: '16x16', href: ASSET_PATHS.favicon });
-    upsertHeadLink({ rel: 'icon', sizes: '32x32', href: ASSET_PATHS.favicon });
+    upsertHeadLink({ rel: 'icon', href: ASSET_PATHS.faviconSvg, type: 'image/svg+xml' });
+    upsertHeadLink({ rel: 'icon', sizes: '32x32', href: ASSET_PATHS.favicon32 });
+    upsertHeadLink({ rel: 'icon', sizes: '64x64', href: ASSET_PATHS.favicon });
     upsertHeadLink({ rel: 'icon', sizes: '192x192', href: ASSET_PATHS.applogo });
     upsertHeadLink({ rel: 'icon', sizes: '512x512', href: ASSET_PATHS.applogo });
     upsertHeadLink({ rel: 'apple-touch-icon', sizes: '180x180', href: ASSET_PATHS.applogoIos });
@@ -15217,7 +15225,7 @@ const App = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedFeedHashtag(null)}
-                                                className={`px-3 py-1 rounded-full text-[12px] font-bold shrink-0 cursor-pointer border transition-colors ${!selectedFeedHashtag ? 'bg-red-600 border-red-600 text-white' : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)]'}`}
+                                                className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${!selectedFeedHashtag ? 'bg-[#cfa750] border-[#cfa750] text-[#0a0804]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
                                             >
                                                 {t('ALL_TAGS', 'All #Tags')}
                                             </button>
@@ -15225,9 +15233,9 @@ const App = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => setSelectedFeedHashtag('__followed__')}
-                                                    className={`px-3 py-1 rounded-full text-[12px] font-bold shrink-0 cursor-pointer border transition-colors ${selectedFeedHashtag === '__followed__' ? 'bg-red-600 border-red-600 text-white' : 'bg-[var(--app-hover)] border-[var(--app-border)] text-red-500'}`}
+                                                    className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${selectedFeedHashtag === '__followed__' ? 'bg-[#cfa750] border-[#cfa750] text-[#0a0804]' : 'bg-[#cfa750]/[0.08] border-[#cfa750]/35 text-[#dfbe74]'}`}
                                                 >
-                                                    {t('FOLLOWING_TAGS', 'Following Tags')} ({followedHashtags.length})
+                                                    {t('FOLLOWING_TAGS', 'Following')} ({followedHashtags.length})
                                                 </button>
                                             )}
                                             {trendingHashtagStats.slice(0, 8).map((item) => {
@@ -15237,10 +15245,10 @@ const App = () => {
                                                         key={item.key}
                                                         type="button"
                                                         onClick={() => setSelectedFeedHashtag(active ? null : item.key)}
-                                                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${active ? 'bg-red-600 border-red-600 text-white' : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-text)]'}`}
+                                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${active ? 'bg-[#cfa750] border-[#cfa750] text-[#0a0804]' : 'bg-[var(--app-card-bg,#000000)] border-[var(--app-border)] text-[var(--app-text)] hover:border-[#cfa750]/45'}`}
                                                     >
                                                         <span>{item.label}</span>
-                                                        <span className={`text-[10.5px] tabular-nums ${active ? 'text-white/80' : 'text-[var(--app-secondary)]'}`}>{item.count}</span>
+                                                        <span className={`text-[10.5px] font-mono tabular-nums ${active ? 'text-[#0a0804]/75' : 'text-[var(--app-secondary)]'}`}>{item.count}</span>
                                                     </button>
                                                 );
                                             })}
@@ -15284,8 +15292,8 @@ const App = () => {
                                                 {/* Followed Hashtags Quick Bar */}
                                                 {followedHashtags.length > 0 && (
                                                     <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                                                        <span className="text-[11px] font-bold uppercase tracking-wider text-red-500 shrink-0">
-                                                            {t('FOLLOWING_TAGS', 'Following Tags')}:
+                                                        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#dfbe74] shrink-0">
+                                                            {t('FOLLOWING_TAGS', 'Following')}
                                                         </span>
                                                         {followedHashtags.map((tagKey) => {
                                                             const matched = trendingHashtagStats.find((s) => s.key === tagKey);
@@ -15295,17 +15303,17 @@ const App = () => {
                                                                     key={tagKey}
                                                                     type="button"
                                                                     onClick={() => handleHashtagClick(label)}
-                                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600/15 border border-red-600/35 text-red-500 text-[12px] font-bold shrink-0 cursor-pointer"
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#cfa750]/[0.1] border border-[#cfa750]/35 text-[#dfbe74] text-[12px] font-semibold shrink-0 cursor-pointer hover:border-[#cfa750]/60 transition-colors"
                                                                 >
                                                                     <span>{label}</span>
-                                                                    {matched?.count > 0 && <span className="text-[10.5px] opacity-75 tabular-nums">{matched.count}</span>}
+                                                                    {matched?.count > 0 && <span className="text-[10.5px] font-mono opacity-80 tabular-nums">{matched.count}</span>}
                                                                 </button>
                                                             );
                                                         })}
                                                     </div>
                                                 )}
 
-                                                {/* Trending Hashtags Leaderboard (Beats X Trends & Threads Tags) */}
+                                                {/* Trending Hashtags — Clean Aligned OLED List (PC & Mobile) */}
                                                 {trendingHashtagStats.length > 0 && (() => {
                                                     const qClean = searchQuery.trim().toLowerCase().replace(/^#/, '');
                                                     const visibleTrends = qClean
@@ -15313,58 +15321,63 @@ const App = () => {
                                                         : trendingHashtagStats.slice(0, 6);
                                                     if (visibleTrends.length === 0) return null;
                                                     return (
-                                                        <div className="flex flex-col gap-2.5">
-                                                            <div className="flex items-center justify-between px-1">
-                                                                <h3 className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[var(--app-text)] flex items-center gap-2">
-                                                                    <div className="w-1 h-3.5 bg-red-600 rounded-full" />
-                                                                    {qClean ? t('MATCHING_HASHTAGS', 'Matching Hashtags') : t('TRENDING_HASHTAGS', 'Trending Hashtags')}
+                                                        <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
+                                                            <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
+                                                                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--app-text)] flex items-center gap-2 min-w-0 truncate">
+                                                                    <span className="w-[3px] h-3.5 rounded-full bg-[#cfa750] shrink-0" />
+                                                                    <span className="truncate">{qClean ? t('MATCHING_HASHTAGS', 'Matching Hashtags') : t('TRENDING_HASHTAGS', 'Trending')}</span>
                                                                 </h3>
-                                                                <span className="text-[11px] text-[var(--app-secondary)] font-semibold">
+                                                                <span className="text-[10.5px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0">
                                                                     {trendingHashtagStats.length} {t('TOPICS_ACTIVE', 'topics')}
                                                                 </span>
                                                             </div>
-                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                            <div className="divide-y divide-[var(--app-border)]">
                                                                 {visibleTrends.map((item) => {
                                                                     const isFollowed = followedHashtags.includes(item.key);
+                                                                    const followerCount = hashtagFollowCounts[item.key] || 0;
                                                                     return (
                                                                         <div
                                                                             key={item.key}
                                                                             onClick={() => handleHashtagClick(item.label)}
-                                                                            className="group flex items-center gap-3 p-3.5 rounded-2xl bg-[var(--app-hover)] border border-[var(--app-border)] sm:hover:border-red-600/45 transition-colors cursor-pointer"
+                                                                            className="flex items-center gap-3 px-4 py-3 sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                                                                         >
-                                                                            <div className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center font-black text-[13px] leading-none tabular-nums whitespace-nowrap ${item.rank <= 3 ? 'bg-red-600 text-white' : 'bg-[var(--app-card-bg,#0d1015)] text-[var(--app-secondary)] border border-[var(--app-border)]'}`}>
+                                                                            <span className={`w-5 shrink-0 text-center font-mono text-[12px] font-bold tabular-nums ${item.rank <= 3 ? 'text-[#cfa750]' : 'text-[var(--app-secondary)]'}`}>
                                                                                 {item.rank}
-                                                                            </div>
+                                                                            </span>
                                                                             <div className="min-w-0 flex-1">
-                                                                                <div className="flex items-center gap-x-2 gap-y-1 min-w-0">
-                                                                                    <span className="font-bold text-[14px] leading-snug text-[var(--app-text)] min-w-0 flex-1 truncate">{item.label}</span>
+                                                                                <div className="flex items-center gap-2 min-w-0">
+                                                                                    <span className="text-[14px] sm:text-[14.5px] font-bold text-[var(--app-text)] leading-tight truncate">
+                                                                                        {item.label}
+                                                                                    </span>
                                                                                     {item.recent24h > 0 && (
-                                                                                        <span className="px-1.5 py-0.5 rounded-full bg-red-600/15 text-red-500 text-[9.5px] font-bold shrink-0 whitespace-nowrap">
-                                                                                            {item.recent24h} / 24h
+                                                                                        <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-[#cfa750]/12 border border-[#cfa750]/25 text-[#dfbe74] text-[9.5px] font-semibold tabular-nums whitespace-nowrap">
+                                                                                            +{item.recent24h} / 24h
                                                                                         </span>
                                                                                     )}
                                                                                 </div>
-                                                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[11.5px]">
-                                                                                    <span className="inline-flex items-baseline gap-1">
-                                                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{item.count}</span>
-                                                                                        <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
+                                                                                <div className="mt-1 flex items-center gap-1.5 text-[11.5px] text-[var(--app-secondary)] truncate tabular-nums">
+                                                                                    <span>
+                                                                                        <span className="font-semibold text-[var(--app-text)]/85">{item.count}</span> {t('POSTS_LABEL', 'posts')}
                                                                                     </span>
-                                                                                    <span className="inline-flex items-baseline gap-1">
-                                                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{item.engagement}</span>
-                                                                                        <span className="text-[var(--app-secondary)]">{t('ENGAGEMENT_LABEL', 'interactions')}</span>
+                                                                                    <span className="opacity-40">·</span>
+                                                                                    <span>
+                                                                                        <span className="font-semibold text-[var(--app-text)]/85">{followerCount}</span> {t('FOLLOWERS_LABEL', 'followers')}
                                                                                     </span>
-                                                                                    <span className="inline-flex items-baseline gap-1">
-                                                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{hashtagFollowCounts[item.key] || 0}</span>
-                                                                                        <span className="text-[var(--app-secondary)]">{t('FOLLOWERS_LABEL', 'followers')}</span>
-                                                                                    </span>
+                                                                                    {item.engagement > 0 && (
+                                                                                        <>
+                                                                                            <span className="opacity-40 hidden sm:inline">·</span>
+                                                                                            <span className="hidden sm:inline">
+                                                                                                <span className="font-semibold text-[var(--app-text)]/85">{item.engagement}</span> {t('ENGAGEMENT_LABEL', 'interactions')}
+                                                                                            </span>
+                                                                                        </>
+                                                                                    )}
                                                                                 </div>
                                                                             </div>
-
-                                                                            <div className="flex items-center gap-2 shrink-0 self-center">
+                                                                            <div className="flex items-center gap-2.5 shrink-0">
                                                                                 {item.contributors.length > 0 && (
                                                                                     <div className="hidden sm:flex -space-x-1.5">
                                                                                         {item.contributors.slice(0, 2).map((cu) => (
-                                                                                            <div key={cu._id} className="w-5 h-5 rounded-full overflow-hidden border border-[var(--app-bg,#000000)] bg-neutral-900">
+                                                                                            <div key={cu._id} className="w-5 h-5 rounded-full overflow-hidden border border-[var(--app-card-bg,#000000)] bg-neutral-900">
                                                                                                 <ProfileAvatar user={cu} />
                                                                                             </div>
                                                                                         ))}
@@ -15377,9 +15390,9 @@ const App = () => {
                                                                                         playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                                                                         handleToggleFollowHashtag(item.label);
                                                                                     }}
-                                                                                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-red-600/15 border-red-600/40 text-red-500' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] sm:hover:text-[var(--app-text)]'}`}
+                                                                                    className={`min-w-[68px] px-3 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-[#cfa750]/15 border-[#cfa750]/45 text-[#dfbe74]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-text)]/85 sm:hover:border-[#cfa750]/50 sm:hover:text-[#dfbe74]'}`}
                                                                                 >
-                                                                                    {isFollowed ? `${t('FOLLOWING_TAG', 'Following')} ✓` : t('FOLLOW_TAG', 'Follow')}
+                                                                                    {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
                                                                                 </button>
                                                                             </div>
                                                                         </div>
@@ -15697,40 +15710,53 @@ const App = () => {
                                 );
                             })()}
 
-                            {/* Trending Tags */}
+                            {/* Trending Tags — Clean Ranked Editorial Card */}
                             {Array.isArray(trendingHashtagStats) && trendingHashtagStats.length > 0 && (
                                 <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
-                                    <div className="px-4 py-2.5 border-b border-[var(--app-border)] flex items-center justify-between">
-                                        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--app-secondary)]">{t('TRENDING_TAGS', 'Trending')}</span>
-                                        <Icons.Hash className="w-3.5 h-3.5 text-red-500" />
+                                    <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
+                                        <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--app-text)]">
+                                            <span className="w-[3px] h-3.5 rounded-full bg-[#cfa750] shrink-0" />
+                                            {t('TRENDING_TAGS', 'Trending')}
+                                        </span>
+                                        <Icons.Hash className="w-3.5 h-3.5 text-[#cfa750]" />
                                     </div>
-                                    <div className="p-2 flex flex-col gap-0.5">
+                                    <div className="divide-y divide-[var(--app-border)]">
                                         {trendingHashtagStats.slice(0, 6).map((item) => {
                                             const isFollowed = followedHashtags.includes(item.key);
+                                            const followerCount = hashtagFollowCounts[item.key] || 0;
                                             return (
                                                 <div
                                                     key={item.key}
                                                     onClick={() => handleHashtagClick(item.label)}
-                                                    className="w-full px-2.5 py-2 rounded-[10px] hover:bg-[var(--app-hover)] flex flex-col gap-1.5 transition-colors cursor-pointer text-left"
+                                                    className="w-full px-4 py-2.5 hover:bg-[var(--app-hover)] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
                                                 >
-                                                    <span className="w-full text-[13px] font-semibold text-[var(--app-text)] leading-snug truncate">{item.label}</span>
-                                                    <div className="w-full flex items-center justify-between gap-2">
-                                                        <span className="min-w-0 flex-1 flex flex-col leading-tight">
-                                                            <span className="block text-[11px] font-mono text-[var(--app-secondary)] tabular-nums truncate">{item.count} {t('POSTS_LABEL', 'posts')}</span>
-                                                            <span className="block text-[10.5px] font-mono text-red-500/85 tabular-nums truncate">{hashtagFollowCounts[item.key] || 0} {t('FOLLOWERS_LABEL', 'followers')}</span>
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
-                                                                handleToggleFollowHashtag(item.label);
-                                                            }}
-                                                            className={`shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-red-600/15 border-red-600/40 text-red-500' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
-                                                        >
-                                                            {isFollowed ? `${t('FOLLOWING_TAG', 'Following')} ✓` : t('FOLLOW_TAG', 'Follow')}
-                                                        </button>
+                                                    <span className={`w-4 shrink-0 text-center font-mono text-[11px] font-bold tabular-nums ${item.rank <= 3 ? 'text-[#cfa750]' : 'text-[var(--app-secondary)]'}`}>
+                                                        {item.rank}
+                                                    </span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                            <span className="text-[13px] font-bold text-[var(--app-text)] leading-tight truncate">{item.label}</span>
+                                                            {item.recent24h > 0 && (
+                                                                <span className="shrink-0 text-[9.5px] font-mono font-semibold text-[#dfbe74] tabular-nums">+{item.recent24h}</span>
+                                                            )}
+                                                        </div>
+                                                        <div className="mt-0.5 flex items-center gap-1 text-[10.5px] font-mono text-[var(--app-secondary)] tabular-nums truncate">
+                                                            <span>{item.count} {t('POSTS_LABEL', 'posts')}</span>
+                                                            <span className="opacity-40">·</span>
+                                                            <span>{followerCount} {t('FOLLOWERS_LABEL', 'followers')}</span>
+                                                        </div>
                                                     </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
+                                                            handleToggleFollowHashtag(item.label);
+                                                        }}
+                                                        className={`shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-semibold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-[#cfa750]/15 border-[#cfa750]/45 text-[#dfbe74]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-text)]/80 hover:border-[#cfa750]/50 hover:text-[#dfbe74]'}`}
+                                                    >
+                                                        {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
+                                                    </button>
                                                 </div>
                                             );
                                         })}

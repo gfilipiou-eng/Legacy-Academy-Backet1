@@ -298,37 +298,43 @@ export const getSharedAudioContext = () => {
     return ctx;
 };
 
-// Tiny, bright "cyber" impulse response for crisp metallic digital reflections
-function createCyberIR(ctx, durationSec = 0.1) {
+// Soft warm room impulse response — adds subtle natural air without metallic hiss/buzz on PC headphones
+function createWarmRoomIR(ctx, durationSec = 0.14) {
     const length = Math.max(256, Math.floor(ctx.sampleRate * durationSec));
     const ir = ctx.createBuffer(2, length, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
         const data = ir.getChannelData(ch);
-        let prev = 0;
+        let smooth = 0;
         for (let i = 0; i < length; i++) {
-            const env = Math.pow(1 - i / length, 2.6);
+            const env = Math.pow(1 - i / length, 3.4);
             const n = Math.random() * 2 - 1;
-            // First-difference brightens the tail → metallic cyber shimmer
-            const bright = n - prev * 0.55;
-            prev = n;
-            data[i] = bright * env * 0.5;
+            // Low-pass smoothed noise = warm velvet room tail (no harsh high-frequency ring)
+            smooth = smooth * 0.82 + n * 0.18;
+            data[i] = smooth * env * 0.42;
         }
-        [0.006, 0.017, 0.031].forEach((t, k) => {
+        [0.008, 0.021, 0.038].forEach((t, k) => {
             const idx = Math.min(length - 1, Math.floor(t * ctx.sampleRate));
-            data[idx] += (k % 2 === 0 ? 0.34 : -0.26) * (ch === 0 ? 1 : 0.85);
+            data[idx] += (k % 2 === 0 ? 0.16 : -0.11) * (ch === 0 ? 1 : 0.88);
         });
     }
     return ir;
 }
 
-// tanh soft-clip curve — rounds the final peaks so stacked voices can never turn
-// into digital "burning"/tearing distortion, no matter how many play at once.
+// Transparent safety soft-clipper — strictly linear below ±0.65 so pure UI tones
+// stay studio-clean on desktop headphones with zero harmonic distortion.
 function makeSoftClipCurve() {
     const n = 1024;
+    const knee = 0.65;
     const curve = new Float32Array(n);
     for (let i = 0; i < n; i++) {
         const x = (i / (n - 1)) * 2 - 1;
-        curve[i] = Math.tanh(x * 1.12);
+        const ax = Math.abs(x);
+        if (ax <= knee) {
+            curve[i] = x;
+        } else {
+            const excess = (ax - knee) / (1 - knee);
+            curve[i] = Math.sign(x) * (knee + (1 - knee) * Math.tanh(excess * 1.15));
+        }
     }
     return curve;
 }
@@ -337,53 +343,57 @@ function getAudioGraph(ctx) {
     if (audioGraph && audioGraph.context === ctx) return audioGraph;
 
     const dryBus = ctx.createGain();
-    dryBus.gain.setValueAtTime(0.92, ctx.currentTime);
+    dryBus.gain.setValueAtTime(0.96, ctx.currentTime);
 
     const wetBus = ctx.createGain();
-    wetBus.gain.setValueAtTime(0.18, ctx.currentTime);
+    wetBus.gain.setValueAtTime(0.14, ctx.currentTime);
 
     const convolver = ctx.createConvolver();
-    convolver.buffer = createCyberIR(ctx, 0.1);
+    convolver.buffer = createWarmRoomIR(ctx, 0.14);
 
-    const wetFilter = ctx.createBiquadFilter();
-    wetFilter.type = 'highpass';
-    wetFilter.frequency.setValueAtTime(700, ctx.currentTime);
+    const wetHighpass = ctx.createBiquadFilter();
+    wetHighpass.type = 'highpass';
+    wetHighpass.frequency.setValueAtTime(280, ctx.currentTime);
+
+    const wetLowpass = ctx.createBiquadFilter();
+    wetLowpass.type = 'lowpass';
+    wetLowpass.frequency.setValueAtTime(2600, ctx.currentTime);
 
     const subGuard = ctx.createBiquadFilter();
     subGuard.type = 'highpass';
-    subGuard.frequency.setValueAtTime(110, ctx.currentTime);
+    subGuard.frequency.setValueAtTime(80, ctx.currentTime);
 
     const warmthCeiling = ctx.createBiquadFilter();
     warmthCeiling.type = 'lowpass';
-    warmthCeiling.frequency.setValueAtTime(6800, ctx.currentTime);
+    warmthCeiling.frequency.setValueAtTime(5200, ctx.currentTime);
 
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-14, ctx.currentTime);
-    comp.knee.setValueAtTime(20, ctx.currentTime);
-    comp.ratio.setValueAtTime(2.4, ctx.currentTime);
-    comp.attack.setValueAtTime(0.004, ctx.currentTime);
-    comp.release.setValueAtTime(0.12, ctx.currentTime);
+    comp.threshold.setValueAtTime(-12, ctx.currentTime);
+    comp.knee.setValueAtTime(24, ctx.currentTime);
+    comp.ratio.setValueAtTime(1.8, ctx.currentTime);
+    comp.attack.setValueAtTime(0.008, ctx.currentTime);
+    comp.release.setValueAtTime(0.14, ctx.currentTime);
 
-    // Safety limiter — catches loud stacks so the output stays clean on every speaker
+    // Safety limiter — prevents clipping when notifications/taps overlap
     const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.setValueAtTime(-2.5, ctx.currentTime);
+    limiter.threshold.setValueAtTime(-2.0, ctx.currentTime);
     limiter.knee.setValueAtTime(0, ctx.currentTime);
-    limiter.ratio.setValueAtTime(20, ctx.currentTime);
-    limiter.attack.setValueAtTime(0.002, ctx.currentTime);
-    limiter.release.setValueAtTime(0.09, ctx.currentTime);
+    limiter.ratio.setValueAtTime(18, ctx.currentTime);
+    limiter.attack.setValueAtTime(0.003, ctx.currentTime);
+    limiter.release.setValueAtTime(0.1, ctx.currentTime);
 
-    // Soft clipper — removes any residual harsh peaks (anti "burning" distortion)
     const softClip = ctx.createWaveShaper();
     softClip.curve = makeSoftClipCurve();
     softClip.oversample = '2x';
 
     const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.82, ctx.currentTime);
+    masterGain.gain.setValueAtTime(0.95, ctx.currentTime);
 
     dryBus.connect(subGuard);
     wetBus.connect(convolver);
-    convolver.connect(wetFilter);
-    wetFilter.connect(subGuard);
+    convolver.connect(wetHighpass);
+    wetHighpass.connect(wetLowpass);
+    wetLowpass.connect(subGuard);
 
     subGuard.connect(warmthCeiling);
     warmthCeiling.connect(comp);
@@ -524,77 +534,68 @@ function jitter(val, pct = 0.025) {
     return val * (1 + (Math.random() * 2 - 1) * pct);
 }
 
-// Crisp cyber blip — short digital stab with a fast pitch sweep and a bandpass bite.
-// Uses a triangle core + gentle bandpass so it stays clean and non-fatiguing on PC
-// speakers/headphones (a raw square + high-Q bandpass sounds harsh/"burning").
+// Warm tactile UI tap — clean pure sine/triangle core with smooth envelope
+// (no harsh resonant whistles or buzzing harmonics on PC headphones or speakers).
 function playCyberBlip(ctx, {
-    startFreq = 880,
-    endFreq = 1400,
-    type = 'triangle',
+    startFreq = 460,
+    endFreq = 220,
+    type = 'sine',
     delay = 0,
-    duration = 0.06,
-    peakGain = 0.05,
-    attack = 0.004,
+    duration = 0.05,
+    peakGain = 0.065,
+    attack = 0.006,
     pan = 0,
-    wetSend = 0.16,
-    filterFreq = 2000,
-    filterQ = 3,
+    wetSend = 0.08,
+    filterFreq = 2200,
+    filterQ = 0.85,
     detune = 0,
 } = {}) {
     const t0 = ctx.currentTime + Math.max(0, delay);
     const dur = Math.max(0.02, duration);
-    const f0 = clampFreq(jitter(startFreq, 0.02));
-    const f1 = clampFreq(jitter(endFreq, 0.02));
+    const f0 = clampFreq(jitter(startFreq, 0.012));
+    const f1 = clampFreq(jitter(endFreq, 0.012));
 
     const osc = ctx.createOscillator();
     osc.type = type;
     osc.frequency.setValueAtTime(f0, t0);
-    osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.7);
+    osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.78);
     if (detune) osc.detune.setValueAtTime(detune, t0);
 
     const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    // Cap the resonance: high Q values are what make blips sound buzzy/harsh.
-    filter.Q.setValueAtTime(Math.min(4, Math.max(0.6, filterQ)), t0);
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(Math.min(1.6, Math.max(0.5, filterQ)), t0);
     filter.frequency.setValueAtTime(clampFreq(filterFreq), t0);
-    filter.frequency.exponentialRampToValueAtTime(clampFreq(Math.max(filterFreq * 0.7, f1 * 1.5)), t0 + dur);
-
-    // Post tone-shaper: keeps the "cyber" bite but shaves harsh buzzing harmonics.
-    const shave = ctx.createBiquadFilter();
-    shave.type = 'lowpass';
-    shave.frequency.setValueAtTime(clampFreq(Math.min(filterFreq * 1.8, 5600)), t0);
 
     const gain = ctx.createGain();
-    const atk = Math.min(attack, dur * 0.3);
+    const atk = Math.min(attack, dur * 0.35);
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + atk);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     osc.connect(filter);
-    filter.connect(shave);
-    shave.connect(gain);
+    filter.connect(gain);
     const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
 
-    osc.onended = () => safeDisconnect(osc, filter, shave, gain, panner, sendGain);
+    osc.onended = () => safeDisconnect(osc, filter, gain, panner, sendGain);
     osc.start(t0);
     osc.stop(t0 + dur + 0.03);
 }
 
-// Bright cyber chime — triangle core with a faint squared harmonic for a synth-tone feel
+// Smooth glass bell chime — pure sine fundamental with gentle soft sine overtone
 function playCyberTone(ctx, {
     freq,
     endFreq = null,
     delay = 0,
-    duration = 0.18,
-    peakGain = 0.042,
-    attack = 0.005,
-    harmonicMix = 0.2,
-    type = 'triangle',
+    duration = 0.2,
+    peakGain = 0.055,
+    attack = 0.008,
+    harmonicMix = 0.16,
+    type = 'sine',
     pan = 0,
-    wetSend = 0.22,
+    wetSend = 0.18,
 }) {
     const t0 = ctx.currentTime + Math.max(0, delay);
-    const dur = Math.max(0.04, duration);
+    const dur = Math.max(0.045, duration);
     const f0 = clampFreq(freq);
     const f1 = clampFreq(endFreq ?? freq);
 
@@ -607,7 +608,7 @@ function playCyberTone(ctx, {
     }
 
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + Math.min(attack, dur * 0.3));
+    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + Math.min(attack, dur * 0.32));
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     osc.connect(gain);
@@ -617,39 +618,42 @@ function playCyberTone(ctx, {
     osc.stop(t0 + dur + 0.04);
 
     if (harmonicMix > 0.01) {
+        // Pure sine octave overtone instead of harsh square buzz
         const hOsc = ctx.createOscillator();
         const hGain = ctx.createGain();
-        hOsc.type = 'square';
+        hOsc.type = 'sine';
         hOsc.frequency.setValueAtTime(clampFreq(f0 * 2), t0);
-        hOsc.detune.setValueAtTime(6, t0);
+        hOsc.detune.setValueAtTime(2.5, t0);
         hGain.gain.setValueAtTime(0.0001, t0);
-        hGain.gain.linearRampToValueAtTime(peakGain * harmonicMix, t0 + Math.min(attack, dur * 0.25));
-        hGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.5);
+        hGain.gain.linearRampToValueAtTime(peakGain * harmonicMix, t0 + Math.min(attack, dur * 0.28));
+        hGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.52);
         hOsc.connect(hGain);
-        const hRoute = routeToSpatialBus(ctx, hGain, { pan: pan * 0.7, wetSend: Math.min(0.4, wetSend + 0.08), t0 });
+        const hRoute = routeToSpatialBus(ctx, hGain, { pan: pan * 0.6, wetSend: Math.min(0.28, wetSend + 0.06), t0 });
         hOsc.onended = () => safeDisconnect(hOsc, hGain, hRoute.panner, hRoute.sendGain);
         hOsc.start(t0);
-        hOsc.stop(t0 + dur * 0.55 + 0.03);
+        hOsc.stop(t0 + dur * 0.56 + 0.03);
     }
 }
 
-// Airy cyber sweep — filtered noise with a fast frequency glide for whooshes / open-close
+// Soft silk air glide — gentle low-mid filtered noise for subtle transitions
 function playCyberNoise(ctx, {
-    duration = 0.12,
-    startFreq = 700,
-    endFreq = 3400,
-    peakGain = 0.028,
+    duration = 0.1,
+    startFreq = 520,
+    endFreq = 1800,
+    peakGain = 0.018,
     delay = 0,
     pan = 0,
-    q = 0.9,
+    q = 0.65,
 }) {
     const dur = Math.max(0.03, duration);
     const len = Math.max(128, Math.floor(ctx.sampleRate * dur));
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
+    let smooth = 0;
     for (let i = 0; i < len; i++) {
         const win = Math.sin((i / len) * Math.PI);
-        data[i] = (Math.random() * 2 - 1) * win;
+        smooth = smooth * 0.72 + (Math.random() * 2 - 1) * 0.28;
+        data[i] = smooth * win;
     }
 
     const t0 = ctx.currentTime + Math.max(0, delay);
@@ -658,18 +662,18 @@ function playCyberNoise(ctx, {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.Q.setValueAtTime(q, t0);
+    filter.Q.setValueAtTime(Math.min(1.2, q), t0);
     filter.frequency.setValueAtTime(clampFreq(startFreq), t0);
     filter.frequency.exponentialRampToValueAtTime(clampFreq(endFreq), t0 + dur);
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + dur * 0.3);
+    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + dur * 0.34);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     src.connect(filter);
     filter.connect(gain);
-    const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend: 0.28, t0 });
+    const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend: 0.14, t0 });
     src.onended = () => safeDisconnect(src, filter, gain, panner, sendGain);
     src.start(t0);
     src.stop(t0 + dur + 0.03);
@@ -682,68 +686,67 @@ function dispatchCyberPreset(ctx, type) {
         case 'pop':
         case 'cyber_click':
         case 'soft_tap': {
-            playCyberBlip(ctx, { startFreq: 900, endFreq: 1500, duration: 0.05, peakGain: 0.05, filterFreq: 2600, filterQ: 7 });
+            playCyberBlip(ctx, { startFreq: 480, endFreq: 210, duration: 0.042, peakGain: 0.068, attack: 0.005, filterFreq: 1600, wetSend: 0.06 });
             break;
         }
 
         case 'premium_tap': {
-            playCyberBlip(ctx, { startFreq: 1150, endFreq: 1900, duration: 0.052, peakGain: 0.052, filterFreq: 3000, filterQ: 8 });
-            playCyberTone(ctx, { freq: 1760, delay: 0.006, duration: 0.12, peakGain: 0.026, wetSend: 0.28 });
+            playCyberBlip(ctx, { startFreq: 540, endFreq: 260, duration: 0.045, peakGain: 0.064, attack: 0.005, filterFreq: 2000, wetSend: 0.08 });
+            playCyberTone(ctx, { freq: 1046.5, delay: 0.005, duration: 0.095, peakGain: 0.022, harmonicMix: 0.08, wetSend: 0.14 });
             break;
         }
 
         case 'menu':
         case 'nav_click':
         case 'cyber_nav': {
-            playCyberBlip(ctx, { startFreq: 720, endFreq: 1180, duration: 0.055, peakGain: 0.048, filterFreq: 2200, filterQ: 6.5 });
+            playCyberBlip(ctx, { startFreq: 340, endFreq: 490, duration: 0.052, peakGain: 0.062, attack: 0.006, filterFreq: 1800, wetSend: 0.08 });
             break;
         }
 
         case 'cyber_toggle_on': {
-            playCyberBlip(ctx, { startFreq: 680, endFreq: 1180, duration: 0.05, peakGain: 0.046, pan: -0.12 });
-            playCyberBlip(ctx, { startFreq: 1180, endFreq: 1760, delay: 0.045, duration: 0.06, peakGain: 0.05, pan: 0.12, filterFreq: 3400 });
+            playCyberTone(ctx, { freq: 523.25, duration: 0.09, peakGain: 0.048, harmonicMix: 0.1, pan: -0.08, wetSend: 0.14 });
+            playCyberTone(ctx, { freq: 783.99, delay: 0.042, duration: 0.14, peakGain: 0.052, harmonicMix: 0.14, pan: 0.08, wetSend: 0.18 });
             break;
         }
 
         case 'cyber_toggle_off': {
-            playCyberBlip(ctx, { startFreq: 1180, endFreq: 760, duration: 0.05, peakGain: 0.044, pan: 0.12 });
-            playCyberBlip(ctx, { startFreq: 820, endFreq: 480, delay: 0.045, duration: 0.062, peakGain: 0.042, pan: -0.12, filterFreq: 1900 });
+            playCyberTone(ctx, { freq: 659.25, duration: 0.085, peakGain: 0.044, harmonicMix: 0.08, pan: 0.08, wetSend: 0.12 });
+            playCyberTone(ctx, { freq: 440, delay: 0.042, duration: 0.12, peakGain: 0.042, harmonicMix: 0.06, pan: -0.08, wetSend: 0.12 });
             break;
         }
 
         case 'cyber_like':
         case 'like': {
-            [1046.5, 1318.5, 1568].forEach((f, i) => {
-                playCyberBlip(ctx, { startFreq: f * 0.8, endFreq: f, delay: i * 0.045, duration: 0.07, peakGain: 0.04, pan: (i - 1) * 0.16, filterFreq: f * 2.2 });
+            [698.46, 880, 1046.5].forEach((f, i) => {
+                playCyberTone(ctx, { freq: f, delay: i * 0.04, duration: 0.22, peakGain: 0.042, attack: 0.008, harmonicMix: 0.14, pan: (i - 1) * 0.14, wetSend: 0.22 });
             });
-            playCyberTone(ctx, { freq: 1568, delay: 0.05, duration: 0.24, peakGain: 0.032, pan: 0.14, wetSend: 0.34 });
             break;
         }
 
         case 'cyber_unlike': {
-            playCyberBlip(ctx, { startFreq: 980, endFreq: 620, duration: 0.06, peakGain: 0.04, wetSend: 0.16 });
+            playCyberBlip(ctx, { startFreq: 440, endFreq: 260, duration: 0.058, peakGain: 0.048, filterFreq: 1400, wetSend: 0.08 });
             break;
         }
 
         case 'cyber_dislike':
         case 'dislike': {
-            playCyberBlip(ctx, { type: 'sawtooth', startFreq: 520, endFreq: 240, duration: 0.09, peakGain: 0.046, filterFreq: 1400, filterQ: 5 });
+            playCyberBlip(ctx, { type: 'triangle', startFreq: 250, endFreq: 135, duration: 0.085, peakGain: 0.062, filterFreq: 680, wetSend: 0.08 });
             break;
         }
 
         case 'cyber_repost':
         case 'repost': {
-            playCyberNoise(ctx, { duration: 0.09, startFreq: 900, endFreq: 3200, peakGain: 0.022, pan: -0.16 });
-            playCyberBlip(ctx, { startFreq: 760, endFreq: 1240, delay: 0.03, duration: 0.06, peakGain: 0.044, pan: 0.16, filterFreq: 3000 });
+            playCyberNoise(ctx, { duration: 0.085, startFreq: 640, endFreq: 1700, peakGain: 0.016, pan: -0.1 });
+            playCyberTone(ctx, { freq: 659.25, endFreq: 783.99, delay: 0.025, duration: 0.13, peakGain: 0.048, harmonicMix: 0.12, pan: 0.1, wetSend: 0.16 });
             break;
         }
 
         case 'cyber_comment':
         case 'comment':
         case 'send': {
-            playCyberNoise(ctx, { duration: 0.08, startFreq: 1200, endFreq: 3600, peakGain: 0.02 });
-            playCyberBlip(ctx, { startFreq: 880, endFreq: 1320, duration: 0.055, peakGain: 0.044, pan: -0.08 });
-            playCyberTone(ctx, { freq: 1318.5, delay: 0.04, duration: 0.16, peakGain: 0.03, pan: 0.12 });
+            playCyberNoise(ctx, { duration: 0.065, startFreq: 720, endFreq: 1900, peakGain: 0.014 });
+            playCyberTone(ctx, { freq: 783.99, duration: 0.09, peakGain: 0.046, harmonicMix: 0.1, pan: -0.06, wetSend: 0.16 });
+            playCyberTone(ctx, { freq: 1046.5, delay: 0.04, duration: 0.17, peakGain: 0.044, harmonicMix: 0.14, pan: 0.08, wetSend: 0.2 });
             break;
         }
 
@@ -751,23 +754,24 @@ function dispatchCyberPreset(ctx, type) {
         case 'swipe':
         case 'cyber_open':
         case 'open': {
-            playCyberNoise(ctx, { duration: 0.11, startFreq: 620, endFreq: 3600, peakGain: 0.024, pan: -0.12 });
-            playCyberBlip(ctx, { startFreq: 720, endFreq: 1320, delay: 0.02, duration: 0.06, peakGain: 0.042, pan: 0.1, filterFreq: 3200 });
+            playCyberNoise(ctx, { duration: 0.095, startFreq: 480, endFreq: 1800, peakGain: 0.017, pan: -0.08 });
+            playCyberBlip(ctx, { startFreq: 420, endFreq: 640, delay: 0.015, duration: 0.055, peakGain: 0.046, filterFreq: 1600, wetSend: 0.1 });
             break;
         }
 
         case 'cyber_back':
         case 'cyber_close':
         case 'close': {
-            playCyberNoise(ctx, { duration: 0.1, startFreq: 3200, endFreq: 620, peakGain: 0.022, pan: 0.1 });
-            playCyberBlip(ctx, { startFreq: 1040, endFreq: 560, delay: 0.015, duration: 0.06, peakGain: 0.04, pan: -0.08, filterFreq: 2200 });
+            playCyberNoise(ctx, { duration: 0.09, startFreq: 1650, endFreq: 460, peakGain: 0.016, pan: 0.08 });
+            playCyberBlip(ctx, { startFreq: 560, endFreq: 310, delay: 0.01, duration: 0.055, peakGain: 0.046, filterFreq: 1400, wetSend: 0.08 });
             break;
         }
 
         case 'logo_intro':
         case 'splash': {
-            [659.25, 987.77, 1318.51, 1567.98].forEach((freq, i) => {
-                playCyberTone(ctx, { freq, delay: 0.03 + i * 0.07, duration: 0.42, peakGain: 0.03, attack: 0.012, harmonicMix: 0.22, pan: (i - 1.5) * 0.2, wetSend: 0.4 });
+            // Warm luxury chord swell (D4 · A4 · D5 · F#5) — pure sine warmth, zero buzz
+            [293.66, 440, 587.33, 739.99].forEach((freq, i) => {
+                playCyberTone(ctx, { freq, delay: 0.03 + i * 0.075, duration: 0.52, peakGain: 0.042, attack: 0.025, harmonicMix: 0.12, pan: (i - 1.5) * 0.18, wetSend: 0.28 });
             });
             break;
         }
@@ -776,8 +780,8 @@ function dispatchCyberPreset(ctx, type) {
         case 'cyber_success':
         case 'magic':
         case 'post': {
-            [783.99, 1046.5, 1318.51, 1567.98].forEach((freq, i) => {
-                playCyberBlip(ctx, { startFreq: freq * 0.85, endFreq: freq, delay: i * 0.05, duration: 0.085, peakGain: 0.04, pan: (i - 1.5) * 0.16, filterFreq: freq * 2.2 });
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                playCyberTone(ctx, { freq, delay: i * 0.048, duration: 0.18, peakGain: 0.044, attack: 0.008, harmonicMix: 0.12, pan: (i - 1.5) * 0.12, wetSend: 0.2 });
             });
             break;
         }
@@ -785,8 +789,8 @@ function dispatchCyberPreset(ctx, type) {
         case 'cyber_notification':
         case 'notification':
         case 'notification_arrive': {
-            playCyberTone(ctx, { freq: 1046.5, duration: 0.2, peakGain: 0.036, pan: -0.14, wetSend: 0.32 });
-            playCyberTone(ctx, { freq: 1567.98, delay: 0.085, duration: 0.26, peakGain: 0.032, pan: 0.14, wetSend: 0.36 });
+            playCyberTone(ctx, { freq: 659.25, duration: 0.22, peakGain: 0.056, attack: 0.008, harmonicMix: 0.15, pan: -0.1, wetSend: 0.24 });
+            playCyberTone(ctx, { freq: 987.77, delay: 0.09, duration: 0.3, peakGain: 0.048, attack: 0.01, harmonicMix: 0.14, pan: 0.1, wetSend: 0.28 });
             break;
         }
 
@@ -794,43 +798,43 @@ function dispatchCyberPreset(ctx, type) {
         case 'strike':
         case 'cyber_delete':
         case 'premium_delete': {
-            playCyberNoise(ctx, { duration: 0.09, startFreq: 2600, endFreq: 500, peakGain: 0.024 });
-            playCyberBlip(ctx, { type: 'sawtooth', startFreq: 620, endFreq: 180, duration: 0.1, peakGain: 0.046, filterFreq: 1200, filterQ: 5 });
+            playCyberNoise(ctx, { duration: 0.08, startFreq: 1400, endFreq: 380, peakGain: 0.016 });
+            playCyberBlip(ctx, { type: 'triangle', startFreq: 310, endFreq: 130, duration: 0.09, peakGain: 0.06, filterFreq: 720, wetSend: 0.08 });
             break;
         }
 
         case 'error':
         case 'cyber_error': {
-            playCyberBlip(ctx, { type: 'square', startFreq: 300, endFreq: 220, duration: 0.09, peakGain: 0.044, filterFreq: 900, filterQ: 5, pan: -0.08 });
-            playCyberBlip(ctx, { type: 'square', startFreq: 240, endFreq: 170, delay: 0.095, duration: 0.11, peakGain: 0.04, filterFreq: 800, filterQ: 5, pan: 0.08 });
+            playCyberBlip(ctx, { type: 'triangle', startFreq: 210, endFreq: 165, duration: 0.085, peakGain: 0.062, attack: 0.008, filterFreq: 560, pan: -0.06, wetSend: 0.08 });
+            playCyberBlip(ctx, { type: 'triangle', startFreq: 175, endFreq: 132, delay: 0.1, duration: 0.11, peakGain: 0.056, attack: 0.008, filterFreq: 480, pan: 0.06, wetSend: 0.08 });
             break;
         }
 
         case 'mic_start': {
-            playCyberBlip(ctx, { startFreq: 700, endFreq: 1180, duration: 0.055, peakGain: 0.044, pan: -0.1 });
-            playCyberBlip(ctx, { startFreq: 1040, endFreq: 1620, delay: 0.05, duration: 0.06, peakGain: 0.046, pan: 0.1, filterFreq: 3400 });
+            playCyberTone(ctx, { freq: 392, duration: 0.085, peakGain: 0.048, harmonicMix: 0.08, pan: -0.08, wetSend: 0.12 });
+            playCyberTone(ctx, { freq: 587.33, delay: 0.045, duration: 0.12, peakGain: 0.05, harmonicMix: 0.1, pan: 0.08, wetSend: 0.15 });
             break;
         }
 
         case 'mic_stop': {
-            playCyberBlip(ctx, { startFreq: 1180, endFreq: 700, duration: 0.055, peakGain: 0.042, pan: 0.1 });
-            playCyberBlip(ctx, { startFreq: 880, endFreq: 520, delay: 0.05, duration: 0.058, peakGain: 0.04, pan: -0.1, filterFreq: 1900 });
+            playCyberTone(ctx, { freq: 587.33, duration: 0.085, peakGain: 0.046, harmonicMix: 0.08, pan: 0.08, wetSend: 0.12 });
+            playCyberTone(ctx, { freq: 392, delay: 0.045, duration: 0.11, peakGain: 0.042, harmonicMix: 0.06, pan: -0.08, wetSend: 0.12 });
             break;
         }
 
         case 'cyber_scroll': {
-            playCyberBlip(ctx, { startFreq: 1500, endFreq: 2100, duration: 0.022, peakGain: 0.014, attack: 0.002, filterFreq: 3600, filterQ: 9, wetSend: 0.1 });
+            playCyberBlip(ctx, { startFreq: 950, endFreq: 600, duration: 0.018, peakGain: 0.012, attack: 0.003, filterFreq: 2200, wetSend: 0.04 });
             break;
         }
 
         case 'premium_logout': {
-            playCyberTone(ctx, { freq: 1046.5, endFreq: 261.63, duration: 0.34, peakGain: 0.032, attack: 0.01, pan: -0.1, wetSend: 0.34 });
-            playCyberNoise(ctx, { duration: 0.18, startFreq: 2600, endFreq: 500, peakGain: 0.02, pan: 0.1 });
+            playCyberTone(ctx, { freq: 587.33, endFreq: 220, duration: 0.36, peakGain: 0.044, attack: 0.014, harmonicMix: 0.08, pan: -0.08, wetSend: 0.24 });
+            playCyberNoise(ctx, { duration: 0.16, startFreq: 1400, endFreq: 380, peakGain: 0.014, pan: 0.08 });
             break;
         }
 
         default: {
-            playCyberBlip(ctx, { startFreq: 900, endFreq: 1400, duration: 0.05, peakGain: 0.048, filterFreq: 2600, filterQ: 7 });
+            playCyberBlip(ctx, { startFreq: 480, endFreq: 210, duration: 0.042, peakGain: 0.064, attack: 0.005, filterFreq: 1600, wetSend: 0.06 });
             break;
         }
     }
