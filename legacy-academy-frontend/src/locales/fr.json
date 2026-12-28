@@ -216,7 +216,7 @@
   "UNIT_H": "h",
   "UNIT_D": "j",
   "LIVE_COMMENTS": "COMMENTAIRES EN DIRECT",
-  "COMMENTS": "COMMENTAIRES",
+  "COMMENTS": "Commentaires",
   "ENGAGE_INTEL": "COMMENTAIRES",
   "COMMENT_MODE_HINT": "Ouvrez la vue plein écran pour lire, modifier ou supprimer des commentaires.",
   "VIEW_COMMENTS": "OUVRIR LES COMMENTAIRES",
@@ -240,7 +240,7 @@
   "FOLLOWING_LIST": "LISTE DES ABONNEMENTS",
   "ENCRYPTED_COMMS_ONLY": "CHIFFRÉ : SEULS LES ABONNÉS PEUVENT INITIER LA COMMUNICATION",
   "SYNC_ERROR": "Connexion au lien neuronal échouée. Réessayez.",
-  "NO_AGENTS_FOUND": "Aucun agent trouvé.",
+  "NO_AGENTS_FOUND": "Aucun utilisateur trouvé",
   "MIC_REQUIRED": "Micro requis pour le mode walkie-talkie",
   "CLEAR_CHAT": "Effacer le chat",
   "SIZE_ERROR_10MB": "La vidéo de profil/GIF doit être inférieure à 10 Mo.",
@@ -294,7 +294,7 @@
   "WHISPERS": "Murmures",
   "WHISPERS_SUBTITLE": "Messages privés chiffrés — sécurisés et discrets.",
   "DM_SAFE_DESC": "Ligne sécurisée — chiffrée et privée.",
-  "REPOSTS": "REPARTAGES",
+  "REPOSTS": "Republications",
   "REPOSTED": "A REPARTAGÉ",
   "YOU_REPOSTED": "VOUS AVEZ REPARTAGÉ",
   "TERMS_OF_SERVICE": "Conditions d'Utilisation",
@@ -809,7 +809,7 @@
   "CREATE_NEW_WEBSITE": "Créer un Nouveau Site Web",
   "CREATE_LIMIT_MSG": "Vous pouvez encore en créer {{count}}",
   "MENU_WORKSPACE": "Navigation",
-  "TAB_REPOSTS": "REPOSTS",
+  "TAB_REPOSTS": "Republications",
   "TAB_MISSIONS": "MISSIONS",
   "SHARE": "Partager",
   "COPIED": "Copié",
@@ -898,5 +898,6 @@
   "COMMENTS_PLURAL": "commentaires",
   "SELECT_ALL": "Tout sélectionner",
   "DESELECT_ALL": "Tout désélectionner",
-  "SELECTED_COUNT": "sélectionnés"
+  "SELECTED_COUNT": "sélectionnés",
+  "TRENDING_TAGS": "Tendances"
 }

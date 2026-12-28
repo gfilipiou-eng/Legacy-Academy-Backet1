@@ -216,7 +216,7 @@
   "UNIT_H": "h",
   "UNIT_D": "d",
   "LIVE_COMMENTS": "COMENTARIOS EN VIVO",
-  "COMMENTS": "COMENTARIOS",
+  "COMMENTS": "Comentarios",
   "ENGAGE_INTEL": "COMENTARIOS",
   "COMMENT_MODE_HINT": "Abre la vista completa para leer, editar o eliminar comentarios.",
   "VIEW_COMMENTS": "ABRIR COMENTARIOS",
@@ -240,7 +240,7 @@
   "FOLLOWING_LIST": "LISTA DE SEGUIDOS",
   "ENCRYPTED_COMMS_ONLY": "CIFRADO: SOLO SEGUIDORES PUEDEN INICIAR COMUNICACIÓN",
   "SYNC_ERROR": "Conexión con enlace neuronal fallida. Intenta de nuevo.",
-  "NO_AGENTS_FOUND": "Ningún agente encontrado.",
+  "NO_AGENTS_FOUND": "No se encontraron usuarios",
   "MIC_REQUIRED": "Micrófono necesario para modo walkie-talkie",
   "CLEAR_CHAT": "Limpiar chat",
   "SIZE_ERROR_10MB": "Video de perfil/GIF debe ser menor a 10MB.",
@@ -294,7 +294,7 @@
   "WHISPERS": "Susurros",
   "WHISPERS_SUBTITLE": "Mensajes privados cifrados — seguros y discretos.",
   "DM_SAFE_DESC": "Línea segura — cifrada y privada.",
-  "REPOSTS": "REPOSTEOS",
+  "REPOSTS": "Republicaciones",
   "REPOSTED": "REPOSTEÓ",
   "YOU_REPOSTED": "TÚ REPOSTEASTE",
   "TERMS_OF_SERVICE": "Términos de Servicio",
@@ -809,7 +809,7 @@
   "CREATE_NEW_WEBSITE": "Crear Nuevo Sitio Web",
   "CREATE_LIMIT_MSG": "Puedes crear hasta {{count}} más",
   "MENU_WORKSPACE": "Navegación",
-  "TAB_REPOSTS": "REPUBLICACIONES",
+  "TAB_REPOSTS": "Republicaciones",
   "TAB_MISSIONS": "MISIONES",
   "SHARE": "Compartir",
   "COPIED": "Copiado",
@@ -898,5 +898,6 @@
   "COMMENTS_PLURAL": "comentarios",
   "SELECT_ALL": "Seleccionar todo",
   "DESELECT_ALL": "Quitar selección",
-  "SELECTED_COUNT": "seleccionados"
+  "SELECTED_COUNT": "seleccionados",
+  "TRENDING_TAGS": "Tendencias"
 }

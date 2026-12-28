@@ -216,7 +216,7 @@
   "UNIT_H": "h",
   "UNIT_D": "d",
   "LIVE_COMMENTS": "COMENTARII LIVE",
-  "COMMENTS": "COMENTARII",
+  "COMMENTS": "Comentarii",
   "ENGAGE_INTEL": "IMPLICAȚI INTEL",
   "COMMENT_MODE_HINT": "Deschideți vizualizarea pe tot ecranul pentru a citi, edita sau șterge comentarii.",
   "VIEW_COMMENTS": "COMENTARII DESCHISE",
@@ -240,7 +240,7 @@
   "FOLLOWING_LIST": "LISTA URMATOARE",
   "ENCRYPTED_COMMS_ONLY": "CRIPTAT: NUMAI PUBLICITĂȚI POT INIȚIA COMUNICARE",
   "SYNC_ERROR": "Conexiunea la legătura neuronală a eșuat. Încearcă din nou.",
-  "NO_AGENTS_FOUND": "Nu s-au găsit agenți.",
+  "NO_AGENTS_FOUND": "Nu au fost găsiți utilizatori",
   "MIC_REQUIRED": "Este necesar un microfon pentru modul walkie-talkie",
   "CLEAR_CHAT": "Ștergeți chatul",
   "SIZE_ERROR_10MB": "Profilul video/GIF-ul trebuie să fie sub 10 MB pentru a preveni întârzierea.",
@@ -294,7 +294,7 @@
   "WHISPERS": "Șoapte",
   "WHISPERS_SUBTITLE": "Mesaje private criptate - sigure și discrete.",
   "DM_SAFE_DESC": "Linie sigură - criptată și privată.",
-  "REPOSTS": "REPOSTĂRI",
+  "REPOSTS": "Repostări",
   "REPOSTED": "REPOSTAT",
   "YOU_REPOSTED": "AI REPOSTAT",
   "TERMS_OF_SERVICE": "Termeni și condiții",
@@ -809,7 +809,7 @@
   "CREATE_NEW_WEBSITE": "Creează Site Nou",
   "CREATE_LIMIT_MSG": "Mai poți crea până la {{count}}",
   "MENU_WORKSPACE": "Navigare",
-  "TAB_REPOSTS": "REPOSTĂRI",
+  "TAB_REPOSTS": "Repostări",
   "TAB_MISSIONS": "MISIUNI",
   "SHARE": "Distribuie",
   "COPIED": "Copiat",
@@ -898,5 +898,6 @@
   "COMMENTS_PLURAL": "comentarii",
   "SELECT_ALL": "Selectează tot",
   "DESELECT_ALL": "Deselectează",
-  "SELECTED_COUNT": "selectate"
+  "SELECTED_COUNT": "selectate",
+  "TRENDING_TAGS": "Tendințe"
 }

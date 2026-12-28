@@ -232,7 +232,7 @@
   "UNIT_H": "h",
   "UNIT_D": "d",
   "LIVE_COMMENTS": "LIVE COMMENTS",
-  "COMMENTS": "COMMENTS",
+  "COMMENTS": "Comments",
   "ENGAGE_INTEL": "ENGAGE INTEL",
   "COMMENT_MODE_HINT": "Open full-screen view to read, edit or delete comments.",
   "VIEW_COMMENTS": "OPEN COMMENTS",
@@ -256,7 +256,7 @@
   "FOLLOWING_LIST": "FOLLOWING LIST",
   "ENCRYPTED_COMMS_ONLY": "ENCRYPTED: ONLY FOLLOWERS CAN INITIATE COMMS",
   "SYNC_ERROR": "Connection to neural link failed. Try again.",
-  "NO_AGENTS_FOUND": "Zero Agents Found.",
+  "NO_AGENTS_FOUND": "No users found",
   "MIC_REQUIRED": "Mic required for walkie-talkie mode",
   "CLEAR_CHAT": "Clear Chat",
   "SIZE_ERROR_10MB": "Video profile/GIF must be under 10MB to prevent lag.",
@@ -310,7 +310,7 @@
   "WHISPERS": "Whispers",
   "WHISPERS_SUBTITLE": "Private encrypted messages — secure & discreet.",
   "DM_SAFE_DESC": "Secure line — encrypted & private.",
-  "REPOSTS": "REPOSTS",
+  "REPOSTS": "Reposts",
   "REPOSTED": "REPOSTED",
   "YOU_REPOSTED": "YOU REPOSTED",
   "TERMS_OF_SERVICE": "Terms of Service",
@@ -809,7 +809,7 @@
   "CREATE_NEW_WEBSITE": "Create New Website",
   "CREATE_LIMIT_MSG": "You can create up to {{count}} more",
   "MENU_WORKSPACE": "Navigation",
-  "TAB_REPOSTS": "REPOSTS",
+  "TAB_REPOSTS": "Reposts",
   "TAB_MISSIONS": "MISSIONS",
   "SHARE": "Share",
   "COPIED": "Copied",
@@ -904,5 +904,6 @@
   "COMMENTS_PLURAL": "comments",
   "SELECT_ALL": "Select all",
   "DESELECT_ALL": "Clear selection",
-  "SELECTED_COUNT": "selected"
+  "SELECTED_COUNT": "selected",
+  "TRENDING_TAGS": "Trending"
 }

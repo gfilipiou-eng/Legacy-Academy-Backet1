@@ -230,7 +230,7 @@
   "UNIT_H": "Std.",
   "UNIT_D": "T.",
   "LIVE_COMMENTS": "LIVE-KOMMENTARE",
-  "COMMENTS": "KOMMENTARE",
+  "COMMENTS": "Kommentare",
   "ENGAGE_INTEL": "KOMMENTARE",
   "COMMENT_MODE_HINT": "Vollbild öffnen zum Lesen, Bearbeiten oder Löschen von Kommentaren.",
   "VIEW_COMMENTS": "KOMMENTARE ÖFFNEN",
@@ -254,7 +254,7 @@
   "FOLLOWING_LIST": "GEFOLGT-LISTE",
   "ENCRYPTED_COMMS_ONLY": "VERSCHLÜSSELT: NUR FOLLOWER KÖNNEN KOMMS INITIIEREN",
   "SYNC_ERROR": "Die Verbindung zur neuronalen Verbindung ist fehlgeschlagen. Versuchen Sie es erneut.",
-  "NO_AGENTS_FOUND": "Keine Agenten gefunden.",
+  "NO_AGENTS_FOUND": "Keine Benutzer gefunden",
   "MIC_REQUIRED": "Für den Walkie-Talkie-Modus ist ein Mikrofon erforderlich",
   "CLEAR_CHAT": "Chat löschen",
   "SIZE_ERROR_10MB": "Das Videoprofil/GIF muss weniger als 10 MB groß sein, um Verzögerungen zu vermeiden.",
@@ -809,7 +809,7 @@
   "CREATE_NEW_WEBSITE": "Neue Webseite erstellen",
   "CREATE_LIMIT_MSG": "Du kannst noch bis zu {{count}} erstellen",
   "MENU_WORKSPACE": "Navigation",
-  "TAB_REPOSTS": "REPOSTS",
+  "TAB_REPOSTS": "Reposts",
   "TAB_MISSIONS": "MISSIONEN",
   "SHARE": "Teilen",
   "COPIED": "Kopiert",
@@ -898,5 +898,6 @@
   "COMMENTS_PLURAL": "Kommentare",
   "SELECT_ALL": "Alle auswählen",
   "DESELECT_ALL": "Auswahl aufheben",
-  "SELECTED_COUNT": "ausgewählt"
+  "SELECTED_COUNT": "ausgewählt",
+  "TRENDING_TAGS": "Trends"
 }

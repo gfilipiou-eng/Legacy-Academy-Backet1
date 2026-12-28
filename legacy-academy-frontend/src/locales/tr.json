@@ -216,7 +216,7 @@
   "UNIT_H": "sa",
   "UNIT_D": "g",
   "LIVE_COMMENTS": "CANLI YORUMLAR",
-  "COMMENTS": "YORUMLAR",
+  "COMMENTS": "Yorumlar",
   "ENGAGE_INTEL": "YORUMLAR",
   "COMMENT_MODE_HINT": "Yorumları okumak, düzenlemek veya silmek için tam ekran görünümü açın.",
   "VIEW_COMMENTS": "YORUMLARI AÇ",
@@ -240,7 +240,7 @@
   "FOLLOWING_LIST": "TAKİP EDİLEN LİSTESİ",
   "ENCRYPTED_COMMS_ONLY": "ŞİFRELİ: SADECE TAKİPÇİLER İLETİŞİM BAŞLATABİLİR",
   "SYNC_ERROR": "Nöral bağlantı başarısız. Tekrar deneyin.",
-  "NO_AGENTS_FOUND": "Ajan bulunamadı.",
+  "NO_AGENTS_FOUND": "Kullanıcı bulunamadı",
   "MIC_REQUIRED": "Walkie-talkie modu için mikrofon gerekli",
   "CLEAR_CHAT": "Sohbeti temizle",
   "SIZE_ERROR_10MB": "Profil videosu/GIF 10MB'dan küçük olmalı.",
@@ -294,7 +294,7 @@
   "WHISPERS": "Fısıltılar",
   "WHISPERS_SUBTITLE": "Özel şifreli mesajlar — güvenli ve gizli.",
   "DM_SAFE_DESC": "Güvenli hat — şifreli ve özel.",
-  "REPOSTS": "YENİDEN PAYLAŞIMLAR",
+  "REPOSTS": "Yeniden Paylaşımlar",
   "REPOSTED": "YENİDEN PAYLAŞTI",
   "YOU_REPOSTED": "SEN YENİDEN PAYLAŞTIN",
   "TERMS_OF_SERVICE": "Hizmet Şartları",
@@ -809,7 +809,7 @@
   "CREATE_NEW_WEBSITE": "Yeni Web Sitesi Oluştur",
   "CREATE_LIMIT_MSG": "En fazla {{count}} tane daha oluşturabilirsin",
   "MENU_WORKSPACE": "Gezinme",
-  "TAB_REPOSTS": "YENİDEN",
+  "TAB_REPOSTS": "Yeniden Paylaşımlar",
   "TAB_MISSIONS": "GÖREVLER",
   "SHARE": "Paylaş",
   "COPIED": "Kopyalandı",
@@ -898,5 +898,6 @@
   "COMMENTS_PLURAL": "yorum",
   "SELECT_ALL": "Tümünü seç",
   "DESELECT_ALL": "Seçimi kaldır",
-  "SELECTED_COUNT": "seçili"
+  "SELECTED_COUNT": "seçili",
+  "TRENDING_TAGS": "Gündem"
 }
