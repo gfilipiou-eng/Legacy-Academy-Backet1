@@ -192,12 +192,62 @@ router.get("/", verifyToken, async (req, res) => {
 
 // Normalize a hashtag key to a single canonical form ("#tag", lowercase)
 const normalizeHashtagKey = (raw) => {
-    const clean = String(raw || '').trim();
+    const clean = String(raw || '').trim().replace(/^#+/, '').trim();
     if (!clean) return '';
-    return (clean.startsWith('#') ? clean : `#${clean}`).toLowerCase();
+    return `#${clean}`.toLowerCase();
 };
 
-// TOGGLE FOLLOW OF A HASHTAG (persisted per user, powers the global follower count)
+const computeHashtagFollowCounts = async () => {
+    // Deduplicate per (user, normalizedTag) so legacy mixed-case duplicates never count a user twice
+    const agg = await User.aggregate([
+        { $match: { followedHashtags: { $exists: true, $ne: [] } } },
+        { $unwind: "$followedHashtags" },
+        {
+            $project: {
+                uid: "$_id",
+                tag: { $toLower: { $trim: { input: { $toString: "$followedHashtags" } } } },
+            },
+        },
+        { $match: { tag: { $ne: "" } } },
+        { $group: { _id: { uid: "$uid", tag: "$tag" } } },
+        { $group: { _id: "$_id.tag", count: { $sum: 1 } } },
+    ]);
+    const data = {};
+    agg.forEach((row) => {
+        if (row._id) {
+            const key = normalizeHashtagKey(row._id);
+            if (key) data[key] = (data[key] || 0) + row.count;
+        }
+    });
+    return data;
+};
+
+// GET AUTHORITATIVE FOLLOWED HASHTAGS + GLOBAL COUNTS FOR LOGGED-IN USER
+router.get("/hashtags/me", verifyToken, async (req, res) => {
+    try {
+        const userId = req.user.id || req.user.userId;
+        const [user, counts] = await Promise.all([
+            User.findById(userId).select("followedHashtags").lean(),
+            (async () => {
+                const now = Date.now();
+                if (now - hashtagFollowCountsCache.at < 30000) {
+                    return hashtagFollowCountsCache.data;
+                }
+                const data = await computeHashtagFollowCounts();
+                hashtagFollowCountsCache = { at: now, data };
+                return data;
+            })(),
+        ]);
+        if (!user) return res.status(404).json("Agent not found.");
+        const followedHashtags = [...new Set((Array.isArray(user.followedHashtags) ? user.followedHashtags : []).map(normalizeHashtagKey).filter(Boolean))];
+        res.status(200).json({ followedHashtags, counts });
+    } catch (err) {
+        console.error("Hashtag me error:", err);
+        res.status(500).json({ error: "Failed to load followed hashtags" });
+    }
+});
+
+// IDEMPOTENT FOLLOW / UNFOLLOW OF A HASHTAG (accepts explicit follow: boolean to prevent double-count / toggle drift)
 router.post("/hashtags/follow", verifyToken, async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
@@ -207,25 +257,32 @@ router.post("/hashtags/follow", verifyToken, async (req, res) => {
         const user = await User.findById(userId);
         if (!user) return res.status(404).json("Agent not found.");
 
-        const current = Array.isArray(user.followedHashtags)
-            ? user.followedHashtags.map((t) => String(t).toLowerCase())
-            : [];
+        const current = [...new Set(
+            (Array.isArray(user.followedHashtags) ? user.followedHashtags : [])
+                .map(normalizeHashtagKey)
+                .filter(Boolean)
+        )];
         const exists = current.includes(normalized);
-        user.followedHashtags = exists
-            ? current.filter((t) => t !== normalized)
-            : [...current, normalized];
+        const targetFollowed = typeof req.body?.follow === 'boolean' ? req.body.follow : !exists;
+        const nextFollows = targetFollowed
+            ? [...new Set([...current, normalized])]
+            : current.filter((t) => t !== normalized);
+
+        user.followedHashtags = nextFollows;
         await user.save();
 
-        const count = await User.countDocuments({ followedHashtags: normalized });
         hashtagFollowCountsCache = { at: 0, data: {} }; // invalidate cache on change
-        res.status(200).json({ tag: normalized, followed: !exists, count });
+        const counts = await computeHashtagFollowCounts();
+        hashtagFollowCountsCache = { at: Date.now(), data: counts };
+        const count = Number(counts[normalized] || 0);
+        res.status(200).json({ tag: normalized, followed: targetFollowed, count, followedHashtags: nextFollows });
     } catch (err) {
         console.error("Hashtag follow toggle error:", err);
         res.status(500).json({ error: "Failed to update hashtag follow" });
     }
 });
 
-// MERGE A DEVICE'S LOCAL FOLLOWS INTO THE ACCOUNT (so pre-existing follows get counted)
+// MERGE A DEVICE'S LOCAL FOLLOWS INTO THE ACCOUNT (kept for backwards compatibility)
 router.post("/hashtags/sync", verifyToken, async (req, res) => {
     try {
         const userId = req.user.id || req.user.userId;
@@ -236,9 +293,11 @@ router.post("/hashtags/sync", verifyToken, async (req, res) => {
         const user = await User.findById(userId);
         if (!user) return res.status(404).json("Agent not found.");
 
-        const current = Array.isArray(user.followedHashtags)
-            ? user.followedHashtags.map((t) => String(t).toLowerCase())
-            : [];
+        const current = [...new Set(
+            (Array.isArray(user.followedHashtags) ? user.followedHashtags : [])
+                .map(normalizeHashtagKey)
+                .filter(Boolean)
+        )];
         const merged = [...new Set([...current, ...normalized])];
         if (merged.length !== current.length) {
             user.followedHashtags = merged;
@@ -259,15 +318,7 @@ router.get("/hashtags/follow-counts", async (req, res) => {
         if (now - hashtagFollowCountsCache.at < 30000) {
             return res.status(200).json(hashtagFollowCountsCache.data);
         }
-        const agg = await User.aggregate([
-            { $match: { followedHashtags: { $exists: true, $ne: [] } } },
-            { $unwind: "$followedHashtags" },
-            { $group: { _id: { $toLower: "$followedHashtags" }, count: { $sum: 1 } } },
-        ]);
-        const data = {};
-        agg.forEach((row) => {
-            if (row._id) data[row._id] = row.count;
-        });
+        const data = await computeHashtagFollowCounts();
         hashtagFollowCountsCache = { at: now, data };
         res.status(200).json(data);
     } catch (err) {

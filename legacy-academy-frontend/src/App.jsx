@@ -521,7 +521,7 @@ const parseText = (text, onHashtagClick, onMentionClick) => {
                             e.stopPropagation(); 
                             if (onHashtagClick) onHashtagClick(subPart);
                         }} 
-                        className="text-red-500 sm:hover:underline cursor-pointer font-semibold"
+                        className="text-[#bfa46e] sm:hover:underline cursor-pointer font-semibold"
                     >
                         {subPart}
                     </span>
@@ -11746,83 +11746,134 @@ const App = () => {
     const [activeHashtag, setActiveHashtag] = useState(null);
     const [selectedFeedHashtag, setSelectedFeedHashtag] = useState(null);
     const [createInitialDesc, setCreateInitialDesc] = useState('');
-    const [followedHashtags, setFollowedHashtags] = useState(() => {
-        try {
-            const raw = localStorage.getItem('legacy_followed_hashtags');
-            const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed.map((t) => String(t).toLowerCase()) : [];
-        } catch {
-            return [];
-        }
-    });
+    const normalizeTagKey = (raw) => {
+        const clean = String(raw || '').trim().replace(/^#+/, '').trim();
+        return clean ? `#${clean}`.toLowerCase() : '';
+    };
+    const [followedHashtags, setFollowedHashtags] = useState([]);
     const [hashtagFollowCounts, setHashtagFollowCounts] = useState({});
-    const followedHashtagsRef = useRef(followedHashtags);
+    const followedHashtagsRef = useRef([]);
+    const hashtagCountsRef = useRef({});
     const followReqSeqRef = useRef({});
     useEffect(() => { followedHashtagsRef.current = followedHashtags; }, [followedHashtags]);
+    useEffect(() => { hashtagCountsRef.current = hashtagFollowCounts; }, [hashtagFollowCounts]);
 
-    const handleToggleFollowHashtag = useCallback((rawTag) => {
-        if (!rawTag) return;
-        const normalized = (String(rawTag).startsWith('#') ? String(rawTag) : `#${rawTag}`).toLowerCase();
-        // Resolve the toggle synchronously from the latest ref so rapid follow/unfollow
-        // taps always produce a consistent state + count (no stale-read races).
-        const prevList = followedHashtagsRef.current || [];
-        const wasFollowed = prevList.includes(normalized);
-        const nowFollowing = !wasFollowed;
-        const nextList = wasFollowed
-            ? prevList.filter((item) => item !== normalized)
-            : [...prevList, normalized];
-
-        followedHashtagsRef.current = nextList;
-        setFollowedHashtags(nextList);
+    const persistUserFollowedHashtags = useCallback((list, uid) => {
+        if (!uid) return;
         try {
-            localStorage.setItem('legacy_followed_hashtags', JSON.stringify(nextList));
+            localStorage.setItem(`legacy_followed_hashtags_${uid}`, JSON.stringify(list));
         } catch {
             // ignore storage quota
         }
+    }, []);
 
-        // Live, immediate follower count update (optimistic) — derived from the same toggle
-        setHashtagFollowCounts((prev) => {
-            const current = Number(prev[normalized] || 0);
-            return { ...prev, [normalized]: nowFollowing ? current + 1 : Math.max(0, current - 1) };
-        });
+    const handleToggleFollowHashtag = useCallback((rawTag) => {
+        const normalized = normalizeTagKey(rawTag);
+        if (!normalized) return;
+        const uid = safeId(user);
+        const prevList = [...new Set((followedHashtagsRef.current || []).map(normalizeTagKey).filter(Boolean))];
+        const wasFollowed = prevList.includes(normalized);
+        const nowFollowing = !wasFollowed;
+        const nextList = nowFollowing
+            ? [...new Set([...prevList, normalized])]
+            : prevList.filter((item) => item !== normalized);
+
+        const prevCount = Math.max(0, Number(hashtagCountsRef.current?.[normalized] || 0));
+        const optimisticCount = nowFollowing ? prevCount + 1 : Math.max(0, prevCount - 1);
+
+        followedHashtagsRef.current = nextList;
+        setFollowedHashtags(nextList);
+        persistUserFollowedHashtags(nextList, uid);
+
+        setHashtagFollowCounts((prev) => ({
+            ...prev,
+            [normalized]: optimisticCount,
+        }));
+
         if (getSafeToken()) {
             const seq = (followReqSeqRef.current[normalized] || 0) + 1;
             followReqSeqRef.current[normalized] = seq;
-            axios.post('/users/hashtags/follow', { tag: normalized })
+            axios.post('/users/hashtags/follow', { tag: normalized, follow: nowFollowing })
                 .then((res) => {
-                    // Ignore a stale response if a newer toggle for this tag superseded it
                     if (followReqSeqRef.current[normalized] !== seq) return;
-                    const serverCount = res.data?.count;
-                    if (typeof serverCount === 'number') {
-                        setHashtagFollowCounts((prev) => ({ ...prev, [normalized]: serverCount }));
+                    if (Array.isArray(res.data?.followedHashtags)) {
+                        const synced = [...new Set(res.data.followedHashtags.map(normalizeTagKey).filter(Boolean))];
+                        followedHashtagsRef.current = synced;
+                        setFollowedHashtags(synced);
+                        persistUserFollowedHashtags(synced, uid);
+                    } else if (typeof res.data?.followed === 'boolean') {
+                        const cur = [...new Set((followedHashtagsRef.current || []).map(normalizeTagKey).filter(Boolean))];
+                        const synced = res.data.followed
+                            ? [...new Set([...cur, normalized])]
+                            : cur.filter((item) => item !== normalized);
+                        followedHashtagsRef.current = synced;
+                        setFollowedHashtags(synced);
+                        persistUserFollowedHashtags(synced, uid);
+                    }
+                    if (typeof res.data?.count === 'number') {
+                        setHashtagFollowCounts((prev) => ({ ...prev, [normalized]: Math.max(0, res.data.count) }));
                     }
                 })
-                .catch(() => { });
+                .catch(() => {
+                    if (followReqSeqRef.current[normalized] !== seq) return;
+                    followedHashtagsRef.current = prevList;
+                    setFollowedHashtags(prevList);
+                    persistUserFollowedHashtags(prevList, uid);
+                    setHashtagFollowCounts((prev) => ({ ...prev, [normalized]: prevCount }));
+                });
         }
-    }, []);
+    }, [user, persistUserFollowedHashtags]);
 
-    // Global hashtag follower counts (real server-side aggregate, not just this device)
+    // Authoritative per-account followed hashtags & global deduplicated counts (no cross-account leaks)
     useEffect(() => {
-        if (!user) return;
+        const uid = safeId(user);
+        if (!uid) {
+            followedHashtagsRef.current = [];
+            setFollowedHashtags([]);
+            return undefined;
+        }
         let cancelled = false;
-        const localFollows = Array.isArray(followedHashtags) ? followedHashtags : [];
-        const loadCounts = () => axios.get(`/users/hashtags/follow-counts?t=${Date.now()}`)
-            .then((res) => {
-                if (!cancelled && res.data && typeof res.data === 'object') {
-                    setHashtagFollowCounts(res.data);
-                }
-            })
-            .catch(() => { });
-        if (localFollows.length && getSafeToken()) {
-            // Push any follows made before server persistence existed, then refresh counts
-            axios.post('/users/hashtags/sync', { tags: localFollows })
-                .catch(() => { })
-                .then(loadCounts);
+
+        // Seed immediately from user object or this specific account's cache
+        let initial = [];
+        if (Array.isArray(user?.followedHashtags)) {
+            initial = [...new Set(user.followedHashtags.map(normalizeTagKey).filter(Boolean))];
         } else {
-            loadCounts();
+            try {
+                const raw = localStorage.getItem(`legacy_followed_hashtags_${uid}`);
+                const parsed = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(parsed)) initial = [...new Set(parsed.map(normalizeTagKey).filter(Boolean))];
+            } catch {}
+        }
+        followedHashtagsRef.current = initial;
+        setFollowedHashtags(initial);
+
+        if (getSafeToken()) {
+            axios.get(`/users/hashtags/me?t=${Date.now()}`)
+                .then((res) => {
+                    if (cancelled || !res.data || typeof res.data !== 'object') return;
+                    if (Array.isArray(res.data.followedHashtags)) {
+                        const synced = [...new Set(res.data.followedHashtags.map(normalizeTagKey).filter(Boolean))];
+                        followedHashtagsRef.current = synced;
+                        setFollowedHashtags(synced);
+                        persistUserFollowedHashtags(synced, uid);
+                    }
+                    if (res.data.counts && typeof res.data.counts === 'object') {
+                        setHashtagFollowCounts(res.data.counts);
+                    }
+                })
+                .catch(() => {
+                    axios.get(`/users/hashtags/follow-counts?t=${Date.now()}`)
+                        .then((res) => {
+                            if (!cancelled && res.data && typeof res.data === 'object') {
+                                setHashtagFollowCounts(res.data);
+                            }
+                        })
+                        .catch(() => {});
+                });
         }
         return () => { cancelled = true; };
-    }, [user?._id]);
+    }, [user?._id, persistUserFollowedHashtags]);
 
     const scrollToTop = () => {
         if (mainScrollRef.current) {
@@ -14235,7 +14286,7 @@ const App = () => {
                     {/* MAIN AUTH CARD (clean liquid glass over the live view) */}
                     <div className="auth-card-wrap relative w-full max-w-[432px] mx-auto z-10 my-auto">
                         <div
-                            className="login-glass-card relative rounded-[26px] overflow-hidden border border-[#cfa750]/25 backdrop-blur-2xl shadow-none"
+                            className="login-glass-card relative rounded-[26px] overflow-hidden border border-[#a8894c]/25 backdrop-blur-2xl shadow-none"
                             style={{ background: 'linear-gradient(165deg, rgba(18,16,12,0.62) 0%, rgba(9,8,7,0.74) 50%, rgba(4,4,4,0.88) 100%)', boxShadow: 'none' }}
                         >
 
@@ -14253,11 +14304,11 @@ const App = () => {
                                         />
                                     </div>
                                     <div className="auth-subtitle-row mt-3 flex items-center justify-center gap-2.5 w-full">
-                                        <span className="h-[1px] w-6 bg-[#cfa750]/40" />
-                                        <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#dfbe74]/90">
+                                        <span className="h-[1px] w-6 bg-[#a8894c]/40" />
+                                        <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#bfa46e]/90">
                                             {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Reset access' : 'New password'}
                                         </span>
-                                        <span className="h-[1px] w-6 bg-[#cfa750]/40" />
+                                        <span className="h-[1px] w-6 bg-[#a8894c]/40" />
                                     </div>
                                 </div>
 
@@ -14312,35 +14363,35 @@ const App = () => {
                                         return (
                                         <form onSubmit={handleLoginSubmit}>
                                             <div className="relative group mb-3">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#cfa750]/85 group-focus-within:text-[#e5c77c] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} onKeyDown={(e) => { if (e.key === 'Enter' && !formData.password) { e.preventDefault(); document.getElementById('l-password')?.focus(); } }} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#cfa750]/65 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10 shadow-none" />
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} onKeyDown={(e) => { if (e.key === 'Enter' && !formData.password) { e.preventDefault(); document.getElementById('l-password')?.focus(); } }} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10 shadow-none" />
                                             </div>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#cfa750]/85 group-focus-within:text-[#e5c77c] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} autoComplete="current-password" enterKeyHint="go" placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#cfa750]/65 rounded-[12px] py-3.5 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10 shadow-none" />
-                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/50 hover:text-[#dfbe74] transition-colors z-20 cursor-pointer">
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type={showPassword ? "text" : "password"} autoComplete="current-password" enterKeyHint="go" placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3.5 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10 shadow-none" />
+                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/50 hover:text-[#bfa46e] transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
                                             
                                             {authError && (
-                                                <div className="mb-3 p-3 rounded-[10px] bg-[#cfa750]/[0.08] border border-[#cfa750]/30 flex items-center gap-3">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-[#dfbe74] shrink-0" />
+                                                <div className="mb-3 p-3 rounded-[10px] bg-[#a8894c]/[0.08] border border-[#a8894c]/30 flex items-center gap-3">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-[#bfa46e] shrink-0" />
                                                     <span className="text-white/80 text-[10.5px] font-bold uppercase tracking-wider leading-tight">{authError}</span>
                                                 </div>
                                             )}
 
-                                            <button type="submit" disabled={authLoading} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-[#cfa750] hover:bg-[#dcba6a] active:scale-[0.99] text-[#0a0804] border border-[#e3c67c]/65 shadow-none transition-colors duration-150 cursor-pointer">
+                                            <button type="submit" disabled={authLoading} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] active:scale-[0.99] text-[#0a0805] border border-[#c2a66e]/65 shadow-none transition-colors duration-150 cursor-pointer">
 
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-[#0a0804]">
+                                                    <div className="w-5 h-5 text-[#0a0805]">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span className="relative">SIGN IN</span>}
                                             </button>
                                             <div className="flex justify-between items-center gap-3 flex-wrap text-xs px-1 pt-3 font-bold tracking-wide">
-                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="auth-text-link cursor-pointer text-[#dfbe74] hover:text-[#f0d89a] transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Create Account</button>
-                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="auth-text-link cursor-pointer text-[#dfbe74] hover:text-[#f0d89a] transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Forgot Password?</button>
+                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="auth-text-link cursor-pointer text-[#bfa46e] hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Create Account</button>
+                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="auth-text-link cursor-pointer text-[#bfa46e] hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Forgot Password?</button>
                                             </div>
                                         </form>
                                         );
@@ -14359,7 +14410,7 @@ const App = () => {
                                                         className="w-[84px] h-[84px] rounded-full p-[2.5px] transition-transform duration-150 group-hover:scale-[1.03] group-active:scale-[0.97]"
                                                         style={{
                                                             background: registerPreview
-                                                                ? 'linear-gradient(135deg, #e2c16b 0%, #9a7428 55%, rgba(255,255,255,0.22) 100%)'
+                                                                ? 'linear-gradient(135deg, #bfa46e 0%, #6e572c 55%, rgba(255,255,255,0.22) 100%)'
                                                                 : 'linear-gradient(135deg, rgba(207,167,80,0.45), rgba(255,255,255,0.08))',
                                                         }}
                                                     >
@@ -14371,7 +14422,7 @@ const App = () => {
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#cfa750] text-[#0a0804] border-[2.5px] border-[#0b0a08] flex items-center justify-center shadow-none">
+                                                    <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#a8894c] text-[#0a0805] border-[2.5px] border-[#0b0a08] flex items-center justify-center shadow-none">
                                                         <Icons.Camera className="w-3.5 h-3.5" />
                                                     </span>
                                                 </button>
@@ -14383,7 +14434,7 @@ const App = () => {
 
                                             <div className="space-y-2.5">
                                                 <div className="relative group">
-                                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#cfa750]/80 group-focus-within:text-[#e5c77c] font-mono text-[14.5px] pointer-events-none transition-colors">@</span>
+                                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a8894c]/80 group-focus-within:text-[#bfa46e] font-mono text-[14.5px] pointer-events-none transition-colors">@</span>
                                                     <input
                                                         type="text"
                                                         placeholder="Username"
@@ -14397,7 +14448,7 @@ const App = () => {
                                                         spellCheck={false}
                                                         enterKeyHint="next"
                                                         onChange={(e) => { if (e.target.value.length <= 19) handleAuthInputChange(e); }}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#cfa750]/65 rounded-[12px] py-3 pl-9 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150 shadow-none"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3 pl-9 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150 shadow-none"
                                                     />
                                                     <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10.5px] font-mono text-white/35 tabular-nums pointer-events-none">
                                                         {(formData.username || '').length}/19
@@ -14405,7 +14456,7 @@ const App = () => {
                                                 </div>
 
                                                 <div className="relative group">
-                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#cfa750]/85 group-focus-within:text-[#e5c77c] transition-colors duration-150 pointer-events-none" />
+                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type="email"
                                                         inputMode="email"
@@ -14420,12 +14471,12 @@ const App = () => {
                                                         aria-label="Email address"
                                                         value={formData.email}
                                                         onChange={handleAuthInputChange}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#cfa750]/65 rounded-[12px] py-3 pl-10 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150 shadow-none"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3 pl-10 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150 shadow-none"
                                                     />
                                                 </div>
 
                                                 <div className="relative group">
-                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#cfa750]/85 group-focus-within:text-[#e5c77c] transition-colors duration-150 pointer-events-none" />
+                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
                                                     <input
                                                         type={showPassword ? "text" : "password"}
                                                         autoComplete="new-password"
@@ -14436,9 +14487,9 @@ const App = () => {
                                                         aria-label="Password"
                                                         value={formData.password}
                                                         onChange={handleAuthInputChange}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#cfa750]/65 rounded-[12px] py-3 pl-10 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150 shadow-none"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3 pl-10 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150 shadow-none"
                                                     />
-                                                    <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:text-[#dfbe74] transition-colors cursor-pointer">
+                                                    <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:text-[#bfa46e] transition-colors cursor-pointer">
                                                         {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                     </button>
                                                 </div>
@@ -14452,7 +14503,7 @@ const App = () => {
                                                         value={formData.bio || ''}
                                                         onChange={handleAuthInputChange}
                                                         maxLength={500}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#cfa750]/65 rounded-[12px] py-2.5 px-3.5 pb-6 text-white text-[16px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/40 resize-none h-[72px] transition-colors duration-150 leading-[1.45] shadow-none"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-2.5 px-3.5 pb-6 text-white text-[16px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/40 resize-none h-[72px] transition-colors duration-150 leading-[1.45] shadow-none"
                                                     />
                                                     <div className="absolute bottom-2 right-3 text-[10px] font-mono text-white/35 tabular-nums pointer-events-none">{(formData.bio || '').length}/500</div>
                                                 </div>
@@ -14481,7 +14532,7 @@ const App = () => {
                                                             }}
                                                             className={`flex flex-col items-center justify-center py-2 px-1 rounded-[12px] border transition-all duration-150 cursor-pointer active:scale-95 ${
                                                                 formData.language === lang.code
-                                                                    ? 'border-[#cfa750] bg-[#cfa750] text-[#0a0804]'
+                                                                    ? 'border-[#a8894c] bg-[#a8894c] text-[#0a0805]'
                                                                     : 'border-white/12 bg-white/[0.06] text-white/70 hover:bg-white/[0.12] hover:text-white'
                                                             }`}
                                                         >
@@ -14535,9 +14586,9 @@ const App = () => {
                                                     setAuthError(e.response?.data?.message || e.response?.data || 'Account creation failed.');
                                                     setAuthLoading(false);
                                                 } 
-                                            }} className="mt-1 w-full rounded-full py-3.5 flex items-center justify-center gap-2 font-bold text-[14px] tracking-[-0.01em] disabled:opacity-40 bg-[#cfa750] hover:bg-[#dcba6a] text-[#0a0804] border border-[#e3c67c]/65 shadow-none active:scale-[0.985] transition-colors duration-150 cursor-pointer">
+                                            }} className="mt-1 w-full rounded-full py-3.5 flex items-center justify-center gap-2 font-bold text-[14px] tracking-[-0.01em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] text-[#0a0805] border border-[#c2a66e]/65 shadow-none active:scale-[0.985] transition-colors duration-150 cursor-pointer">
                                                 {authLoading ? (
-                                                    <Icons.Loader className="w-5 h-5 text-[#0a0804] animate-spin" />
+                                                    <Icons.Loader className="w-5 h-5 text-[#0a0805] animate-spin" />
                                                 ) : (
                                                     <>
                                                         <span>Create account</span>
@@ -14545,15 +14596,15 @@ const App = () => {
                                                     </>
                                                 )}
                                             </button>
-                                            <button type="button" className="auth-text-link w-full text-[12.5px] text-[#dfbe74] cursor-pointer text-center pt-1 font-semibold hover:text-[#f0d89a] transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>Back to sign in</button>
+                                            <button type="button" className="auth-text-link w-full text-[12.5px] text-[#bfa46e] cursor-pointer text-center pt-1 font-semibold hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>Back to sign in</button>
                                         </div>
                                     )}
                                     {authMode === 'forgot' && (
                                         <form onSubmit={(e) => { e.preventDefault(); /* submit handled by button */ }}>
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your email address to receive a secure password reset link.</p>
                                             <div className="relative group mb-3">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#cfa750]/85 group-focus-within:text-[#e5c77c] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#cfa750]/65 rounded-[12px] py-4 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-colors duration-150 z-10 shadow-none" />
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-4 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-colors duration-150 z-10 shadow-none" />
                                             </div>
 
                                             {authError && (
@@ -14581,23 +14632,23 @@ const App = () => {
                                                 } catch (e) {
                                                     setAuthError(e.response?.data?.message || 'Failed to send reset link.');
                                                 } finally { setAuthLoading(false); }
-                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-[#cfa750] hover:bg-[#dcba6a] border border-[#e3c67c]/65 text-[#0a0804] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer">
+                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] border border-[#c2a66e]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer">
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-[#0a0804]">
+                                                    <div className="w-5 h-5 text-[#0a0805]">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span>SEND RESET LINK</span>}
                                             </button>
-                                             <button type="button" className="auth-text-link mt-2.5 w-full text-xs text-[#dfbe74] cursor-pointer text-center pt-1 font-bold hover:text-[#f0d89a] transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
+                                             <button type="button" className="auth-text-link mt-2.5 w-full text-xs text-[#bfa46e] cursor-pointer text-center pt-1 font-bold hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
                                         </form>
                                     )}
                                     {authMode === 'reset' && (
                                         <form onSubmit={(e) => { e.preventDefault(); }}>
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your new clearance codes.</p>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#cfa750]/85 group-focus-within:text-[#e5c77c] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} autoComplete="new-password" enterKeyHint="done" placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#cfa750]/65 rounded-[12px] py-4 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-colors duration-150 z-10 shadow-none" />
-                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/40 hover:text-[#dfbe74] transition-colors z-20 cursor-pointer">
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type={showPassword ? "text" : "password"} autoComplete="new-password" enterKeyHint="done" placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-4 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-colors duration-150 z-10 shadow-none" />
+                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/40 hover:text-[#bfa46e] transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
@@ -14624,14 +14675,14 @@ const App = () => {
                                                 } catch (e) {
                                                     setAuthError(e.response?.data?.message || 'Failed to reset password. Link may be expired.');
                                                 } finally { setAuthLoading(false); }
-                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-[#cfa750] hover:bg-[#dcba6a] border border-[#e3c67c]/65 text-[#0a0804] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer">
+                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] border border-[#c2a66e]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer">
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-[#0a0804]">
+                                                    <div className="w-5 h-5 text-[#0a0805]">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span>UPDATE PASSWORD</span>}
                                             </button>
-                                            <button type="button" className="auth-text-link mt-3.5 w-full text-xs text-[#dfbe74] cursor-pointer text-center pt-1 font-bold hover:text-[#f0d89a] transition-colors bg-transparent border-none outline-none" onClick={() => { window.location.href = '/'; }}>BACK TO LOGIN</button>
+                                            <button type="button" className="auth-text-link mt-3.5 w-full text-xs text-[#bfa46e] cursor-pointer text-center pt-1 font-bold hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none" onClick={() => { window.location.href = '/'; }}>BACK TO LOGIN</button>
                                         </form>
                                     )}
                                 </div>
@@ -14641,10 +14692,10 @@ const App = () => {
                                     <button
                                         type="button"
                                         onClick={() => { playCyberSFX('cyber_open'); setShowIosInstallModal(true); }}
-                                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[12px] bg-white/[0.05] hover:bg-white/[0.09] border border-[#cfa750]/20 hover:border-[#cfa750]/45 transition-colors duration-150 group cursor-pointer shadow-none"
+                                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[12px] bg-white/[0.05] hover:bg-white/[0.09] border border-[#a8894c]/20 hover:border-[#a8894c]/45 transition-colors duration-150 group cursor-pointer shadow-none"
                                     >
                                         <div className="flex items-center gap-2.5">
-                                            <div className="w-8 h-8 rounded-[9px] bg-[#cfa750]/12 border border-[#cfa750]/35 text-[#dfbe74] flex items-center justify-center shrink-0">
+                                            <div className="w-8 h-8 rounded-[9px] bg-[#a8894c]/12 border border-[#a8894c]/35 text-[#bfa46e] flex items-center justify-center shrink-0">
                                                 {/* Plus Icon */}
                                                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                                                     <line x1="12" y1="5" x2="12" y2="19" />
@@ -14709,7 +14760,7 @@ const App = () => {
                         }}
                     >
                         <div
-                            className="relative my-auto bg-[#080705] border border-[#cfa750]/35 rounded-[22px] max-w-[400px] w-full overflow-y-auto no-scrollbar shadow-none"
+                            className="relative my-auto bg-[#080705] border border-[#a8894c]/35 rounded-[22px] max-w-[400px] w-full overflow-y-auto no-scrollbar shadow-none"
                             style={{
                                 maxHeight: 'calc(100dvh - max(32px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 24px)))',
                                 boxShadow: 'none',
@@ -14717,12 +14768,12 @@ const App = () => {
                         >
                             <div className="relative p-5 sm:p-7 text-center flex flex-col items-center">
                                 {/* Icon */}
-                                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-[#cfa750]/12 rounded-xl flex items-center justify-center mb-3 sm:mb-4 border border-[#cfa750]/45 shrink-0">
-                                    <Icons.Lock className="w-5 h-5 sm:w-6 sm:h-6 text-[#dfbe74]" />
+                                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-[#a8894c]/12 rounded-xl flex items-center justify-center mb-3 sm:mb-4 border border-[#a8894c]/45 shrink-0">
+                                    <Icons.Lock className="w-5 h-5 sm:w-6 sm:h-6 text-[#bfa46e]" />
                                 </div>
                                 
                                 <h2 className="text-base sm:text-[22px] font-bold text-white uppercase tracking-[0.18em] mb-1 shrink-0">Exclusive Network</h2>
-                                <div className="text-[9px] sm:text-[11px] text-[#dfbe74] uppercase tracking-[0.25em] font-semibold mb-4 sm:mb-5 shrink-0">Legacy Membership</div>
+                                <div className="text-[9px] sm:text-[11px] text-[#bfa46e] uppercase tracking-[0.25em] font-semibold mb-4 sm:mb-5 shrink-0">Legacy Membership</div>
                                 
                                 {/* Features List */}
                                 <div className="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-5 mb-4 sm:mb-5 text-left space-y-3 relative overflow-hidden shrink-0">
@@ -14734,7 +14785,7 @@ const App = () => {
                                         { title: "Encrypted P2P Comms", desc: "Secure chat, verified badge, and elite inner circle access." }
                                     ].map((feature, i) => (
                                         <div key={i} className="flex items-start gap-3 relative z-10">
-                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-4 h-4 text-[#cfa750]" strokeWidth={2.5} /></div>
+                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-4 h-4 text-[#a8894c]" strokeWidth={2.5} /></div>
                                             <div>
                                                 <div className="text-[11px] sm:text-[12px] text-white font-bold tracking-wider uppercase">{feature.title}</div>
                                                 <div className="text-[10px] sm:text-[11px] text-white/50 leading-relaxed mt-0.5 font-medium">{feature.desc}</div>
@@ -14744,19 +14795,19 @@ const App = () => {
                                 </div>
                                 
                                 {/* Price Card */}
-                                <div className="w-full border border-[#cfa750]/25 bg-white/[0.03] rounded-2xl p-3.5 sm:p-4 mb-4 sm:mb-5 shrink-0">
-                                    <div className="text-xl sm:text-3xl font-bold text-[#dfbe74] flex items-center justify-center gap-2">
+                                <div className="w-full border border-[#a8894c]/25 bg-white/[0.03] rounded-2xl p-3.5 sm:p-4 mb-4 sm:mb-5 shrink-0">
+                                    <div className="text-xl sm:text-3xl font-bold text-[#bfa46e] flex items-center justify-center gap-2">
                                         49€ 
                                         <span className="text-[10px] sm:text-[11px] text-white/50 uppercase tracking-widest mt-1">/ MONTH</span>
                                     </div>
                                 </div>
                                 
                                 {/* CTA Button */}
-                                <button onClick={() => window.location.href = "https://buy.stripe.com/aFaaEX81B2Fs1gI36Y6Na07"} className="w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] bg-[#cfa750] hover:bg-[#dcba6a] border border-[#e3c67c]/65 text-[#0a0804] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer mb-4">
+                                <button onClick={() => window.location.href = "https://buy.stripe.com/aFaaEX81B2Fs1gI36Y6Na07"} className="w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] bg-[#a8894c] hover:bg-[#b59658] border border-[#c2a66e]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer mb-4">
                                     <span>Unlock Access</span>
                                 </button>
                                 
-                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#dfbe74]/80 uppercase tracking-[0.2em] font-semibold hover:text-[#f0d89a] transition-colors pb-1 shrink-0 cursor-pointer">
+                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#bfa46e]/80 uppercase tracking-[0.2em] font-semibold hover:text-[#d1b987] transition-colors pb-1 shrink-0 cursor-pointer">
                                     Return to Login
                                 </button>
                             </div>
@@ -15225,7 +15276,7 @@ const App = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedFeedHashtag(null)}
-                                                className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${!selectedFeedHashtag ? 'bg-[#cfa750] border-[#cfa750] text-[#0a0804]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
+                                                className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${!selectedFeedHashtag ? 'bg-[#a8894c] border-[#a8894c] text-[#0a0805]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
                                             >
                                                 {t('ALL_TAGS', 'All #Tags')}
                                             </button>
@@ -15233,7 +15284,7 @@ const App = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => setSelectedFeedHashtag('__followed__')}
-                                                    className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${selectedFeedHashtag === '__followed__' ? 'bg-[#cfa750] border-[#cfa750] text-[#0a0804]' : 'bg-[#cfa750]/[0.08] border-[#cfa750]/35 text-[#dfbe74]'}`}
+                                                    className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${selectedFeedHashtag === '__followed__' ? 'bg-[#a8894c] border-[#a8894c] text-[#0a0805]' : 'bg-[#a8894c]/[0.08] border-[#a8894c]/35 text-[#bfa46e]'}`}
                                                 >
                                                     {t('FOLLOWING_TAGS', 'Following')} ({followedHashtags.length})
                                                 </button>
@@ -15245,10 +15296,10 @@ const App = () => {
                                                         key={item.key}
                                                         type="button"
                                                         onClick={() => setSelectedFeedHashtag(active ? null : item.key)}
-                                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${active ? 'bg-[#cfa750] border-[#cfa750] text-[#0a0804]' : 'bg-[var(--app-card-bg,#000000)] border-[var(--app-border)] text-[var(--app-text)] hover:border-[#cfa750]/45'}`}
+                                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${active ? 'bg-[#a8894c] border-[#a8894c] text-[#0a0805]' : 'bg-[var(--app-card-bg,#000000)] border-[var(--app-border)] text-[var(--app-text)] hover:border-[#a8894c]/45'}`}
                                                     >
                                                         <span>{item.label}</span>
-                                                        <span className={`text-[10.5px] font-mono tabular-nums ${active ? 'text-[#0a0804]/75' : 'text-[var(--app-secondary)]'}`}>{item.count}</span>
+                                                        <span className={`text-[10.5px] font-mono tabular-nums ${active ? 'text-[#0a0805]/75' : 'text-[var(--app-secondary)]'}`}>{item.count}</span>
                                                     </button>
                                                 );
                                             })}
@@ -15292,7 +15343,7 @@ const App = () => {
                                                 {/* Followed Hashtags Quick Bar */}
                                                 {followedHashtags.length > 0 && (
                                                     <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                                                        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#dfbe74] shrink-0">
+                                                        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#bfa46e] shrink-0">
                                                             {t('FOLLOWING_TAGS', 'Following')}
                                                         </span>
                                                         {followedHashtags.map((tagKey) => {
@@ -15303,7 +15354,7 @@ const App = () => {
                                                                     key={tagKey}
                                                                     type="button"
                                                                     onClick={() => handleHashtagClick(label)}
-                                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#cfa750]/[0.1] border border-[#cfa750]/35 text-[#dfbe74] text-[12px] font-semibold shrink-0 cursor-pointer hover:border-[#cfa750]/60 transition-colors"
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#a8894c]/[0.1] border border-[#a8894c]/35 text-[#bfa46e] text-[12px] font-semibold shrink-0 cursor-pointer hover:border-[#a8894c]/60 transition-colors"
                                                                 >
                                                                     <span>{label}</span>
                                                                     {matched?.count > 0 && <span className="text-[10.5px] font-mono opacity-80 tabular-nums">{matched.count}</span>}
@@ -15313,7 +15364,7 @@ const App = () => {
                                                     </div>
                                                 )}
 
-                                                {/* Trending Hashtags — Clean Aligned OLED List (PC & Mobile) */}
+                                                {/* Trending Hashtags — Simple Clean Gold Style (PC & Mobile) */}
                                                 {trendingHashtagStats.length > 0 && (() => {
                                                     const qClean = searchQuery.trim().toLowerCase().replace(/^#/, '');
                                                     const visibleTrends = qClean
@@ -15324,77 +15375,45 @@ const App = () => {
                                                         <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
                                                             <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
                                                                 <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--app-text)] flex items-center gap-2 min-w-0 truncate">
-                                                                    <span className="w-[3px] h-3.5 rounded-full bg-[#cfa750] shrink-0" />
+                                                                    <span className="w-[3px] h-3.5 rounded-full bg-[#a8894c] shrink-0" />
                                                                     <span className="truncate">{qClean ? t('MATCHING_HASHTAGS', 'Matching Hashtags') : t('TRENDING_HASHTAGS', 'Trending')}</span>
                                                                 </h3>
-                                                                <span className="text-[10.5px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0">
-                                                                    {trendingHashtagStats.length} {t('TOPICS_ACTIVE', 'topics')}
+                                                                <span className="text-[11px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0">
+                                                                    {trendingHashtagStats.length}
                                                                 </span>
                                                             </div>
                                                             <div className="divide-y divide-[var(--app-border)]">
                                                                 {visibleTrends.map((item) => {
                                                                     const isFollowed = followedHashtags.includes(item.key);
-                                                                    const followerCount = hashtagFollowCounts[item.key] || 0;
+                                                                    const followerCount = Math.max(0, Number(hashtagFollowCounts[item.key] || 0));
                                                                     return (
                                                                         <div
                                                                             key={item.key}
                                                                             onClick={() => handleHashtagClick(item.label)}
                                                                             className="flex items-center gap-3 px-4 py-3 sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                                                                         >
-                                                                            <span className={`w-5 shrink-0 text-center font-mono text-[12px] font-bold tabular-nums ${item.rank <= 3 ? 'text-[#cfa750]' : 'text-[var(--app-secondary)]'}`}>
+                                                                            <span className={`w-4 shrink-0 text-center font-mono text-[11.5px] font-bold tabular-nums ${item.rank <= 3 ? 'text-[#bfa46e]' : 'text-[var(--app-secondary)]'}`}>
                                                                                 {item.rank}
                                                                             </span>
                                                                             <div className="min-w-0 flex-1">
-                                                                                <div className="flex items-center gap-2 min-w-0">
-                                                                                    <span className="text-[14px] sm:text-[14.5px] font-bold text-[var(--app-text)] leading-tight truncate">
-                                                                                        {item.label}
-                                                                                    </span>
-                                                                                    {item.recent24h > 0 && (
-                                                                                        <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-[#cfa750]/12 border border-[#cfa750]/25 text-[#dfbe74] text-[9.5px] font-semibold tabular-nums whitespace-nowrap">
-                                                                                            +{item.recent24h} / 24h
-                                                                                        </span>
-                                                                                    )}
+                                                                                <div className="text-[14px] font-bold text-[#bfa46e] leading-tight truncate">
+                                                                                    {item.label}
                                                                                 </div>
-                                                                                <div className="mt-1 flex items-center gap-1.5 text-[11.5px] text-[var(--app-secondary)] truncate tabular-nums">
-                                                                                    <span>
-                                                                                        <span className="font-semibold text-[var(--app-text)]/85">{item.count}</span> {t('POSTS_LABEL', 'posts')}
-                                                                                    </span>
-                                                                                    <span className="opacity-40">·</span>
-                                                                                    <span>
-                                                                                        <span className="font-semibold text-[var(--app-text)]/85">{followerCount}</span> {t('FOLLOWERS_LABEL', 'followers')}
-                                                                                    </span>
-                                                                                    {item.engagement > 0 && (
-                                                                                        <>
-                                                                                            <span className="opacity-40 hidden sm:inline">·</span>
-                                                                                            <span className="hidden sm:inline">
-                                                                                                <span className="font-semibold text-[var(--app-text)]/85">{item.engagement}</span> {t('ENGAGEMENT_LABEL', 'interactions')}
-                                                                                            </span>
-                                                                                        </>
-                                                                                    )}
+                                                                                <div className="mt-0.5 text-[11.5px] text-[var(--app-secondary)] tabular-nums truncate">
+                                                                                    {item.count} {t('POSTS_LABEL', 'posts')} · {followerCount} {t('FOLLOWERS_LABEL', 'followers')}
                                                                                 </div>
                                                                             </div>
-                                                                            <div className="flex items-center gap-2.5 shrink-0">
-                                                                                {item.contributors.length > 0 && (
-                                                                                    <div className="hidden sm:flex -space-x-1.5">
-                                                                                        {item.contributors.slice(0, 2).map((cu) => (
-                                                                                            <div key={cu._id} className="w-5 h-5 rounded-full overflow-hidden border border-[var(--app-card-bg,#000000)] bg-neutral-900">
-                                                                                                <ProfileAvatar user={cu} />
-                                                                                            </div>
-                                                                                        ))}
-                                                                                    </div>
-                                                                                )}
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={(e) => {
-                                                                                        e.stopPropagation();
-                                                                                        playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
-                                                                                        handleToggleFollowHashtag(item.label);
-                                                                                    }}
-                                                                                    className={`min-w-[68px] px-3 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-[#cfa750]/15 border-[#cfa750]/45 text-[#dfbe74]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-text)]/85 sm:hover:border-[#cfa750]/50 sm:hover:text-[#dfbe74]'}`}
-                                                                                >
-                                                                                    {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
-                                                                                </button>
-                                                                            </div>
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
+                                                                                    handleToggleFollowHashtag(item.label);
+                                                                                }}
+                                                                                className={`shrink-0 min-w-[68px] px-3 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-[#a8894c]/15 border-[#a8894c]/45 text-[#bfa46e]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-text)]/80 sm:hover:border-[#a8894c]/50 sm:hover:text-[#bfa46e]'}`}
+                                                                            >
+                                                                                {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
+                                                                            </button>
                                                                         </div>
                                                                     );
                                                                 })}
@@ -15710,40 +15729,33 @@ const App = () => {
                                 );
                             })()}
 
-                            {/* Trending Tags — Clean Ranked Editorial Card */}
+                            {/* Trending Tags — Simple Clean Gold Style */}
                             {Array.isArray(trendingHashtagStats) && trendingHashtagStats.length > 0 && (
                                 <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
                                     <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
                                         <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--app-text)]">
-                                            <span className="w-[3px] h-3.5 rounded-full bg-[#cfa750] shrink-0" />
+                                            <span className="w-[3px] h-3.5 rounded-full bg-[#a8894c] shrink-0" />
                                             {t('TRENDING_TAGS', 'Trending')}
                                         </span>
-                                        <Icons.Hash className="w-3.5 h-3.5 text-[#cfa750]" />
+                                        <Icons.Hash className="w-3.5 h-3.5 text-[#bfa46e]" />
                                     </div>
                                     <div className="divide-y divide-[var(--app-border)]">
                                         {trendingHashtagStats.slice(0, 6).map((item) => {
                                             const isFollowed = followedHashtags.includes(item.key);
-                                            const followerCount = hashtagFollowCounts[item.key] || 0;
+                                            const followerCount = Math.max(0, Number(hashtagFollowCounts[item.key] || 0));
                                             return (
                                                 <div
                                                     key={item.key}
                                                     onClick={() => handleHashtagClick(item.label)}
                                                     className="w-full px-4 py-2.5 hover:bg-[var(--app-hover)] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
                                                 >
-                                                    <span className={`w-4 shrink-0 text-center font-mono text-[11px] font-bold tabular-nums ${item.rank <= 3 ? 'text-[#cfa750]' : 'text-[var(--app-secondary)]'}`}>
+                                                    <span className={`w-4 shrink-0 text-center font-mono text-[11px] font-bold tabular-nums ${item.rank <= 3 ? 'text-[#bfa46e]' : 'text-[var(--app-secondary)]'}`}>
                                                         {item.rank}
                                                     </span>
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="flex items-center gap-1.5 min-w-0">
-                                                            <span className="text-[13px] font-bold text-[var(--app-text)] leading-tight truncate">{item.label}</span>
-                                                            {item.recent24h > 0 && (
-                                                                <span className="shrink-0 text-[9.5px] font-mono font-semibold text-[#dfbe74] tabular-nums">+{item.recent24h}</span>
-                                                            )}
-                                                        </div>
-                                                        <div className="mt-0.5 flex items-center gap-1 text-[10.5px] font-mono text-[var(--app-secondary)] tabular-nums truncate">
-                                                            <span>{item.count} {t('POSTS_LABEL', 'posts')}</span>
-                                                            <span className="opacity-40">·</span>
-                                                            <span>{followerCount} {t('FOLLOWERS_LABEL', 'followers')}</span>
+                                                        <div className="text-[13px] font-bold text-[#bfa46e] leading-tight truncate">{item.label}</div>
+                                                        <div className="mt-0.5 text-[10.5px] font-mono text-[var(--app-secondary)] tabular-nums truncate">
+                                                            {item.count} {t('POSTS_LABEL', 'posts')} · {followerCount} {t('FOLLOWERS_LABEL', 'followers')}
                                                         </div>
                                                     </div>
                                                     <button
@@ -15753,7 +15765,7 @@ const App = () => {
                                                             playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                                             handleToggleFollowHashtag(item.label);
                                                         }}
-                                                        className={`shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-semibold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-[#cfa750]/15 border-[#cfa750]/45 text-[#dfbe74]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-text)]/80 hover:border-[#cfa750]/50 hover:text-[#dfbe74]'}`}
+                                                        className={`shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-semibold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-[#a8894c]/15 border-[#a8894c]/45 text-[#bfa46e]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-text)]/80 hover:border-[#a8894c]/50 hover:text-[#bfa46e]'}`}
                                                     >
                                                         {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
                                                     </button>
