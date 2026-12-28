@@ -15,19 +15,19 @@
     "theme_color": "#000000",
     "icons": [
         {
-            "src": "/Applogo-ios.png?v=20261213b",
+            "src": "/Applogo-ios.png?v=20261228a",
             "sizes": "180x180",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/Applogo.png?v=20261213b",
+            "src": "/Applogo.png?v=20261228a",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/Applogo.png?v=20261213b",
+            "src": "/Applogo.png?v=20261228a",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"

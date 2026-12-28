@@ -57,7 +57,7 @@ class AppErrorBoundary extends React.Component {
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                 padding: '24px', textAlign: 'center', fontFamily: 'Inter, system-ui, -apple-system, sans-serif', gap: '14px'
             }}>
-                <img src="/logo.png?v=20261213b" alt="Legacy" style={{ width: 96, height: 32, objectFit: 'cover' }} />
+                <img src="/logo.png?v=20261228a" alt="Legacy" style={{ width: 96, height: 32, objectFit: 'cover' }} />
                 <div style={{ fontSize: 18, fontWeight: 700 }}>Something went wrong</div>
                 <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', maxWidth: 320, lineHeight: 1.5 }}>
                     Tap below to refresh Legacy and restore your session.

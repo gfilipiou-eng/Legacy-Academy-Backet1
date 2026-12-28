@@ -4371,6 +4371,15 @@ body.bg-light .cyber-link-card {
   scroll-padding-bottom: 24px;
 }
 
+.login-glass-card,
+.auth-viewport-shell input,
+.auth-viewport-shell textarea,
+.auth-viewport-shell button,
+.legacy-splash-logo {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
 .auth-viewport-shell input,
 .auth-viewport-shell textarea {
   scroll-margin-top: 18px;

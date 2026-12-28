@@ -5,7 +5,7 @@ import { playCyberSFX, unlockAudio } from '../utils/sounds';
  * Threads-style pure-black Home Screen / launch splash showing ONLY the official Legacy logo
  * with a clean spring reveal (zero spinners, zero loading bars, zero glow).
  */
-const LaunchSplash = ({ logoSrc = '/logo.png?v=20261213b', enabled = true }) => {
+const LaunchSplash = ({ logoSrc = '/logo.png?v=20261228a', enabled = true }) => {
     const [phase, setPhase] = useState(enabled ? 'enter' : 'done');
     const [playCount, setPlayCount] = useState(0);
     const hiddenAtRef = useRef(0);

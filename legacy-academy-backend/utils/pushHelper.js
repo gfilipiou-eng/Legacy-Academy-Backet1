@@ -11,8 +11,8 @@ webpush.setVapidDetails(
     vapidPrivateKey
 );
 
-const DEFAULT_ICON = '/Applogo.png?v=20261213b';
-const DEFAULT_BADGE = '/favicon.png?v=20261213b';
+const DEFAULT_ICON = '/Applogo.png?v=20261228a';
+const DEFAULT_BADGE = '/favicon.png?v=20261228a';
 
 export const truncatePreview = (text, maxLen = 115) => {
     if (!text || typeof text !== 'string') return '';
