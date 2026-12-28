@@ -5,6 +5,7 @@ import { useTranslation } from '../../translations';
 import { WebsiteBuilder } from './WebsiteBuilder';
 import { THEME_COLORS, TEMPLATE_CATALOG } from './themePresets';
 import axios from '../../api';
+import { playCyberSFX } from '../../utils/sounds';
 
 export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
     const { t } = useTranslation();
@@ -26,16 +27,19 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
 
     const handleCreateNew = () => {
         if (websites.length >= 2) return;
+        playCyberSFX('cyber_open');
         setActiveWebsiteIndex(websites.length); // Next index
     };
 
     const handleDeletePrompt = (index, e) => {
         e.stopPropagation();
+        playCyberSFX('cyber_click');
         setWebsiteToDelete(index);
     };
 
     const confirmDelete = async () => {
         if (websiteToDelete === null) return;
+        playCyberSFX('cyber_delete');
         
         const newWebsites = [...websites];
         newWebsites.splice(websiteToDelete, 1);
@@ -79,6 +83,7 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
                 console.error('Copy fallback failed', e2);
             }
         }
+        playCyberSFX('cyber_success');
         setShowCopyToast(true);
         setTimeout(() => setShowCopyToast(false), 3000);
     };
@@ -97,7 +102,9 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
     }
 
     return (
-        <div className="fixed inset-0 z-[5000] bg-[var(--app-bg,#050505)] flex flex-col items-center justify-start overflow-y-auto pt-safe"
+        <div
+            data-website-builder="true"
+            className="fixed inset-0 z-[5000] bg-[var(--app-bg,#050505)] flex flex-col items-center justify-start overflow-y-auto pt-safe"
              style={{
                  paddingTop: 'max(20px, env(safe-area-inset-top, 20px))',
                  paddingBottom: 'max(24px, env(safe-area-inset-bottom, 24px))'

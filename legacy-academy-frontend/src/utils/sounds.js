@@ -1,5 +1,6 @@
-// Cyber SFX Web Audio Engine (Desktop + iOS Safari + Android Chrome + PWA)
-// Crystalline metallic synth blips/tones/noise sweeps — identical behaviour on PC & mobile.
+// Cyber Futuristic Web Audio Engine (Desktop + iOS Safari + Android Chrome + PWA)
+// Pure crystalline 2-operator FM holographic UI synth — sleek Tron / Vision Pro feel.
+// Studio-clean on PC headphones/speakers & mobile: zero raw square/sawtooth buzz, zero white-noise fizz.
 // Hardened for iOS backgrounding/lock recovery: handles 'interrupted', hung resume(), frozen currentTime,
 // single shared AudioContext, and full AudioNode disconnect cleanup to prevent WebKit audio-thread leaks.
 
@@ -298,23 +299,23 @@ export const getSharedAudioContext = () => {
     return ctx;
 };
 
-// Soft warm room impulse response — adds subtle natural air without metallic hiss/buzz on PC headphones
-function createWarmRoomIR(ctx, durationSec = 0.14) {
+// Sleek holographic FM room reflection — silky crystalline space with zero harsh hiss on PC headphones
+function createWarmRoomIR(ctx, durationSec = 0.16) {
     const length = Math.max(256, Math.floor(ctx.sampleRate * durationSec));
     const ir = ctx.createBuffer(2, length, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
         const data = ir.getChannelData(ch);
         let smooth = 0;
         for (let i = 0; i < length; i++) {
-            const env = Math.pow(1 - i / length, 3.4);
+            const env = Math.pow(1 - i / length, 3.0);
             const n = Math.random() * 2 - 1;
-            // Low-pass smoothed noise = warm velvet room tail (no harsh high-frequency ring)
-            smooth = smooth * 0.82 + n * 0.18;
-            data[i] = smooth * env * 0.42;
+            smooth = smooth * 0.78 + n * 0.22;
+            data[i] = smooth * env * 0.36;
         }
-        [0.008, 0.021, 0.038].forEach((t, k) => {
+        // Subtle stereo holographic micro-taps
+        [0.011, 0.024, 0.043, 0.068].forEach((t, k) => {
             const idx = Math.min(length - 1, Math.floor(t * ctx.sampleRate));
-            data[idx] += (k % 2 === 0 ? 0.16 : -0.11) * (ch === 0 ? 1 : 0.88);
+            data[idx] += (k % 2 === 0 ? 0.18 : -0.12) * (ch === 0 ? 1 : 0.86);
         });
     }
     return ir;
@@ -534,81 +535,95 @@ function jitter(val, pct = 0.025) {
     return val * (1 + (Math.random() * 2 - 1) * pct);
 }
 
-// Warm tactile UI tap — clean pure sine/triangle core with smooth envelope
-// (no harsh resonant whistles or buzzing harmonics on PC headphones or speakers).
-function playCyberBlip(ctx, {
-    startFreq = 460,
-    endFreq = 220,
-    type = 'sine',
+// Holographic 2-operator FM glass pulse — sleek futuristic cyber feel with zero harsh buzzing
+function playHoloPulse(ctx, {
+    startFreq = 660,
+    endFreq = 1120,
+    modRatio = 2.0,
+    modIndex = 140,
     delay = 0,
-    duration = 0.05,
-    peakGain = 0.065,
-    attack = 0.006,
+    duration = 0.048,
+    peakGain = 0.064,
+    attack = 0.004,
     pan = 0,
-    wetSend = 0.08,
-    filterFreq = 2200,
-    filterQ = 0.85,
-    detune = 0,
+    wetSend = 0.16,
+    filterFreq = 3600,
 } = {}) {
     const t0 = ctx.currentTime + Math.max(0, delay);
     const dur = Math.max(0.02, duration);
-    const f0 = clampFreq(jitter(startFreq, 0.012));
-    const f1 = clampFreq(jitter(endFreq, 0.012));
+    const f0 = clampFreq(jitter(startFreq, 0.01));
+    const f1 = clampFreq(jitter(endFreq, 0.01));
 
-    const osc = ctx.createOscillator();
-    osc.type = type;
-    osc.frequency.setValueAtTime(f0, t0);
-    osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.78);
-    if (detune) osc.detune.setValueAtTime(detune, t0);
+    const carrier = ctx.createOscillator();
+    carrier.type = 'sine';
+    carrier.frequency.setValueAtTime(f0, t0);
+    if (Math.abs(f1 - f0) > 1) {
+        carrier.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.72);
+    }
+
+    const mod = ctx.createOscillator();
+    mod.type = 'sine';
+    mod.frequency.setValueAtTime(clampFreq(f0 * modRatio), t0);
+    if (Math.abs(f1 - f0) > 1) {
+        mod.frequency.exponentialRampToValueAtTime(clampFreq(f1 * modRatio), t0 + dur * 0.72);
+    }
+
+    const modGain = ctx.createGain();
+    const peakMod = Math.max(0, modIndex);
+    modGain.gain.setValueAtTime(peakMod, t0);
+    modGain.gain.exponentialRampToValueAtTime(0.01, t0 + dur * 0.55);
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.Q.setValueAtTime(Math.min(1.6, Math.max(0.5, filterQ)), t0);
     filter.frequency.setValueAtTime(clampFreq(filterFreq), t0);
+    filter.Q.setValueAtTime(0.7, t0);
 
     const gain = ctx.createGain();
-    const atk = Math.min(attack, dur * 0.35);
+    const atk = Math.min(attack, dur * 0.3);
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + atk);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
-    osc.connect(filter);
+    mod.connect(modGain);
+    modGain.connect(carrier.frequency);
+    carrier.connect(filter);
     filter.connect(gain);
     const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
 
-    osc.onended = () => safeDisconnect(osc, filter, gain, panner, sendGain);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.03);
+    carrier.onended = () => safeDisconnect(mod, modGain, carrier, filter, gain, panner, sendGain);
+    mod.start(t0);
+    carrier.start(t0);
+    mod.stop(t0 + dur + 0.03);
+    carrier.stop(t0 + dur + 0.03);
 }
 
-// Smooth glass bell chime — pure sine fundamental with gentle soft sine overtone
-function playCyberTone(ctx, {
+// Smooth crystalline cyber bell — dual pure sine oscillators with subtle holographic detune
+function playHoloTone(ctx, {
     freq,
     endFreq = null,
     delay = 0,
     duration = 0.2,
-    peakGain = 0.055,
-    attack = 0.008,
-    harmonicMix = 0.16,
-    type = 'sine',
+    peakGain = 0.052,
+    attack = 0.006,
+    shimmerMix = 0.22,
     pan = 0,
-    wetSend = 0.18,
+    wetSend = 0.22,
 }) {
     const t0 = ctx.currentTime + Math.max(0, delay);
-    const dur = Math.max(0.045, duration);
+    const dur = Math.max(0.04, duration);
     const f0 = clampFreq(freq);
     const f1 = clampFreq(endFreq ?? freq);
 
     const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
+    osc.type = 'sine';
     osc.frequency.setValueAtTime(f0, t0);
     if (Math.abs(f1 - f0) > 1) {
         osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.85);
     }
 
+    const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + Math.min(attack, dur * 0.32));
+    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + Math.min(attack, dur * 0.3));
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     osc.connect(gain);
@@ -617,33 +632,32 @@ function playCyberTone(ctx, {
     osc.start(t0);
     osc.stop(t0 + dur + 0.04);
 
-    if (harmonicMix > 0.01) {
-        // Pure sine octave overtone instead of harsh square buzz
-        const hOsc = ctx.createOscillator();
-        const hGain = ctx.createGain();
-        hOsc.type = 'sine';
-        hOsc.frequency.setValueAtTime(clampFreq(f0 * 2), t0);
-        hOsc.detune.setValueAtTime(2.5, t0);
-        hGain.gain.setValueAtTime(0.0001, t0);
-        hGain.gain.linearRampToValueAtTime(peakGain * harmonicMix, t0 + Math.min(attack, dur * 0.28));
-        hGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.52);
-        hOsc.connect(hGain);
-        const hRoute = routeToSpatialBus(ctx, hGain, { pan: pan * 0.6, wetSend: Math.min(0.28, wetSend + 0.06), t0 });
-        hOsc.onended = () => safeDisconnect(hOsc, hGain, hRoute.panner, hRoute.sendGain);
-        hOsc.start(t0);
-        hOsc.stop(t0 + dur * 0.56 + 0.03);
+    if (shimmerMix > 0.01) {
+        const sOsc = ctx.createOscillator();
+        const sGain = ctx.createGain();
+        sOsc.type = 'sine';
+        sOsc.frequency.setValueAtTime(clampFreq(f0 * 2), t0);
+        sOsc.detune.setValueAtTime(4, t0);
+        sGain.gain.setValueAtTime(0.0001, t0);
+        sGain.gain.linearRampToValueAtTime(peakGain * shimmerMix, t0 + Math.min(attack, dur * 0.25));
+        sGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.58);
+        sOsc.connect(sGain);
+        const sRoute = routeToSpatialBus(ctx, sGain, { pan: -pan * 0.6, wetSend: Math.min(0.34, wetSend + 0.08), t0 });
+        sOsc.onended = () => safeDisconnect(sOsc, sGain, sRoute.panner, sRoute.sendGain);
+        sOsc.start(t0);
+        sOsc.stop(t0 + dur * 0.62 + 0.03);
     }
 }
 
-// Soft silk air glide — gentle low-mid filtered noise for subtle transitions
-function playCyberNoise(ctx, {
+// Silky holographic phase-sweep — smooth air glide for drawers, modals & cyber transitions
+function playHoloSweep(ctx, {
     duration = 0.1,
-    startFreq = 520,
-    endFreq = 1800,
+    startFreq = 580,
+    endFreq = 2400,
     peakGain = 0.018,
     delay = 0,
     pan = 0,
-    q = 0.65,
+    q = 0.9,
 }) {
     const dur = Math.max(0.03, duration);
     const len = Math.max(128, Math.floor(ctx.sampleRate * dur));
@@ -652,7 +666,7 @@ function playCyberNoise(ctx, {
     let smooth = 0;
     for (let i = 0; i < len; i++) {
         const win = Math.sin((i / len) * Math.PI);
-        smooth = smooth * 0.72 + (Math.random() * 2 - 1) * 0.28;
+        smooth = smooth * 0.68 + (Math.random() * 2 - 1) * 0.32;
         data[i] = smooth * win;
     }
 
@@ -662,18 +676,18 @@ function playCyberNoise(ctx, {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.Q.setValueAtTime(Math.min(1.2, q), t0);
+    filter.Q.setValueAtTime(Math.min(1.6, q), t0);
     filter.frequency.setValueAtTime(clampFreq(startFreq), t0);
     filter.frequency.exponentialRampToValueAtTime(clampFreq(endFreq), t0 + dur);
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + dur * 0.34);
+    gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + dur * 0.32);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
     src.connect(filter);
     filter.connect(gain);
-    const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend: 0.14, t0 });
+    const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend: 0.2, t0 });
     src.onended = () => safeDisconnect(src, filter, gain, panner, sendGain);
     src.start(t0);
     src.stop(t0 + dur + 0.03);
@@ -686,67 +700,77 @@ function dispatchCyberPreset(ctx, type) {
         case 'pop':
         case 'cyber_click':
         case 'soft_tap': {
-            playCyberBlip(ctx, { startFreq: 480, endFreq: 210, duration: 0.042, peakGain: 0.068, attack: 0.005, filterFreq: 1600, wetSend: 0.06 });
+            // Sleek Vision-Pro / Tron holographic crystal tick
+            playHoloPulse(ctx, { startFreq: 680, endFreq: 1180, modRatio: 2.0, modIndex: 150, duration: 0.042, peakGain: 0.064, attack: 0.003, filterFreq: 3400, wetSend: 0.14 });
+            break;
+        }
+
+        case 'builder_tap': {
+            // Precision futuristic studio click for Website Builder controls
+            playHoloPulse(ctx, { startFreq: 620, endFreq: 1080, modRatio: 3.0, modIndex: 120, duration: 0.046, peakGain: 0.06, attack: 0.003, filterFreq: 3600, wetSend: 0.18 });
+            playHoloTone(ctx, { freq: 1318.5, delay: 0.008, duration: 0.075, peakGain: 0.018, shimmerMix: 0.14, wetSend: 0.18 });
             break;
         }
 
         case 'premium_tap': {
-            playCyberBlip(ctx, { startFreq: 540, endFreq: 260, duration: 0.045, peakGain: 0.064, attack: 0.005, filterFreq: 2000, wetSend: 0.08 });
-            playCyberTone(ctx, { freq: 1046.5, delay: 0.005, duration: 0.095, peakGain: 0.022, harmonicMix: 0.08, wetSend: 0.14 });
+            // Luminous dual-harmonic futuristic tap for cards, links & tabs
+            playHoloPulse(ctx, { startFreq: 760, endFreq: 1380, modRatio: 2.0, modIndex: 165, duration: 0.048, peakGain: 0.062, attack: 0.003, filterFreq: 3800, wetSend: 0.18 });
+            playHoloTone(ctx, { freq: 1760, delay: 0.007, duration: 0.11, peakGain: 0.022, shimmerMix: 0.18, wetSend: 0.24 });
             break;
         }
 
         case 'menu':
         case 'nav_click':
         case 'cyber_nav': {
-            playCyberBlip(ctx, { startFreq: 340, endFreq: 490, duration: 0.052, peakGain: 0.062, attack: 0.006, filterFreq: 1800, wetSend: 0.08 });
+            playHoloPulse(ctx, { startFreq: 520, endFreq: 940, modRatio: 1.5, modIndex: 125, duration: 0.052, peakGain: 0.06, attack: 0.004, filterFreq: 3200, wetSend: 0.16 });
             break;
         }
 
         case 'cyber_toggle_on': {
-            playCyberTone(ctx, { freq: 523.25, duration: 0.09, peakGain: 0.048, harmonicMix: 0.1, pan: -0.08, wetSend: 0.14 });
-            playCyberTone(ctx, { freq: 783.99, delay: 0.042, duration: 0.14, peakGain: 0.052, harmonicMix: 0.14, pan: 0.08, wetSend: 0.18 });
+            playHoloPulse(ctx, { startFreq: 587.33, endFreq: 880, modRatio: 2.0, modIndex: 130, duration: 0.052, peakGain: 0.056, pan: -0.1, wetSend: 0.18 });
+            playHoloTone(ctx, { freq: 1174.66, delay: 0.04, duration: 0.14, peakGain: 0.042, shimmerMix: 0.22, pan: 0.1, wetSend: 0.24 });
             break;
         }
 
         case 'cyber_toggle_off': {
-            playCyberTone(ctx, { freq: 659.25, duration: 0.085, peakGain: 0.044, harmonicMix: 0.08, pan: 0.08, wetSend: 0.12 });
-            playCyberTone(ctx, { freq: 440, delay: 0.042, duration: 0.12, peakGain: 0.042, harmonicMix: 0.06, pan: -0.08, wetSend: 0.12 });
+            playHoloPulse(ctx, { startFreq: 880, endFreq: 523.25, modRatio: 2.0, modIndex: 110, duration: 0.052, peakGain: 0.05, pan: 0.1, wetSend: 0.14 });
+            playHoloPulse(ctx, { startFreq: 587.33, endFreq: 349.23, delay: 0.038, modRatio: 1.5, modIndex: 80, duration: 0.068, peakGain: 0.044, pan: -0.1, filterFreq: 2000, wetSend: 0.12 });
             break;
         }
 
         case 'cyber_like':
         case 'like': {
-            [698.46, 880, 1046.5].forEach((f, i) => {
-                playCyberTone(ctx, { freq: f, delay: i * 0.04, duration: 0.22, peakGain: 0.042, attack: 0.008, harmonicMix: 0.14, pan: (i - 1) * 0.14, wetSend: 0.22 });
+            // Luminous holographic E major shimmer
+            [659.25, 830.61, 987.77, 1318.51].forEach((f, i) => {
+                playHoloTone(ctx, { freq: f, delay: i * 0.034, duration: 0.22, peakGain: 0.038, attack: 0.006, shimmerMix: 0.2, pan: (i - 1.5) * 0.14, wetSend: 0.26 });
             });
             break;
         }
 
         case 'cyber_unlike': {
-            playCyberBlip(ctx, { startFreq: 440, endFreq: 260, duration: 0.058, peakGain: 0.048, filterFreq: 1400, wetSend: 0.08 });
+            playHoloPulse(ctx, { startFreq: 680, endFreq: 380, modRatio: 1.5, modIndex: 90, duration: 0.06, peakGain: 0.048, filterFreq: 2000, wetSend: 0.12 });
             break;
         }
 
         case 'cyber_dislike':
         case 'dislike': {
-            playCyberBlip(ctx, { type: 'triangle', startFreq: 250, endFreq: 135, duration: 0.085, peakGain: 0.062, filterFreq: 680, wetSend: 0.08 });
+            playHoloPulse(ctx, { startFreq: 320, endFreq: 138, modRatio: 1.5, modIndex: 140, duration: 0.085, peakGain: 0.06, filterFreq: 980, wetSend: 0.12 });
             break;
         }
 
         case 'cyber_repost':
         case 'repost': {
-            playCyberNoise(ctx, { duration: 0.085, startFreq: 640, endFreq: 1700, peakGain: 0.016, pan: -0.1 });
-            playCyberTone(ctx, { freq: 659.25, endFreq: 783.99, delay: 0.025, duration: 0.13, peakGain: 0.048, harmonicMix: 0.12, pan: 0.1, wetSend: 0.16 });
+            playHoloSweep(ctx, { duration: 0.09, startFreq: 640, endFreq: 2400, peakGain: 0.017, pan: -0.12 });
+            playHoloPulse(ctx, { startFreq: 740, endFreq: 1180, delay: 0.025, modRatio: 2.0, modIndex: 130, duration: 0.06, peakGain: 0.052, pan: 0.12, wetSend: 0.2 });
             break;
         }
 
         case 'cyber_comment':
         case 'comment':
         case 'send': {
-            playCyberNoise(ctx, { duration: 0.065, startFreq: 720, endFreq: 1900, peakGain: 0.014 });
-            playCyberTone(ctx, { freq: 783.99, duration: 0.09, peakGain: 0.046, harmonicMix: 0.1, pan: -0.06, wetSend: 0.16 });
-            playCyberTone(ctx, { freq: 1046.5, delay: 0.04, duration: 0.17, peakGain: 0.044, harmonicMix: 0.14, pan: 0.08, wetSend: 0.2 });
+            playHoloSweep(ctx, { duration: 0.07, startFreq: 800, endFreq: 2600, peakGain: 0.015 });
+            playHoloPulse(ctx, { startFreq: 740, endFreq: 1108.73, modRatio: 2.0, modIndex: 120, duration: 0.05, peakGain: 0.05, pan: -0.08, wetSend: 0.18 });
+            playHoloTone(ctx, { freq: 1318.51, delay: 0.04, duration: 0.17, peakGain: 0.04, shimmerMix: 0.2, pan: 0.08, wetSend: 0.24 });
             break;
         }
 
@@ -754,25 +778,26 @@ function dispatchCyberPreset(ctx, type) {
         case 'swipe':
         case 'cyber_open':
         case 'open': {
-            playCyberNoise(ctx, { duration: 0.095, startFreq: 480, endFreq: 1800, peakGain: 0.017, pan: -0.08 });
-            playCyberBlip(ctx, { startFreq: 420, endFreq: 640, delay: 0.015, duration: 0.055, peakGain: 0.046, filterFreq: 1600, wetSend: 0.1 });
+            playHoloSweep(ctx, { duration: 0.105, startFreq: 520, endFreq: 2600, peakGain: 0.019, pan: -0.1 });
+            playHoloPulse(ctx, { startFreq: 560, endFreq: 1120, delay: 0.014, modRatio: 2.0, modIndex: 135, duration: 0.058, peakGain: 0.05, pan: 0.1, filterFreq: 3400, wetSend: 0.2 });
             break;
         }
 
         case 'cyber_back':
         case 'cyber_close':
         case 'close': {
-            playCyberNoise(ctx, { duration: 0.09, startFreq: 1650, endFreq: 460, peakGain: 0.016, pan: 0.08 });
-            playCyberBlip(ctx, { startFreq: 560, endFreq: 310, delay: 0.01, duration: 0.055, peakGain: 0.046, filterFreq: 1400, wetSend: 0.08 });
+            playHoloSweep(ctx, { duration: 0.095, startFreq: 2300, endFreq: 480, peakGain: 0.017, pan: 0.1 });
+            playHoloPulse(ctx, { startFreq: 920, endFreq: 460, delay: 0.012, modRatio: 1.5, modIndex: 110, duration: 0.058, peakGain: 0.048, pan: -0.1, filterFreq: 2400, wetSend: 0.14 });
             break;
         }
 
         case 'logo_intro':
         case 'splash': {
-            // Warm luxury chord swell (D4 · A4 · D5 · F#5) — pure sine warmth, zero buzz
-            [293.66, 440, 587.33, 739.99].forEach((freq, i) => {
-                playCyberTone(ctx, { freq, delay: 0.03 + i * 0.075, duration: 0.52, peakGain: 0.042, attack: 0.025, harmonicMix: 0.12, pan: (i - 1.5) * 0.18, wetSend: 0.28 });
+            // Cinematic futuristic Legacy chord swell (D4 · A4 · D5 · F#5 · A5)
+            [293.66, 440, 587.33, 739.99, 880].forEach((freq, i) => {
+                playHoloTone(ctx, { freq, delay: 0.03 + i * 0.068, duration: 0.56, peakGain: 0.038, attack: 0.022, shimmerMix: 0.2, pan: (i - 2) * 0.16, wetSend: 0.3 });
             });
+            playHoloSweep(ctx, { duration: 0.36, startFreq: 480, endFreq: 2400, peakGain: 0.014, delay: 0.02 });
             break;
         }
 
@@ -780,8 +805,9 @@ function dispatchCyberPreset(ctx, type) {
         case 'cyber_success':
         case 'magic':
         case 'post': {
+            // Verified uplink futuristic arpeggio
             [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-                playCyberTone(ctx, { freq, delay: i * 0.048, duration: 0.18, peakGain: 0.044, attack: 0.008, harmonicMix: 0.12, pan: (i - 1.5) * 0.12, wetSend: 0.2 });
+                playHoloPulse(ctx, { startFreq: freq * 0.88, endFreq: freq, delay: i * 0.044, modRatio: 2.0, modIndex: 110, duration: 0.14, peakGain: 0.046, pan: (i - 1.5) * 0.14, filterFreq: 4000, wetSend: 0.24 });
             });
             break;
         }
@@ -789,8 +815,9 @@ function dispatchCyberPreset(ctx, type) {
         case 'cyber_notification':
         case 'notification':
         case 'notification_arrive': {
-            playCyberTone(ctx, { freq: 659.25, duration: 0.22, peakGain: 0.056, attack: 0.008, harmonicMix: 0.15, pan: -0.1, wetSend: 0.24 });
-            playCyberTone(ctx, { freq: 987.77, delay: 0.09, duration: 0.3, peakGain: 0.048, attack: 0.01, harmonicMix: 0.14, pan: 0.1, wetSend: 0.28 });
+            // Sleek futuristic sonar double-ping
+            playHoloTone(ctx, { freq: 880, duration: 0.2, peakGain: 0.052, attack: 0.006, shimmerMix: 0.24, pan: -0.1, wetSend: 0.28 });
+            playHoloTone(ctx, { freq: 1318.51, delay: 0.085, duration: 0.28, peakGain: 0.046, attack: 0.007, shimmerMix: 0.24, pan: 0.1, wetSend: 0.3 });
             break;
         }
 
@@ -798,43 +825,44 @@ function dispatchCyberPreset(ctx, type) {
         case 'strike':
         case 'cyber_delete':
         case 'premium_delete': {
-            playCyberNoise(ctx, { duration: 0.08, startFreq: 1400, endFreq: 380, peakGain: 0.016 });
-            playCyberBlip(ctx, { type: 'triangle', startFreq: 310, endFreq: 130, duration: 0.09, peakGain: 0.06, filterFreq: 720, wetSend: 0.08 });
+            playHoloSweep(ctx, { duration: 0.09, startFreq: 2000, endFreq: 400, peakGain: 0.018 });
+            playHoloPulse(ctx, { startFreq: 520, endFreq: 165, modRatio: 1.5, modIndex: 160, duration: 0.095, peakGain: 0.058, filterFreq: 1100, wetSend: 0.14 });
             break;
         }
 
         case 'error':
         case 'cyber_error': {
-            playCyberBlip(ctx, { type: 'triangle', startFreq: 210, endFreq: 165, duration: 0.085, peakGain: 0.062, attack: 0.008, filterFreq: 560, pan: -0.06, wetSend: 0.08 });
-            playCyberBlip(ctx, { type: 'triangle', startFreq: 175, endFreq: 132, delay: 0.1, duration: 0.11, peakGain: 0.056, attack: 0.008, filterFreq: 480, pan: 0.06, wetSend: 0.08 });
+            // Calm futuristic denial pulse (smooth low FM, zero Atari buzz)
+            playHoloPulse(ctx, { startFreq: 250, endFreq: 185, modRatio: 1.5, modIndex: 130, duration: 0.09, peakGain: 0.06, filterFreq: 760, pan: -0.06, wetSend: 0.12 });
+            playHoloPulse(ctx, { startFreq: 200, endFreq: 145, delay: 0.1, modRatio: 1.5, modIndex: 115, duration: 0.12, peakGain: 0.054, filterFreq: 680, pan: 0.06, wetSend: 0.12 });
             break;
         }
 
         case 'mic_start': {
-            playCyberTone(ctx, { freq: 392, duration: 0.085, peakGain: 0.048, harmonicMix: 0.08, pan: -0.08, wetSend: 0.12 });
-            playCyberTone(ctx, { freq: 587.33, delay: 0.045, duration: 0.12, peakGain: 0.05, harmonicMix: 0.1, pan: 0.08, wetSend: 0.15 });
+            playHoloPulse(ctx, { startFreq: 520, endFreq: 880, modRatio: 2.0, modIndex: 110, duration: 0.06, peakGain: 0.05, pan: -0.08, wetSend: 0.18 });
+            playHoloTone(ctx, { freq: 1174.66, delay: 0.045, duration: 0.12, peakGain: 0.036, shimmerMix: 0.18, pan: 0.08, wetSend: 0.22 });
             break;
         }
 
         case 'mic_stop': {
-            playCyberTone(ctx, { freq: 587.33, duration: 0.085, peakGain: 0.046, harmonicMix: 0.08, pan: 0.08, wetSend: 0.12 });
-            playCyberTone(ctx, { freq: 392, delay: 0.045, duration: 0.11, peakGain: 0.042, harmonicMix: 0.06, pan: -0.08, wetSend: 0.12 });
+            playHoloTone(ctx, { freq: 880, duration: 0.08, peakGain: 0.044, shimmerMix: 0.12, pan: 0.08, wetSend: 0.16 });
+            playHoloPulse(ctx, { startFreq: 640, endFreq: 380, delay: 0.045, modRatio: 1.5, modIndex: 90, duration: 0.075, peakGain: 0.044, pan: -0.08, wetSend: 0.14 });
             break;
         }
 
         case 'cyber_scroll': {
-            playCyberBlip(ctx, { startFreq: 950, endFreq: 600, duration: 0.018, peakGain: 0.012, attack: 0.003, filterFreq: 2200, wetSend: 0.04 });
+            playHoloPulse(ctx, { startFreq: 1180, endFreq: 1580, modRatio: 2.0, modIndex: 90, duration: 0.018, peakGain: 0.012, attack: 0.002, filterFreq: 3200, wetSend: 0.06 });
             break;
         }
 
         case 'premium_logout': {
-            playCyberTone(ctx, { freq: 587.33, endFreq: 220, duration: 0.36, peakGain: 0.044, attack: 0.014, harmonicMix: 0.08, pan: -0.08, wetSend: 0.24 });
-            playCyberNoise(ctx, { duration: 0.16, startFreq: 1400, endFreq: 380, peakGain: 0.014, pan: 0.08 });
+            playHoloTone(ctx, { freq: 739.99, endFreq: 220, duration: 0.36, peakGain: 0.044, attack: 0.012, shimmerMix: 0.16, pan: -0.08, wetSend: 0.28 });
+            playHoloSweep(ctx, { duration: 0.22, startFreq: 1900, endFreq: 380, peakGain: 0.015, pan: 0.08 });
             break;
         }
 
         default: {
-            playCyberBlip(ctx, { startFreq: 480, endFreq: 210, duration: 0.042, peakGain: 0.064, attack: 0.005, filterFreq: 1600, wetSend: 0.06 });
+            playHoloPulse(ctx, { startFreq: 680, endFreq: 1180, modRatio: 2.0, modIndex: 150, duration: 0.042, peakGain: 0.062, attack: 0.003, filterFreq: 3400, wetSend: 0.14 });
             break;
         }
     }
@@ -907,6 +935,12 @@ export const installGlobalTouchSound = () => {
         '[role="button"]',
         '[role="tab"]',
         '[role="switch"]',
+        '[role="option"]',
+        '[role="menuitem"]',
+        'summary',
+        'select',
+        'label[for]',
+        '.website-builder-panel label',
         '.cyber-link-card',
         '.founder-affiliation-badge',
         '.profile-tab-btn',
@@ -914,9 +948,9 @@ export const installGlobalTouchSound = () => {
         '.nav-drawer-item',
     ].join(',');
 
-    // Strictly ONE listener on bubble-phase `click`:
-    // React's own onClick fires FIRST on #root and sets lastSfxAt.
-    // If React already played a sound, we skip. Otherwise play strictly ONE cyber tap.
+    // Capture-phase listener guarantees every button across the entire app AND Website Builder
+    // plays a cyber futuristic tap even if a handler calls e.stopPropagation().
+    // A tiny 14ms check lets React handlers that emit a custom SFX (like success/toggle/open) win cleanly.
     document.addEventListener(
         'click',
         (e) => {
@@ -925,23 +959,28 @@ export const installGlobalTouchSound = () => {
             if (!target || target.nodeType !== 1) return;
             if (!isCyberAudioEnabled()) return;
             if (target.closest('.bubble-space-overlay')) return;
-            if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+            if (target.closest('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]')) return;
 
             const el = target.closest(INTERACTIVE_SELECTOR);
             if (!el) return;
             if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
 
-            if (Date.now() - lastSfxAt < 180) return;
+            const clickAt = Date.now();
+            unlockAudio({ fromGesture: true });
 
+            const inBuilder = Boolean(el.closest('.website-builder-panel') || el.closest('[data-website-builder="true"]'));
             const isCardOrLink =
                 el.tagName === 'A' ||
                 el.classList.contains('cyber-link-card') ||
                 el.classList.contains('founder-affiliation-badge') ||
                 el.getAttribute('role') === 'tab';
 
-            playSound(isCardOrLink ? 'premium_tap' : 'soft_tap');
+            setTimeout(() => {
+                if (lastSfxAt >= clickAt - 20 || Date.now() - lastSfxAt < 180) return;
+                playSound(inBuilder ? 'builder_tap' : (isCardOrLink ? 'premium_tap' : 'soft_tap'));
+            }, 14);
         },
-        false
+        true
     );
 };
 

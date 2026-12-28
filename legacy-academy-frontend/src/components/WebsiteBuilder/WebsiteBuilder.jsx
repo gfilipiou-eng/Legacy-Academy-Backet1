@@ -17,6 +17,7 @@ import {
     ensureTypographyCatalogLoaded
 } from './themePresets';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
+import { playCyberSFX } from '../../utils/sounds';
 
 const XIcon = ({ className }) => (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -322,6 +323,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 }
                 
                 if (!quiet) {
+                    playCyberSFX('cyber_success');
                     setPublished(true);
                     if (finalIsDraft) {
                         setShowSaveSuccess(true);
@@ -333,6 +335,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 }
             } catch (e) {
                 if (!quiet) {
+                    playCyberSFX('cyber_error');
                     setPublishError(e?.response?.data?.message || e?.message || 'Failed to publish. Please try again.');
                     setTimeout(() => setPublishError(''), 4500);
                 }
@@ -370,12 +373,14 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
 
     const handleAIGenerate = () => {
         if (!aiPrompt.trim()) return;
+        playCyberSFX('cyber_open');
         setIsGeneratingAI(true);
         // Simulate network delay for AI thinking
         setTimeout(() => {
             const aiData = simulateAIGeneration(aiPrompt);
             setConfig(prev => ({ ...prev, ...aiData }));
             setIsGeneratingAI(false);
+            playCyberSFX('cyber_success');
             // On mobile, auto-switch to preview so they see the magic
             if (window.innerWidth < 768) {
                 setMobileTab('preview');
@@ -395,6 +400,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     return (
         <>
         <div
+            data-website-builder="true"
             className={`fixed inset-0 z-[5000] bg-black flex flex-col md:flex-row font-sans w-full overscroll-none ${viewportBounds ? 'h-full' : 'h-[100dvh] sm:h-screen'}`}
             style={getViewportOverlayStyle(viewportBounds, { '--builder-primary': activeTheme?.primary || '#E5B842' })}
         >
