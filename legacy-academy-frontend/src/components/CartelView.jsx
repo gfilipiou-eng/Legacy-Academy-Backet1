@@ -629,20 +629,20 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
 
     return (
         <div className="w-full h-full flex flex-col bg-[#000000] z-[2000] fixed inset-0 overflow-y-auto pb-24 oled-scrollbar">
-            {/* Luxury Night Executive Office & Boardroom Backdrop (full-color, crisp, zero grid) */}
+            {/* Executive Office & Boardroom Backdrop (sharp 4K, zero grid) */}
             <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black">
                 <img
-                    src="/sessions-office.jpg?v=20261228c"
+                    src="/office-4k.jpg?v=20261229a"
                     alt=""
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"
-                    className="w-full h-full object-cover object-center opacity-[0.62]"
+                    className="w-full h-full object-cover object-center opacity-[0.6]"
                 />
                 <div
                     className="absolute inset-0"
                     style={{
-                        background: 'linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.74) 76%, rgba(0,0,0,0.93) 100%)'
+                        background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.42) 38%, rgba(0,0,0,0.68) 78%, rgba(0,0,0,0.92) 100%)'
                     }}
                 />
             </div>
