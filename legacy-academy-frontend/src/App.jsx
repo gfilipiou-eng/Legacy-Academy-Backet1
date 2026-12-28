@@ -214,10 +214,11 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
                     transform = `w_${avVid},h_${avVid},c_fill,so_0,eo_2,${isDesktop4K ? 'q_auto:good' : 'q_auto:eco'},f_webp,fl_animated`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.webp');
                 } else if (isAvatar) {
+                    const isLargeAvatar = Boolean(width && !isNaN(width) && width >= 240);
                     const avSize = isDesktop4K
-                        ? ((width && !isNaN(width) && width >= 240) ? 512 : 240)
-                        : ((width && !isNaN(width) && width >= 240) ? 320 : 160);
-                    const avQ = avSize <= 160 ? 'q_auto:eco' : (isDesktop4K ? 'q_auto:good' : imgQ);
+                        ? (isLargeAvatar ? 512 : 256)
+                        : (isEcoNetwork ? (isLargeAvatar ? 240 : 128) : (isLargeAvatar ? 384 : 192));
+                    const avQ = isEcoNetwork ? 'q_auto:eco' : (isDesktop4K ? 'q_auto:best' : 'q_auto:good');
                     transform = `w_${avSize},h_${avSize},c_fill,g_face,${avQ},f_auto`;
                 } else if (width && !isNaN(width)) {
                     const maxCap = isDesktop4K ? 3840 : (isEcoNetwork ? 960 : 1440);
@@ -1197,7 +1198,7 @@ const ProfileAvatar = ({ user, size = "normal", className, onClick, priority = f
         ? (user.username || user.fromUsername || user.author?.username || user.name) 
         : null;
 
-    const optimizedUrl = resolveMediaUrl(rawUrl, size === 'large' ? 320 : 144, !String(rawUrl || '').includes('/video/upload/'), false, false, cacheKey);
+    const optimizedUrl = resolveMediaUrl(rawUrl, size === 'large' ? 384 : 192, !String(rawUrl || '').includes('/video/upload/'), false, false, cacheKey);
     const flatMediaUrl = useRawFallback ? rawUrl : (optimizedUrl || rawUrl);
     const isVideo = rawUrl && (String(rawUrl).match(/\.(mp4|mov|webm)($|\?)/i) || String(rawUrl).includes('/video/upload/')) && flatMediaUrl;
 
@@ -1280,6 +1281,7 @@ const ProfileAvatar = ({ user, size = "normal", className, onClick, priority = f
                 </div>
             )}
             <img
+                key={flatMediaUrl}
                 ref={handleImgRef}
                 src={flatMediaUrl}
                 className={`${finalClassName.replace(/opacity-\d+/g, '')} absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
@@ -3520,7 +3522,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
     };
     const cardSpacingClass = compact ? 'px-3 py-2.5 sm:px-4 sm:py-3' : 'px-4 py-3.5 sm:px-5 sm:py-4';
     const headerGapClass = 'gap-3';
-    const nameClass = 'font-semibold text-[15px] text-[var(--app-text)] hover:underline cursor-pointer truncate shrink min-w-0 tracking-[-0.01em]';
+    const nameClass = 'font-semibold text-[15px] leading-[1.35] pb-[1px] text-[var(--app-text)] hover:underline cursor-pointer truncate shrink min-w-0 tracking-[-0.01em]';
     const handleClass = 'text-[13px] text-[var(--app-secondary)] truncate shrink';
     const bodyTextClass = 'text-[15px] text-[var(--app-text)] leading-[1.45] font-normal whitespace-pre-wrap break-words pr-1';
 
@@ -8212,7 +8214,7 @@ const ProfileModal = ({
 
     const isMe = isSameId(displayUser, currentUser);
     const isFounderProfile = displayUser?.role === 'Founder';
-    const profileBackground = getBackgroundEntry(getBackgroundMode(currentUser));
+    const profileBackground = getBackgroundEntry(getBackgroundMode(displayUser || currentUser));
     const canShowProfileShareButton = (isMe
         ? currentUser?.settings?.showProfileShareButton
         : displayUser?.settings?.showProfileShareButton) !== false;
@@ -8555,46 +8557,42 @@ const ProfileModal = ({
             <div className="absolute inset-0 bg-black/92" onClick={onClose} />
             <div 
                 className={`profile-modal-shell relative w-full max-w-full mx-auto my-auto h-full sm:w-[96%] sm:max-w-[560px] lg:max-w-[680px] sm:mx-auto sm:h-[88vh] rounded-none sm:rounded-[24px] overflow-hidden flex flex-col border-0 border-white/[0.11] sm:border animate-zoom-in profile-shell-bg ${isEditing ? 'bg-black' : profileBackground.className}`}
-                style={{ boxSizing: 'border-box', overflow: 'hidden', backgroundColor: isEditing ? '#000000' : profileBackground.color, '--app-bg': isEditing ? '#000000' : profileBackground.color, '--gold-primary': '#ff2a00' }}>
+                style={{
+                    boxSizing: 'border-box',
+                    overflow: 'hidden',
+                    backgroundColor: isEditing ? '#000000' : profileBackground.color,
+                    '--app-bg': isEditing ? '#000000' : profileBackground.color,
+                    '--app-card-bg': isEditing ? '#000000' : (profileBackground.value === 'light' ? '#ffffff' : (profileBackground.value === 'dim' ? '#192734' : '#000000')),
+                    '--app-text': isEditing ? '#ffffff' : profileBackground.textColor,
+                    '--app-secondary': isEditing ? '#71767b' : (profileBackground.value === 'light' ? '#536471' : (profileBackground.value === 'dim' ? '#8b98a5' : '#71767b')),
+                    '--app-border': isEditing ? 'rgba(255,255,255,0.11)' : profileBackground.borderColor,
+                    '--app-hover': isEditing ? 'rgba(255,255,255,0.05)' : (profileBackground.value === 'light' ? 'rgba(15, 20, 25, 0.05)' : 'rgba(255, 255, 255, 0.05)'),
+                    color: isEditing ? '#ffffff' : profileBackground.textColor,
+                    '--gold-primary': '#ff2a00'
+                }}>
 
-
-                {!isEditing && displayUser?.coverPic && !coverPicError && (
-                    <div className="absolute inset-x-0 top-0 h-[250px] sm:h-[290px] z-0 pointer-events-none overflow-hidden">
-                        {displayUser.coverPic.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
-                            <video 
-                                src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)} 
-                                autoPlay loop muted playsInline preload="metadata" 
-                                disablePictureInPicture disableRemotePlayback 
-                                className="w-full h-full object-cover opacity-95" 
-                                onError={() => setCoverPicError(true)} 
-                            />
-                        ) : (
-                            <img 
-                                src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)} 
-                                className="w-full h-full object-cover opacity-95" 
-                                alt="" 
-                                decoding="async"
-                                onError={() => setCoverPicError(true)} 
-                            />
-                        )}
-                        <div className="absolute inset-0 hype-cover-scrim" />
-                    </div>
-                )}
-
-                <div className={`flex-none px-4 sm:px-5 py-3 pt-[max(12px,calc(10px+env(safe-area-inset-top,0px)))] flex items-center justify-between z-20 relative`}>
+                <div className={`${isEditing || activeList ? 'flex-none relative bg-black border-b border-white/[0.08]' : 'absolute top-0 inset-x-0'} px-4 sm:px-5 py-3 pt-[max(12px,calc(10px+env(safe-area-inset-top,0px)))] flex items-center justify-between gap-2 z-30 pointer-events-none`}>
                     <button type="button" onClick={() => {
                         if (activeList) setActiveList(null);
                         else if (isEditing) setIsEditing(false);
                         else if (canProfileBack && onProfileBack) onProfileBack();
                         else onClose();
-                    }} aria-label="Back" className="w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer">
+                    }} aria-label="Back" className="pointer-events-auto w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer">
                         <Icons.Back className="w-5 h-5 text-white" />
                     </button>
-                    <div className="font-bold text-white leading-none flex items-center gap-1.5 justify-center px-3.5 py-1.5 rounded-full bg-black/65 border border-white/12 min-w-0">
-                        {activeList ? <span className="uppercase tracking-[0.16em] text-[11px]">{activeList === 'followers' ? t('FOLLOWERS') : t('FOLLOWING')}</span> : (isEditing ? <span className="uppercase tracking-[0.16em] text-[11px]">{t('EDIT_PROFILE')}</span> : <>
-                            <span className="text-[13.5px] sm:text-[14.5px] tracking-tight truncate max-w-[165px] sm:max-w-[240px]">{displayUser?.username}</span>
-                            {getActiveStreak(displayUser) > 0 && <span className="text-orange-400 font-bold text-[12px] flex items-center gap-0.5 tabular-nums"><Icons.Streak className="w-[1.15em] h-[1.15em] shrink-0" />{getActiveStreak(displayUser)}</span>}
-                        </>)}
+                    <div className="flex-1 min-w-0 flex justify-center">
+                        <div className="pointer-events-auto font-bold text-white leading-[1.35] inline-flex items-center gap-1.5 justify-center px-3.5 py-1.5 rounded-full bg-black/70 border border-white/12 max-w-full min-w-0 overflow-hidden">
+                            {activeList ? (
+                                <span className="uppercase tracking-[0.14em] text-[11px] truncate">{activeList === 'followers' ? t('FOLLOWERS') : t('FOLLOWING')}</span>
+                            ) : isEditing ? (
+                                <span className="uppercase tracking-[0.14em] text-[11px] truncate">{t('EDIT_PROFILE')}</span>
+                            ) : (
+                                <>
+                                    <span className="text-[13.5px] sm:text-[14.5px] tracking-tight truncate leading-[1.35] pb-[1px] min-w-0">{displayUser?.username}</span>
+                                    {getActiveStreak(displayUser) > 0 && <span className="text-orange-400 font-bold text-[12px] inline-flex items-center gap-0.5 tabular-nums shrink-0"><Icons.Streak className="w-[1.15em] h-[1.15em] shrink-0" />{getActiveStreak(displayUser)}</span>}
+                                </>
+                            )}
+                        </div>
                     </div>
                     {!activeList && !isEditing && canShowProfileShareButton ? (
                         <button
@@ -8603,7 +8601,7 @@ const ProfileModal = ({
                                 if (onShareProfile) onShareProfile(displayUser);
                             }}
                             aria-label="Share profile"
-                            className="w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
+                            className="pointer-events-auto w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>
                         </button>
@@ -8612,7 +8610,7 @@ const ProfileModal = ({
                             type="button"
                             onClick={handleProfileSave}
                             disabled={profileSaving}
-                            className="px-4 py-1.5 rounded-full bg-white hover:opacity-90 active:scale-95 disabled:opacity-50 text-black font-semibold text-[13px] transition-all flex items-center gap-1.5 cursor-pointer select-none"
+                            className="pointer-events-auto shrink-0 px-4 py-1.5 rounded-full bg-white hover:opacity-90 active:scale-95 disabled:opacity-50 text-black font-semibold text-[13px] transition-all flex items-center gap-1.5 cursor-pointer select-none"
                         >
                             {profileSaving ? (
                                 <Icons.Loader className="w-3.5 h-3.5 animate-spin" />
@@ -8622,11 +8620,36 @@ const ProfileModal = ({
                             <span>{profileSaving ? (t('SAVING') || 'Saving') : (t('SAVE') || 'Save')}</span>
                         </button>
                     ) : (
-                        <div className="w-10" />
+                        <div className="w-10 shrink-0" />
                     )}
                 </div>
 
                 <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar relative overscroll-y-contain pb-20 z-10 bg-transparent w-full box-border app-main-scroll">
+                    {!isEditing && !activeList && displayUser?.coverPic && !coverPicError && (
+                        <div className="absolute top-0 left-0 right-0 h-[280px] sm:h-[330px] z-0 overflow-hidden pointer-events-none">
+                            {displayUser.coverPic.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
+                                <video 
+                                    key={displayUser.coverPic}
+                                    src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)} 
+                                    autoPlay loop muted playsInline preload="metadata" 
+                                    disablePictureInPicture disableRemotePlayback 
+                                    className="w-full h-full object-cover opacity-95" 
+                                    onError={() => setCoverPicError(true)} 
+                                />
+                            ) : (
+                                <img 
+                                    key={displayUser.coverPic}
+                                    src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)} 
+                                    className="w-full h-full object-cover opacity-95" 
+                                    alt="" 
+                                    loading="eager"
+                                    decoding="async"
+                                    onError={() => setCoverPicError(true)} 
+                                />
+                            )}
+                            <div className="absolute inset-0 hype-cover-scrim" />
+                        </div>
+                    )}
                     {activeList ? (
                         <div className="p-4 space-y-4 w-full max-w-full box-border">
                             {getListUsers().length === 0 && !clickLock && <div className="p-10 text-center text-gray-500 font-bold uppercase tracking-widest text-xs opacity-50">{t('NO_AGENTS_FOUND')}</div>}
@@ -8640,9 +8663,9 @@ const ProfileModal = ({
                                               <ProfileAvatar user={u} />
                                           </div>
                                       </div>
-                                      <div className="flex flex-col min-w-0">
-                                        <div className="font-bold text-white text-sm break-words min-w-0">{u?.username}</div>
-                                        <div className="text-[10px] text-gray-500 font-bold min-w-0">@{u?.username?.toLowerCase()}</div>
+                                      <div className="flex flex-col min-w-0 flex-1">
+                                        <div className="font-bold text-white text-sm leading-[1.35] pb-[1px] truncate">{u?.username}</div>
+                                        <div className="text-[11px] text-gray-500 font-medium truncate">@{String(u?.username || '').toLowerCase().replace(/\s+/g, '')}</div>
                                     </div>
                                 </div>
                             ))}
@@ -8655,6 +8678,7 @@ const ProfileModal = ({
                                     {displayUser?.coverPic && !coverPicError && (
                                         displayUser.coverPic.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
                                             <video
+                                                key={displayUser.coverPic}
                                                 src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)}
                                                 autoPlay loop muted playsInline preload="metadata"
                                                 className="absolute inset-0 w-full h-full object-cover opacity-90"
@@ -8662,6 +8686,7 @@ const ProfileModal = ({
                                             />
                                         ) : (
                                             <img
+                                                key={displayUser.coverPic}
                                                 src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)}
                                                 className="absolute inset-0 w-full h-full object-cover opacity-90"
                                                 alt=""
@@ -8688,19 +8713,35 @@ const ProfileModal = ({
                                                 onClick={async (e) => {
                                                     e.preventDefault();
                                                     setCoverUploading(true);
-                                                    if (currentUser && displayUser && isSameId(currentUser._id, displayUser._id)) {
-                                                        setUserData(prev => ({ ...prev, coverPic: null }));
-                                                    }
+                                                    const optimisticCleared = { ...displayUser, coverPic: "" };
+                                                    optimisticProfileEditRef.current = { user: optimisticCleared, until: Date.now() + 6000 };
+                                                    setCoverPicError(false);
+                                                    setUserData(prev => ({ ...(prev || {}), coverPic: "" }));
+                                                    if (onUpdateUser && displayUser?._id) onUpdateUser(optimisticCleared);
+                                                    if (setImgKey) setImgKey(Date.now());
                                                     try {
-                                                        const res = await axios.put(`/users/${displayUser?._id}`, { coverPic: "" });
-                                                        const updatedUser = res.data;
-                                                        if (updatedUser.coverPic) updatedUser.coverPic = "";
-                                                        try { await axios.delete('/users/cover-pic'); } catch (e) {}
-                                                        localStorage.setItem('user', JSON.stringify(updatedUser));
-                                                        if (onUpdateUser) onUpdateUser(updatedUser);
+                                                        let updatedUser = null;
+                                                        try {
+                                                            const delRes = await axios.delete('/users/cover-pic');
+                                                            updatedUser = delRes?.data || null;
+                                                        } catch {
+                                                            const res = await axios.put(`/users/${displayUser?._id}`, { coverPic: "" });
+                                                            updatedUser = res?.data || null;
+                                                        }
+                                                        const finalUser = { ...optimisticCleared, ...(updatedUser || {}), coverPic: "" };
+                                                        optimisticProfileEditRef.current = { user: finalUser, until: Date.now() + 6000 };
+                                                        setUserData(finalUser);
+                                                        if (isSameId(currentUser?._id, displayUser?._id)) {
+                                                            localStorage.setItem('user', JSON.stringify(finalUser));
+                                                        }
+                                                        if (onUpdateUser) onUpdateUser(finalUser);
+                                                        if (setImgKey) setImgKey(Date.now());
                                                         if (addToast) addToast(t('BACKGROUND_REMOVED', 'Background removed'), 'success');
                                                     } catch (err) {
                                                         console.error(err);
+                                                        optimisticProfileEditRef.current = null;
+                                                        setUserData(displayUser);
+                                                        if (onUpdateUser) onUpdateUser(displayUser);
                                                         alert(t('FAILED_REMOVE_BACKGROUND', 'Failed to remove background.'));
                                                     } finally {
                                                         setCoverUploading(false);
@@ -8745,30 +8786,39 @@ const ProfileModal = ({
                                     </div>
 
                                     <div className="flex items-center gap-2 pb-1">
-                                        <label
-                                            htmlFor="profile-pic-input"
-                                            className={`h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.11] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors select-none ${profileUploading ? 'opacity-50 pointer-events-none' : ''}`}
-                                        >
-                                            <span>{profileUploading ? (t('UPLOADING') || 'Uploading...') : (t('CHANGE_AVATAR', 'Change photo'))}</span>
-                                        </label>
                                         {displayUser?.profilePic && (
                                             <button
                                                 onClick={async (e) => {
                                                     e.preventDefault();
                                                     setProfileUploading(true);
-                                                    if (currentUser && displayUser && isSameId(currentUser._id, displayUser._id)) {
-                                                        setUserData(prev => ({ ...prev, profilePic: null }));
-                                                    }
+                                                    const optimisticCleared = { ...displayUser, profilePic: "" };
+                                                    optimisticProfileEditRef.current = { user: optimisticCleared, until: Date.now() + 6000 };
+                                                    setUserData(prev => ({ ...(prev || {}), profilePic: "" }));
+                                                    if (onUpdateUser && displayUser?._id) onUpdateUser(optimisticCleared);
+                                                    if (setImgKey) setImgKey(Date.now());
                                                     try {
-                                                        const res = await axios.put(`/users/${displayUser?._id}`, { profilePic: "" });
-                                                        const updatedUser = res.data;
-                                                        if (updatedUser.profilePic) updatedUser.profilePic = "";
-                                                        try { await axios.delete('/users/profile-pic'); } catch (e) {}
-                                                        localStorage.setItem('user', JSON.stringify(updatedUser));
-                                                        if (onUpdateUser) onUpdateUser(updatedUser);
+                                                        let updatedUser = null;
+                                                        try {
+                                                            const delRes = await axios.delete('/users/profile-pic');
+                                                            updatedUser = delRes?.data || null;
+                                                        } catch {
+                                                            const res = await axios.put(`/users/${displayUser?._id}`, { profilePic: "" });
+                                                            updatedUser = res?.data || null;
+                                                        }
+                                                        const finalUser = { ...optimisticCleared, ...(updatedUser || {}), profilePic: "" };
+                                                        optimisticProfileEditRef.current = { user: finalUser, until: Date.now() + 6000 };
+                                                        setUserData(finalUser);
+                                                        if (isSameId(currentUser?._id, displayUser?._id)) {
+                                                            localStorage.setItem('user', JSON.stringify(finalUser));
+                                                        }
+                                                        if (onUpdateUser) onUpdateUser(finalUser);
+                                                        if (setImgKey) setImgKey(Date.now());
                                                         if (addToast) addToast(t('PROFILE_PIC_REMOVED', 'Profile picture removed'), 'success');
                                                     } catch (err) {
                                                         console.error(err);
+                                                        optimisticProfileEditRef.current = null;
+                                                        setUserData(displayUser);
+                                                        if (onUpdateUser) onUpdateUser(displayUser);
                                                         alert(t('FAILED_REMOVE_PROFILE_PIC', 'Failed to remove profile picture.'));
                                                     } finally {
                                                         setProfileUploading(false);
@@ -8797,6 +8847,8 @@ const ProfileModal = ({
                                     try {
                                         const res = await axios.post('/users/profile-pic', fd);
                                         const updatedUser = res.data;
+                                        optimisticProfileEditRef.current = { user: updatedUser, until: Date.now() + 6000 };
+                                        setUserData(updatedUser);
                                         localStorage.setItem('user', JSON.stringify(updatedUser));
                                         if (onUpdateUser) onUpdateUser(updatedUser);
                                         if (setImgKey) setImgKey(Date.now());
@@ -8823,6 +8875,9 @@ const ProfileModal = ({
                                     try {
                                         const res = await axios.post('/users/cover-pic', fd);
                                         const updatedUser = res.data;
+                                        optimisticProfileEditRef.current = { user: updatedUser, until: Date.now() + 6000 };
+                                        setCoverPicError(false);
+                                        setUserData(updatedUser);
                                         localStorage.setItem('user', JSON.stringify(updatedUser));
                                         if (onUpdateUser) onUpdateUser(updatedUser);
                                         if (setImgKey) setImgKey(Date.now());
@@ -9018,7 +9073,7 @@ const ProfileModal = ({
                             </div>
                         </div>
                     ) : (
-                        <div className="px-4 sm:px-6 pb-20 flex flex-col items-stretch pt-2 sm:pt-3">
+                        <div className="relative z-10 px-4 sm:px-5 pb-20 flex flex-col items-stretch pt-[max(68px,calc(54px+env(safe-area-inset-top,0px)))]">
                             <div className="mb-5 w-full">
                                 <PlayerCardHeader
                                     profileUser={displayUser}
@@ -10595,11 +10650,25 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
         );
     }
 
-    const isFounder = publicUser.role === 'Founder';
-    const resolvedPublicProfilePic = resolveMediaUrl(publicUser.profilePic, 320, true);
-    const resolvedPublicCoverPic = resolveMediaUrl(publicUser.coverPic, null, false, false, true);
-    const publicFounderAffiliation = getFounderAffiliation(publicUser);
-    const publicBackground = getBackgroundEntry(getBackgroundMode(publicUser));
+    const effectivePublicUser = (isOwner && user) ? (() => {
+        const merged = {
+            ...publicUser,
+            ...user,
+            settings: {
+                ...(publicUser?.settings || {}),
+                ...(user?.settings || {})
+            }
+        };
+        if (Object.prototype.hasOwnProperty.call(user, 'profilePic') && !user.profilePic) merged.profilePic = '';
+        if (Object.prototype.hasOwnProperty.call(user, 'coverPic') && !user.coverPic) merged.coverPic = '';
+        return merged;
+    })() : publicUser;
+
+    const isFounder = effectivePublicUser.role === 'Founder';
+    const resolvedPublicProfilePic = resolveMediaUrl(effectivePublicUser.profilePic, 384, true);
+    const resolvedPublicCoverPic = resolveMediaUrl(effectivePublicUser.coverPic, null, false, false, true);
+    const publicFounderAffiliation = getFounderAffiliation(effectivePublicUser);
+    const publicBackground = getBackgroundEntry(getBackgroundMode(effectivePublicUser));
 
     return (
         <div
@@ -10622,9 +10691,10 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
             {resolvedPublicCoverPic && (
                 <div className="absolute top-0 left-0 right-0 h-[280px] sm:h-[330px] z-0 overflow-hidden pointer-events-none">
                     {String(resolvedPublicCoverPic).match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
-                        <video src={resolvedPublicCoverPic} autoPlay loop muted playsInline preload="metadata" className="w-full h-full object-cover opacity-95" />
+                        <video key={resolvedPublicCoverPic} src={resolvedPublicCoverPic} autoPlay loop muted playsInline preload="metadata" className="w-full h-full object-cover opacity-95" />
                     ) : (
                         <img 
+                            key={resolvedPublicCoverPic}
                             src={resolvedPublicCoverPic} 
                             className="w-full h-full object-cover opacity-95" 
                             alt="" 
@@ -10695,11 +10765,12 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 {/* CLEAN EDITORIAL HERO FOR LINKPROFILE */}
                 <div className="w-full mt-1">
                     <PlayerCardHeader
-                        profileUser={publicUser}
+                        profileUser={effectivePublicUser}
                         hasCover={Boolean(resolvedPublicCoverPic)}
                         avatarNode={
                             resolvedPublicProfilePic ? (
                                 <img
+                                    key={resolvedPublicProfilePic}
                                     src={resolvedPublicProfilePic}
                                     className="w-full h-full object-cover"
                                     alt=""
@@ -10708,12 +10779,12 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 />
                             ) : (
                                 <div className="w-full h-full flex items-center justify-center bg-[#14171d] text-3xl font-bold uppercase text-white/60">
-                                    {publicUser.username?.[0]}
+                                    {effectivePublicUser.username?.[0]}
                                 </div>
                             )
                         }
-                        descriptor={publicUser.profileDescriptor ? PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor] : null}
-                        descriptorIcon={publicUser.profileDescriptor && PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor] ? PROFILE_DESCRIPTOR_MAP[publicUser.profileDescriptor].Icon : null}
+                        descriptor={effectivePublicUser.profileDescriptor ? PROFILE_DESCRIPTOR_MAP[effectivePublicUser.profileDescriptor] : null}
+                        descriptorIcon={effectivePublicUser.profileDescriptor && PROFILE_DESCRIPTOR_MAP[effectivePublicUser.profileDescriptor] ? PROFILE_DESCRIPTOR_MAP[effectivePublicUser.profileDescriptor].Icon : null}
                         affiliationNode={
                             publicFounderAffiliation ? (
                                 <FounderAffiliationBadge
@@ -10726,19 +10797,19 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 />
                             ) : null
                         }
-                        streak={getActiveStreak(publicUser)}
+                        streak={getActiveStreak(effectivePublicUser)}
                         accentColor="#ff2a00"
                         t={t}
                         onAvatarClick={resolvedPublicProfilePic ? () => setZoomImage(resolvedPublicProfilePic) : null}
                         bioNode={
-                            publicUser.bio ? parseText(publicUser.bio, null, (mention) => onNavigateProfile?.(mention)) : null
+                            effectivePublicUser.bio ? parseText(effectivePublicUser.bio, null, (mention) => onNavigateProfile?.(mention)) : null
                         }
                         stats={[
                             {
                                 key: 'posts',
                                 label: t('POSTS', 'Posts'),
                                 value: (() => {
-                                    const uid = safeId(publicUser);
+                                    const uid = safeId(effectivePublicUser);
                                     return (publicPosts || []).filter(p => isSameId(p.author, uid) && !p.isRepost).length;
                                 })(),
                             },
@@ -10746,7 +10817,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 key: 'reposts',
                                 label: t('REPOSTS', 'Reposts'),
                                 value: (() => {
-                                    const uid = safeId(publicUser);
+                                    const uid = safeId(effectivePublicUser);
                                     return (publicPosts || []).filter(p =>
                                         (p.isRepost && isSameId(p.repostedBy, uid)) ||
                                         (Array.isArray(p.reposts) && p.reposts.some(id => isSameId(id, uid)) && !isSameId(p.author, uid))
@@ -10756,12 +10827,12 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             {
                                 key: 'followers',
                                 label: t('FOLLOWERS') || 'Followers',
-                                value: getUniqueCount(publicUser.followers),
+                                value: getUniqueCount(effectivePublicUser.followers),
                             },
                             {
                                 key: 'following',
                                 label: t('FOLLOWING'),
-                                value: getUniqueCount(publicUser.following),
+                                value: getUniqueCount(effectivePublicUser.following),
                             },
                         ]}
                     />
@@ -10770,15 +10841,15 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 {/* PUBLISHED WEBSITES SHOWCASE */}
                 {(() => {
                     let sites = [];
-                    if (publicUser?.settings?.businessWebsites && Array.isArray(publicUser.settings.businessWebsites)) {
-                        sites = publicUser.settings.businessWebsites.map((s, idx) => ({ ...s, originalIndex: idx }));
-                    } else if (publicUser?.settings?.businessWebsite) {
-                        sites = [{ ...publicUser.settings.businessWebsite, originalIndex: 0 }];
+                    if (effectivePublicUser?.settings?.businessWebsites && Array.isArray(effectivePublicUser.settings.businessWebsites)) {
+                        sites = effectivePublicUser.settings.businessWebsites.map((s, idx) => ({ ...s, originalIndex: idx }));
+                    } else if (effectivePublicUser?.settings?.businessWebsite) {
+                        sites = [{ ...effectivePublicUser.settings.businessWebsite, originalIndex: 0 }];
                     }
                     const visibleSites = sites.filter(s => !s.isDraft);
-                    const externalUrl = publicUser?.website || publicUser?.settings?.website;
+                    const externalUrl = effectivePublicUser?.website || effectivePublicUser?.settings?.website;
                     const hasExternalWebsite = !!externalUrl && typeof externalUrl === 'string' && externalUrl.trim() !== '';
-                    const isHiddenBySetting = Boolean(publicUser?.settings?.hideOfficialWebsites);
+                    const isHiddenBySetting = Boolean(effectivePublicUser?.settings?.hideOfficialWebsites);
 
                     if (!isOwner && isHiddenBySetting) return null;
                     if (visibleSites.length === 0 && !hasExternalWebsite) return null;
@@ -12018,21 +12089,30 @@ const App = () => {
         }
 
 
-        // Update users list - ONLY with full real users
-        setUsers(prev => {
-            const list = prev || [];
-            const exists = list.some(u => safeId(u) === uid);
-            const mergeUser = (base, incoming) => ({
-                ...base,
+        const hasExplicitEmptyAvatar = Object.prototype.hasOwnProperty.call(updatedUser, 'profilePic') && !updatedUser.profilePic;
+        const hasExplicitEmptyCover = Object.prototype.hasOwnProperty.call(updatedUser, 'coverPic') && !updatedUser.coverPic;
+
+        const mergeUserFields = (base, incoming) => {
+            const next = {
+                ...(base || {}),
                 ...incoming,
                 settings: {
                     ...(base?.settings || {}),
                     ...(incoming?.settings || {})
                 }
-            });
+            };
+            if (hasExplicitEmptyAvatar) next.profilePic = '';
+            if (hasExplicitEmptyCover) next.coverPic = '';
+            return next;
+        };
+
+        // Update users list - ONLY with full real users
+        setUsers(prev => {
+            const list = prev || [];
+            const exists = list.some(u => safeId(u) === uid);
             return exists 
-                ? list.map(u => safeId(u) === uid ? mergeUser(u, updatedUser) : u)
-                : [...list, updatedUser];
+                ? list.map(u => safeId(u) === uid ? mergeUserFields(u, updatedUser) : u)
+                : [...list, mergeUserFields({}, updatedUser)];
         });
 
         // Update current user atomically via functional state update (prevents stale closure clobbering settings.language)
@@ -12044,15 +12124,10 @@ const App = () => {
                 const preservedLang = (recentLangSwitch && incomingLang !== recentLangSwitch.lang)
                     ? recentLangSwitch.lang
                     : (updatedUser?.settings?.language ?? prev?.settings?.language);
-                const merged = {
-                    ...prev,
-                    ...updatedUser,
-                    settings: {
-                        ...(prev?.settings || {}),
-                        ...(updatedUser?.settings || {}),
-                        ...(preservedLang ? { language: preservedLang } : {})
-                    }
-                };
+                const merged = mergeUserFields(prev, updatedUser);
+                if (preservedLang) {
+                    merged.settings = { ...(merged.settings || {}), language: preservedLang };
+                }
                 const storageMerged = { ...merged };
                 if (storageMerged.profilePic && storageMerged.profilePic.startsWith('blob:')) {
                     storageMerged.profilePic = prev?.profilePic && !prev.profilePic.startsWith('blob:') ? prev.profilePic : "";
@@ -12063,30 +12138,33 @@ const App = () => {
                 safeSetItem('user', JSON.stringify(storageMerged));
                 return merged;
             });
-
-            try {
-                Object.keys(window.sessionStorage).forEach((k) => {
-                    if (k.startsWith(PUBLIC_PROFILE_CACHE_PREFIX)) window.sessionStorage.removeItem(k);
-                });
-            } catch (e) {}
         }
 
-        // Update profile view IMMEDIATELY
-        setProfileUser(prev => {
-            if (prev && safeId(prev) === uid) {
-                return {
-                    ...prev,
-                    ...updatedUser,
-                    settings: {
-                        ...(prev?.settings || {}),
-                        ...(updatedUser?.settings || {})
-                    }
-                };
+        // Always invalidate cached Linkprofile snapshots whenever any profile updates/deletes avatar or cover
+        try {
+            Object.keys(window.sessionStorage).forEach((k) => {
+                if (k.startsWith(PUBLIC_PROFILE_CACHE_PREFIX)) window.sessionStorage.removeItem(k);
+            });
+        } catch (e) {}
+
+        // Update open Linkprofile (PublicProfileLinktree) IMMEDIATELY on change/delete
+        setPublicUser(prev => {
+            if (!prev) return prev;
+            if (safeId(prev) === uid || (updatedUser.username && normalizeProfileCacheKey(prev.username || '') === normalizeProfileCacheKey(updatedUser.username))) {
+                return mergeUserFields(prev, updatedUser);
             }
             return prev;
         });
 
-        // Update posts
+        // Update profile view IMMEDIATELY
+        setProfileUser(prev => {
+            if (prev && safeId(prev) === uid) {
+                return mergeUserFields(prev, updatedUser);
+            }
+            return prev;
+        });
+
+        // Update posts & comments (also clearing profilePic/coverPic when explicitly deleted)
         setPosts(prevPosts => (prevPosts || []).map(p => {
             const authorId = safeId(p.author);
             if (authorId === uid) {
@@ -12097,14 +12175,24 @@ const App = () => {
                         nextAuthor[key] = updatedUser[key];
                     }
                 });
-                return { ...p, author: nextAuthor, profilePic: updatedUser.profilePic || p.profilePic || nextAuthor.profilePic };
+                if (hasExplicitEmptyAvatar) nextAuthor.profilePic = '';
+                if (hasExplicitEmptyCover) nextAuthor.coverPic = '';
+                return {
+                    ...p,
+                    author: nextAuthor,
+                    profilePic: hasExplicitEmptyAvatar ? '' : (updatedUser.profilePic || p.profilePic || nextAuthor.profilePic)
+                };
             }
             if (p.comments?.some(c => safeId(c.authorId) === uid)) {
                 return {
                     ...p,
                     comments: p.comments.map(c => {
                         if (safeId(c.authorId) === uid) {
-                            return { ...c, authorProfilePic: updatedUser.profilePic || c.authorProfilePic, authorName: updatedUser.username || c.authorName };
+                            return {
+                                ...c,
+                                authorProfilePic: hasExplicitEmptyAvatar ? '' : (updatedUser.profilePic || c.authorProfilePic),
+                                authorName: updatedUser.username || c.authorName
+                            };
                         }
                         return c;
                     })
@@ -12112,6 +12200,10 @@ const App = () => {
             }
             return p;
         }));
+
+        if (Object.prototype.hasOwnProperty.call(updatedUser, 'profilePic') || Object.prototype.hasOwnProperty.call(updatedUser, 'coverPic')) {
+            setImgKey(Date.now());
+        }
     };
 
 
@@ -12480,14 +12572,6 @@ const App = () => {
             const uid = safeId(data);
             console.log("📡 [SOCKET] User updated real-time:", uid);
             handleUpdateUser(data);
-            
-            // Recalculate top streak immediately for socket updates
-            setUsers(prev => {
-                const list = prev || [];
-                const mergedList = list.map(u => safeId(u) === data._id ? {...u, ...data} : u);
-                window.topStreakValue = Math.max(0, ...mergedList.filter(u => !u.isPrivate).map(u => getActiveStreak(u)));
-                return mergedList;
-            });
 
             // Targeted re-sync immediately to ensure DB is perfect
             fetchUsers(uid);
@@ -15449,15 +15533,15 @@ const App = () => {
                                                     if (visibleTrends.length === 0) return null;
                                                     return (
                                                         <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
-                                                            <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
-                                                                <h3 className="text-[13px] font-bold text-[var(--app-text)] tracking-[-0.01em] truncate">
+                                                            <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
+                                                                <h3 className="text-[12.5px] sm:text-[13px] font-bold text-[var(--app-text)] tracking-[-0.01em] truncate">
                                                                     {qClean ? t('MATCHING_HASHTAGS', 'Matching Hashtags') : t('TRENDING_HASHTAGS', 'Trending')}
                                                                 </h3>
                                                                 <span className="text-[11px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0">
                                                                     {visibleTrends.length}
                                                                 </span>
                                                             </div>
-                                                            <div className="divide-y divide-[var(--app-border)] max-h-[420px] overflow-y-auto oled-scrollbar overscroll-contain">
+                                                            <div className="divide-y divide-[var(--app-border)] max-h-[320px] sm:max-h-[420px] overflow-y-auto oled-scrollbar overscroll-contain">
                                                                 {visibleTrends.map((item) => {
                                                                     const isFollowed = followedHashtags.includes(item.key);
                                                                     const followerCount = Math.max(0, Number(hashtagFollowCounts[item.key] || 0));
@@ -15465,16 +15549,16 @@ const App = () => {
                                                                         <div
                                                                             key={item.key}
                                                                             onClick={() => handleHashtagClick(item.label)}
-                                                                            className="flex items-center gap-3 px-4 py-3 sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
+                                                                            className="flex items-center gap-2.5 sm:gap-3 px-3.5 py-2 sm:px-4 sm:py-2.5 sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                                                                         >
-                                                                            <span className="w-4 shrink-0 text-center font-mono text-[12px] font-semibold tabular-nums text-[var(--app-secondary)]">
+                                                                            <span className="w-4 shrink-0 text-center font-mono text-[11px] sm:text-[12px] font-semibold tabular-nums text-[var(--app-secondary)]">
                                                                                 {item.rank}
                                                                             </span>
                                                                             <div className="min-w-0 flex-1">
-                                                                                <div className="text-[14.5px] font-bold text-[var(--app-text)] leading-tight truncate">
+                                                                                <div className="text-[13px] sm:text-[13.5px] font-semibold sm:font-bold text-[var(--app-text)] leading-[1.3] pb-[1px] truncate">
                                                                                     {item.label}
                                                                                 </div>
-                                                                                <div className="mt-0.5 text-[12px] text-[var(--app-secondary)] tabular-nums truncate">
+                                                                                <div className="mt-0.5 text-[11px] sm:text-[11.5px] text-[var(--app-secondary)] tabular-nums truncate">
                                                                                     {item.count} {t('POSTS_LABEL', 'posts')} · {followerCount} {t('FOLLOWERS_LABEL', 'followers')}
                                                                                 </div>
                                                                             </div>
@@ -15485,7 +15569,7 @@ const App = () => {
                                                                                     playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                                                                     handleToggleFollowHashtag(item.label);
                                                                                 }}
-                                                                                className={`shrink-0 min-w-[70px] px-3.5 py-1 rounded-full text-[11.5px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-white/35' : 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)] sm:hover:opacity-90'}`}
+                                                                                className={`shrink-0 min-w-[64px] sm:min-w-[70px] px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-[11.5px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-white/35' : 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)] sm:hover:opacity-90'}`}
                                                                             >
                                                                                 {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
                                                                             </button>

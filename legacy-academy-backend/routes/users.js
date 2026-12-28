@@ -66,15 +66,23 @@ router.delete("/profile-pic", verifyToken, async (req, res) => {
             { new: true }
         ).select("-password");
 
+        const payload = updatedUser ? { ...updatedUser.toObject(), profilePic: "" } : null;
+
         if (oldPic) {
             deleteCloudinaryFile(oldPic).catch(() => { });
         }
 
+        await Post.updateMany(
+            { "comments.authorId": userId },
+            { $set: { "comments.$[elem].authorProfilePic": "" } },
+            { arrayFilters: [{ "elem.authorId": userId }] }
+        ).catch(() => { });
+
         // Broadcast real-time update
         const io = req.app.get('io');
-        if (io) io.emit('user.updated', updatedUser);
+        if (io && payload) io.emit('user.updated', payload);
 
-        res.status(200).json(updatedUser);
+        res.status(200).json(payload);
     } catch (err) {
         console.error("Profile Pic Delete Error:", err);
         res.status(500).json(err);
@@ -96,15 +104,17 @@ router.delete("/cover-pic", verifyToken, async (req, res) => {
             { new: true }
         ).select("-password");
 
+        const payload = updatedUser ? { ...updatedUser.toObject(), coverPic: "" } : null;
+
         if (oldPic) {
             deleteCloudinaryFile(oldPic).catch(() => { });
         }
 
         // Broadcast real-time update
         const io = req.app.get('io');
-        if (io) io.emit('user.updated', updatedUser);
+        if (io && payload) io.emit('user.updated', payload);
 
-        res.status(200).json(updatedUser);
+        res.status(200).json(payload);
     } catch (err) {
         console.error("Cover Pic Delete Error:", err);
         res.status(500).json(err);
@@ -1135,16 +1145,18 @@ router.put("/:id", verifyToken, async (req, res) => {
             // SYNC ACROSS POSTS & COMMENTS
             const userId = req.params.id;
             const { username, profilePic } = req.body;
-            if (username || profilePic) {
+            if (username !== undefined || profilePic !== undefined) {
                 const postUpdate = {};
                 if (username) postUpdate["comments.$[elem].authorName"] = username;
-                if (profilePic) postUpdate["comments.$[elem].authorProfilePic"] = profilePic;
+                if (profilePic !== undefined) postUpdate["comments.$[elem].authorProfilePic"] = profilePic || "";
 
-                await Post.updateMany(
-                    { "comments.authorId": userId },
-                    { $set: postUpdate },
-                    { arrayFilters: [{ "elem.authorId": userId }] }
-                );
+                if (Object.keys(postUpdate).length > 0) {
+                    await Post.updateMany(
+                        { "comments.authorId": userId },
+                        { $set: postUpdate },
+                        { arrayFilters: [{ "elem.authorId": userId }] }
+                    );
+                }
             }
 
             // Broadcast real-time update

@@ -96,7 +96,7 @@ const PlayerCardHeader = ({
             <div className="mt-3 min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
                     <h1
-                        className="profile-headline text-[23px] sm:text-[28px] font-bold text-[var(--app-text)] leading-[1.14] tracking-[-0.03em] truncate"
+                        className="profile-headline text-[21px] sm:text-[26px] font-bold text-[var(--app-text)] leading-[1.24] pb-[2px] tracking-[-0.025em] truncate"
                         style={{
                             fontFamily: 'var(--font-sans)',
                             textShadow: hasCover ? '0 2px 14px rgba(0,0,0,0.45)' : 'none',

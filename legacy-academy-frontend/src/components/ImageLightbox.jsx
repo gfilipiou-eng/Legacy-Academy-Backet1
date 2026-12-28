@@ -26,8 +26,8 @@ const upgradeToHighResUrl = (rawUrl) => {
         const isEcoNetwork = Boolean(conn && (conn.saveData || /^(slow-)?2g|3g$/i.test(String(conn.effectiveType || ''))));
         const isDesktop = typeof window !== 'undefined' && !isMobileUA && window.innerWidth >= 1024 && !isEcoNetwork;
         const tx = isDesktop
-            ? 'w_3840,c_limit,q_auto:best,f_auto,e_sharpen:35'
-            : (isEcoNetwork ? 'w_960,c_limit,q_auto:eco,f_auto' : 'w_1280,c_limit,q_auto:good,f_auto');
+            ? 'w_3840,c_limit,q_auto:best,f_auto'
+            : (isEcoNetwork ? 'w_960,c_limit,q_auto:eco,f_auto' : 'w_1440,c_limit,q_auto:good,f_auto');
         const clean = rawUrl.replace(/([?&])t=[^&]+(&|$)/, '$1').replace(/[?&]$/, '');
         if (/\/image\/upload\/[^/]+\/v\d+\//i.test(clean)) {
             return clean.replace(

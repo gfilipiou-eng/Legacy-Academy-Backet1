@@ -177,12 +177,12 @@ const HashtagHubModal = ({
                         >
                             <Icons.Back className="w-5 h-5" />
                         </button>
-                        <div className="min-w-0 flex items-center gap-2 flex-wrap">
-                            <h2 className="text-[15px] sm:text-[17px] font-bold tracking-tight leading-tight break-words [overflow-wrap:anywhere] text-[var(--app-text)]">
+                        <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
+                            <h2 className="text-[14.5px] sm:text-[16.5px] font-bold tracking-tight leading-[1.3] pb-[1px] break-words [overflow-wrap:anywhere] text-[var(--app-text)]">
                                 {displayTag}
                             </h2>
                             {trendingRank && trendingRank <= 5 && (
-                                <span className="px-2 py-0.5 rounded-full bg-white/[0.08] border border-[var(--app-border)] text-[var(--app-text)] text-[10.5px] font-bold shrink-0">
+                                <span className="px-2 py-0.5 rounded-full bg-white/[0.08] border border-[var(--app-border)] text-[var(--app-text)] text-[10px] sm:text-[10.5px] font-bold shrink-0">
                                     #{trendingRank} {t('TRENDING', 'Trending')}
                                 </span>
                             )}
@@ -210,25 +210,25 @@ const HashtagHubModal = ({
             >
                 <div className="max-w-[620px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full">
                     {/* Topic Hero Header */}
-                    <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-[var(--app-border)] space-y-3.5">
-                        <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] shrink-0">
-                                    <Icons.Hash className="w-6 h-6" strokeWidth={2.5} />
+                    <div className="px-3.5 sm:px-5 pt-3.5 pb-3 border-b border-[var(--app-border)] space-y-3">
+                        <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] shrink-0">
+                                    <Icons.Hash className="w-5 h-5 sm:w-[22px] sm:h-[22px]" strokeWidth={2.4} />
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-[var(--app-text)] break-words [overflow-wrap:anywhere]">
+                                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                        <h1 className="text-[16px] sm:text-[20px] font-bold sm:font-extrabold tracking-tight leading-[1.25] pb-[1px] text-[var(--app-text)] break-words [overflow-wrap:anywhere]">
                                             {displayTag}
                                         </h1>
                                         {recent24hCount > 0 && (
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.06] border border-[var(--app-border)] text-[var(--app-secondary)] text-[10.5px] font-semibold">
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.06] border border-[var(--app-border)] text-[var(--app-secondary)] text-[10px] sm:text-[10.5px] font-semibold">
                                                 <Icons.TrendingUp className="w-3 h-3" />
                                                 {recent24hCount} {t('IN_24H', 'in 24h')}
                                             </span>
                                         )}
                                     </div>
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[12.5px]">
+                                    <div className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-0.5 mt-0.5 text-[11.5px] sm:text-[12.5px]">
                                         <span className="inline-flex items-baseline gap-1">
                                             <span className="font-bold text-[var(--app-text)] tabular-nums">{matchingPosts.length}</span>
                                             <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
@@ -255,7 +255,7 @@ const HashtagHubModal = ({
                                     playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                     onToggleFollowHashtag?.(displayTag);
                                 }}
-                                className={`px-4 py-1.5 rounded-full font-bold text-[12.5px] transition-colors cursor-pointer shrink-0 border ${
+                                className={`px-3.5 py-1.5 rounded-full font-bold text-[11.5px] sm:text-[12.5px] transition-colors cursor-pointer shrink-0 border ${
                                     isFollowed
                                         ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-white/35'
                                         : 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)] sm:hover:opacity-90'
@@ -339,7 +339,7 @@ const HashtagHubModal = ({
                                         playCyberSFX('menu');
                                         setActiveSubTab(tab.id);
                                     }}
-                                    className={`relative py-3 text-[13px] font-bold transition-colors cursor-pointer truncate px-1 ${
+                                    className={`relative py-2.5 sm:py-3 text-[12px] sm:text-[13px] font-bold transition-colors cursor-pointer truncate px-1 ${
                                         active ? 'text-[var(--app-text)]' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)]'
                                     }`}
                                 >
@@ -381,7 +381,7 @@ const HashtagHubModal = ({
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-1.5 min-w-0">
-                                                    <span className="font-bold text-[14.5px] text-[var(--app-text)] truncate">
+                                                    <span className="font-bold text-[13.5px] sm:text-[14px] leading-[1.3] pb-[1px] text-[var(--app-text)] truncate">
                                                         {cu.username || 'Agent'}
                                                     </span>
                                                     {VerifiedBadge && (

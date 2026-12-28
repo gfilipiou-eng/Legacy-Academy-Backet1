@@ -44,16 +44,16 @@ const resolveMediaUrl = (path, width = null, isAvatar = false) => {
       let transform = '';
 
       if (isAvatar && isVideo) {
-        transform = `w_250,h_250,c_fill,so_0,eo_3,q_auto:best,f_webp,fl_animated`;
+        transform = `w_320,h_320,c_fill,so_0,eo_3,q_auto:good,f_webp,fl_animated`;
         parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.webp');
       } else if (isAvatar) {
-        transform = `w_400,h_400,c_fill,q_auto:best,f_auto`;
+        transform = `w_320,h_320,c_fill,g_face,q_auto:good,f_auto`;
       } else if (width && !isNaN(width)) {
-        transform = `w_${width},c_limit,q_auto:best,${isVideo ? 'vc_auto' : 'f_auto,e_sharpen:35'}`;
+        transform = `w_${width},c_limit,q_auto:good,${isVideo ? 'vc_auto' : 'f_auto'}`;
       } else {
         transform = isVideo
-          ? `c_limit,w_2400,q_auto:best,vc_auto`
-          : `c_limit,w_3840,q_auto:best,f_auto,e_sharpen:35`;
+          ? `c_limit,w_1920,q_auto:good,vc_auto`
+          : `c_limit,w_2560,q_auto:good,f_auto`;
       }
       url = `${parts[0]}/upload/${transform}/${parts[1]}`;
     }
@@ -149,7 +149,7 @@ const ProfileAvatarBase = ({ user }) => {
   const name = user.username || user.authorName || 'Agent';
 
   const rawIsVideo = url && (url.match(/\.(mp4|mov|webm)($|\?)/i) || url.includes('/video/upload/'));
-  const mediaUrl = url ? resolveMediaUrl(url, 200, true) : null;
+  const mediaUrl = url ? resolveMediaUrl(url, 256, true) : null;
 
   if (rawIsVideo && mediaUrl) {
     return (

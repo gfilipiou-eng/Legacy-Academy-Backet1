@@ -109,17 +109,10 @@ input, textarea, select, button {
   }
 }
 
-/* ===== GLOBAL IMAGE QUALITY — No pixelation on desktop ===== */
-/* smooth/high-quality is correct for photos; crisp-edges is only for pixel art */
+/* ===== GLOBAL IMAGE QUALITY — Smooth anti-aliased rendering everywhere ===== */
+/* Avoid -webkit-optimize-contrast & high-quality quirks that cause jagged edges on circular avatars */
 img, video {
-  image-rendering: -webkit-optimize-contrast; /* Safari */
   image-rendering: auto;
-}
-
-@supports (image-rendering: smooth) {
-  img, video {
-    image-rendering: smooth;
-  }
 }
 
 /* ===== AVATAR TRANSPARENT PNG FIX ===== */
@@ -2017,7 +2010,6 @@ button, a, [role="button"], .cursor-pointer, .nav-drawer-item, .bottom-nav-item,
 /* Ensure every image & vector icon inside cards stays crisp */
 .premium-post-card img {
   image-rendering: auto;
-  image-rendering: high-quality;
 }
 .premium-post-card svg {
   shape-rendering: geometricPrecision;
