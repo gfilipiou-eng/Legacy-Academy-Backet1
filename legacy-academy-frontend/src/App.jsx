@@ -11821,8 +11821,17 @@ const App = () => {
         followedHashtagsRef.current = initial;
         setFollowedHashtags(initial);
 
+        // Always use live endpoints compatible with every backend deploy (zero 404 console errors)
+        axios.get(`/users/hashtags/follow-counts?t=${Date.now()}`)
+            .then((res) => {
+                if (!cancelled && res.data && typeof res.data === 'object') {
+                    setHashtagFollowCounts(res.data);
+                }
+            })
+            .catch(() => {});
+
         if (getSafeToken()) {
-            axios.get(`/users/hashtags/me?t=${Date.now()}`)
+            axios.get(`/users/find/${uid}?t=${Date.now()}`)
                 .then((res) => {
                     if (cancelled || !res.data || typeof res.data !== 'object') return;
                     if (Array.isArray(res.data.followedHashtags)) {
@@ -11831,19 +11840,8 @@ const App = () => {
                         setFollowedHashtags(synced);
                         persistUserFollowedHashtags(synced, uid);
                     }
-                    if (res.data.counts && typeof res.data.counts === 'object') {
-                        setHashtagFollowCounts(res.data.counts);
-                    }
                 })
-                .catch(() => {
-                    axios.get(`/users/hashtags/follow-counts?t=${Date.now()}`)
-                        .then((res) => {
-                            if (!cancelled && res.data && typeof res.data === 'object') {
-                                setHashtagFollowCounts(res.data);
-                            }
-                        })
-                        .catch(() => {});
-                });
+                .catch(() => {});
         }
         return () => { cancelled = true; };
     }, [user?._id, persistUserFollowedHashtags]);
