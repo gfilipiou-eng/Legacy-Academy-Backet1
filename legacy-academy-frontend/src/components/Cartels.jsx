@@ -35,9 +35,6 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
 
     return (
         <div className="w-full flex flex-col relative z-10 min-h-[calc(100dvh-110px)] overflow-hidden">
-            {/* Solid black backdrop */}
-            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black" />
-
             {/* Clean Executive Office Header */}
             <div className="relative z-10 px-4 py-4 flex justify-between items-center gap-3 border-b border-white/[0.12] bg-black/55 backdrop-blur-md">
                 <div className="min-w-0">

@@ -629,9 +629,6 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
 
     return (
         <div className="w-full h-full flex flex-col bg-[#000000] z-[2000] fixed inset-0 overflow-y-auto pb-24 oled-scrollbar">
-            {/* Solid black backdrop */}
-            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-black" />
-
             <div className="relative z-10 w-full max-w-[680px] mx-auto flex-1 flex flex-col">
                 {/* Cover Banner */}
                 <div className="relative w-full h-44 sm:h-56 bg-[#060607] shrink-0 overflow-hidden">
