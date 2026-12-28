@@ -299,108 +299,50 @@ export const getSharedAudioContext = () => {
     return ctx;
 };
 
-// Sleek holographic FM room reflection — silky crystalline space with zero harsh hiss on PC headphones
-function createWarmRoomIR(ctx, durationSec = 0.16) {
-    const length = Math.max(256, Math.floor(ctx.sampleRate * durationSec));
-    const ir = ctx.createBuffer(2, length, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-        const data = ir.getChannelData(ch);
-        let smooth = 0;
-        for (let i = 0; i < length; i++) {
-            const env = Math.pow(1 - i / length, 3.0);
-            const n = Math.random() * 2 - 1;
-            smooth = smooth * 0.78 + n * 0.22;
-            data[i] = smooth * env * 0.36;
-        }
-        // Subtle stereo holographic micro-taps
-        [0.011, 0.024, 0.043, 0.068].forEach((t, k) => {
-            const idx = Math.min(length - 1, Math.floor(t * ctx.sampleRate));
-            data[idx] += (k % 2 === 0 ? 0.18 : -0.12) * (ch === 0 ? 1 : 0.86);
-        });
-    }
-    return ir;
-}
-
-// Transparent safety soft-clipper — strictly linear below ±0.65 so pure UI tones
-// stay studio-clean on desktop headphones with zero harmonic distortion.
-function makeSoftClipCurve() {
-    const n = 1024;
-    const knee = 0.65;
-    const curve = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-        const x = (i / (n - 1)) * 2 - 1;
-        const ax = Math.abs(x);
-        if (ax <= knee) {
-            curve[i] = x;
-        } else {
-            const excess = (ax - knee) / (1 - knee);
-            curve[i] = Math.sign(x) * (knee + (1 - knee) * Math.tanh(excess * 1.15));
-        }
-    }
-    return curve;
-}
-
+// Lightweight studio-clean Web Audio graph (zero Convolver FFT stutter, zero WaveShaper crackle).
+// Uses a pure single-stage gentle compressor + warm ceiling filter + whisper stereo delay.
 function getAudioGraph(ctx) {
     if (audioGraph && audioGraph.context === ctx) return audioGraph;
 
     const dryBus = ctx.createGain();
-    dryBus.gain.setValueAtTime(0.96, ctx.currentTime);
+    dryBus.gain.setValueAtTime(1.0, ctx.currentTime);
 
     const wetBus = ctx.createGain();
-    wetBus.gain.setValueAtTime(0.14, ctx.currentTime);
+    wetBus.gain.setValueAtTime(0.11, ctx.currentTime);
 
-    const convolver = ctx.createConvolver();
-    convolver.buffer = createWarmRoomIR(ctx, 0.14);
+    const echoDelay = ctx.createDelay(0.25);
+    echoDelay.delayTime.setValueAtTime(0.052, ctx.currentTime);
 
-    const wetHighpass = ctx.createBiquadFilter();
-    wetHighpass.type = 'highpass';
-    wetHighpass.frequency.setValueAtTime(280, ctx.currentTime);
-
-    const wetLowpass = ctx.createBiquadFilter();
-    wetLowpass.type = 'lowpass';
-    wetLowpass.frequency.setValueAtTime(2600, ctx.currentTime);
+    const echoFilter = ctx.createBiquadFilter();
+    echoFilter.type = 'lowpass';
+    echoFilter.frequency.setValueAtTime(2400, ctx.currentTime);
 
     const subGuard = ctx.createBiquadFilter();
     subGuard.type = 'highpass';
-    subGuard.frequency.setValueAtTime(80, ctx.currentTime);
+    subGuard.frequency.setValueAtTime(95, ctx.currentTime);
 
     const warmthCeiling = ctx.createBiquadFilter();
     warmthCeiling.type = 'lowpass';
-    warmthCeiling.frequency.setValueAtTime(5200, ctx.currentTime);
+    warmthCeiling.frequency.setValueAtTime(5400, ctx.currentTime);
 
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-12, ctx.currentTime);
-    comp.knee.setValueAtTime(24, ctx.currentTime);
-    comp.ratio.setValueAtTime(1.8, ctx.currentTime);
-    comp.attack.setValueAtTime(0.008, ctx.currentTime);
-    comp.release.setValueAtTime(0.14, ctx.currentTime);
-
-    // Safety limiter — prevents clipping when notifications/taps overlap
     const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.setValueAtTime(-2.0, ctx.currentTime);
-    limiter.knee.setValueAtTime(0, ctx.currentTime);
-    limiter.ratio.setValueAtTime(18, ctx.currentTime);
-    limiter.attack.setValueAtTime(0.003, ctx.currentTime);
-    limiter.release.setValueAtTime(0.1, ctx.currentTime);
-
-    const softClip = ctx.createWaveShaper();
-    softClip.curve = makeSoftClipCurve();
-    softClip.oversample = '2x';
+    limiter.threshold.setValueAtTime(-8, ctx.currentTime);
+    limiter.knee.setValueAtTime(26, ctx.currentTime);
+    limiter.ratio.setValueAtTime(3.2, ctx.currentTime);
+    limiter.attack.setValueAtTime(0.008, ctx.currentTime);
+    limiter.release.setValueAtTime(0.14, ctx.currentTime);
 
     const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.95, ctx.currentTime);
+    masterGain.gain.setValueAtTime(0.84, ctx.currentTime);
 
     dryBus.connect(subGuard);
-    wetBus.connect(convolver);
-    convolver.connect(wetHighpass);
-    wetHighpass.connect(wetLowpass);
-    wetLowpass.connect(subGuard);
+    wetBus.connect(echoDelay);
+    echoDelay.connect(echoFilter);
+    echoFilter.connect(subGuard);
 
     subGuard.connect(warmthCeiling);
-    warmthCeiling.connect(comp);
-    comp.connect(limiter);
-    limiter.connect(softClip);
-    softClip.connect(masterGain);
+    warmthCeiling.connect(limiter);
+    limiter.connect(masterGain);
     masterGain.connect(ctx.destination);
 
     audioGraph = { context: ctx, dryBus, wetBus };
@@ -535,66 +477,70 @@ function jitter(val, pct = 0.025) {
     return val * (1 + (Math.random() * 2 - 1) * pct);
 }
 
-// Holographic 2-operator FM glass pulse — sleek futuristic cyber feel with zero harsh buzzing
+// Pure velvet crystal drop — dual pure sine waves with soft >= 6ms attack.
+// Zero FM frequency jumps, zero clicks, zero distortion on any PC/laptop/mobile speaker.
 function playHoloPulse(ctx, {
-    startFreq = 660,
-    endFreq = 1120,
+    startFreq = 587.33,
+    endFreq = 659.25,
     modRatio = 2.0,
-    modIndex = 140,
     delay = 0,
-    duration = 0.048,
-    peakGain = 0.064,
-    attack = 0.004,
+    duration = 0.085,
+    peakGain = 0.068,
+    attack = 0.007,
     pan = 0,
-    wetSend = 0.16,
-    filterFreq = 3600,
+    wetSend = 0.14,
+    filterFreq = 4200,
+    harmonicMix = 0.22,
 } = {}) {
     const t0 = ctx.currentTime + Math.max(0, delay);
-    const dur = Math.max(0.02, duration);
-    const f0 = clampFreq(jitter(startFreq, 0.01));
-    const f1 = clampFreq(jitter(endFreq, 0.01));
+    const dur = Math.max(0.04, duration);
+    const f0 = clampFreq(jitter(startFreq, 0.006));
+    const f1 = clampFreq(jitter(endFreq, 0.006));
+    const atk = Math.max(0.006, Math.min(attack, dur * 0.28));
 
-    const carrier = ctx.createOscillator();
-    carrier.type = 'sine';
-    carrier.frequency.setValueAtTime(f0, t0);
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f0, t0);
     if (Math.abs(f1 - f0) > 1) {
-        carrier.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.72);
+        osc.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.65);
     }
-
-    const mod = ctx.createOscillator();
-    mod.type = 'sine';
-    mod.frequency.setValueAtTime(clampFreq(f0 * modRatio), t0);
-    if (Math.abs(f1 - f0) > 1) {
-        mod.frequency.exponentialRampToValueAtTime(clampFreq(f1 * modRatio), t0 + dur * 0.72);
-    }
-
-    const modGain = ctx.createGain();
-    const peakMod = Math.max(0, modIndex);
-    modGain.gain.setValueAtTime(peakMod, t0);
-    modGain.gain.exponentialRampToValueAtTime(0.01, t0 + dur * 0.55);
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(clampFreq(filterFreq), t0);
-    filter.Q.setValueAtTime(0.7, t0);
+    filter.Q.setValueAtTime(0.5, t0);
 
     const gain = ctx.createGain();
-    const atk = Math.min(attack, dur * 0.3);
     gain.gain.setValueAtTime(0.0001, t0);
     gain.gain.linearRampToValueAtTime(Math.max(0.0005, peakGain), t0 + atk);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
-    mod.connect(modGain);
-    modGain.connect(carrier.frequency);
-    carrier.connect(filter);
+    osc.connect(filter);
     filter.connect(gain);
     const { panner, sendGain } = routeToSpatialBus(ctx, gain, { pan, wetSend, t0 });
 
-    carrier.onended = () => safeDisconnect(mod, modGain, carrier, filter, gain, panner, sendGain);
-    mod.start(t0);
-    carrier.start(t0);
-    mod.stop(t0 + dur + 0.03);
-    carrier.stop(t0 + dur + 0.03);
+    osc.onended = () => safeDisconnect(osc, filter, gain, panner, sendGain);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.035);
+
+    if (harmonicMix > 0.01) {
+        const hRatio = modRatio >= 2 ? 2 : 1.5;
+        const hOsc = ctx.createOscillator();
+        hOsc.type = 'sine';
+        hOsc.frequency.setValueAtTime(clampFreq(f0 * hRatio), t0);
+        if (Math.abs(f1 - f0) > 1) {
+            hOsc.frequency.exponentialRampToValueAtTime(clampFreq(f1 * hRatio), t0 + dur * 0.6);
+        }
+        const hGain = ctx.createGain();
+        hGain.gain.setValueAtTime(0.0001, t0);
+        hGain.gain.linearRampToValueAtTime(Math.max(0.0004, peakGain * harmonicMix), t0 + atk);
+        hGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.72);
+        hOsc.connect(hGain);
+        const hRoute = routeToSpatialBus(ctx, hGain, { pan: -pan * 0.5, wetSend: wetSend * 0.85, t0 });
+        hOsc.onended = () => safeDisconnect(hOsc, hGain, hRoute.panner, hRoute.sendGain);
+        hOsc.start(t0);
+        hOsc.stop(t0 + dur * 0.76 + 0.03);
+    }
 }
 
 // Smooth crystalline cyber bell — dual pure sine oscillators with subtle holographic detune
@@ -700,22 +646,22 @@ function dispatchCyberPreset(ctx, type) {
         case 'pop':
         case 'cyber_click':
         case 'soft_tap': {
-            // Sleek Vision-Pro / Tron holographic crystal tick
-            playHoloPulse(ctx, { startFreq: 680, endFreq: 1180, modRatio: 2.0, modIndex: 150, duration: 0.042, peakGain: 0.064, attack: 0.003, filterFreq: 3400, wetSend: 0.14 });
+            // Silky Vision-Pro / PS5 crystal UI tap (pure dual sine, zero crackle)
+            playHoloPulse(ctx, { startFreq: 523.25, endFreq: 783.99, modRatio: 2.0, duration: 0.075, peakGain: 0.068, attack: 0.007, harmonicMix: 0.2, filterFreq: 3800, wetSend: 0.12 });
             break;
         }
 
         case 'builder_tap': {
-            // Precision futuristic studio click for Website Builder controls
-            playHoloPulse(ctx, { startFreq: 620, endFreq: 1080, modRatio: 3.0, modIndex: 120, duration: 0.046, peakGain: 0.06, attack: 0.003, filterFreq: 3600, wetSend: 0.18 });
-            playHoloTone(ctx, { freq: 1318.5, delay: 0.008, duration: 0.075, peakGain: 0.018, shimmerMix: 0.14, wetSend: 0.18 });
+            // Luxury boutique studio chime for Website Builder controls
+            playHoloPulse(ctx, { startFreq: 587.33, endFreq: 880, modRatio: 1.5, duration: 0.09, peakGain: 0.064, attack: 0.007, harmonicMix: 0.24, filterFreq: 4200, wetSend: 0.18 });
+            playHoloTone(ctx, { freq: 1174.66, delay: 0.012, duration: 0.12, peakGain: 0.022, attack: 0.009, shimmerMix: 0.14, wetSend: 0.2 });
             break;
         }
 
         case 'premium_tap': {
-            // Luminous dual-harmonic futuristic tap for cards, links & tabs
-            playHoloPulse(ctx, { startFreq: 760, endFreq: 1380, modRatio: 2.0, modIndex: 165, duration: 0.048, peakGain: 0.062, attack: 0.003, filterFreq: 3800, wetSend: 0.18 });
-            playHoloTone(ctx, { freq: 1760, delay: 0.007, duration: 0.11, peakGain: 0.022, shimmerMix: 0.18, wetSend: 0.24 });
+            // Velvet luxury glass tap for cards, links & CTA buttons ("More Information" etc.)
+            playHoloPulse(ctx, { startFreq: 659.25, endFreq: 987.77, modRatio: 2.0, duration: 0.092, peakGain: 0.064, attack: 0.008, harmonicMix: 0.22, filterFreq: 4200, wetSend: 0.18 });
+            playHoloTone(ctx, { freq: 1318.51, delay: 0.012, duration: 0.14, peakGain: 0.024, attack: 0.01, shimmerMix: 0.16, wetSend: 0.22 });
             break;
         }
 
@@ -975,10 +921,15 @@ export const installGlobalTouchSound = () => {
                 el.classList.contains('founder-affiliation-badge') ||
                 el.getAttribute('role') === 'tab';
 
-            setTimeout(() => {
+            const run = () => {
                 if (lastSfxAt >= clickAt - 20 || Date.now() - lastSfxAt < 180) return;
                 playSound(inBuilder ? 'builder_tap' : (isCardOrLink ? 'premium_tap' : 'soft_tap'));
-            }, 14);
+            };
+            if (typeof queueMicrotask === 'function') {
+                queueMicrotask(run);
+            } else {
+                Promise.resolve().then(run);
+            }
         },
         true
     );

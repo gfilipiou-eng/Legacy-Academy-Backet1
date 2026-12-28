@@ -182,7 +182,7 @@ const HashtagHubModal = ({
                                 {displayTag}
                             </h2>
                             {trendingRank && trendingRank <= 5 && (
-                                <span className="px-2 py-0.5 rounded-full bg-[#1D9BF0]/12 border border-[#1D9BF0]/35 text-[#1D9BF0] text-[10.5px] font-bold shrink-0">
+                                <span className="px-2 py-0.5 rounded-full bg-white/[0.08] border border-[var(--app-border)] text-[var(--app-text)] text-[10.5px] font-bold shrink-0">
                                     #{trendingRank} {t('TRENDING', 'Trending')}
                                 </span>
                             )}
@@ -195,7 +195,7 @@ const HashtagHubModal = ({
                             playCyberSFX('cyber_open');
                             onComposeWithHashtag?.(displayTag);
                         }}
-                        className="px-3.5 py-1.5 rounded-full bg-[#1D9BF0] sm:hover:bg-[#1A8CD8] text-white font-bold text-[12px] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-[var(--app-text,#e7e9ea)] sm:hover:opacity-90 text-[var(--app-bg,#000000)] font-bold text-[12px] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                     >
                         <Icons.Plus className="w-3.5 h-3.5 stroke-[2.6]" />
                         <span>{t('POST_WITH_TAG', 'Post')}</span>
@@ -213,7 +213,7 @@ const HashtagHubModal = ({
                     <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-[var(--app-border)] space-y-3.5">
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-12 h-12 rounded-2xl bg-[#1D9BF0]/12 border border-[#1D9BF0]/35 flex items-center justify-center text-[#1D9BF0] shrink-0">
+                                <div className="w-12 h-12 rounded-2xl bg-white/[0.06] border border-[var(--app-border)] flex items-center justify-center text-[var(--app-text)] shrink-0">
                                     <Icons.Hash className="w-6 h-6" strokeWidth={2.5} />
                                 </div>
                                 <div className="min-w-0">
@@ -222,7 +222,7 @@ const HashtagHubModal = ({
                                             {displayTag}
                                         </h1>
                                         {recent24hCount > 0 && (
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1D9BF0]/12 border border-[#1D9BF0]/30 text-[#1D9BF0] text-[10.5px] font-semibold">
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.06] border border-[var(--app-border)] text-[var(--app-secondary)] text-[10.5px] font-semibold">
                                                 <Icons.TrendingUp className="w-3 h-3" />
                                                 {recent24hCount} {t('IN_24H', 'in 24h')}
                                             </span>
@@ -257,8 +257,8 @@ const HashtagHubModal = ({
                                 }}
                                 className={`px-4 py-1.5 rounded-full font-bold text-[12.5px] transition-colors cursor-pointer shrink-0 border ${
                                     isFollowed
-                                        ? 'bg-[#1D9BF0]/15 border-[#1D9BF0]/45 text-[#1D9BF0]'
-                                        : 'bg-[#1D9BF0] border-transparent text-white sm:hover:bg-[#1A8CD8]'
+                                        ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-white/35'
+                                        : 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)] sm:hover:opacity-90'
                                 }`}
                             >
                                 {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
@@ -312,7 +312,7 @@ const HashtagHubModal = ({
                                             playCyberSFX('menu');
                                             onSelectHashtag?.(rel.label);
                                         }}
-                                        className="px-2.5 py-1 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[12px] font-semibold text-[#1D9BF0] sm:hover:border-[#1D9BF0]/45 shrink-0 cursor-pointer flex items-center gap-1"
+                                        className="px-2.5 py-1 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-text)] sm:hover:border-white/30 shrink-0 cursor-pointer flex items-center gap-1"
                                     >
                                         <span>{rel.label}</span>
                                         <span className="text-[10.5px] text-[var(--app-secondary)] tabular-nums">{rel.count}</span>
@@ -345,7 +345,7 @@ const HashtagHubModal = ({
                                 >
                                     {tab.label}
                                     {active && (
-                                        <span className="absolute bottom-0 left-1/4 right-1/4 h-[2.5px] bg-[#1D9BF0] rounded-full" />
+                                        <span className="absolute bottom-0 left-1/4 right-1/4 h-[2.5px] bg-[var(--app-text,#e7e9ea)] rounded-full" />
                                     )}
                                 </button>
                             );
@@ -373,7 +373,7 @@ const HashtagHubModal = ({
                                             }}
                                             className="w-full flex items-center gap-3 px-4 py-3 text-left sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                                         >
-                                            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black tabular-nums shrink-0 ${idx < 3 ? 'bg-[#1D9BF0] text-white' : 'bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)]'}`}>
+                                            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black tabular-nums shrink-0 ${idx < 3 ? 'bg-[var(--app-text,#e7e9ea)] text-[var(--app-bg,#000000)]' : 'bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)]'}`}>
                                                 {idx + 1}
                                             </span>
                                             <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 bg-neutral-900 ring-2 ring-[var(--app-border)]">
@@ -467,7 +467,7 @@ const HashtagHubModal = ({
                             <button
                                 type="button"
                                 onClick={() => onComposeWithHashtag?.(displayTag)}
-                                className="px-4 py-2 rounded-full bg-[#1D9BF0] sm:hover:bg-[#1A8CD8] text-white text-[13px] font-bold cursor-pointer"
+                                className="px-4 py-2 rounded-full bg-[var(--app-text,#e7e9ea)] sm:hover:opacity-90 text-[var(--app-bg,#000000)] text-[13px] font-bold cursor-pointer"
                             >
                                 {t('BE_FIRST_TO_POST_TAG', 'Start the conversation')} {displayTag}
                             </button>

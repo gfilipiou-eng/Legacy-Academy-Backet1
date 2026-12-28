@@ -15247,7 +15247,7 @@ const App = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => setSelectedFeedHashtag(null)}
-                                                className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${!selectedFeedHashtag ? 'bg-[#1D9BF0] border-[#1D9BF0] text-white' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
+                                                className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${!selectedFeedHashtag ? 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'}`}
                                             >
                                                 {t('ALL_TAGS', 'All #Tags')}
                                             </button>
@@ -15255,7 +15255,7 @@ const App = () => {
                                                 <button
                                                     type="button"
                                                     onClick={() => setSelectedFeedHashtag('__followed__')}
-                                                    className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${selectedFeedHashtag === '__followed__' ? 'bg-[#1D9BF0] border-[#1D9BF0] text-white' : 'bg-[#1D9BF0]/[0.1] border-[#1D9BF0]/35 text-[#1D9BF0]'}`}
+                                                    className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${selectedFeedHashtag === '__followed__' ? 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] hover:border-white/35'}`}
                                                 >
                                                     {t('FOLLOWING_TAGS', 'Following')} ({followedHashtags.length})
                                                 </button>
@@ -15267,10 +15267,10 @@ const App = () => {
                                                         key={item.key}
                                                         type="button"
                                                         onClick={() => setSelectedFeedHashtag(active ? null : item.key)}
-                                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${active ? 'bg-[#1D9BF0] border-[#1D9BF0] text-white' : 'bg-[var(--app-card-bg,#000000)] border-[var(--app-border)] text-[var(--app-text)] hover:border-[#1D9BF0]/45'}`}
+                                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer border transition-colors ${active ? 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)]' : 'bg-[var(--app-card-bg,#000000)] border-[var(--app-border)] text-[var(--app-text)] hover:border-white/35'}`}
                                                     >
                                                         <span>{item.label}</span>
-                                                        <span className={`text-[10.5px] font-mono tabular-nums ${active ? 'text-white/80' : 'text-[var(--app-secondary)]'}`}>{item.count}</span>
+                                                        <span className={`text-[10.5px] font-mono tabular-nums ${active ? 'text-[var(--app-bg,#000000)]/70' : 'text-[var(--app-secondary)]'}`}>{item.count}</span>
                                                     </button>
                                                 );
                                             })}
@@ -15314,7 +15314,7 @@ const App = () => {
                                                 {/* Followed Hashtags Quick Bar */}
                                                 {followedHashtags.length > 0 && (
                                                     <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                                                        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#1D9BF0] shrink-0">
+                                                        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--app-secondary)] shrink-0">
                                                             {t('FOLLOWING_TAGS', 'Following')}
                                                         </span>
                                                         {followedHashtags.map((tagKey) => {
@@ -15325,7 +15325,7 @@ const App = () => {
                                                                     key={tagKey}
                                                                     type="button"
                                                                     onClick={() => handleHashtagClick(label)}
-                                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1D9BF0]/[0.1] border border-[#1D9BF0]/35 text-[#1D9BF0] text-[12px] font-semibold shrink-0 cursor-pointer hover:border-[#1D9BF0]/60 transition-colors"
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--app-card-bg,#000000)] border border-[var(--app-border)] text-[var(--app-text)] text-[12px] font-semibold shrink-0 cursor-pointer hover:border-white/35 transition-colors"
                                                                 >
                                                                     <span>{label}</span>
                                                                     {matched?.count > 0 && <span className="text-[10.5px] font-mono opacity-80 tabular-nums">{matched.count}</span>}
@@ -15335,7 +15335,7 @@ const App = () => {
                                                     </div>
                                                 )}
 
-                                                {/* Trending Hashtags — Simple Clean X-Blue Style (PC & Mobile) */}
+                                                {/* Trending Hashtags — Authentic X Dark OLED Style (PC & Mobile) */}
                                                 {trendingHashtagStats.length > 0 && (() => {
                                                     const qClean = searchQuery.trim().toLowerCase().replace(/^#/, '');
                                                     const visibleTrends = qClean
@@ -15345,9 +15345,8 @@ const App = () => {
                                                     return (
                                                         <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
                                                             <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
-                                                                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--app-text)] flex items-center gap-2 min-w-0 truncate">
-                                                                    <span className="w-[3px] h-3.5 rounded-full bg-[#1D9BF0] shrink-0" />
-                                                                    <span className="truncate">{qClean ? t('MATCHING_HASHTAGS', 'Matching Hashtags') : t('TRENDING_HASHTAGS', 'Trending')}</span>
+                                                                <h3 className="text-[13px] font-bold text-[var(--app-text)] tracking-[-0.01em] truncate">
+                                                                    {qClean ? t('MATCHING_HASHTAGS', 'Matching Hashtags') : t('TRENDING_HASHTAGS', 'Trending')}
                                                                 </h3>
                                                                 <span className="text-[11px] font-mono text-[var(--app-secondary)] tabular-nums shrink-0">
                                                                     {trendingHashtagStats.length}
@@ -15363,14 +15362,14 @@ const App = () => {
                                                                             onClick={() => handleHashtagClick(item.label)}
                                                                             className="flex items-center gap-3 px-4 py-3 sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                                                                         >
-                                                                            <span className={`w-4 shrink-0 text-center font-mono text-[11.5px] font-bold tabular-nums ${item.rank <= 3 ? 'text-[#1D9BF0]' : 'text-[var(--app-secondary)]'}`}>
+                                                                            <span className="w-4 shrink-0 text-center font-mono text-[12px] font-semibold tabular-nums text-[var(--app-secondary)]">
                                                                                 {item.rank}
                                                                             </span>
                                                                             <div className="min-w-0 flex-1">
-                                                                                <div className="text-[14px] font-bold text-[#1D9BF0] leading-tight truncate">
+                                                                                <div className="text-[14.5px] font-bold text-[var(--app-text)] leading-tight truncate">
                                                                                     {item.label}
                                                                                 </div>
-                                                                                <div className="mt-0.5 text-[11.5px] text-[var(--app-secondary)] tabular-nums truncate">
+                                                                                <div className="mt-0.5 text-[12px] text-[var(--app-secondary)] tabular-nums truncate">
                                                                                     {item.count} {t('POSTS_LABEL', 'posts')} · {followerCount} {t('FOLLOWERS_LABEL', 'followers')}
                                                                                 </div>
                                                                             </div>
@@ -15381,7 +15380,7 @@ const App = () => {
                                                                                     playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                                                                     handleToggleFollowHashtag(item.label);
                                                                                 }}
-                                                                                className={`shrink-0 min-w-[68px] px-3 py-1 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-[#1D9BF0]/15 border-[#1D9BF0]/45 text-[#1D9BF0]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-text)]/80 sm:hover:border-[#1D9BF0]/50 sm:hover:text-[#1D9BF0]'}`}
+                                                                                className={`shrink-0 min-w-[70px] px-3.5 py-1 rounded-full text-[11.5px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-white/35' : 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)] sm:hover:opacity-90'}`}
                                                                             >
                                                                                 {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
                                                                             </button>
@@ -15700,15 +15699,14 @@ const App = () => {
                                 );
                             })()}
 
-                            {/* Trending Tags — Simple Clean X-Blue Style */}
+                            {/* Trending Tags — Authentic X Dark OLED Style */}
                             {Array.isArray(trendingHashtagStats) && trendingHashtagStats.length > 0 && (
                                 <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
                                     <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
-                                        <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--app-text)]">
-                                            <span className="w-[3px] h-3.5 rounded-full bg-[#1D9BF0] shrink-0" />
+                                        <span className="text-[13.5px] font-bold text-[var(--app-text)] tracking-[-0.01em]">
                                             {t('TRENDING_TAGS', 'Trending')}
                                         </span>
-                                        <Icons.Hash className="w-3.5 h-3.5 text-[#1D9BF0]" />
+                                        <Icons.Hash className="w-3.5 h-3.5 text-[var(--app-secondary)]" />
                                     </div>
                                     <div className="divide-y divide-[var(--app-border)]">
                                         {trendingHashtagStats.slice(0, 6).map((item) => {
@@ -15720,12 +15718,12 @@ const App = () => {
                                                     onClick={() => handleHashtagClick(item.label)}
                                                     className="w-full px-4 py-2.5 hover:bg-[var(--app-hover)] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
                                                 >
-                                                    <span className={`w-4 shrink-0 text-center font-mono text-[11px] font-bold tabular-nums ${item.rank <= 3 ? 'text-[#1D9BF0]' : 'text-[var(--app-secondary)]'}`}>
+                                                    <span className="w-4 shrink-0 text-center font-mono text-[11px] font-semibold tabular-nums text-[var(--app-secondary)]">
                                                         {item.rank}
                                                     </span>
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="text-[13px] font-bold text-[#1D9BF0] leading-tight truncate">{item.label}</div>
-                                                        <div className="mt-0.5 text-[10.5px] font-mono text-[var(--app-secondary)] tabular-nums truncate">
+                                                        <div className="text-[13.5px] font-bold text-[var(--app-text)] leading-tight truncate">{item.label}</div>
+                                                        <div className="mt-0.5 text-[11px] text-[var(--app-secondary)] tabular-nums truncate">
                                                             {item.count} {t('POSTS_LABEL', 'posts')} · {followerCount} {t('FOLLOWERS_LABEL', 'followers')}
                                                         </div>
                                                     </div>
@@ -15736,7 +15734,7 @@ const App = () => {
                                                             playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                                             handleToggleFollowHashtag(item.label);
                                                         }}
-                                                        className={`shrink-0 px-2.5 py-1 rounded-full text-[10.5px] font-semibold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-[#1D9BF0]/15 border-[#1D9BF0]/45 text-[#1D9BF0]' : 'bg-transparent border-[var(--app-border)] text-[var(--app-text)]/80 hover:border-[#1D9BF0]/50 hover:text-[#1D9BF0]'}`}
+                                                        className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] hover:border-white/35' : 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)] hover:opacity-90'}`}
                                                     >
                                                         {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
                                                     </button>
