@@ -14557,121 +14557,224 @@ const App = () => {
                                         </form>
                                         );
                                     })()}
-                                    {authMode === 'register' && (
-                                        <div className="space-y-3">
-                                            {/* Interactive Avatar Picker */}
-                                            <div className="flex flex-col items-center pb-1">
+                                    {authMode === 'register' && (() => {
+                                        const handleRegisterSubmit = async (e) => {
+                                            if (e?.preventDefault) e.preventDefault();
+                                            if (authLoading) return;
+                                            if (!formData.email || !formData.password || !formData.username) {
+                                                playCyberSFX('cyber_error');
+                                                setAuthError('Username, email, and password are required.');
+                                                return;
+                                            }
+                                            setAuthLoading(true);
+                                            setAuthError('');
+                                            try {
+                                                const fd = new FormData();
+                                                fd.append('username', formData.username?.trim());
+                                                fd.append('email', formData.email?.trim().toLowerCase());
+                                                fd.append('password', formData.password);
+                                                if (formData.bio !== undefined) fd.append('bio', formData.bio.trim());
+                                                fd.append('language', formData.language || 'en');
+                                                fd.append('theme', '#ffd700');
+                                                const pickedFile = registerFileRef.current?.files?.[0];
+                                                if (pickedFile) fd.append('image', pickedFile);
+                                                const res = await axios.post('/auth/register', fd);
+                                                try {
+                                                    setSafeToken(res.data.token);
+                                                } catch (err) {
+                                                    if (err?.name === 'QuotaExceededError' || err?.message?.toLowerCase()?.includes('quota')) {
+                                                        try {
+                                                            clearLargeCaches();
+                                                            setSafeToken(res.data.token);
+                                                        } catch {}
+                                                    }
+                                                }
+                                                if (formData.language) safeSetItem('language', formData.language);
+                                                safeSetItem('themeColor', '#ffd700');
+                                                commitAuthenticatedUser(res.data.user);
+                                            } catch (err) {
+                                                playCyberSFX('cyber_error');
+                                                setAuthError(err.response?.data?.message || (typeof err.response?.data === 'string' ? err.response.data : '') || 'Account creation failed.');
+                                                setAuthLoading(false);
+                                            }
+                                        };
+                                        return (
+                                        <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
+                                            {/* Compact Profile Photo Bar (saves mobile vertical height) */}
+                                            <div className="flex items-center gap-3.5 p-3 rounded-[14px] bg-black/45 border border-white/[0.09]">
                                                 <button
                                                     type="button"
                                                     onClick={() => registerFileRef.current?.click()}
-                                                    className="relative group cursor-pointer bg-transparent border-none p-0 focus:outline-none"
+                                                    className="relative group shrink-0 cursor-pointer bg-transparent border-none p-0 focus:outline-none"
                                                     aria-label="Upload profile photo"
                                                 >
                                                     <div
-                                                        className="w-[84px] h-[84px] rounded-full p-[2.5px] transition-transform duration-150 group-hover:scale-[1.03] group-active:scale-[0.97]"
+                                                        className="w-[62px] h-[62px] rounded-full p-[2px]"
                                                         style={{
                                                             background: registerPreview
-                                                                ? 'linear-gradient(135deg, #bfa46e 0%, #6e572c 55%, rgba(255,255,255,0.22) 100%)'
-                                                                : 'linear-gradient(135deg, rgba(207,167,80,0.45), rgba(255,255,255,0.08))',
+                                                                ? 'linear-gradient(135deg, #bfa46e 0%, #6e572c 60%, rgba(255,255,255,0.18) 100%)'
+                                                                : 'linear-gradient(135deg, rgba(168,137,76,0.5), rgba(255,255,255,0.10))',
                                                         }}
                                                     >
-                                                        <div className="w-full h-full rounded-full bg-[#111013] overflow-hidden flex items-center justify-center">
+                                                        <div className="w-full h-full rounded-full bg-[#0d0c0a] overflow-hidden flex items-center justify-center ring-2 ring-[#090807]">
                                                             {registerPreview ? (
                                                                 <img src={registerPreview} alt="" className="w-full h-full object-cover" />
                                                             ) : (
-                                                                <Icons.User className="w-8 h-8 text-white/35 group-hover:text-white/60 transition-colors" />
+                                                                <Icons.User className="w-6 h-6 text-white/35 group-hover:text-white/60 transition-colors" />
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <span className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#a8894c] text-[#0a0805] border-[2.5px] border-[#0b0a08] flex items-center justify-center shadow-none">
-                                                        <Icons.Camera className="w-3.5 h-3.5" />
+                                                    <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#a8894c] text-[#0a0805] border-2 border-[#090807] flex items-center justify-center shadow-none">
+                                                        <Icons.Camera className="w-3 h-3" />
                                                     </span>
                                                 </button>
-                                                <span className="mt-2 text-[11px] font-medium text-white/50">
-                                                    {registerPreview ? 'Tap to change photo' : 'Add profile photo'}
-                                                </span>
-                                                <input type="file" ref={registerFileRef} hidden accept="image/*" onChange={(e) => { const file = e.target.files[0]; if (file) setRegisterPreview(URL.createObjectURL(file)); }} />
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="text-[13px] font-semibold text-white leading-tight truncate">
+                                                        {registerPreview ? 'Photo selected' : 'Profile photo'}
+                                                    </div>
+                                                    <div className="text-[11px] text-white/45 mt-0.5 leading-snug">
+                                                        {registerPreview ? 'Tap circle to replace' : 'Optional · JPG, PNG or WebP'}
+                                                    </div>
+                                                </div>
+                                                {registerPreview ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            if (registerPreview) {
+                                                                try { URL.revokeObjectURL(registerPreview); } catch {}
+                                                            }
+                                                            setRegisterPreview(null);
+                                                            if (registerFileRef.current) registerFileRef.current.value = '';
+                                                        }}
+                                                        aria-label="Remove photo"
+                                                        className="w-8 h-8 shrink-0 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-white/65 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                                                    >
+                                                        <Icons.X className="w-3.5 h-3.5" />
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => registerFileRef.current?.click()}
+                                                        className="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] text-[#d1b987] text-[11px] font-semibold cursor-pointer transition-colors"
+                                                    >
+                                                        Upload
+                                                    </button>
+                                                )}
+                                                <input
+                                                    type="file"
+                                                    ref={registerFileRef}
+                                                    hidden
+                                                    accept="image/*"
+                                                    onChange={(e) => {
+                                                        const file = e.target.files?.[0];
+                                                        if (!file) return;
+                                                        if (registerPreview) {
+                                                            try { URL.revokeObjectURL(registerPreview); } catch {}
+                                                        }
+                                                        setRegisterPreview(URL.createObjectURL(file));
+                                                    }}
+                                                />
                                             </div>
 
+                                            {/* Identity Fields */}
                                             <div className="space-y-2.5">
-                                                <div className="relative group">
-                                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#a8894c]/80 group-focus-within:text-[#bfa46e] font-mono text-[14.5px] pointer-events-none transition-colors">@</span>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Username"
-                                                        id="r-username"
-                                                        name="r-username"
-                                                        aria-label="Username"
-                                                        value={formData.username}
-                                                        maxLength={19}
-                                                        autoCapitalize="none"
-                                                        autoCorrect="off"
-                                                        spellCheck={false}
-                                                        enterKeyHint="next"
-                                                        onChange={(e) => { if (e.target.value.length <= 19) handleAuthInputChange(e); }}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3 pl-9 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150 shadow-none"
-                                                    />
-                                                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10.5px] font-mono text-white/35 tabular-nums pointer-events-none">
-                                                        {(formData.username || '').length}/19
-                                                    </span>
+                                                <div>
+                                                    <div className="flex items-center justify-between px-1 mb-1">
+                                                        <label htmlFor="r-username" className="text-[11px] font-semibold text-white/55">Username</label>
+                                                        <span className="text-[10.5px] font-mono text-white/35 tabular-nums">{(formData.username || '').length}/19</span>
+                                                    </div>
+                                                    <div className="relative group">
+                                                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] font-mono text-[14px] pointer-events-none transition-colors">@</span>
+                                                        <input
+                                                            type="text"
+                                                            placeholder="yourhandle"
+                                                            id="r-username"
+                                                            name="r-username"
+                                                            aria-label="Username"
+                                                            value={formData.username}
+                                                            maxLength={19}
+                                                            autoComplete="username"
+                                                            autoCapitalize="none"
+                                                            autoCorrect="off"
+                                                            spellCheck={false}
+                                                            enterKeyHint="next"
+                                                            onChange={(e) => { if (e.target.value.length <= 19) handleAuthInputChange(e); }}
+                                                            onKeyDown={(e) => { if (e.key === 'Enter' && !formData.email) { e.preventDefault(); document.getElementById('r-email')?.focus(); } }}
+                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#a8894c]/70 rounded-[12px] py-3 pl-8 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
+                                                        />
+                                                    </div>
                                                 </div>
 
-                                                <div className="relative group">
-                                                    <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
-                                                    <input
-                                                        type="email"
-                                                        inputMode="email"
-                                                        autoComplete="email"
-                                                        autoCapitalize="none"
-                                                        autoCorrect="off"
-                                                        spellCheck={false}
-                                                        enterKeyHint="next"
-                                                        placeholder="Email address"
-                                                        id="r-email"
-                                                        name="r-email"
-                                                        aria-label="Email address"
-                                                        value={formData.email}
-                                                        onChange={handleAuthInputChange}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3 pl-10 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150 shadow-none"
-                                                    />
+                                                <div>
+                                                    <label htmlFor="r-email" className="text-[11px] font-semibold text-white/55 px-1 mb-1 block">Email</label>
+                                                    <div className="relative group">
+                                                        <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
+                                                        <input
+                                                            type="email"
+                                                            inputMode="email"
+                                                            autoComplete="email"
+                                                            autoCapitalize="none"
+                                                            autoCorrect="off"
+                                                            spellCheck={false}
+                                                            enterKeyHint="next"
+                                                            placeholder="you@example.com"
+                                                            id="r-email"
+                                                            name="r-email"
+                                                            aria-label="Email address"
+                                                            value={formData.email}
+                                                            onChange={handleAuthInputChange}
+                                                            onKeyDown={(e) => { if (e.key === 'Enter' && !formData.password) { e.preventDefault(); document.getElementById('r-password')?.focus(); } }}
+                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#a8894c]/70 rounded-[12px] py-3 pl-10 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
+                                                        />
+                                                    </div>
                                                 </div>
 
-                                                <div className="relative group">
-                                                    <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
-                                                    <input
-                                                        type={showPassword ? "text" : "password"}
-                                                        autoComplete="new-password"
-                                                        enterKeyHint="next"
-                                                        placeholder="Password"
-                                                        id="r-password"
-                                                        name="r-password"
-                                                        aria-label="Password"
-                                                        value={formData.password}
-                                                        onChange={handleAuthInputChange}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3 pl-10 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/40 transition-colors duration-150 shadow-none"
-                                                    />
-                                                    <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:text-[#bfa46e] transition-colors cursor-pointer">
-                                                        {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
-                                                    </button>
+                                                <div>
+                                                    <label htmlFor="r-password" className="text-[11px] font-semibold text-white/55 px-1 mb-1 block">Password</label>
+                                                    <div className="relative group">
+                                                        <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
+                                                        <input
+                                                            type={showPassword ? "text" : "password"}
+                                                            autoComplete="new-password"
+                                                            enterKeyHint="next"
+                                                            placeholder="Create a password"
+                                                            id="r-password"
+                                                            name="r-password"
+                                                            aria-label="Password"
+                                                            value={formData.password}
+                                                            onChange={handleAuthInputChange}
+                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#a8894c]/70 rounded-[12px] py-3 pl-10 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
+                                                        />
+                                                        <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:text-[#bfa46e] transition-colors cursor-pointer">
+                                                            {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
+                                                        </button>
+                                                    </div>
                                                 </div>
 
-                                                <div className="relative group">
+                                                <div>
+                                                    <div className="flex items-center justify-between px-1 mb-1">
+                                                        <label htmlFor="r-bio" className="text-[11px] font-semibold text-white/55">
+                                                            Bio <span className="text-white/30 font-normal">· optional</span>
+                                                        </label>
+                                                        <span className="text-[10.5px] font-mono text-white/35 tabular-nums">{(formData.bio || '').length}/500</span>
+                                                    </div>
                                                     <textarea
-                                                        placeholder="Short bio (optional)"
+                                                        placeholder="A short line about yourself"
                                                         id="r-bio"
                                                         name="r-bio"
                                                         aria-label="Bio"
                                                         value={formData.bio || ''}
                                                         onChange={handleAuthInputChange}
                                                         maxLength={500}
-                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-2.5 px-3.5 pb-6 text-white text-[16px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/40 resize-none h-[72px] transition-colors duration-150 leading-[1.45] shadow-none"
+                                                        rows={2}
+                                                        className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#a8894c]/70 rounded-[12px] py-2.5 px-3.5 text-white text-[16px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/30 resize-none h-[64px] transition-colors duration-150 leading-[1.45] shadow-none"
                                                     />
-                                                    <div className="absolute bottom-2 right-3 text-[10px] font-mono text-white/35 tabular-nums pointer-events-none">{(formData.bio || '').length}/500</div>
                                                 </div>
                                             </div>
 
-                                            <div className="pt-0.5 space-y-1.5">
-                                                <label className="text-[11px] font-semibold text-white/60 px-0.5 block">Language</label>
+                                            {/* Language Selector */}
+                                            <div className="space-y-1.5">
+                                                <label className="text-[11px] font-semibold text-white/55 px-1 block">Language</label>
                                                 <div className="grid grid-cols-4 gap-1.5">
                                                     {[
                                                         { code: 'en', label: 'EN', full: 'English' },
@@ -14682,72 +14785,43 @@ const App = () => {
                                                         { code: 'ru', label: 'RU', full: 'Русский' },
                                                         { code: 'tr', label: 'TR', full: 'Türkçe' },
                                                         { code: 'cy', label: 'CY', full: 'Cypriot' }
-                                                    ].map(lang => (
-                                                        <button
-                                                            key={lang.code}
-                                                            type="button"
-                                                            title={lang.full}
-                                                            onClick={() => {
-                                                                setFormData(prev => ({ ...prev, language: lang.code }));
-                                                                applyAppLanguage(lang.code, { persist: true, markManual: true });
-                                                            }}
-                                                            className={`flex flex-col items-center justify-center py-2 px-1 rounded-[12px] border transition-all duration-150 cursor-pointer active:scale-95 ${
-                                                                formData.language === lang.code
-                                                                    ? 'border-[#a8894c] bg-[#a8894c] text-[#0a0805]'
-                                                                    : 'border-white/12 bg-white/[0.06] text-white/70 hover:bg-white/[0.12] hover:text-white'
-                                                            }`}
-                                                        >
-                                                            <span className="text-[11px] font-bold tracking-wider">{lang.label}</span>
-                                                            <span className="text-[8.5px] font-medium opacity-80 truncate max-w-full">{lang.full}</span>
-                                                        </button>
-                                                    ))}
+                                                    ].map(lang => {
+                                                        const active = (formData.language || 'en') === lang.code;
+                                                        return (
+                                                            <button
+                                                                key={lang.code}
+                                                                type="button"
+                                                                title={lang.full}
+                                                                onClick={() => {
+                                                                    setFormData(prev => ({ ...prev, language: lang.code }));
+                                                                    applyAppLanguage(lang.code, { persist: true, markManual: true });
+                                                                }}
+                                                                className={`flex flex-col items-center justify-center py-2 px-1 rounded-[10px] border transition-colors duration-150 cursor-pointer active:scale-[0.97] ${
+                                                                    active
+                                                                        ? 'border-[#c2a66e]/70 bg-[#a8894c] text-[#0a0805]'
+                                                                        : 'border-white/[0.1] bg-black/45 text-white/75 hover:bg-white/[0.08] hover:text-white'
+                                                                }`}
+                                                            >
+                                                                <span className="text-[11.5px] font-bold tracking-[0.06em] leading-none">{lang.label}</span>
+                                                                <span className={`text-[10px] leading-tight mt-1 truncate max-w-full ${active ? 'font-semibold text-[#0a0805]/80' : 'font-normal text-white/45'}`}>{lang.full}</span>
+                                                            </button>
+                                                        );
+                                                    })}
                                                 </div>
                                             </div>
 
                                             {authError && (
-                                                <div className="p-3 rounded-[12px] bg-white/[0.06] border border-white/12 flex items-center gap-2.5">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-white/80 shrink-0" />
-                                                    <span className="text-white/70 text-[12px] font-medium leading-snug">{authError}</span>
+                                                <div className="p-3 rounded-[10px] bg-[#a8894c]/[0.08] border border-[#a8894c]/35 flex items-center gap-2.5">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-[#bfa46e] shrink-0" />
+                                                    <span className="text-white/85 text-[11.5px] font-medium leading-snug">{authError}</span>
                                                 </div>
                                             )}
 
-                                            <button type="button" disabled={authLoading} onClick={async () => {
-                                                if (!formData.email || !formData.password || !formData.username) {
-                                                    playCyberSFX('cyber_error');
-                                                    setAuthError('Email, Password, and Username are required.');
-                                                    return;
-                                                }
-                                                setAuthLoading(true);
-                                                setAuthError('');
-                                                try {
-                                                    const fd = new FormData();
-                                                    fd.append('username', formData.username?.trim());
-                                                    fd.append('email', formData.email?.trim());
-                                                    fd.append('password', formData.password);
-                                                    if (formData.bio !== undefined) fd.append('bio', formData.bio.trim());
-                                                    fd.append('language', formData.language || 'en');
-                                                    fd.append('theme', '#ffd700'); // Always use default theme
-                                                    if (registerFileRef.current.files[0]) fd.append('image', registerFileRef.current.files[0]);
-                                                    const res = await axios.post('/auth/register', fd);
-                                                    try {
-        setSafeToken(res.data.token);
-    } catch(e) {
-        if (e.name === 'QuotaExceededError' || e.message?.toLowerCase()?.includes('quota')) {
-              try {
-                  clearLargeCaches();
-                  setSafeToken(res.data.token);
-              } catch(err) {}
-          }
-    }
-                                                    if (formData.language) safeSetItem('language', formData.language);
-                                                    safeSetItem('themeColor', '#ffd700');
-                                                    commitAuthenticatedUser(res.data.user);
-                                                } catch (e) {
-                                                    playCyberSFX('cyber_error');
-                                                    setAuthError(e.response?.data?.message || e.response?.data || 'Account creation failed.');
-                                                    setAuthLoading(false);
-                                                } 
-                                            }} className="mt-1 w-full rounded-full py-3.5 flex items-center justify-center gap-2 font-bold text-[14px] tracking-[-0.01em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] text-[#0a0805] border border-[#c2a66e]/65 shadow-none active:scale-[0.985] transition-colors duration-150 cursor-pointer">
+                                            <button
+                                                type="submit"
+                                                disabled={authLoading}
+                                                className="w-full rounded-[12px] py-3.5 flex items-center justify-center gap-2.5 font-bold text-[13px] uppercase tracking-[0.18em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] border border-[#c2a66e]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer"
+                                            >
                                                 {authLoading ? (
                                                     <Icons.Loader className="w-5 h-5 text-[#0a0805] animate-spin" />
                                                 ) : (
@@ -14757,9 +14831,20 @@ const App = () => {
                                                     </>
                                                 )}
                                             </button>
-                                            <button type="button" className="auth-text-link w-full text-[12.5px] text-[#bfa46e] cursor-pointer text-center pt-1 font-semibold hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>Back to sign in</button>
-                                        </div>
-                                    )}
+
+                                            <div className="pt-2.5 border-t border-white/[0.08] text-center">
+                                                <span className="text-[12px] text-white/45">Already have an account? </span>
+                                                <button
+                                                    type="button"
+                                                    className="auth-text-link text-[12px] text-[#bfa46e] hover:text-[#d1b987] cursor-pointer font-semibold transition-colors bg-transparent border-none outline-none"
+                                                    onClick={() => handleAuthModeChange('login')}
+                                                >
+                                                    Sign in
+                                                </button>
+                                            </div>
+                                        </form>
+                                        );
+                                    })()}
                                     {authMode === 'forgot' && (
                                         <form onSubmit={(e) => { e.preventDefault(); /* submit handled by button */ }}>
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your email address to receive a secure password reset link.</p>
