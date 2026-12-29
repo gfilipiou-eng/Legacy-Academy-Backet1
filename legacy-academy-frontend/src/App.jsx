@@ -11278,6 +11278,12 @@ const App = () => {
     const searchParams = new URLSearchParams(window.location.search);
     const urlLang = searchParams.get('lang');
     const urlTheme = searchParams.get('theme');
+    // A logged-in device (e.g. the installed PWA opened from a push notification) must never
+    // be routed into the guest/public viewer on a cold start — that first render is what
+    // produced the "Something went wrong" screen on iPhone.
+    const hasStoredAuthToken = Boolean(getSafeToken());
+    const initialDeepLinkPostId = searchParams.get('postId');
+    const initialDeepLinkCommentId = searchParams.get('commentId');
     
     // Global touch SFX is installed once in main.jsx via installGlobalTouchSound() (prevents double-tap listeners)
 
@@ -11330,7 +11336,7 @@ const App = () => {
     const [publicProfileRetryTick, setPublicProfileRetryTick] = useState(0);
     const [publicPostsLoading, setPublicPostsLoading] = useState(false);
     const [publicPostsReady, setPublicPostsReady] = useState(false);
-    const [viewPostId, setViewPostId] = useState(searchParams.get('postId'));
+    const [viewPostId, setViewPostId] = useState(hasStoredAuthToken ? null : initialDeepLinkPostId);
     
     // Public Website Viewer state
     const [publicSiteUsername, setPublicSiteUsername] = useState(searchParams.get('site') || initialPathSite);
@@ -11851,8 +11857,8 @@ const App = () => {
     const [alerts, setAlerts] = useState([]);
     const [selectedNotifs, setSelectedNotifs] = useState([]);
     const [selectedPost, setSelectedPost] = useState(null); // For Zoom View
-    const [commentsPostId, setCommentsPostId] = useState(null); // Dedicated comments window (per post)
-    const [commentsFocusId, setCommentsFocusId] = useState(null); // Comment to scroll to/highlight (from a notification)
+    const [commentsPostId, setCommentsPostId] = useState(hasStoredAuthToken ? (initialDeepLinkPostId || null) : null); // Dedicated comments window (per post)
+    const [commentsFocusId, setCommentsFocusId] = useState(hasStoredAuthToken ? (initialDeepLinkCommentId || null) : null); // Comment to scroll to/highlight (from a notification)
     const [lightboxPost, setLightboxPost] = useState(null); // For Fullscreen Twitter Media Lightbox
     const [loadingActions, setLoadingActions] = useState({}); // per-post loading state for optimistic UI
     const [followLoading, setFollowLoading] = useState({}); // per-user follow loading state
@@ -14374,14 +14380,37 @@ const App = () => {
 
         handleNotificationDeepLink(window.location.href);
 
+        // Installed iOS PWAs cold-start at start_url and can drop the notification URL,
+        // so the service worker stores the target link and we pull it once here.
+        const pullPendingLink = () => {
+            try {
+                const controller = navigator.serviceWorker?.controller;
+                if (!controller) return;
+                const channel = new MessageChannel();
+                channel.port1.onmessage = (ev) => {
+                    const url = ev?.data?.url;
+                    if (url) handleNotificationDeepLink(url);
+                };
+                controller.postMessage({ type: 'LEGACY_GET_PENDING_LINK' }, [channel.port2]);
+            } catch {
+                // ignore messaging errors
+            }
+        };
+        pullPendingLink();
+
         const onSwMessage = (event) => {
             if (event?.data?.type === 'LEGACY_PUSH_OPEN' && event.data.url) {
                 handleNotificationDeepLink(event.data.url);
             }
         };
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') pullPendingLink();
+        };
         navigator.serviceWorker?.addEventListener?.('message', onSwMessage);
+        document.addEventListener('visibilitychange', onVisible);
         return () => {
             navigator.serviceWorker?.removeEventListener?.('message', onSwMessage);
+            document.removeEventListener('visibilitychange', onVisible);
         };
     }, [user?._id, navigatePublicProfile]);
 

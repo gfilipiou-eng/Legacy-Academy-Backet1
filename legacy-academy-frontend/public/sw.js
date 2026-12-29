@@ -54,6 +54,31 @@ self.addEventListener('fetch', function(event) {
 
 const SW_STATE_CACHE = 'legacy-sw-state-v1';
 const ACTIVE_USER_KEY = '/__legacy_active_user__';
+const PENDING_LINK_KEY = '/__legacy_pending_link__';
+
+// iOS relaunches an installed PWA at its start_url and can drop the notification URL,
+// so the target deep link is persisted here and pulled by the app once it boots.
+const setPendingLink = async (url) => {
+    try {
+        const cache = await caches.open(SW_STATE_CACHE);
+        await cache.put(PENDING_LINK_KEY, new Response(String(url || ''), { headers: { 'Content-Type': 'text/plain' } }));
+    } catch {
+        // Ignore Cache API errors in restricted private browsing
+    }
+};
+
+const consumePendingLink = async () => {
+    try {
+        const cache = await caches.open(SW_STATE_CACHE);
+        const res = await cache.match(PENDING_LINK_KEY);
+        if (!res) return '';
+        const value = (await res.text()).trim();
+        await cache.delete(PENDING_LINK_KEY);
+        return value === '/' ? '' : value;
+    } catch {
+        return '';
+    }
+};
 
 const setStoredActiveUser = async (userId) => {
     try {
@@ -77,8 +102,19 @@ const getStoredActiveUser = async () => {
 };
 
 self.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'LEGACY_SET_ACTIVE_USER') {
-        event.waitUntil(setStoredActiveUser(event.data.userId || null));
+    const data = event.data || {};
+    if (data.type === 'LEGACY_SET_ACTIVE_USER') {
+        event.waitUntil(setStoredActiveUser(data.userId || null));
+        return;
+    }
+    if (data.type === 'LEGACY_GET_PENDING_LINK') {
+        const port = event.ports && event.ports[0];
+        event.waitUntil((async () => {
+            const url = await consumePendingLink();
+            if (port) {
+                try { port.postMessage({ type: 'LEGACY_PENDING_LINK', url }); } catch {}
+            }
+        })());
     }
 });
 
@@ -163,6 +199,10 @@ self.addEventListener('notificationclick', function(event) {
             }
             return;
         }
+
+        // Cold start: iOS relaunches the installed app at its start_url and can drop the
+        // notification URL, so persist the target link for the app to pull on boot.
+        await setPendingLink(rawUrl);
 
         if (clients.openWindow) {
             return clients.openWindow(absoluteUrl);
