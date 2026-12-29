@@ -272,13 +272,17 @@ const CommentView = ({
     setTimeout(() => setToastMsg(prev => (prev === msg ? '' : prev)), 2200);
   }, []);
 
+  const postRef = useRef(post);
+  useEffect(() => { postRef.current = post; }, [post]);
+
   const updateLocalAndParentPost = useCallback((updater) => {
-    setPost(prev => {
-      if (!prev) return prev;
-      const next = typeof updater === 'function' ? updater(prev) : updater;
-      if (onPostUpdated && next) onPostUpdated(next);
-      return next;
-    });
+    const prev = postRef.current;
+    if (!prev) return;
+    const next = typeof updater === 'function' ? updater(prev) : updater;
+    if (!next) return;
+    postRef.current = next;
+    setPost(next);
+    if (onPostUpdated) onPostUpdated(next);
   }, [onPostUpdated]);
 
   const fetchPost = useCallback(async () => {
