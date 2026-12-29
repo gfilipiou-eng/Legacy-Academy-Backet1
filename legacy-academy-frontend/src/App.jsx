@@ -4,6 +4,7 @@ import EnhancedButton from './components/EnhancedButton';
 import { urlBase64ToUint8Array } from './utils/urlBase64ToUint8Array';
 import { useVisualViewportBounds, getViewportOverlayStyle } from './utils/visualViewport';
 import { compressImageTo4K, isVideoFile } from './utils/imageCompress';
+import QRCode from 'qrcode';
 
 export const getActiveStreak = (u) => {
     if (!u) return 0;
@@ -10517,7 +10518,12 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
     const [activeTab, setActiveTab] = useState('ALL');
     const [copiedLink, setCopiedLink] = useState(false);
     const [slowWakeMessage, setSlowWakeMessage] = useState(false);
+    const [shareSheetOpen, setShareSheetOpen] = useState(false);
+    const [qrDataUrl, setQrDataUrl] = useState('');
     const profileScrollRef = useRef(null);
+
+    const shareUsername = publicUser?.username || username || '';
+    const publicProfileUrl = `${window.location.origin}${buildPublicUrl('profile', shareUsername, { lang: urlLangParam || localStorage.getItem('language') || 'en' })}`;
 
     useEffect(() => {
         if (!loadingUser || publicUser) {
@@ -10531,6 +10537,21 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
     useEffect(() => {
         setActiveTab('ALL');
     }, [username]);
+
+    useEffect(() => {
+        if (!shareSheetOpen || !shareUsername) return undefined;
+        let cancelled = false;
+        setQrDataUrl('');
+        QRCode.toDataURL(publicProfileUrl, {
+            errorCorrectionLevel: 'M',
+            margin: 1,
+            width: 720,
+            color: { dark: '#000000', light: '#ffffff' },
+        })
+            .then((dataUrl) => { if (!cancelled) setQrDataUrl(dataUrl); })
+            .catch(() => { if (!cancelled) setQrDataUrl(''); });
+        return () => { cancelled = true; };
+    }, [shareSheetOpen, publicProfileUrl, shareUsername]);
 
     useEffect(() => {
         const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -10745,38 +10766,17 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
 
                 <button
                     type="button"
-                    onClick={async (e) => {
+                    onClick={(e) => {
                         e.stopPropagation();
-                        const shareUrl = window.location.href;
-                        try {
-                            if (navigator.share) {
-                                await navigator.share({ title: `@${publicUser?.username || username}`, url: shareUrl });
-                                playCyberSFX('cyber_success');
-                                return;
-                            }
-                        } catch {}
-                        try {
-                            await navigator.clipboard?.writeText(shareUrl);
-                            setCopiedLink(true);
-                            playCyberSFX('cyber_success');
-                            setTimeout(() => setCopiedLink(false), 1800);
-                        } catch {}
+                        playCyberSFX('cyber_open');
+                        setShareSheetOpen(true);
                     }}
-                    aria-label="Copy profile link"
+                    aria-label="Share profile"
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
                     className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] h-[42px] min-w-[42px] px-3.5 bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center gap-2 cursor-pointer touch-manipulation select-none"
                 >
-                    {copiedLink ? (
-                        <>
-                            <Icons.Check className="w-4 h-4 text-emerald-400" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">{t('COPIED', 'Copied')}</span>
-                        </>
-                    ) : (
-                        <>
-                            <Icons.Link className="w-4 h-4 text-[#ff4522]" />
-                            <span className="text-[11px] font-bold uppercase tracking-wider hidden sm:inline">{t('SHARE', 'Share')}</span>
-                        </>
-                    )}
+                    <Icons.Share className="w-4 h-4 text-[#ff4522]" />
+                    <span className="text-[11px] font-bold uppercase tracking-wider hidden sm:inline">{t('SHARE', 'Share')}</span>
                 </button>
 
                 {/* CLEAN EDITORIAL HERO FOR LINKPROFILE */}
@@ -11107,6 +11107,109 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
 
             {/* FULL SCREEN 4K UPSCALED IMAGE ZOOM MODAL */}
             <ImageLightbox src={zoomImage} onClose={() => setZoomImage(null)} alt="Profile media" />
+
+            {/* LINKPROFILE QR SHARE SHEET */}
+            {shareSheetOpen && (
+                <div
+                    className="fixed inset-0 z-[8000] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+                    onClick={(e) => { if (e.target === e.currentTarget) setShareSheetOpen(false); }}
+                >
+                    <div className="relative w-full sm:max-w-[400px] bg-black border border-white/[0.12] rounded-t-[28px] sm:rounded-[28px] overflow-hidden shadow-2xl">
+                        <div className="h-[3px] w-full bg-gradient-to-r from-[#ff2a00] via-[#ff5533] to-transparent" />
+                        <div className="p-5 sm:p-6">
+                            {/* Header */}
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">{t('SHARE_PROFILE', 'Share Profile')}</p>
+                                    <h3 className="text-white font-bold text-[17px] leading-tight truncate mt-1">@{shareUsername}</h3>
+                                    <p className="text-[11.5px] text-white/50 mt-1">{t('SCAN_TO_OPEN', 'Scan the code to open this profile')}</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => { playCyberSFX('cyber_close'); setShareSheetOpen(false); }}
+                                    aria-label="Close"
+                                    className="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-white/70 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                                >
+                                    <Icons.X className="w-4 h-4" />
+                                </button>
+                            </div>
+
+                            {/* Avatar next to the barcode */}
+                            <div className="mt-5 flex items-center gap-4">
+                                <div className="shrink-0">
+                                    <div className="w-[96px] h-[96px] rounded-2xl overflow-hidden border border-white/[0.12] bg-[#14171d]">
+                                        {resolvedPublicProfilePic ? (
+                                            <img src={resolvedPublicProfilePic} alt="" className="w-full h-full object-cover" loading="eager" decoding="async" />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-3xl font-bold uppercase text-white/60">
+                                                {effectivePublicUser.username?.[0]}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex-1 flex items-center justify-center">
+                                    <div className="relative p-2.5 bg-white rounded-2xl border border-white/10">
+                                        {qrDataUrl ? (
+                                            <img src={qrDataUrl} alt={`QR code for @${shareUsername}`} className="block w-[126px] h-[126px]" />
+                                        ) : (
+                                            <div className="w-[126px] h-[126px] flex items-center justify-center text-[11px] font-bold uppercase tracking-wider text-black/40">
+                                                {t('LOADING', 'Loading')}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Copy link */}
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    try {
+                                        await navigator.clipboard?.writeText(publicProfileUrl);
+                                        setCopiedLink(true);
+                                        playCyberSFX('cyber_success');
+                                        setTimeout(() => setCopiedLink(false), 1800);
+                                    } catch {}
+                                }}
+                                style={{ WebkitTapHighlightColor: 'transparent' }}
+                                className="mt-5 w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-2xl px-4 py-3 transition-colors cursor-pointer"
+                            >
+                                <span className="truncate text-[12.5px] text-white/70 text-left">{publicProfileUrl.replace(/^https?:\/\//, '')}</span>
+                                <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${copiedLink ? 'text-emerald-400' : 'text-[#ff5533]'}`}>
+                                    {copiedLink ? <Icons.Check className="w-3.5 h-3.5" /> : <Icons.Copy className="w-3.5 h-3.5" />}
+                                    {copiedLink ? t('COPIED', 'Copied') : t('COPY', 'Copy')}
+                                </span>
+                            </button>
+
+                            {/* Primary share */}
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    try {
+                                        if (navigator.share) {
+                                            await navigator.share({ title: `@${shareUsername}`, url: publicProfileUrl });
+                                            playCyberSFX('cyber_success');
+                                            setShareSheetOpen(false);
+                                            return;
+                                        }
+                                    } catch {}
+                                    try {
+                                        await navigator.clipboard?.writeText(publicProfileUrl);
+                                        setCopiedLink(true);
+                                        playCyberSFX('cyber_success');
+                                        setTimeout(() => setCopiedLink(false), 1800);
+                                    } catch {}
+                                }}
+                                style={{ WebkitTapHighlightColor: 'transparent' }}
+                                className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-black bg-white hover:bg-white/90 transition-colors cursor-pointer"
+                            >
+                                <Icons.Share className="w-4 h-4" />
+                                {t('SHARE_PROFILE', 'Share Profile')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
