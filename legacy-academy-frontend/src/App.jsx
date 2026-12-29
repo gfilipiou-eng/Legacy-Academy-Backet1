@@ -8639,7 +8639,7 @@ const ProfileModal = ({
                                 if (onShareProfile) onShareProfile(displayUser);
                             }}
                             aria-label="Share profile"
-                            className="pointer-events-auto w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-white shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
+                            className="pointer-events-auto w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-[#d4af37] shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>
                         </button>
@@ -14099,6 +14099,17 @@ const App = () => {
     // FIX: Real Share Functionality with Visual Card Generation
     const [shareModalPost, setShareModalPost] = useState(null);
     const [shareModalProfile, setShareModalProfile] = useState(null);
+    const [shareModalQr, setShareModalQr] = useState('');
+
+    useEffect(() => {
+        if (!shareModalProfile?.username) { setShareModalQr(''); return; }
+        let active = true;
+        const url = `${window.location.origin}${buildPublicUrl('profile', shareModalProfile.username, { lang: currentLanguage })}`;
+        QRCode.toDataURL(url, { errorCorrectionLevel: 'M', margin: 1, width: 480, color: { dark: '#000000', light: '#ffffff' } })
+            .then((d) => { if (active) setShareModalQr(d); })
+            .catch(() => { if (active) setShareModalQr(''); });
+        return () => { active = false; };
+    }, [shareModalProfile, currentLanguage]);
 
     const handleShare = async (post) => {
         setShareModalPost(post);
@@ -16631,7 +16642,7 @@ const App = () => {
             {shareModalPost && (
                 <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl">
                     <button onClick={() => setShareModalPost(null)} className="absolute top-4 right-4 p-3 bg-transparent hover:bg-white/10 hover:scale-105 active:scale-95 rounded-full transition-all duration-300 group">
-                        <Icons.X className="w-6 h-6 text-red-500 group-hover:text-red-400 group-hover:rotate-90 transition-all duration-300" />
+                        <Icons.X className="w-6 h-6 text-[#d4af37] group-hover:text-[#e0c158] group-hover:rotate-90 transition-all duration-300" />
                     </button>
                     
                     <div className="bg-black  rounded-[20px] max-w-[400px] w-full overflow-hidden shadow-2xl">
@@ -16719,7 +16730,7 @@ const App = () => {
                                     }
                                     setShareModalPost(null);
                                 }}
-                                className="flex-1 bg-white text-black font-black py-3 rounded-[14px] flex items-center justify-center gap-2 hover:bg-gray-200"
+                                className="flex-1 bg-[#d4af37] text-black font-black py-3 rounded-[14px] flex items-center justify-center gap-2 hover:bg-[#e0c158]"
                             >
                                 <Icons.Share className="w-5 h-5" />
                                 SHARE LINK
@@ -16752,16 +16763,17 @@ const App = () => {
             {shareModalProfile && (
                 <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl">
                     <button onClick={() => setShareModalProfile(null)} className="absolute top-4 right-4 p-3 bg-transparent hover:bg-white/10 hover:scale-105 active:scale-95 rounded-full transition-all duration-300 group">
-                        <Icons.X className="w-6 h-6 text-red-500 group-hover:text-red-400 group-hover:rotate-90 transition-all duration-300" />
+                        <Icons.X className="w-6 h-6 text-[#d4af37] group-hover:text-[#e0c158] group-hover:rotate-90 transition-all duration-300" />
                     </button>
                     
-                    <div className="bg-black  rounded-[20px] max-w-[360px] w-full overflow-hidden shadow-2xl">
+                    <div className="bg-black rounded-[20px] max-w-[360px] w-full overflow-hidden shadow-2xl border border-white/10">
+                        <div className="h-[2px] w-full bg-gradient-to-r from-[#d4af37] via-[#e0c158] to-[#b8962e]" />
                         <div id="share-card-content" className="bg-[#0a0a0a] relative overflow-hidden flex flex-col items-center pt-10 pb-8 px-6 text-center">
                             {/* Watermark */}
                             <div className="absolute top-4 right-6 opacity-10 font-black italic text-xl tracking-tighter text-white">LEGACY</div>
                             
                             {/* Profile Image */}
-                              <div className="w-24 h-24 rounded-full bg-black overflow-hidden  shrink-0 mb-4">
+                              <div className="w-24 h-24 rounded-full bg-black overflow-hidden shrink-0 mb-4 border-2 border-[#d4af37]/50">
                                   <ProfileAvatar user={shareModalProfile} size="large" />
                               </div>
                             
@@ -16808,9 +16820,32 @@ const App = () => {
                             </div>
                         </div>
                         
+                        {/* QR code (same as LinkProfile share sheet) */}
+                        {shareModalQr && (
+                            <div className="mb-5 p-2 bg-white rounded-2xl border border-white/10">
+                                <img src={shareModalQr} alt={`QR code for @${shareModalProfile.username}`} className="block w-[120px] h-[120px]" />
+                            </div>
+                        )}
+
                         {/* Actions */}
-                        <div className="p-4 bg-white/5 border-t border-white/10 flex gap-3">
-                            <button 
+                        <div className="p-4 bg-white/5 border-t border-white/10 flex flex-col gap-3">
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    try {
+                                        await navigator.clipboard?.writeText(`${window.location.origin}${buildPublicUrl('profile', shareModalProfile.username, { lang: currentLanguage })}`);
+                                        addToast(t('PROFILE_LINK_COPIED') || "Link copied!", "success");
+                                    } catch {}
+                                }}
+                                className="w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-2xl px-4 py-3 transition-colors cursor-pointer"
+                            >
+                                <span className="truncate text-[12.5px] text-white/70 text-left">{`${window.location.origin}${buildPublicUrl('profile', shareModalProfile.username, { lang: currentLanguage })}`.replace(/^https?:\/\//, '')}</span>
+                                <span className="shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#d4af37]">
+                                    <Icons.Copy className="w-3.5 h-3.5" />
+                                    {t('COPY', 'Copy')}
+                                </span>
+                            </button>
+                            <button
                                 onClick={async () => {
                                     const shareUrl = `${window.location.origin}${buildPublicUrl('profile', shareModalProfile.username, { lang: currentLanguage })}`;
                                     if (navigator.share) {
@@ -16821,7 +16856,7 @@ const App = () => {
                                     }
                                     setShareModalProfile(null);
                                 }}
-                                className="flex-1 bg-white text-black font-black py-3 rounded-[14px] flex items-center justify-center gap-2 hover:bg-gray-200"
+                                className="w-full bg-[#d4af37] text-black font-black py-3 rounded-[14px] flex items-center justify-center gap-2 hover:bg-[#e0c158]"
                             >
                                 <Icons.Share className="w-5 h-5" />
                                 SHARE PROFILE
