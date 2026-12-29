@@ -28,10 +28,10 @@ if (typeof window !== 'undefined') {
 class AppErrorBoundary extends React.Component {
     constructor(props) {
         super(props);
-        this.state = { hasError: false };
+        this.state = { hasError: false, message: '' };
     }
-    static getDerivedStateFromError() {
-        return { hasError: true };
+    static getDerivedStateFromError(error) {
+        return { hasError: true, message: String(error && error.message ? error.message : error) };
     }
     componentDidCatch() {
         // Error captured by recovery UI so no device ever gets stuck on a blank screen
@@ -62,6 +62,11 @@ class AppErrorBoundary extends React.Component {
                 <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', maxWidth: 320, lineHeight: 1.5 }}>
                     Tap below to refresh Legacy and restore your session.
                 </div>
+                {this.state.message ? (
+                    <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.35)', maxWidth: 320, lineHeight: 1.4, wordBreak: 'break-word' }}>
+                        {this.state.message}
+                    </div>
+                ) : null}
                 <div style={{ display: 'flex', gap: 10, marginTop: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
                     <button
                         type="button"

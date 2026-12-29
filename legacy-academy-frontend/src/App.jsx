@@ -84,10 +84,10 @@ const EMPTY_ARRAY = [];
 class DeepLinkViewBoundary extends React.Component {
     constructor(props) {
         super(props);
-        this.state = { hasError: false };
+        this.state = { hasError: false, message: '' };
     }
-    static getDerivedStateFromError() {
-        return { hasError: true };
+    static getDerivedStateFromError(error) {
+        return { hasError: true, message: String(error && error.message ? error.message : error) };
     }
     componentDidCatch(error) {
         try { console.error('Deep-link view failed:', error); } catch {}
@@ -112,6 +112,9 @@ class DeepLinkViewBoundary extends React.Component {
                 <img src={ASSET_PATHS.logo} alt="Legacy" className="h-9 w-auto object-contain opacity-90" />
                 <p className="text-[15px] font-bold">Could not open this view</p>
                 <p className="text-[12.5px] text-white/55 max-w-[300px] leading-relaxed">The item may have been removed. Go back to continue browsing.</p>
+                {this.state.message ? (
+                    <p className="text-[10.5px] text-white/35 max-w-[320px] break-words leading-snug">{this.state.message}</p>
+                ) : null}
                 <button
                     type="button"
                     onClick={this.handleRetry}
@@ -16556,6 +16559,7 @@ const App = () => {
                     />
                     <EditPostModal isOpen={isEditOpen} onClose={() => { setIsEditOpen(false); setPostToEdit(null); }} onSuccess={() => { setIsEditOpen(false); setPostToEdit(null); fetchPosts(); }} post={postToEdit} user={user} />
                     {commentsPostId && (
+                        <DeepLinkViewBoundary onReset={() => { setCommentsPostId(null); setCommentsFocusId(null); }}>
                         <CommentView
                             postId={commentsPostId}
                             initialPost={posts.find(p => isSameId(p._id, commentsPostId)) || null}
@@ -16582,8 +16586,10 @@ const App = () => {
                                 handleHashtagClick(tag);
                             }}
                         />
+                        </DeepLinkViewBoundary>
                     )}
                     {selectedPost && (
+                        <DeepLinkViewBoundary onReset={() => setSelectedPost(null)}>
                         <PostDetailModal
                             post={selectedPost}
                             user={user}
@@ -16620,6 +16626,7 @@ const App = () => {
                                 handleHashtagClick(tag);
                             }}
                         />
+                        </DeepLinkViewBoundary>
                     )}
                 </div>
             )}
