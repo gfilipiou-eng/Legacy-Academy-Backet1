@@ -3159,26 +3159,28 @@ const StoriesBar = ({ stories, user, onAddStory, onViewStory, imgKey }) => {
         <div className="storyline-strip flex gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar py-3 px-4 border-b border-[var(--app-border)] bg-transparent">
 
             {/* CURRENT USER — Add Storyline Card */}
-            <button
-                type="button"
-                onClick={onAddStory}
-                className="storyline-card relative flex flex-col justify-between shrink-0 w-[82px] h-[112px] sm:w-[92px] sm:h-[124px] rounded-[14px] overflow-hidden border border-dashed border-[var(--app-border)] sm:hover:border-[#d4af37]/60 bg-[var(--app-hover)] p-2 text-left transition-colors cursor-pointer group touch-manipulation"
-            >
-                <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
-                    <ProfileAvatar user={user} className="object-cover w-full h-full" key={imgKey} cacheKey={imgKey} />
-                </div>
-                <div className="flex flex-col gap-1.5 min-w-0">
-                    <div className="w-6 h-6 rounded-[8px] bg-[#d4af37] flex items-center justify-center text-black shrink-0">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
+            {user && (
+                <button
+                    type="button"
+                    onClick={onAddStory}
+                    className="storyline-card relative flex flex-col justify-between shrink-0 w-[82px] h-[112px] sm:w-[92px] sm:h-[124px] rounded-[14px] overflow-hidden border border-dashed border-[var(--app-border)] sm:hover:border-[#d4af37]/60 bg-[var(--app-hover)] p-2 text-left transition-colors cursor-pointer group touch-manipulation"
+                >
+                    <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                        <ProfileAvatar user={user} className="object-cover w-full h-full" key={imgKey} cacheKey={imgKey} />
                     </div>
-                    <span className="text-[10.5px] font-semibold text-[var(--app-text)] leading-tight line-clamp-2">
-                        {t('ADD_STORYLINE', t('YOUR_STORY') || 'Add Storyline')}
-                    </span>
-                </div>
-            </button>
+                    <div className="flex flex-col gap-1.5 min-w-0">
+                        <div className="w-6 h-6 rounded-[8px] bg-[#d4af37] flex items-center justify-center text-black shrink-0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </div>
+                        <span className="text-[10.5px] font-semibold text-[var(--app-text)] leading-tight line-clamp-2">
+                            {t('ADD_STORYLINE', t('YOUR_STORY') || 'Add Storyline')}
+                        </span>
+                    </div>
+                </button>
+            )}
 
             {/* OTHER USERS' STORYLINE CARDS */}
             {stories && stories.map((s, i) => {
@@ -9511,101 +9513,13 @@ const ProfileModal = ({
                                     {activeTab !== 'MISSIONS' && (isMe || userStories.length > 0) && (
                                         <div className="mb-6">
                                             <h3 className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] mb-4 pl-1">{t('HIGHLIGHTS')}</h3>
-                                            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-4 px-1">
-                                                {isMe && (
-                                                    <div onClick={() => onOpenCreate?.()} className="flex flex-col items-center gap-2 cursor-pointer shrink-0 group w-[72px]">
-                                                        <div className="relative">
-                                                            {/* Dashed ring for "add" state */}
-                                                            <div className="w-[68px] h-[68px] rounded-full p-[3px] bg-neutral-800 border-2 border-dashed border-white/30 group-hover:border-white/60 transition-all duration-300">
-                                                                <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 relative">
-                                                                    <ProfileAvatar user={currentUser} className="object-cover w-full h-full" />
-                                                                </div>
-                                                            </div>
-                                                            {/* Blue + badge */}
-                                                            <div className="absolute bottom-0 right-0 w-[22px] h-[22px] bg-[#0095f6] rounded-full border-2 border-black flex items-center justify-center shadow-lg z-10">
-                                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3 text-white">
-                                                                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                                                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                                </svg>
-                                                            </div>
-                                                        </div>
-                                                        <span className="text-[10px] font-semibold text-white/70 text-center truncate w-full leading-tight">
-                                                            {t('ADD_STORY')}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                                {userStories.map((s, i) => {
-                                                    const isYT = isYouTubeUrl(s.videoUrl);
-                                                    const isNativeVideo = (!isYT) && ((s.videoUrl && s.videoUrl.match(/\.(mp4|mov|webm|avi|m4v)$/i)) || (s.image && s.image.match(/\.(mp4|mov|webm|avi|m4v)$/i)));
-                                                    const hasMedia = postHasMedia(s);
-                                                    let ytThumb = null;
-                                                    if (isYT) {
-                                                        const yid = getYouTubeId(s.videoUrl);
-                                                        if (yid) ytThumb = `https://img.youtube.com/vi/${yid}/hqdefault.jpg`;
-                                                    }
-                                                    
-                                                    const rings = [
-                                                        'from-[#f9ce34] via-[#ee2a7b] to-[#6228d7]',
-                                                        'from-[#4776E6] to-[#8E54E9]',
-                                                        'from-[#00B4DB] to-[#0083B0]',
-                                                        'from-[#11998e] to-[#38ef7d]',
-                                                        'from-[#f12711] to-[#f5af19]',
-                                                        'from-[#b224ef] to-[#7579ff]',
-                                                        'from-[#ff9966] to-[#ff5e62]',
-                                                    ];
-                                                    const ringClass = rings[i % rings.length];
-
-                                                    const textBgs = [
-                                                        'from-[#FF416C] to-[#FF4B2B]',
-                                                        'from-[#4776E6] to-[#8E54E9]',
-                                                        'from-[#00B4DB] to-[#0083B0]',
-                                                        'from-[#11998e] to-[#38ef7d]',
-                                                        'from-[#f12711] to-[#f5af19]',
-                                                        'from-[#8E2DE2] to-[#4A00E0]',
-                                                        'from-[#b224ef] to-[#7579ff]',
-                                                    ];
-                                                    const gradClass = textBgs[i % textBgs.length];
-
-                                                    return (
-                                                        <div key={s._id} onClick={() => onOpenDetail(s)} className="flex flex-col items-center gap-2 cursor-pointer shrink-0 group w-[72px]">
-                                                            <div className="relative">
-                                                                {/* Animated gradient ring */}
-                                                                <div className={`w-[68px] h-[68px] rounded-full p-[3px] bg-gradient-to-br ${ringClass} shadow-lg`}>
-                                                                    <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 border-2 border-black relative">
-                                                                        {hasMedia ? (
-                                                                            <img
-                                                                                src={ytThumb || resolveMediaUrl(s.thumbnailUrl || s.image || s.videoUrl, null, false, true)}
-                                                                                className="w-full h-full object-cover object-center"
-                                                                                alt=""
-                                                                                onError={(e) => { e.target.style.display = 'none'; }}
-                                                                            />
-                                                                        ) : (
-                                                                            <div className={`w-full h-full bg-gradient-to-br ${gradClass} flex items-center justify-center`}>
-                                                                                <span className="text-white text-[11px] font-bold text-center break-words line-clamp-3 leading-snug drop-shadow-md px-1">
-                                                                                    {getPostTextPreview(s.desc, 30)}
-                                                                                </span>
-                                                                            </div>
-                                                                        )}
-
-                                                                    </div>
-                                                                </div>
-
-                                                                {/* Video indicator */}
-                                                                {(isNativeVideo || isYT) && (
-                                                                    <div className="absolute bottom-0 right-0 w-[22px] h-[22px] bg-black/70 backdrop-blur-sm text-white rounded-full flex items-center justify-center z-10 shadow-sm">
-                                                                        <Icons.Play className="w-2.5 h-2.5 fill-white pl-[1px]" />
-                                                                    </div>
-                                                                )}
-                                                            </div>
-
-                                                            {/* Date chip */}
-                                                            <span className="text-[10px] font-semibold text-white/80 text-center truncate w-full leading-tight group-hover:text-white transition-colors duration-200">
-                                                                <CyberDate date={s.createdAt} t={t} lang={lang} />
-                                                            </span>
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
+                                            <StoriesBar
+                                                stories={userStories}
+                                                user={isMe ? currentUser : null}
+                                                imgKey={imgKey}
+                                                onAddStory={() => onOpenCreate?.()}
+                                                onViewStory={(s) => onOpenDetail(s)}
+                                            />
                                         </div>
                                     )}
 
