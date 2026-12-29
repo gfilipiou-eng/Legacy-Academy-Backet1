@@ -22,7 +22,7 @@ const PlayerCardHeader = ({
     streak = 0,
     stats = [],
     t = (k, d) => d || k,
-    accentColor = '#ff2a00',
+    accentColor = '#d4af37',
     actions = null,
     onAvatarClick = null,
     hasCover = false,
@@ -30,7 +30,7 @@ const PlayerCardHeader = ({
     const isFounder = String(profileUser?.role || '').toLowerCase() === 'founder';
     const roleLabel = isFounder ? t('ROLE_FOUNDER', 'Founder') : t('ROLE_MEMBER', 'Member');
     const cleanHandle = String(profileUser?.username || 'member').toLowerCase().replace(/\s+/g, '');
-    const cardAccent = accentColor || '#ff2a00';
+    const cardAccent = accentColor || '#d4af37';
 
     const tagLabel = descriptor
         ? t(`DESC_${String(profileUser?.profileDescriptor || '').toUpperCase()}`, descriptor.label)
@@ -121,12 +121,12 @@ const PlayerCardHeader = ({
                 <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap shrink-0 ${
                         isFounder
-                            ? 'bg-[#120606] border-red-500/35 text-[#ff5a3c]'
+                            ? 'bg-[#0f0d05] border-[#d4af37]/35 text-[#d4af37]'
                             : 'bg-[#060607] border-white/[0.12] text-[var(--app-text)]/90'
                     }`}
                 >
                     {isFounder ? (
-                        <Icons.Gem className="w-3 h-3 text-[#ff5a3c] shrink-0" />
+                        <Icons.Gem className="w-3 h-3 text-[#d4af37] shrink-0" />
                     ) : (
                         <Icons.User className="w-3 h-3 text-[var(--app-secondary)] shrink-0" />
                     )}

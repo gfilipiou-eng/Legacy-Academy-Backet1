@@ -33,11 +33,11 @@ button:focus, a:focus, div:focus, input:focus, textarea:focus, select:focus {
   --c-white: 255 255 255;
   --c-dark-bg: 5 5 5;
   background-color: rgb(var(--c-black));
-  --gold-primary: #ff2a00;
-  --gold-secondary: #cc2200;
-  --gold-glow: rgba(255, 42, 0, 0.4);
-  --gold-glow-soft: rgba(255, 42, 0, 0.15);
-  --gold-primary-rgb: 255, 42, 0;
+  --gold-primary: #d4af37;
+  --gold-secondary: #b8962e;
+  --gold-glow: rgba(212, 175, 55, 0.32);
+  --gold-glow-soft: rgba(212, 175, 55, 0.12);
+  --gold-primary-rgb: 212, 175, 55;
   --ai-cyan: #00f2ff;
   --ai-glow: rgba(0, 242, 255, 0);
   --carbon-black: #050505;
@@ -1380,7 +1380,7 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
   border-left: 1px solid rgba(255, 255, 255, 0.05);
 }
 ::-webkit-scrollbar-thumb:vertical {
-  background: #dc2626;
+  background: #d4af37;
   border-radius: 0;
   transition: all 0.3s;
 }
@@ -1394,18 +1394,18 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 ::-webkit-scrollbar-thumb:horizontal {
-  background: #dc2626;
+  background: #d4af37;
   border-radius: 0;
   transition: all 0.3s;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ef4444;
+  background: #e0c158;
   box-shadow: none;
 }
 * {
   scrollbar-width: thin; /* Firefox */
-  scrollbar-color: #dc2626 #000000;
+  scrollbar-color: #d4af37 #000000;
   -ms-overflow-style: auto; /* IE/Edge */
 }
 
@@ -1492,7 +1492,7 @@ body.bg-light .oled-scrollbar::-webkit-scrollbar-thumb:hover {
 .neural-dot {
   @apply absolute w-1.5 h-1.5 rounded-full;
   background: var(--f1-red);
-  box-shadow: 0 0 10px rgba(225, 6, 0, 0.3);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
 }
 
 /* Mobile Safari safe bottom for detail modal UI */
@@ -2299,14 +2299,14 @@ input, textarea {
   transition: all 0.2s ease;
 }
 .action-btn-like:hover {
-  color: #ef4444 !important;
-  background-color: rgba(239, 68, 68, 0.1) !important;
-  border-color: rgba(239, 68, 68, 0.15) !important;
+  color: #d4af37 !important;
+  background-color: rgba(212, 175, 55, 0.1) !important;
+  border-color: rgba(212, 175, 55, 0.15) !important;
 }
 .action-btn-like:active, .action-btn-like:focus {
-  color: #ef4444 !important;
-  background-color: rgba(239, 68, 68, 0.18) !important;
-  border-color: rgba(239, 68, 68, 0.25) !important;
+  color: #d4af37 !important;
+  background-color: rgba(212, 175, 55, 0.18) !important;
+  border-color: rgba(212, 175, 55, 0.25) !important;
 }
 
 .action-btn-dislike {
@@ -2814,9 +2814,9 @@ button:active,
   display: none;
 }
 .descriptor-entrepreneur {
-  color: #ef4444 !important;
-  background-color: rgba(239, 68, 68, 0.1) !important;
-  border: 1px solid #ef4444 !important;
+  color: #d4af37 !important;
+  background-color: rgba(212, 175, 55, 0.1) !important;
+  border: 1px solid #d4af37 !important;
   box-shadow: none !important;
   text-shadow: none !important;
   font-weight: 700 !important;
@@ -2829,9 +2829,9 @@ button:active,
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 .descriptor-popular {
-  color: #ef4444 !important;
-  background: linear-gradient(135deg, rgba(220, 38, 38, 0.16) 0%, rgba(220, 38, 38, 0.06) 100%) !important;
-  border-color: rgba(220, 38, 38, 0.35) !important;
+  color: #d4af37 !important;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0.06) 100%) !important;
+  border-color: rgba(212, 175, 55, 0.35) !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 .descriptor-pet-lover {
@@ -2868,8 +2868,8 @@ button:active,
 /* Micro-animations and Highlight on Hover */
 @media (hover: hover) {
   .descriptor-entrepreneur:hover {
-  background-color: rgba(239, 68, 68, 0.2) !important;
-  border-color: #ef4444 !important;
+  background-color: rgba(212, 175, 55, 0.2) !important;
+  border-color: #d4af37 !important;
   box-shadow: none !important;
   transform: translateY(-2px) scale(1.02);
 }
@@ -3567,8 +3567,8 @@ body.bg-light .orb-glass-btn {
 }
 
 .hype-link-row--featured {
-  background: #080606;
-  border-color: rgba(255, 69, 34, 0.34);
+  background: #080706;
+  border-color: rgba(212, 175, 55, 0.34);
 }
 
 .hype-link-row--featured::before {
@@ -3579,7 +3579,7 @@ body.bg-light .orb-glass-btn {
   left: 16px;
   right: 16px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 69, 34, 0.65), transparent);
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.6), transparent);
   pointer-events: none;
 }
 
@@ -3604,13 +3604,13 @@ a.hype-link-row:focus:not(:focus-visible) {
     transform: translateY(-1px);
   }
   .hype-link-row--featured:hover {
-    border-color: rgba(255, 80, 40, 0.55);
+    border-color: rgba(212, 175, 55, 0.55);
   }
   .hype-link-row:hover .hype-link-icon {
     transform: scale(1.05);
   }
   .hype-link-row:hover .hype-link-title {
-    color: #ff4522;
+    color: #d4af37;
   }
   .hype-link-row:hover .hype-link-arrow {
     background-color: #ffffff;
@@ -3636,7 +3636,7 @@ a.hype-link-row:focus:not(:focus-visible) {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent 8%, rgba(255, 59, 20, 0.72) 50%, transparent 92%);
+  background: linear-gradient(90deg, transparent 8%, rgba(212, 175, 55, 0.72) 50%, transparent 92%);
   pointer-events: none;
 }
 
@@ -3665,7 +3665,7 @@ a.hype-link-row:focus:not(:focus-visible) {
   right: 20%;
   height: 2.5px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #ff2a00, #ff5d2e);
+  background: linear-gradient(90deg, #d4af37, #b8962e);
 }
 
 .hype-pill-btn-primary {
@@ -4154,7 +4154,7 @@ body.bg-light .hype-link-row {
 @media (hover: hover) and (pointer: fine) {
   body.bg-light .hype-link-row:hover {
     background: rgba(15, 20, 25, 0.06);
-    border-color: rgba(230, 36, 0, 0.4);
+    border-color: rgba(212, 175, 55, 0.5);
   }
   body.bg-light .hype-link-row:hover .hype-link-arrow {
     background-color: #0f1419;
@@ -4162,7 +4162,7 @@ body.bg-light .hype-link-row {
   }
 }
 body.bg-light .hype-membership-banner {
-  background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(15, 20, 25, 0.03) 100%);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(15, 20, 25, 0.03) 100%);
   border-color: rgba(15, 20, 25, 0.12);
 }
 body.bg-light .hype-cover-scrim {
@@ -4384,7 +4384,7 @@ body.bg-light .cyber-link-card {
 @media (hover: hover) and (pointer: fine) {
   body.bg-light .cyber-link-card:hover {
     background: rgba(15, 20, 25, 0.05) !important;
-    border-color: rgba(230, 36, 0, 0.45) !important;
+    border-color: rgba(212, 175, 55, 0.5) !important;
     box-shadow: none !important;
   }
 }
