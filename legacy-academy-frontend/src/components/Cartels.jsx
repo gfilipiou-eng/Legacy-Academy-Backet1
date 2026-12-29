@@ -62,14 +62,15 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                 </button>
             </div>
 
-            {/* Recessed 3D Search Console */}
-            <div className="relative z-10 px-4 py-3">
+            {/* High-Contrast 3D Search Console */}
+            <div className="relative z-20 px-4 pt-3.5 pb-3">
                 <div className="relative">
-                    <Icons.Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-white/45 pointer-events-none" />
+                    <Icons.Search className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-[17px] h-[17px] text-white/80 pointer-events-none shrink-0" />
                     <input
                         type="text"
                         placeholder={t('CARTELS_SEARCH', 'Search sessions...')}
-                        className="w-full bg-[#06070a]/88 backdrop-blur-md border border-white/[0.14] border-t-white/[0.08] rounded-full py-2.5 pl-10 pr-9 text-[16px] sm:text-[14px] text-white placeholder:text-white/50 shadow-[inset_0_2px_6px_rgba(0,0,0,0.92),0_1px_0_rgba(255,255,255,0.06)] focus:outline-none focus:border-white/38 transition-colors"
+                        className="relative z-0 w-full bg-[#12151d]/95 backdrop-blur-md border border-white/[0.24] border-t-white/[0.34] rounded-full py-3 pl-11 pr-10 text-[16px] sm:text-[14px] font-medium text-white placeholder:text-white/65 shadow-[0_10px_24px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.16)] focus:outline-none focus:bg-[#161a24] focus:border-white/70 transition-all"
+                        style={{ WebkitAppearance: 'none' }}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -78,7 +79,7 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                             type="button"
                             onClick={() => setSearch('')}
                             aria-label="Clear search"
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center cursor-pointer"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white/[0.14] text-white/80 hover:text-white hover:bg-white/[0.22] flex items-center justify-center cursor-pointer transition-colors"
                         >
                             <Icons.X className="w-3.5 h-3.5" />
                         </button>
