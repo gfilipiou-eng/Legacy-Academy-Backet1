@@ -14571,9 +14571,9 @@ const App = () => {
                     >
                     {/* CINEMATIC ANCIENT GREEK BACKGROUND */}
                     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 bg-black">
-                        {/* Greek base image (Parthenon, Acropolis of Athens) */}
+                        {/* Greek base image (Parthenon, Acropolis of Athens) — 4K wallpaper */}
                         <img
-                            src="https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=The%20Parthenon%20temple%20on%20the%20Acropolis%20of%20Athens%20Greece%20at%20golden%20hour%2C%20ancient%20marble%20columns%2C%20dramatic%20sky%2C%20ultra%20detailed%20realistic%204K%20photography%2C%20cinematic%20wide%20shot&image_size=landscape_16_9"
+                            src="/login-parthenon.jpg"
                             alt=""
                             loading="eager"
                             fetchPriority="high"
