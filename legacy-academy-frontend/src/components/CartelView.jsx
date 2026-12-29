@@ -5,6 +5,7 @@ import { Icons } from './Icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../utils/visualViewport';
 import { compressImageTo4K, isVideoFile } from '../utils/imageCompress';
+import { ExecutiveOfficeScene } from './ExecutiveOfficeScene';
 
 /* ─── Shared Session Post Modal (used for both Create and Edit) ────────────── */
 const CartelPostModal = ({ cartel, user, t, onClose, onPosted, editPost = null }) => {
@@ -629,15 +630,20 @@ export const CartelView = ({ cartel, user, onBack, t, onUpdateCartel }) => {
 
     return (
         <div className="w-full h-full flex flex-col bg-[#000000] z-[2000] fixed inset-0 overflow-y-auto pb-24 oled-scrollbar">
-            <div className="relative z-10 w-full max-w-[680px] mx-auto flex-1 flex flex-col">
+            {/* Fixed 3D Architectural Office Surrounding Shell */}
+            <div className="fixed inset-0 pointer-events-none z-0">
+                <ExecutiveOfficeScene variant="boardroom" />
+            </div>
+
+            <div className="relative z-10 w-full max-w-[680px] mx-auto flex-1 flex flex-col sm:border-x sm:border-white/[0.1] sm:bg-black/72 sm:backdrop-blur-[6px] sm:shadow-[0_0_60px_rgba(0,0,0,0.95)]">
                 {/* Cover Banner */}
-                <div className="relative w-full h-44 sm:h-56 bg-[#060607] shrink-0 overflow-hidden">
+                <div className="relative w-full h-44 sm:h-56 bg-[#060607] shrink-0 overflow-hidden border-b border-white/[0.08]">
                     {liveCartel.coverImage ? (
                         <img src={liveCartel.coverImage} alt="" className="w-full h-full object-cover opacity-80" />
                     ) : (
-                        <div className="w-full h-full" style={{ background: 'linear-gradient(135deg, #101012 0%, #030304 100%)' }} />
+                        <ExecutiveOfficeScene variant="banner" />
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-black/30 to-black/45" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-black/25 to-black/40" />
 
                     {/* Back button */}
                     <button

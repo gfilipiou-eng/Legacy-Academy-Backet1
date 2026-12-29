@@ -5,6 +5,7 @@ import { Icons } from './Icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../utils/visualViewport';
 import { compressImageTo4K, isVideoFile } from '../utils/imageCompress';
+import { ExecutiveOfficeScene } from './ExecutiveOfficeScene';
 
 export const CartelsExplore = ({ user, onViewCartel, t }) => {
     const [cartels, setCartels] = useState([]);
@@ -34,35 +35,41 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
         : cartels;
 
     return (
-        <div className="w-full flex flex-col relative z-10 min-h-[calc(100dvh-110px)] overflow-hidden">
-            {/* Clean Executive Office Header */}
-            <div className="relative z-10 px-4 py-4 flex justify-between items-center gap-3 border-b border-white/[0.12] bg-black/55 backdrop-blur-md">
+        <div className="w-full flex flex-col relative z-10 min-h-[calc(100dvh-110px)] overflow-hidden bg-[#000000]">
+            {/* 3D Architectural Vector Executive Office Backdrop (Zero Raster Pixels) */}
+            <ExecutiveOfficeScene variant="lobby" />
+
+            {/* 3D Sculpted Executive Office Header */}
+            <div className="relative z-10 px-4 pt-4 pb-3.5 flex justify-between items-center gap-3 border-b border-white/[0.12] bg-gradient-to-b from-[#12141a]/88 to-[#06070a]/82 backdrop-blur-md shadow-[0_14px_30px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)]">
                 <div className="min-w-0">
-                    <h1 className="text-[19px] sm:text-[21px] font-bold text-white tracking-[-0.02em] leading-tight truncate">
-                        {t('CARTELS_TITLE', 'Sessions')}
-                    </h1>
-                    <p className="text-[12px] text-white/55 truncate mt-0.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-2 h-2 rounded-full bg-emerald-400/90 shrink-0" />
+                        <h1 className="text-[19px] sm:text-[21px] font-bold text-white tracking-[-0.02em] leading-tight truncate">
+                            {t('CARTELS_TITLE', 'Sessions')}
+                        </h1>
+                    </div>
+                    <p className="text-[12px] text-white/55 truncate mt-0.5 pl-4">
                         {t('CARTELS_SUBTITLE', 'Group spaces for members')}
                     </p>
                 </div>
                 <button
                     type="button"
                     onClick={() => setIsCreateOpen(true)}
-                    className="shrink-0 inline-flex items-center gap-1.5 bg-white text-black px-4 py-1.5 rounded-full font-bold text-[12.5px] hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
+                    className="shrink-0 inline-flex items-center gap-1.5 bg-gradient-to-b from-white to-neutral-200 text-black px-4 py-1.5 rounded-full font-bold text-[12.5px] shadow-[0_6px_18px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.9)] hover:opacity-95 active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
                 >
                     <Icons.Plus className="w-3.5 h-3.5 stroke-[2.6]" />
                     <span>{t('CREATE', 'Create')}</span>
                 </button>
             </div>
 
-            {/* Clean Search Pill */}
+            {/* Recessed 3D Search Console */}
             <div className="relative z-10 px-4 py-3">
                 <div className="relative">
                     <Icons.Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[17px] h-[17px] text-white/45 pointer-events-none" />
                     <input
                         type="text"
                         placeholder={t('CARTELS_SEARCH', 'Search sessions...')}
-                        className="w-full bg-black/55 backdrop-blur-md border border-white/[0.16] rounded-full py-2.5 pl-10 pr-9 text-[16px] sm:text-[14px] text-white placeholder:text-white/55 focus:outline-none focus:border-white/40 transition-colors"
+                        className="w-full bg-[#06070a]/88 backdrop-blur-md border border-white/[0.14] border-t-white/[0.08] rounded-full py-2.5 pl-10 pr-9 text-[16px] sm:text-[14px] text-white placeholder:text-white/50 shadow-[inset_0_2px_6px_rgba(0,0,0,0.92),0_1px_0_rgba(255,255,255,0.06)] focus:outline-none focus:border-white/38 transition-colors"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -79,62 +86,80 @@ export const CartelsExplore = ({ user, onViewCartel, t }) => {
                 </div>
             </div>
 
-            {/* Sessions Workspace Cards */}
-            <div className="relative z-10 flex-1 px-4 pb-28">
+            {/* 3D Executive Office Room Menu */}
+            <div className="relative z-10 flex-1 px-4 pb-28" style={{ perspective: '1200px' }}>
                 {loading ? (
                     <div className="flex justify-center py-12">
                         <Icons.Loader className="animate-spin text-white/60 w-7 h-7" />
                     </div>
                 ) : filtered.length === 0 ? (
-                    <div className="rounded-[20px] border border-white/[0.11] bg-black/60 backdrop-blur-md py-12 px-6 text-center space-y-2">
-                        <Icons.Users className="w-7 h-7 text-white/45 mx-auto" />
-                        <p className="text-[14px] font-semibold text-white">
+                    <div
+                        className="rounded-[22px] border border-white/[0.13] border-t-white/[0.22] backdrop-blur-md py-12 px-6 text-center space-y-2 shadow-[0_18px_36px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.12)]"
+                        style={{ background: 'linear-gradient(160deg, rgba(22,24,31,0.88) 0%, rgba(7,8,11,0.95) 100%)' }}
+                    >
+                        <div className="w-12 h-12 rounded-2xl mx-auto bg-white/[0.05] border border-white/[0.12] flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]">
+                            <Icons.Users className="w-6 h-6 text-white/55" />
+                        </div>
+                        <p className="text-[14.5px] font-semibold text-white pt-1">
                             {t('CARTELS_NO_FOUND', 'No sessions found')}
                         </p>
-                        <p className="text-[12.5px] text-white/55">
+                        <p className="text-[12.5px] text-white/55 max-w-xs mx-auto">
                             {t('CARTELS_EMPTY_HINT', 'Create a session to start sharing with members.')}
                         </p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {filtered.map(cartel => (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        {filtered.map((cartel, index) => (
                             <button
                                 type="button"
                                 key={cartel._id}
                                 onClick={() => onViewCartel(cartel)}
-                                className="w-full text-left bg-black/62 backdrop-blur-md border border-white/[0.14] hover:border-white/30 rounded-[20px] p-4 cursor-pointer hover:bg-black/75 transition-colors group"
+                                className="w-full text-left rounded-[22px] border border-white/[0.12] border-t-white/[0.24] border-b-black backdrop-blur-md p-4 cursor-pointer transition-all duration-200 group shadow-[0_18px_34px_-10px_rgba(0,0,0,0.96),inset_0_1px_0_rgba(255,255,255,0.15)] sm:hover:-translate-y-[2px] sm:hover:border-t-white/[0.42] sm:hover:shadow-[0_24px_42px_-10px_rgba(0,0,0,0.98),inset_0_1px_0_rgba(255,255,255,0.24)] active:translate-y-[1px] active:scale-[0.99]"
+                                style={{ background: 'linear-gradient(155deg, rgba(25,28,36,0.88) 0%, rgba(10,12,16,0.93) 50%, rgba(4,4,6,0.97) 100%)' }}
                             >
+                                {/* Sculpted Room Top Plate */}
+                                <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/[0.07]">
+                                    <span className="text-[10.5px] font-mono font-semibold text-white/45 tabular-nums tracking-[0.06em]">
+                                        #{String(index + 1).padStart(2, '0')}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-white/60">
+                                        {cartel.isPrivate ? (
+                                            <>
+                                                <Icons.Lock className="w-3 h-3 text-white/60" />
+                                                <span>{t('CARTELS_PRIVATE', 'Private')}</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/90" />
+                                                <span>{t('CARTELS_MEMBERS', 'Members')}: {cartel.members?.length || 0}</span>
+                                            </>
+                                        )}
+                                    </span>
+                                </div>
+
                                 <div className="flex items-center gap-3.5 min-w-0">
-                                    <div className="w-14 h-14 rounded-2xl bg-neutral-900 overflow-hidden shrink-0 border border-white/[0.12] flex items-center justify-center">
+                                    {/* Framed 3D Room Emblem */}
+                                    <div className="w-14 h-14 rounded-2xl bg-[#0b0d12] overflow-hidden shrink-0 border border-white/[0.15] border-t-white/[0.28] shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_8px_16px_rgba(0,0,0,0.8)] flex items-center justify-center">
                                         {cartel.image ? (
                                             <img src={cartel.image} alt={cartel.name} className="w-full h-full object-cover" loading="lazy" />
                                         ) : (
-                                            <Icons.Users className="w-6 h-6 text-white/45" />
+                                            <Icons.Users className="w-6 h-6 text-white/55" />
                                         )}
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-1.5 min-w-0">
-                                            <h3 className="text-white font-bold text-[15px] leading-[1.3] pb-[1px] truncate">
-                                                {cartel.name}
-                                            </h3>
-                                            {cartel.isPrivate && (
-                                                <Icons.Lock className="w-3.5 h-3.5 text-white/55 shrink-0" />
-                                            )}
-                                        </div>
+                                        <h3 className="text-white font-bold text-[15px] leading-[1.3] pb-[1px] truncate">
+                                            {cartel.name}
+                                        </h3>
                                         <p className="text-white/55 text-[12.5px] truncate mt-0.5">
                                             {cartel.description || t('CARTELS_NO_DESC', 'No description')}
                                         </p>
                                         <div className="text-white/45 text-[11.5px] font-medium mt-1.5 tabular-nums flex items-center gap-1.5">
                                             <span>{cartel.members?.length || 0} {t('CARTELS_MEMBERS', 'Members')}</span>
-                                            {cartel.isPrivate && (
-                                                <>
-                                                    <span>·</span>
-                                                    <span>{t('CARTELS_PRIVATE', 'Private')}</span>
-                                                </>
-                                            )}
                                         </div>
                                     </div>
-                                    <Icons.ChevronRight className="w-4 h-4 text-white/40 group-hover:text-white/80 shrink-0 transition-colors" />
+                                    <div className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/[0.1] sm:group-hover:bg-white sm:group-hover:text-black text-white/55 flex items-center justify-center shrink-0 transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+                                        <Icons.ChevronRight className="w-4 h-4" />
+                                    </div>
                                 </div>
                             </button>
                         ))}

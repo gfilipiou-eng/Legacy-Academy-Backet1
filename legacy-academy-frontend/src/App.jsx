@@ -11814,7 +11814,34 @@ const App = () => {
     const [followedHashtags, setFollowedHashtags] = useState([]);
     const [hashtagFollowCounts, setHashtagFollowCounts] = useState({});
     const [serverTrendingHashtags, setServerTrendingHashtags] = useState([]);
+    const [hashtagEngDeltaMap, setHashtagEngDeltaMap] = useState({});
+    const [hashtagCountDeltaMap, setHashtagCountDeltaMap] = useState({});
     const serverSupportsTrendingRef = useRef(false);
+
+    const extractPostHashtagKeys = useCallback((post) => {
+        if (!post?.desc || post.isStory === true || String(post.isStory) === 'true') return [];
+        const tags = String(post.desc).match(/#[\p{L}\p{N}_]+/gu) || [];
+        return [...new Set(tags.map(normalizeTagKey).filter(Boolean))];
+    }, []);
+
+    const nudgeHashtagStatsForPost = useCallback((post, engDelta = 0, countDelta = 0) => {
+        const keys = extractPostHashtagKeys(post);
+        if (keys.length === 0) return;
+        if (engDelta) {
+            setHashtagEngDeltaMap((prev) => {
+                const next = { ...prev };
+                keys.forEach((k) => { next[k] = (next[k] || 0) + engDelta; });
+                return next;
+            });
+        }
+        if (countDelta) {
+            setHashtagCountDeltaMap((prev) => {
+                const next = { ...prev };
+                keys.forEach((k) => { next[k] = (next[k] || 0) + countDelta; });
+                return next;
+            });
+        }
+    }, [extractPostHashtagKeys]);
     const followedHashtagsRef = useRef([]);
     const hashtagCountsRef = useRef({});
     const followReqSeqRef = useRef({});
@@ -11940,6 +11967,8 @@ const App = () => {
                 if (cancelled || !tRes?.data) return;
                 if (Array.isArray(tRes.data.items)) {
                     setServerTrendingHashtags(tRes.data.items);
+                    setHashtagEngDeltaMap({});
+                    setHashtagCountDeltaMap({});
                 }
                 if (tRes.data.followCounts && typeof tRes.data.followCounts === 'object') {
                     setHashtagFollowCounts((prev) => ({ ...prev, ...tRes.data.followCounts }));
@@ -12849,13 +12878,17 @@ const App = () => {
             .map(entry => {
                 const s = entry.serverItem;
                 const localCount = entry.postIds.size;
+                const adjustedServerCount = s ? Math.max(0, Number(s.count || 0) + Number(hashtagCountDeltaMap[entry.key] || 0)) : 0;
+                const hasAllLoaded = !s || localCount >= adjustedServerCount;
                 const localLabel = Object.entries(entry.casingCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
-                const label = (s?.count > localCount && s?.label) ? s.label : (localLabel || s?.label || entry.fallbackLabel || entry.key);
-                const count = Math.max(localCount, Number(s?.count || 0));
-                const recent24h = Math.max(entry.recent24h, Number(s?.recent24h || 0));
-                const recent7d = Math.max(entry.recent7d, Number(s?.recent7d || 0));
-                const engagement = Math.max(entry.engagement, Number(s?.engagement || 0));
-                const authorCount = Math.max(entry.authorIds.size, Number(s?.authorCount || 0));
+                const label = (!hasAllLoaded && s?.label) ? s.label : (localLabel || s?.label || entry.fallbackLabel || entry.key);
+                const count = hasAllLoaded ? localCount : adjustedServerCount;
+                const recent24h = hasAllLoaded ? entry.recent24h : Math.max(entry.recent24h, Number(s?.recent24h || 0));
+                const recent7d = hasAllLoaded ? entry.recent7d : Math.max(entry.recent7d, Number(s?.recent7d || 0));
+                const engagement = hasAllLoaded
+                    ? entry.engagement
+                    : Math.max(entry.engagement, Math.max(0, Number(s?.engagement || 0) + Number(hashtagEngDeltaMap[entry.key] || 0)));
+                const authorCount = hasAllLoaded ? entry.authorIds.size : Math.max(entry.authorIds.size, Number(s?.authorCount || 0));
                 const followers = Math.max(
                     0,
                     Number(
@@ -12899,7 +12932,7 @@ const App = () => {
             )
             .slice(0, 50)
             .map((item, idx) => ({ ...item, rank: idx + 1 }));
-    }, [posts, users, hashtagFollowCounts, serverTrendingHashtags]);
+    }, [posts, users, hashtagFollowCounts, serverTrendingHashtags, hashtagEngDeltaMap, hashtagCountDeltaMap]);
 
     const trendingHashtags = React.useMemo(() => trendingHashtagStats.slice(0, 8).map(item => item.key), [trendingHashtagStats]);
 
@@ -13296,6 +13329,11 @@ const App = () => {
         if (!isValidObjectId(safeId)) return;
         playCyberSFX('cyber_comment');
 
+        const targetPost = postsRef.current.find(p => String(p._id) === safeId);
+        const hadRepostedBefore = Boolean(targetPost && Array.isArray(targetPost.reposts) && targetPost.reposts.some(id => String(id) === userId));
+        const repostEngDelta = hadRepostedBefore ? -2 : 2;
+        if (targetPost) nudgeHashtagStatsForPost(targetPost, repostEngDelta, 0);
+
         // 1. OPTIMISTIC UPDATE
         const updateFn = (p) => {
             if (String(p._id) !== safeId) return p;
@@ -13346,6 +13384,7 @@ const App = () => {
                 }
             }
         } catch (e) {
+            if (targetPost) nudgeHashtagStatsForPost(targetPost, -repostEngDelta, 0);
             console.error('[REPOST] Failure:', e);
             // Rollback optimistic update on error
             // (Optional: depending on UX preference, usually better to show error toast)
@@ -13364,6 +13403,11 @@ const App = () => {
         const safeId = sanitizeObjectId(postId);
         if (!isValidObjectId(safeId)) return;
         playCyberSFX('cyber_comment');
+
+        const targetPost = postsRef.current.find(p => String(p._id) === String(safeId));
+        const hadLikedBefore = Boolean(targetPost && Array.isArray(targetPost.likes) && targetPost.likes.some(id => String(id) === String(userId)));
+        const likeDelta = hadLikedBefore ? -1 : 1;
+        if (targetPost) nudgeHashtagStatsForPost(targetPost, likeDelta, 0);
 
         // 1. OPTIMISTIC UPDATE (Instant Feedback)
         const updateFn = (p) => {
@@ -13407,6 +13451,7 @@ const App = () => {
                 }
             }
         } catch (e) {
+            if (targetPost) nudgeHashtagStatsForPost(targetPost, -likeDelta, 0);
             console.error('Like failed', e);
         } finally {
             setLoadingActions(prev => { const copy = { ...prev }; delete copy[safeId]; return copy; });
@@ -13429,6 +13474,10 @@ const App = () => {
         playCyberSFX('cyber_comment');
 
         // 1. OPTIMISTIC UPDATE
+        const targetPost = postsRef.current.find(p => String(p._id) === String(safeId));
+        const hadLikedBefore = Boolean(targetPost && Array.isArray(targetPost.likes) && targetPost.likes.some(id => String(id) === String(userId)));
+        if (targetPost && hadLikedBefore) nudgeHashtagStatsForPost(targetPost, -1, 0);
+
         const updateFn = (p) => {
             if (String(p._id) !== String(safeId)) return p;
             const dislikes = Array.isArray(p.dislikes) ? [...p.dislikes] : [];
@@ -13484,9 +13533,11 @@ const App = () => {
         const parentCommentId = isObj ? (input.parentCommentId || null) : null;
         const replyToUsername = isObj ? (input.replyToUsername || '') : '';
         let tempId = 'temp-' + Date.now();
+        const targetCommentPost = postsRef.current.find(p => String(p._id) === String(safeId));
 
         // 1. OPTIMISTIC UI UPDATE
         if (textValue) {
+            if (targetCommentPost) nudgeHashtagStatsForPost(targetCommentPost, 2, 0);
             const tempComment = {
                 _id: tempId,
                 text: textValue,
@@ -13522,6 +13573,7 @@ const App = () => {
             if (selectedPost?._id === safeId) setSelectedPost(prev => ({ ...prev, comments: updatedComments }));
         } catch (e) {
             if (textValue) {
+                if (targetCommentPost) nudgeHashtagStatsForPost(targetCommentPost, -2, 0);
                 setPosts(prev => prev.map(p => String(p._id) === String(safeId) ? { ...p, comments: (p.comments || []).filter(c => c._id !== tempId) } : p));
                 if (selectedPost?._id === safeId) setSelectedPost(prev => ({ ...prev, comments: (prev.comments || []).filter(c => c._id !== tempId) }));
             }
@@ -13565,6 +13617,13 @@ const App = () => {
         if (!isValidObjectId(safeId)) return;
         playCyberSFX('cyber_comment');
 
+        const targetReactPost = postsRef.current.find(p => String(p._id) === String(safeId));
+        const prevReactions = targetReactPost?.reactions || {};
+        const hadThisReaction = Array.isArray(prevReactions[emoji]) && prevReactions[emoji].some(id => String(id) === String(userId));
+        const hadAnyReaction = Object.values(prevReactions).some(arr => Array.isArray(arr) && arr.some(id => String(id) === String(userId)));
+        const reactDelta = hadThisReaction ? -1 : (hadAnyReaction ? 0 : 1);
+        if (targetReactPost && reactDelta) nudgeHashtagStatsForPost(targetReactPost, reactDelta, 0);
+
         const updateFn = (p) => {
             if (String(p._id) !== String(safeId)) return p;
             const reactions = { ...(p.reactions || {}) };
@@ -13589,6 +13648,7 @@ const App = () => {
                 if (selectedPost && String(selectedPost._id) === String(safeId)) setSelectedPost(prev => ({ ...prev, reactions: res.data.reactions }));
             }
         } catch (e) {
+            if (targetReactPost && reactDelta) nudgeHashtagStatsForPost(targetReactPost, -reactDelta, 0);
             console.error("React post error:", e);
         }
     };
@@ -13905,6 +13965,8 @@ const App = () => {
 
     // COMMENT MANAGEMENT
     const handleDeleteComment = async (postId, commentId) => {
+        const targetPost = postsRef.current.find(p => String(p._id) === String(postId));
+        if (targetPost) nudgeHashtagStatsForPost(targetPost, -2, 0);
         // OPTIMISTIC PURGE
         setPosts(prev => prev.map(p => {
             if (p._id === postId) {
@@ -13927,6 +13989,7 @@ const App = () => {
 
             cyberDeleteEffect();
         } catch (err) {
+            if (targetPost) nudgeHashtagStatsForPost(targetPost, 2, 0);
             console.error("Failed to delete comment", err);
             fetchPosts(); // Rollback on error
         }
@@ -13964,10 +14027,18 @@ const App = () => {
     };
 
     const handleDeletePost = async (postId) => {
+        const targetPost = postsRef.current.find(p => String(p._id) === String(postId));
+        const deletedEng = targetPost ? (
+            (Array.isArray(targetPost.likes) ? targetPost.likes.length : 0) +
+            Object.values(targetPost.reactions || {}).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0) +
+            (Array.isArray(targetPost.reposts) ? targetPost.reposts.length : 0) * 2 +
+            (Array.isArray(targetPost.comments) ? targetPost.comments.length : 0) * 2
+        ) : 0;
         // First mark as deleting for animation
         setDeletingPostIds(prev => new Set([...prev, postId]));
         // Wait for animation (500ms)
         await new Promise(resolve => setTimeout(resolve, 500));
+        if (targetPost) nudgeHashtagStatsForPost(targetPost, -deletedEng, targetPost.isRepost ? 0 : -1);
         // Now remove from state
         setPosts(prev => prev.filter(p => p._id !== postId));
         setLastDeletedPostId(postId); // Propagate to modals

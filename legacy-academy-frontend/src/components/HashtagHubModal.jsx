@@ -140,15 +140,16 @@ const HashtagHubModal = ({
         );
 
         const trendInfo = trendingStats?.find((item) => item.key === tagKey);
+        const hasAllLoaded = !trendInfo || filtered.length >= Number(trendInfo?.count || 0);
 
         return {
             matchingPosts: filtered,
             mediaPosts: media,
             relatedTags: related,
             contributors: contribList,
-            totalEngagement: Math.max(engagementSum, Number(trendInfo?.engagement || 0)),
-            recent24hCount: Math.max(last24h, Number(trendInfo?.recent24h || 0)),
-            totalPostsCount: Math.max(filtered.length, Number(trendInfo?.count || 0)),
+            totalEngagement: hasAllLoaded ? engagementSum : Number(trendInfo?.engagement ?? engagementSum),
+            recent24hCount: hasAllLoaded ? last24h : Number(trendInfo?.recent24h ?? last24h),
+            totalPostsCount: hasAllLoaded ? filtered.length : Number(trendInfo?.count ?? filtered.length),
             displayTag: bestCasing,
             trendingRank: trendInfo?.rank || null,
         };
