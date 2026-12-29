@@ -9161,7 +9161,7 @@ const ProfileModal = ({
                                     actions={(
                                         <div className="flex items-center gap-2.5">
                                             {isMe ? (
-                                                <button onClick={() => setIsEditing(true)} className="hype-pill-btn-secondary flex-1 py-2.5 rounded-full font-semibold text-[13.5px] flex items-center justify-center gap-2 cursor-pointer select-none touch-manipulation">
+                                                <button onClick={() => setIsEditing(true)} className="no-touch-effect hype-pill-btn-secondary flex-1 py-2.5 rounded-full font-semibold text-[13.5px] flex items-center justify-center gap-2 cursor-pointer select-none touch-manipulation">
                                                     <Icons.Edit className="w-4 h-4 opacity-85" />
                                                     {t('EDIT_PROFILE')}
                                                 </button>

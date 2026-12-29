@@ -3699,6 +3699,12 @@ a.hype-link-row:focus:not(:focus-visible) {
   transform: scale(0.975);
 }
 
+/* No touch/press feedback (for the Edit Profile button) */
+.no-touch-effect:active {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
 .hype-cover-scrim {
   background: linear-gradient(
     to bottom,
