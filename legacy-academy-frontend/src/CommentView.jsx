@@ -194,6 +194,7 @@ const getUserReaction = (reactions, userId) => {
 const CommentView = ({
   postId,
   initialPost = null,
+  focusCommentId = null,
   user: currentUser,
   onClose,
   onViewProfile,
@@ -211,6 +212,8 @@ const CommentView = ({
   const [activeMenuId, setActiveMenuId] = useState(null);
   const [zoomImage, setZoomImage] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
+  const [highlightCommentId, setHighlightCommentId] = useState(null);
+  const focusedCommentRef = useRef(null);
   const scrollRef = useRef(null);
 
   // Enhanced IG / FB / Threads states
@@ -360,6 +363,35 @@ const CommentView = ({
       socket.off('post.reposted', handlePostReposted);
     };
   }, [postId]);
+
+  // Notification deep-link: jump straight to the exact comment and highlight it.
+  useEffect(() => {
+    if (!focusCommentId || !post) return undefined;
+    const wanted = String(focusCommentId);
+    if (focusedCommentRef.current === wanted) return undefined;
+    const list = Array.isArray(post.comments) ? post.comments : [];
+    const target = list.find(c => String(c._id) === wanted);
+    if (!target) return undefined;
+    focusedCommentRef.current = wanted;
+    const rootId = target.parentCommentId ? String(target.parentCommentId) : String(target._id);
+    setExpandedThreads(prev => (prev[rootId] ? prev : { ...prev, [rootId]: true }));
+    setHighlightCommentId(wanted);
+
+    let raf = 0;
+    const timers = [];
+    const tryScroll = (attempt) => {
+      const el = document.getElementById(`comment-${wanted}`);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (attempt < 10) timers.push(setTimeout(() => tryScroll(attempt + 1), 150));
+    };
+    raf = requestAnimationFrame(() => tryScroll(0));
+    const clearHighlight = setTimeout(() => setHighlightCommentId(null), 3600);
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach(clearTimeout);
+      clearTimeout(clearHighlight);
+    };
+  }, [focusCommentId, post]);
 
   const handleTogglePostLike = async () => {
     if (readOnly || !currentUser?._id || !post) return;
@@ -921,7 +953,8 @@ const CommentView = ({
     return (
       <div
         key={c._id}
-        className={`relative flex gap-2.5 sm:gap-3 ${isReply ? 'pt-2.5 pb-1' : 'py-3.5 px-4 sm:px-5 border-b border-[var(--app-border)]'} ${activeMenuId === c._id || reactPicker.id === c._id ? 'z-30' : 'z-10'}`}
+        id={`comment-${c._id}`}
+        className={`relative flex gap-2.5 sm:gap-3 transition-colors duration-500 ${isReply ? 'pt-2.5 pb-1' : 'py-3.5 px-4 sm:px-5 border-b border-[var(--app-border)]'} ${activeMenuId === c._id || reactPicker.id === c._id ? 'z-30' : 'z-10'} ${highlightCommentId === String(c._id) ? 'bg-[#d4af37]/12 ring-1 ring-inset ring-[#d4af37]/45 rounded-xl' : ''}`}
         onClick={() => {
           if (!readOnly && editingCommentId !== c._id) {
             triggerDoubleTapLike(`c-${c._id}`, () => {

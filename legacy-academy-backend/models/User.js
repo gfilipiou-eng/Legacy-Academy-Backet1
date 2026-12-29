@@ -153,7 +153,9 @@ const UserSchema = new mongoose.Schema(
                 fromDescriptor: { type: String },
                 read: { type: Boolean, default: false },
                 createdAt: { type: Date, default: Date.now },
-                post: { type: String }
+                post: { type: String },
+                commentId: { type: String },
+                text: { type: String }
             }
         ],
         pushSubscriptions: [

@@ -17,6 +17,11 @@ const getPostId = (n) => {
     return String(typeof raw === 'object' ? (raw._id || raw.id || '') : raw);
 };
 
+const getCommentId = (n) => {
+    const raw = n?.commentId || n?.commentID;
+    return raw ? String(raw) : '';
+};
+
 const getSenderId = (n) => {
     const raw = n?.sender?._id || n?.from?._id || n?.from;
     return raw ? String(raw) : '';
@@ -212,7 +217,7 @@ const SingleNotifRow = memo(({
         }
         if (note.type === 'message') onOpenChat?.(note.sender || { _id: note.from, username: note.fromUsername, profilePic: note.fromProfilePic });
         else if (note.type === 'follow_request') onViewProfile?.(note.sender || { _id: note.from, username: note.fromUsername });
-        else if (postId) onOpenPost?.(postId);
+        else if (postId) onOpenPost?.(postId, getCommentId(note) || undefined);
         else onViewProfile?.(note.sender || { _id: note.from, username: note.fromUsername });
     };
 
@@ -302,7 +307,7 @@ const SingleNotifRow = memo(({
                             type="button"
                             onClick={(e) => {
                                 e.stopPropagation();
-                                onOpenPost?.(postId);
+                                onOpenPost?.(postId, getCommentId(note) || undefined);
                             }}
                             className="px-2.5 py-1 rounded-full bg-white/[0.07] border border-white/[0.12] text-white/90 text-[11px] font-semibold hover:bg-white/[0.14] active:scale-95 transition cursor-pointer"
                         >

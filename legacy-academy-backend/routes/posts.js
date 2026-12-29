@@ -280,7 +280,7 @@ const getPostPushImage = (post) => {
     return (candidate && /^https?:\/\//i.test(candidate)) ? candidate : undefined;
 };
 
-const notifyMentionsInText = async ({ text, actorId, actor, post, io, isComment = false }) => {
+const notifyMentionsInText = async ({ text, actorId, actor, post, io, isComment = false, commentId = null }) => {
     if (!text || typeof text !== 'string') return;
     const matches = [...text.matchAll(/@([\p{L}\p{N}_.]+)/gu)];
     if (matches.length === 0) return;
@@ -311,6 +311,7 @@ const notifyMentionsInText = async ({ text, actorId, actor, post, io, isComment 
                         fromRole,
                         fromDescriptor,
                         post: post._id,
+                        commentId: commentId ? String(commentId) : undefined,
                         text: preview,
                         read: false,
                         createdAt: new Date()
@@ -328,6 +329,7 @@ const notifyMentionsInText = async ({ text, actorId, actor, post, io, isComment 
                 fromRole,
                 fromDescriptor,
                 postId: post._id,
+                commentId: commentId ? String(commentId) : undefined,
                 text: preview
             });
         }
@@ -335,11 +337,12 @@ const notifyMentionsInText = async ({ text, actorId, actor, post, io, isComment 
         sendWebPushNotification(target._id, (s) => ({
             title: isComment ? s.commentTitle(fromUsername) : fromUsername,
             body: isComment ? s.mentionedComment(preview) : s.mentionedPost(preview),
-            url: isComment ? `/?postId=${post._id}&openComments=1` : `/?postId=${post._id}`,
+            url: isComment ? `/?postId=${post._id}&openComments=1${commentId ? `&commentId=${commentId}` : ''}` : `/?postId=${post._id}`,
             icon: fromProfilePic,
             image: getPostPushImage(post),
             type: 'mention',
             postId: post._id,
+            commentId: commentId ? String(commentId) : undefined,
             senderId: actorId,
             senderUsername: fromUsername,
             tag: `mention-${post._id}`
@@ -853,7 +856,9 @@ router.post("/:id/comment", verifyToken, upload.single("file"), async (req, res)
         }
 
         const actor = await User.findById(req.user.id).select('username profilePic role profileDescriptor').lean();
+        const commentId = new mongoose.Types.ObjectId();
         const comment = {
+            _id: commentId,
             user: req.user.id,
             authorId: req.user.id,
             authorName: actor?.username || req.user.username || 'Agent',
@@ -888,21 +893,22 @@ router.post("/:id/comment", verifyToken, upload.single("file"), async (req, res)
                 await User.findByIdAndUpdate(post.author, {
                     $push: {
                         notifications: {
-                            $each: [{ type: 'comment', from: req.user.id, fromUsername, fromProfilePic, fromRole, fromDescriptor, post: post._id, text: commentPreview || (audioUrl ? '🎤 Voice comment' : ''), read: false, createdAt: new Date() }],
+                            $each: [{ type: 'comment', from: req.user.id, fromUsername, fromProfilePic, fromRole, fromDescriptor, post: post._id, commentId: String(commentId), text: commentPreview || (audioUrl ? '🎤 Voice comment' : ''), read: false, createdAt: new Date() }],
                             $position: 0
                         }
                     }
                 });
-                io.to(String(post.author)).emit('notification.received', { type: 'comment', fromUsername, fromProfilePic, fromRole, fromDescriptor, postId: post._id, text: commentPreview });
+                io.to(String(post.author)).emit('notification.received', { type: 'comment', fromUsername, fromProfilePic, fromRole, fromDescriptor, postId: post._id, commentId: String(commentId), text: commentPreview });
 
                 sendWebPushNotification(post.author, (s) => ({
                     title: s.commentTitle(fromUsername),
                     body: audioUrl && !commentPreview ? s.commentedVoice : s.commented(commentPreview),
-                    url: `/?postId=${post._id}&openComments=1`,
+                    url: `/?postId=${post._id}&openComments=1&commentId=${commentId}`,
                     icon: fromProfilePic,
                     image: getPostPushImage(post),
                     type: 'comment',
                     postId: post._id,
+                    commentId: String(commentId),
                     senderId: req.user.id,
                     senderUsername: fromUsername,
                     tag: `comment-${post._id}`
@@ -917,21 +923,22 @@ router.post("/:id/comment", verifyToken, upload.single("file"), async (req, res)
                     await User.findByIdAndUpdate(parentAuthorId, {
                         $push: {
                             notifications: {
-                                $each: [{ type: 'reply', from: req.user.id, fromUsername, fromProfilePic, fromRole, fromDescriptor, post: post._id, text: commentPreview || (audioUrl ? '🎤 Voice reply' : ''), read: false, createdAt: new Date() }],
+                                $each: [{ type: 'reply', from: req.user.id, fromUsername, fromProfilePic, fromRole, fromDescriptor, post: post._id, commentId: String(commentId), text: commentPreview || (audioUrl ? '🎤 Voice reply' : ''), read: false, createdAt: new Date() }],
                                 $position: 0
                             }
                         }
                     });
-                    io.to(String(parentAuthorId)).emit('notification.received', { type: 'reply', fromUsername, fromProfilePic, fromRole, fromDescriptor, postId: post._id, text: commentPreview });
+                    io.to(String(parentAuthorId)).emit('notification.received', { type: 'reply', fromUsername, fromProfilePic, fromRole, fromDescriptor, postId: post._id, commentId: String(commentId), text: commentPreview });
 
                     sendWebPushNotification(parentAuthorId, (s) => ({
                         title: s.replyTitle(fromUsername),
                         body: audioUrl && !commentPreview ? s.repliedVoice : s.replied(commentPreview),
-                        url: `/?postId=${post._id}&openComments=1`,
+                        url: `/?postId=${post._id}&openComments=1&commentId=${commentId}`,
                         icon: fromProfilePic,
                         image: getPostPushImage(post),
                         type: 'reply',
                         postId: post._id,
+                        commentId: String(commentId),
                         senderId: req.user.id,
                         senderUsername: fromUsername,
                         tag: `reply-${post._id}-${parentCommentId}`
@@ -945,7 +952,8 @@ router.post("/:id/comment", verifyToken, upload.single("file"), async (req, res)
                 actor,
                 post,
                 io,
-                isComment: true
+                isComment: true,
+                commentId: String(commentId)
             }).catch(() => {});
         }
 
@@ -988,20 +996,21 @@ router.post("/:id/comment/:commentId/like", verifyToken, async (req, res) => {
                 await User.findByIdAndUpdate(targetAuthorId, {
                     $push: {
                         notifications: {
-                            $each: [{ type: 'comment_like', from: userId, fromUsername, fromProfilePic, fromRole: actor?.role || 'User', fromDescriptor: actor?.profileDescriptor || '', post: post._id, text: snippet, read: false, createdAt: new Date() }],
+                            $each: [{ type: 'comment_like', from: userId, fromUsername, fromProfilePic, fromRole: actor?.role || 'User', fromDescriptor: actor?.profileDescriptor || '', post: post._id, commentId: String(comment._id), text: snippet, read: false, createdAt: new Date() }],
                             $position: 0
                         }
                     }
                 }).catch(() => {});
-                io.to(String(targetAuthorId)).emit('notification.received', { type: 'comment_like', fromUsername, fromProfilePic, postId: post._id, text: snippet });
+                io.to(String(targetAuthorId)).emit('notification.received', { type: 'comment_like', fromUsername, fromProfilePic, postId: post._id, commentId: String(comment._id), text: snippet });
 
                 sendWebPushNotification(targetAuthorId, (s) => ({
                     title: s.commentTitle(fromUsername),
                     body: s.commentLiked(snippet),
-                    url: `/?postId=${post._id}&openComments=1`,
+                    url: `/?postId=${post._id}&openComments=1&commentId=${comment._id}`,
                     icon: fromProfilePic,
                     type: 'comment_like',
                     postId: post._id,
+                    commentId: String(comment._id),
                     senderId: userId,
                     senderUsername: fromUsername,
                     tag: `clike-${comment._id}`
@@ -1065,20 +1074,21 @@ router.post("/:id/comment/:commentId/react", verifyToken, async (req, res) => {
                 await User.findByIdAndUpdate(targetAuthorId, {
                     $push: {
                         notifications: {
-                            $each: [{ type: 'comment_reaction', from: userId, fromUsername, fromProfilePic, fromRole: actor?.role || 'User', fromDescriptor: actor?.profileDescriptor || '', post: post._id, text: notifText, read: false, createdAt: new Date() }],
+                            $each: [{ type: 'comment_reaction', from: userId, fromUsername, fromProfilePic, fromRole: actor?.role || 'User', fromDescriptor: actor?.profileDescriptor || '', post: post._id, commentId: String(comment._id), text: notifText, read: false, createdAt: new Date() }],
                             $position: 0
                         }
                     }
                 }).catch(() => {});
-                io.to(String(targetAuthorId)).emit('notification.received', { type: 'comment_reaction', fromUsername, fromProfilePic, postId: post._id, text: notifText });
+                io.to(String(targetAuthorId)).emit('notification.received', { type: 'comment_reaction', fromUsername, fromProfilePic, postId: post._id, commentId: String(comment._id), text: notifText });
 
                 sendWebPushNotification(targetAuthorId, (s) => ({
                     title: s.commentTitle(fromUsername),
                     body: s.commentReacted(emoji, snippet),
-                    url: `/?postId=${post._id}&openComments=1`,
+                    url: `/?postId=${post._id}&openComments=1&commentId=${comment._id}`,
                     icon: fromProfilePic,
                     type: 'comment_reaction',
                     postId: post._id,
+                    commentId: String(comment._id),
                     senderId: userId,
                     senderUsername: fromUsername,
                     tag: `creact-${comment._id}`
@@ -1130,20 +1140,21 @@ router.post("/:id/comment/:commentId/pin", verifyToken, async (req, res) => {
                 await User.findByIdAndUpdate(targetAuthorId, {
                     $push: {
                         notifications: {
-                            $each: [{ type: 'comment_pin', from: userId, fromUsername, fromProfilePic, fromRole: actor?.role || 'User', fromDescriptor: actor?.profileDescriptor || '', post: post._id, text: snippet, read: false, createdAt: new Date() }],
+                            $each: [{ type: 'comment_pin', from: userId, fromUsername, fromProfilePic, fromRole: actor?.role || 'User', fromDescriptor: actor?.profileDescriptor || '', post: post._id, commentId: String(target._id), text: snippet, read: false, createdAt: new Date() }],
                             $position: 0
                         }
                     }
                 }).catch(() => {});
-                io.to(String(targetAuthorId)).emit('notification.received', { type: 'comment_pin', fromUsername, fromProfilePic, postId: post._id, text: snippet });
+                io.to(String(targetAuthorId)).emit('notification.received', { type: 'comment_pin', fromUsername, fromProfilePic, postId: post._id, commentId: String(target._id), text: snippet });
 
                 sendWebPushNotification(targetAuthorId, (s) => ({
                     title: s.commentTitle(fromUsername),
                     body: s.commentPinned(snippet),
-                    url: `/?postId=${post._id}&openComments=1`,
+                    url: `/?postId=${post._id}&openComments=1&commentId=${target._id}`,
                     icon: fromProfilePic,
                     type: 'comment_pin',
                     postId: post._id,
+                    commentId: String(target._id),
                     senderId: userId,
                     senderUsername: fromUsername,
                     tag: `cpin-${target._id}`

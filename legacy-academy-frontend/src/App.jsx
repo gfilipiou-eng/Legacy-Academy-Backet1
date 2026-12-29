@@ -11849,6 +11849,7 @@ const App = () => {
     const [selectedNotifs, setSelectedNotifs] = useState([]);
     const [selectedPost, setSelectedPost] = useState(null); // For Zoom View
     const [commentsPostId, setCommentsPostId] = useState(null); // Dedicated comments window (per post)
+    const [commentsFocusId, setCommentsFocusId] = useState(null); // Comment to scroll to/highlight (from a notification)
     const [lightboxPost, setLightboxPost] = useState(null); // For Fullscreen Twitter Media Lightbox
     const [loadingActions, setLoadingActions] = useState({}); // per-post loading state for optimistic UI
     const [followLoading, setFollowLoading] = useState({}); // per-user follow loading state
@@ -13619,7 +13620,10 @@ const App = () => {
     };
 
     const openCommentsWindow = (post) => {
-        if (post?._id) setCommentsPostId(post._id);
+        if (post?._id) {
+            setCommentsFocusId(null);
+            setCommentsPostId(post._id);
+        }
     };
 
     const handleComment = async (postId, input) => {
@@ -14326,6 +14330,7 @@ const App = () => {
                 const openChatId = parsed.searchParams.get('openChat');
                 const targetTab = parsed.searchParams.get('tab');
                 const pid = parsed.searchParams.get('postId');
+                const focusCid = parsed.searchParams.get('commentId');
 
                 if (openChatId) {
                     const matchedUser = usersRef.current?.find(u => isSameId(u._id, openChatId));
@@ -14343,9 +14348,12 @@ const App = () => {
                 }
                 if (pid) {
                     // Logged-in users open the post's comments inside the app (not the standalone public page)
+                    setCommentsFocusId(focusCid || null);
                     setCommentsPostId(pid);
+                    setSelectedPost(null);
                     setViewPostId(null);
                     parsed.searchParams.delete('openComments');
+                    parsed.searchParams.delete('commentId');
                     parsed.searchParams.delete('postId');
                     window.history.replaceState({}, '', `${parsed.pathname}${parsed.search}`);
                     return;
@@ -15560,8 +15568,15 @@ const App = () => {
                                     onOpenChat={handleOpenChat}
                                     onAcceptRequest={handleAcceptRequest}
                                     onRejectRequest={handleRejectRequest}
-                                    onOpenPost={(id) => {
+                                    onOpenPost={(id, commentId) => {
                                         if (!id) return;
+                                        if (commentId) {
+                                            // Comment/reply/mention/like-on-comment → jump straight to the comment
+                                            setCommentsFocusId(String(commentId));
+                                            setCommentsPostId(id);
+                                            setSelectedPost(null);
+                                            return;
+                                        }
                                         const local = posts.find(p => isSameId(p._id, id));
                                         if (local) {
                                             setSelectedPost(local);
@@ -16544,6 +16559,7 @@ const App = () => {
                         <CommentView
                             postId={commentsPostId}
                             initialPost={posts.find(p => isSameId(p._id, commentsPostId)) || null}
+                            focusCommentId={commentsFocusId}
                             user={user}
                             allUsers={users}
                             readOnly={false}
@@ -16554,13 +16570,15 @@ const App = () => {
                                     setSelectedPost(prev => prev ? { ...prev, ...updated } : prev);
                                 }
                             }}
-                            onClose={() => setCommentsPostId(null)}
+                            onClose={() => { setCommentsPostId(null); setCommentsFocusId(null); }}
                             onViewProfile={(u) => {
                                 setCommentsPostId(null);
+                                setCommentsFocusId(null);
                                 viewProfile(u);
                             }}
                             onHashtagClick={(tag) => {
                                 setCommentsPostId(null);
+                                setCommentsFocusId(null);
                                 handleHashtagClick(tag);
                             }}
                         />
