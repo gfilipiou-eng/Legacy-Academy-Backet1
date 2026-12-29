@@ -3699,10 +3699,25 @@ a.hype-link-row:focus:not(:focus-visible) {
   transform: scale(0.975);
 }
 
-/* No touch/press feedback (for the Edit Profile button) */
-.no-touch-effect:active {
+/* No touch/press feedback at all (for the Edit Profile button) */
+.no-touch-effect,
+.no-touch-effect:hover,
+.no-touch-effect:active,
+.no-touch-effect:focus {
   transform: none !important;
   opacity: 1 !important;
+  background: #060607 !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow: none !important;
+  transition: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+body.bg-light .no-touch-effect,
+body.bg-light .no-touch-effect:hover,
+body.bg-light .no-touch-effect:active,
+body.bg-light .no-touch-effect:focus {
+  background: rgba(15, 20, 25, 0.05) !important;
+  border-color: rgba(15, 20, 25, 0.18) !important;
 }
 
 .hype-cover-scrim {
