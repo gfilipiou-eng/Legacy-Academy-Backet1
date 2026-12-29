@@ -10837,10 +10837,9 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     }}
                     aria-label="Share profile"
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
-                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] h-[42px] min-w-[42px] px-3.5 bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center gap-2 cursor-pointer touch-manipulation select-none"
+                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] w-[42px] h-[42px] p-0 bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none box-border aspect-square shrink-0"
                 >
-                    <Icons.Share className="w-4 h-4 text-[#d4af37]" />
-                    <span className="text-[11px] font-bold uppercase tracking-wider hidden sm:inline">{t('SHARE', 'Share')}</span>
+                    <Icons.Share className="w-[18px] h-[18px] text-[#d4af37]" />
                 </button>
 
                 {/* CLEAN EDITORIAL HERO FOR LINKPROFILE */}
@@ -11171,7 +11170,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             {/* Avatar next to the barcode */}
                             <div className="mt-5 flex items-center gap-4">
                                 <div className="shrink-0">
-                                    <div className="w-[96px] h-[96px] rounded-2xl overflow-hidden border border-white/[0.12] bg-[#14171d]">
+                                    <div className="w-[96px] h-[96px] rounded-full overflow-hidden border-2 border-[#d4af37]/50 bg-[#14171d]">
                                         <SafeImg
                                             src={resolvedPublicProfilePic}
                                             alt=""
@@ -11240,7 +11239,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     } catch {}
                                 }}
                                 style={{ WebkitTapHighlightColor: 'transparent' }}
-                                className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-black bg-white hover:bg-white/90 transition-colors cursor-pointer"
+                                className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-black bg-[#d4af37] hover:bg-[#e0c158] transition-colors cursor-pointer"
                             >
                                 <Icons.Share className="w-4 h-4" />
                                 {t('SHARE_PROFILE', 'Share Profile')}
