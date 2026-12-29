@@ -132,36 +132,40 @@ self.addEventListener('notificationclick', function(event) {
     const absoluteUrl = new URL(rawUrl, self.location.origin).href;
     const notifData = event.notification.data || {};
 
-    event.waitUntil(
-        clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
-            for (let i = 0; i < clientList.length; i++) {
-                const client = clientList[i];
-                if (client.url && client.url.startsWith(self.location.origin)) {
-                    try {
-                        client.postMessage({
-                            type: 'LEGACY_PUSH_OPEN',
-                            url: rawUrl,
-                            data: notifData,
-                        });
-                    } catch {
-                        // Fallback to navigate
-                    }
-                    if ('focus' in client) {
-                        await client.focus();
-                    }
-                    if ('navigate' in client && client.url !== absoluteUrl) {
-                        try {
-                            await client.navigate(absoluteUrl);
-                        } catch {
-                            // Ignore navigate error if already handled via postMessage
-                        }
-                    }
-                    return;
-                }
+    event.waitUntil((async () => {
+        let clientList = [];
+        try {
+            clientList = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+        } catch {
+            clientList = [];
+        }
+
+        const sameOriginClients = clientList.filter((c) => c.url && c.url.startsWith(self.location.origin));
+
+        if (sameOriginClients.length) {
+            const client = sameOriginClients[0];
+            // Bring the running app to the foreground and route the deep link in-app (no reload = no cold-start failure)
+            try { await client.focus(); } catch {}
+            try {
+                client.postMessage({
+                    type: 'LEGACY_PUSH_OPEN',
+                    url: rawUrl,
+                    data: notifData,
+                });
+                return;
+            } catch {
+                // If messaging the live client fails, fall back to navigation below
             }
-            if (clients.openWindow) {
-                return clients.openWindow(absoluteUrl);
+            try {
+                await client.navigate(absoluteUrl);
+            } catch {
+                // Ignore navigate error
             }
-        })
-    );
+            return;
+        }
+
+        if (clients.openWindow) {
+            return clients.openWindow(absoluteUrl);
+        }
+    })());
 });

@@ -79,6 +79,51 @@ const PUBLIC_PROFILE_CACHE_PREFIX = 'public-profile-cache-v3:';
 // Module-scope stable reference so memoized children don't re-render from fresh array props.
 const EMPTY_ARRAY = [];
 
+// Local safety net for deep-link driven views (public post / profile / website).
+// Prevents a single view error from falling through to the global "Something went wrong" screen.
+class DeepLinkViewBoundary extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+    }
+    static getDerivedStateFromError() {
+        return { hasError: true };
+    }
+    componentDidCatch(error) {
+        try { console.error('Deep-link view failed:', error); } catch {}
+    }
+    handleRetry = () => {
+        this.setState({ hasError: false });
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('postId');
+            url.searchParams.delete('openComments');
+            url.searchParams.delete('openChat');
+            url.searchParams.delete('profile');
+            url.searchParams.delete('site');
+            window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+        } catch {}
+        if (typeof this.props.onReset === 'function') this.props.onReset();
+    };
+    render() {
+        if (!this.state.hasError) return this.props.children;
+        return (
+            <div className="fixed inset-0 z-[9998] bg-black text-white flex flex-col items-center justify-center gap-3 p-6 text-center">
+                <img src={ASSET_PATHS.logo} alt="Legacy" className="h-9 w-auto object-contain opacity-90" />
+                <p className="text-[15px] font-bold">Could not open this view</p>
+                <p className="text-[12.5px] text-white/55 max-w-[300px] leading-relaxed">The item may have been removed. Go back to continue browsing.</p>
+                <button
+                    type="button"
+                    onClick={this.handleRetry}
+                    className="mt-2 px-5 py-2.5 rounded-full bg-[#d4af37] text-black font-bold text-[13px]"
+                >
+                    Go back
+                </button>
+            </div>
+        );
+    }
+}
+
 // Wake up Render.com backend immediately
 if (typeof window !== 'undefined') {
     wakeBackend({ force: true }).catch(() => {});
@@ -14280,7 +14325,6 @@ const App = () => {
                 const parsed = new URL(rawUrl || window.location.href, window.location.origin);
                 const openChatId = parsed.searchParams.get('openChat');
                 const targetTab = parsed.searchParams.get('tab');
-                const openComments = parsed.searchParams.get('openComments') === '1';
                 const pid = parsed.searchParams.get('postId');
 
                 if (openChatId) {
@@ -14297,11 +14341,20 @@ const App = () => {
                     window.history.replaceState({}, '', `${parsed.pathname}${parsed.search}`);
                     return;
                 }
-                if (openComments && pid) {
+                if (pid) {
+                    // Logged-in users open the post's comments inside the app (not the standalone public page)
                     setCommentsPostId(pid);
+                    setViewPostId(null);
                     parsed.searchParams.delete('openComments');
                     parsed.searchParams.delete('postId');
                     window.history.replaceState({}, '', `${parsed.pathname}${parsed.search}`);
+                    return;
+                }
+                // Profile deep link (e.g. /@username from follow notifications) — open it in-app
+                const profileMatch = parsed.pathname.match(/^\/@([^/]+)/);
+                if (profileMatch && parsed.pathname !== window.location.pathname) {
+                    const uname = decodeURIComponent(profileMatch[1] || '');
+                    if (uname) navigatePublicProfile(uname);
                 }
             } catch {
                 // ignore malformed deep link
@@ -14319,7 +14372,7 @@ const App = () => {
         return () => {
             navigator.serviceWorker?.removeEventListener?.('message', onSwMessage);
         };
-    }, [user?._id]);
+    }, [user?._id, navigatePublicProfile]);
 
     // UNIFIED LANGUAGE SYNC (Single source of truth — prevents competing urlLang vs userLang loops)
     useEffect(() => {
@@ -14503,18 +14556,27 @@ const App = () => {
             </div>;
         }
 
-        return <PublicWebsiteViewer config={siteConfig} />;
+        return (
+            <DeepLinkViewBoundary>
+                <PublicWebsiteViewer config={siteConfig} />
+            </DeepLinkViewBoundary>
+        );
     }
 
     // IF DIRECT LINK TO COMMENT VIEW - Moved here to prevent hook order violations
-    if (viewPostId) {
-        return <CommentView postId={viewPostId} user={user} allUsers={allUsers} onClose={() => {
-            const params = new URLSearchParams(window.location.search);
-            params.delete('postId');
-            const nextSearch = params.toString();
-            window.history.pushState({}, '', `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`);
-            syncUrlState();
-        }} onViewProfile={(u) => navigatePublicProfile(u.username || u._id)} />;
+    // Logged-in users get the in-app comments (see deep-link effect); only visitors see the standalone public view.
+    if (viewPostId && !user) {
+        return (
+            <DeepLinkViewBoundary onReset={() => setViewPostId(null)}>
+                <CommentView postId={viewPostId} user={user} allUsers={allUsers} onClose={() => {
+                    const params = new URLSearchParams(window.location.search);
+                    params.delete('postId');
+                    const nextSearch = params.toString();
+                    window.history.pushState({}, '', `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`);
+                    syncUrlState();
+                }} onViewProfile={(u) => navigatePublicProfile(u.username || u._id)} />
+            </DeepLinkViewBoundary>
+        );
     }
 
     // IF DIRECT LINK TO PUBLIC PROFILE
@@ -14526,6 +14588,7 @@ const App = () => {
             )
         );
         return (
+            <DeepLinkViewBoundary onReset={() => setPublicProfileUsername(null)}>
             <PublicProfileLinktree 
                 key={normalizeProfileCacheKey(publicProfileUsername)}
                 username={publicProfileUsername} 
@@ -14553,6 +14616,7 @@ const App = () => {
                 onOpenPost={openPublicPost}
                 t={t}
             />
+            </DeepLinkViewBoundary>
         );
     }
 
