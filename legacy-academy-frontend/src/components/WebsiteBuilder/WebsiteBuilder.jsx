@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useDeferredValue } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { useTranslation } from '../../translations';
@@ -159,6 +159,13 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     });
 
     const updateConfig = (key, value) => setConfig(prev => ({ ...prev, [key]: value }));
+
+    // Preload the selected heading/body fonts as soon as they change so the
+    // live preview never renders with a missing font (avoids broken/reflowed text).
+    useEffect(() => {
+        if (config.font) ensureGoogleFontLoaded(config.font);
+        if (config.bodyFont) ensureGoogleFontLoaded(config.bodyFont);
+    }, [config.font, config.bodyFont]);
 
     const updateProduct = (pIdx, updater) => setConfig(prev => {
         const next = { ...prev, products: [...(prev.products || [])] };
@@ -393,6 +400,13 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     const activeTheme = THEME_COLORS[resolvedPalette];
     const buttonInk = getContrastInk(activeTheme.primary);
     const activeTemplateMeta = TEMPLATE_CATALOG.find(item => item.id === (config.template || 'classic')) || TEMPLATE_CATALOG[1];
+
+    // Defer the heavy live-preview rendering so typing in the form stays instant
+    // (prevents the "stuck / stale text then snaps" freeze while editing).
+    const deferredConfig = useDeferredValue(config);
+    const previewPalette = THEME_COLORS[deferredConfig.palette] ? deferredConfig.palette : 'gold';
+    const previewTheme = THEME_COLORS[previewPalette];
+
     const filteredTemplates = templateCategory === 'all'
         ? TEMPLATE_CATALOG
         : TEMPLATE_CATALOG.filter(item => item.category === templateCategory);
@@ -1549,10 +1563,12 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         </nav>
 
                         {/* Dynamic Template Renderer (Matches PublicWebsiteViewer) */}
-                        {(() => {
-                            const tmplProps = { config, activeTheme, setZoomImage, resolvedPalette };
-                            return <WebsiteTemplateRenderer {...tmplProps} />;
-                        })()}
+                        <WebsiteTemplateRenderer
+                            config={deferredConfig}
+                            activeTheme={previewTheme}
+                            resolvedPalette={previewPalette}
+                            setZoomImage={setZoomImage}
+                        />
 
                         {/* Shop Section is globally available below any template if products exist */}
                         {config.hasStore && config.products && config.products.length > 0 && (

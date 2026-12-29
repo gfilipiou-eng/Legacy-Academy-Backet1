@@ -2283,7 +2283,7 @@ export const MedicalTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
 // ==========================================
 // UNIFIED TEMPLATE RENDERER (Preview + Live Site)
 // ==========================================
-export const WebsiteTemplateRenderer = (tmplProps) => {
+export const WebsiteTemplateRenderer = React.memo((tmplProps) => {
     switch (tmplProps?.config?.template) {
         case 'gotham': return <GothamTemplate {...tmplProps} />;
         case 'ecommerce': return <EcommerceTemplate {...tmplProps} />;
@@ -2312,7 +2312,7 @@ export const WebsiteTemplateRenderer = (tmplProps) => {
         default:
             return <ClassicTemplate {...tmplProps} />;
     }
-};
+});
 
 export const WebsiteTemplates = WebsiteTemplateRenderer;
 

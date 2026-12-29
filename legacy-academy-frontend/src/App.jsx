@@ -11170,7 +11170,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             {/* Avatar next to the barcode */}
                             <div className="mt-5 flex items-center gap-4">
                                 <div className="shrink-0">
-                                    <div className="w-[96px] h-[96px] rounded-full overflow-hidden border-2 border-[#d4af37]/50 bg-[#14171d]">
+                                    <div className="w-[96px] h-[96px] rounded-full overflow-hidden bg-[#14171d]">
                                         <SafeImg
                                             src={resolvedPublicProfilePic}
                                             alt=""
@@ -14100,6 +14100,7 @@ const App = () => {
     const [shareModalPost, setShareModalPost] = useState(null);
     const [shareModalProfile, setShareModalProfile] = useState(null);
     const [shareModalQr, setShareModalQr] = useState('');
+    const [shareModalCopied, setShareModalCopied] = useState(false);
 
     useEffect(() => {
         if (!shareModalProfile?.username) { setShareModalQr(''); return; }
@@ -14656,27 +14657,15 @@ const App = () => {
                     >
                     {/* CINEMATIC ANCIENT GREEK BACKGROUND */}
                     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 bg-black">
-                        {/* Greek base image (Santorini) — always visible even if the video is slow or blocked */}
+                        {/* Greek base image (Parthenon, Acropolis of Athens) */}
                         <img
-                            src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1440&q=72"
+                            src="https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=The%20Parthenon%20temple%20on%20the%20Acropolis%20of%20Athens%20Greece%20at%20golden%20hour%2C%20ancient%20marble%20columns%2C%20dramatic%20sky%2C%20ultra%20detailed%20realistic%204K%20photography%2C%20cinematic%20wide%20shot&image_size=landscape_16_9"
                             alt=""
                             loading="eager"
                             fetchPriority="high"
                             decoding="async"
                             className="absolute inset-0 w-full h-full object-cover"
                         />
-                        {/* Live Greece (Santorini) video fades in only once it can actually play (skip heavy preload on mobile/save-data) */}
-                        <video
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            preload={(typeof navigator !== 'undefined' && navigator.connection?.saveData) || (typeof window !== 'undefined' && window.innerWidth < 768) ? 'none' : 'metadata'}
-                            onPlaying={(e) => { e.currentTarget.style.opacity = '1'; }}
-                            className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000"
-                        >
-                            <source src="https://cdn.pixabay.com/video/2020/06/27/43232-435970476_large.mp4" type="video/mp4" />
-                        </video>
                         {/* Light readability scrim — keeps the Greek view clearly visible */}
                         <div
                             className="absolute inset-0"
@@ -16759,112 +16748,116 @@ const App = () => {
                 />
             )}
 
-            {/* Profile Share Modal */}
-            {shareModalProfile && (
-                <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl">
-                    <button onClick={() => setShareModalProfile(null)} className="absolute top-4 right-4 p-3 bg-transparent hover:bg-white/10 hover:scale-105 active:scale-95 rounded-full transition-all duration-300 group">
-                        <Icons.X className="w-6 h-6 text-[#d4af37] group-hover:text-[#e0c158] group-hover:rotate-90 transition-all duration-300" />
-                    </button>
-                    
-                    <div className="bg-black rounded-[20px] max-w-[360px] w-full overflow-hidden shadow-2xl border border-white/10">
-                        <div className="h-[2px] w-full bg-gradient-to-r from-[#d4af37] via-[#e0c158] to-[#b8962e]" />
-                        <div id="share-card-content" className="bg-[#0a0a0a] relative overflow-hidden flex flex-col items-center pt-10 pb-8 px-6 text-center">
-                            {/* Watermark */}
-                            <div className="absolute top-4 right-6 opacity-10 font-black italic text-xl tracking-tighter text-white">LEGACY</div>
-                            
-                            {/* Profile Image */}
-                              <div className="w-24 h-24 rounded-full bg-black overflow-hidden shrink-0 mb-4 border-2 border-[#d4af37]/50">
-                                  <ProfileAvatar user={shareModalProfile} size="large" />
-                              </div>
-                            
-                            {/* Profile Name & Badge */}
-                            <div className="flex flex-col items-center justify-center gap-2 mb-1">
-                                <div className="font-black text-white text-2xl flex items-center justify-center gap-2 leading-none">
-                                    {shareModalProfile.username}
-                                    <VerifiedBadge isFounder={shareModalProfile.role === 'Founder'} isUser={shareModalProfile.role !== 'Founder'} className="w-6 h-6 shrink-0" user={shareModalProfile} />
-                                    {getActiveStreak(shareModalProfile) > 0 && <span className="text-orange-500 font-bold text-lg shrink-0 flex items-center gap-1"><Icons.Streak className="w-[1.2em] h-[1.2em]" />{getActiveStreak(shareModalProfile)}{isTopStreak(shareModalProfile) && <span className="ml-1.5 px-1.5 py-0.5 bg-gradient-to-r from-orange-400 to-red-500 text-black text-[9px] font-black uppercase rounded-sm shadow-md tracking-widest leading-none align-middle inline-flex items-center gap-0.5"><Icons.TrendingUp className="w-2.5 h-2.5" /> TOP</span>}</span>}
-                                </div>
-                                {shareModalProfile.profileDescriptor && PROFILE_DESCRIPTOR_MAP[shareModalProfile.profileDescriptor] && (
-                                    <div className={`profile-descriptor-badge inline-flex items-center gap-2 rounded-full border px-4 py-1.5 backdrop-blur-xl transition-all duration-300 ${getDescriptorAccentClass(shareModalProfile.profileDescriptor, shareModalProfile.role)}`}>
-                                        {React.createElement(PROFILE_DESCRIPTOR_MAP[shareModalProfile.profileDescriptor].Icon, { className: "w-3.5 h-3.5 shrink-0" })}
-                                        <span className="text-[11px] font-bold tracking-wide">{t(`DESC_${shareModalProfile.profileDescriptor.toUpperCase()}`, PROFILE_DESCRIPTOR_MAP[shareModalProfile.profileDescriptor].label)}</span>
+            {/* Profile Share Modal (identical to LinkProfile share sheet) */}
+            {shareModalProfile && (() => {
+                const profileShareUrl = `${window.location.origin}${buildPublicUrl('profile', shareModalProfile.username, { lang: currentLanguage })}`;
+                return (
+                    <div
+                        className="fixed inset-0 z-[8000] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
+                        onClick={(e) => { if (e.target === e.currentTarget) setShareModalProfile(null); }}
+                    >
+                        <div className="relative w-full sm:max-w-[400px] bg-black border border-white/[0.12] rounded-t-[28px] sm:rounded-[28px] overflow-hidden shadow-2xl">
+                            <div className="h-[3px] w-full bg-gradient-to-r from-[#d4af37] via-[#e0c158] to-transparent" />
+                            <div className="p-5 sm:p-6">
+                                {/* Header */}
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">{t('SHARE_PROFILE', 'Share Profile')}</p>
+                                        <h3 className="text-white font-bold text-[17px] leading-tight truncate mt-1">@{shareModalProfile.username}</h3>
+                                        <p className="text-[11.5px] text-white/50 mt-1">{t('SCAN_TO_OPEN', 'Scan the code to open this profile')}</p>
                                     </div>
-                                )}
-                            </div>
-                            <div className="mb-4" />
-                            {getFounderAffiliation(shareModalProfile) && (
-                                <FounderAffiliationBadge 
-                                    username={getFounderAffiliation(shareModalProfile)} 
-                                    size="sm" 
-                                    maxTextWidth="max-w-none" 
-                                    className="mb-4" 
-                                    onViewProfile={(u) => { setShareModalProfile(null); viewProfile(u); }}
-                                />
-                            )}
-                            
-                            {/* Bio */}
-                            {shareModalProfile.bio && (
-                                <p className="text-gray-300 text-sm leading-relaxed mb-6 whitespace-pre-wrap">{shareModalProfile.bio}</p>
-                            )}
-                            
-                            {/* Stats */}
-                            <div className="flex items-center justify-center gap-8 w-full border-t border-white/10 pt-6">
-                                <div className="flex flex-col items-center">
-                                    <div className="font-black text-white text-xl">{getUniqueCount(shareModalProfile.followers)}</div>
-                                    <div className="text-gray-500 text-[10px] font-black uppercase tracking-widest">{t('FOLLOWERS', 'Followers')}</div>
+                                    <button
+                                        type="button"
+                                        onClick={() => { playCyberSFX('cyber_close'); setShareModalProfile(null); }}
+                                        aria-label="Close"
+                                        className="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-white/70 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                                    >
+                                        <Icons.X className="w-4 h-4" />
+                                    </button>
                                 </div>
-                                <div className="flex flex-col items-center">
-                                    <div className="font-black text-white text-xl">{getUniqueCount(shareModalProfile.following)}</div>
-                                    <div className="text-gray-500 text-[10px] font-black uppercase tracking-widest">{t('FOLLOWING', 'Following')}</div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        {/* QR code (same as LinkProfile share sheet) */}
-                        {shareModalQr && (
-                            <div className="mb-5 p-2 bg-white rounded-2xl border border-white/10">
-                                <img src={shareModalQr} alt={`QR code for @${shareModalProfile.username}`} className="block w-[120px] h-[120px]" />
-                            </div>
-                        )}
 
-                        {/* Actions */}
-                        <div className="p-4 bg-white/5 border-t border-white/10 flex flex-col gap-3">
-                            <button
-                                type="button"
-                                onClick={async () => {
-                                    try {
-                                        await navigator.clipboard?.writeText(`${window.location.origin}${buildPublicUrl('profile', shareModalProfile.username, { lang: currentLanguage })}`);
-                                        addToast(t('PROFILE_LINK_COPIED') || "Link copied!", "success");
-                                    } catch {}
-                                }}
-                                className="w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-2xl px-4 py-3 transition-colors cursor-pointer"
-                            >
-                                <span className="truncate text-[12.5px] text-white/70 text-left">{`${window.location.origin}${buildPublicUrl('profile', shareModalProfile.username, { lang: currentLanguage })}`.replace(/^https?:\/\//, '')}</span>
-                                <span className="shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[#d4af37]">
-                                    <Icons.Copy className="w-3.5 h-3.5" />
-                                    {t('COPY', 'Copy')}
-                                </span>
-                            </button>
-                            <button
-                                onClick={async () => {
-                                    const shareUrl = `${window.location.origin}${buildPublicUrl('profile', shareModalProfile.username, { lang: currentLanguage })}`;
-                                    if (navigator.share) {
-                                        try { await navigator.share({ title: 'Legacy Profile', url: shareUrl }); } catch (e) { }
-                                    } else {
-                                        navigator.clipboard.writeText(shareUrl);
-                                        addToast(t('PROFILE_LINK_COPIED') || "Link copied!", "success");
-                                    }
-                                    setShareModalProfile(null);
-                                }}
-                                className="w-full bg-[#d4af37] text-black font-black py-3 rounded-[14px] flex items-center justify-center gap-2 hover:bg-[#e0c158]"
-                            >
-                                <Icons.Share className="w-5 h-5" />
-                                SHARE PROFILE
-                            </button>
+                                {/* Avatar next to the barcode */}
+                                <div className="mt-5 flex items-center gap-4">
+                                    <div className="shrink-0">
+                                        <div className="w-[96px] h-[96px] rounded-full overflow-hidden bg-[#14171d]">
+                                            <SafeImg
+                                                src={resolveMediaUrl(shareModalProfile.profilePic, 384, true)}
+                                                alt=""
+                                                className="w-full h-full object-cover"
+                                                loading="eager"
+                                                decoding="async"
+                                                fallback={
+                                                    <div className="w-full h-full flex items-center justify-center text-3xl font-bold uppercase text-white/60">
+                                                        {shareModalProfile.username?.[0]}
+                                                    </div>
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="flex-1 flex items-center justify-center">
+                                        <div className="relative p-2.5 bg-white rounded-2xl border border-white/10">
+                                            {shareModalQr ? (
+                                                <img src={shareModalQr} alt={`QR code for @${shareModalProfile.username}`} className="block w-[126px] h-[126px]" />
+                                            ) : (
+                                                <div className="w-[126px] h-[126px] flex items-center justify-center text-[11px] font-bold uppercase tracking-wider text-black/40">
+                                                    {t('LOADING', 'Loading')}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Copy link */}
+                                <button
+                                    type="button"
+                                    onClick={async () => {
+                                        try {
+                                            await navigator.clipboard?.writeText(profileShareUrl);
+                                            setShareModalCopied(true);
+                                            playCyberSFX('cyber_success');
+                                            setTimeout(() => setShareModalCopied(false), 1800);
+                                        } catch {}
+                                    }}
+                                    style={{ WebkitTapHighlightColor: 'transparent' }}
+                                    className="mt-5 w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-2xl px-4 py-3 transition-colors cursor-pointer"
+                                >
+                                    <span className="truncate text-[12.5px] text-white/70 text-left">{profileShareUrl.replace(/^https?:\/\//, '')}</span>
+                                    <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${shareModalCopied ? 'text-emerald-400' : 'text-[#d4af37]'}`}>
+                                        {shareModalCopied ? <Icons.Check className="w-3.5 h-3.5" /> : <Icons.Copy className="w-3.5 h-3.5" />}
+                                        {shareModalCopied ? t('COPIED', 'Copied') : t('COPY', 'Copy')}
+                                    </span>
+                                </button>
+
+                                {/* Primary share */}
+                                <button
+                                    type="button"
+                                    onClick={async () => {
+                                        try {
+                                            if (navigator.share) {
+                                                await navigator.share({ title: `@${shareModalProfile.username}`, url: profileShareUrl });
+                                                playCyberSFX('cyber_success');
+                                                setShareModalProfile(null);
+                                                return;
+                                            }
+                                        } catch {}
+                                        try {
+                                            await navigator.clipboard?.writeText(profileShareUrl);
+                                            setShareModalCopied(true);
+                                            playCyberSFX('cyber_success');
+                                            setTimeout(() => setShareModalCopied(false), 1800);
+                                        } catch {}
+                                    }}
+                                    style={{ WebkitTapHighlightColor: 'transparent' }}
+                                    className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-black bg-[#d4af37] hover:bg-[#e0c158] transition-colors cursor-pointer"
+                                >
+                                    <Icons.Share className="w-4 h-4" />
+                                    {t('SHARE_PROFILE', 'Share Profile')}
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
+                );
+            })()}
 
             {/* Age Verification Modal */}
             {showAgeModal && (
