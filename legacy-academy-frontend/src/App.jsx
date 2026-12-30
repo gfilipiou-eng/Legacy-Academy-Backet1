@@ -48,6 +48,7 @@ import BubbleSpace from './components/Bubbles/BubbleSpace';
 import { CartelsExplore } from './components/Cartels';
 import { CartelView } from './components/CartelView';
 import IosInstallModal from './components/IosInstallModal';
+import NfcShareQr from './components/NfcShareQr';
 import LaunchSplash from './components/LaunchSplash';
 import EmojiReactionTray from './components/EmojiReactionTray';
 import HashtagHubModal from './components/HashtagHubModal';
@@ -11148,15 +11149,13 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     </div>
                                 </div>
                                 <div className="flex-1 flex items-center justify-center">
-                                    <div className="relative p-2.5 bg-white rounded-2xl border border-white/10">
-                                        {qrDataUrl ? (
-                                            <img src={qrDataUrl} alt={`QR code for @${shareUsername}`} className="block w-[126px] h-[126px]" />
-                                        ) : (
-                                            <div className="w-[126px] h-[126px] flex items-center justify-center text-[11px] font-bold uppercase tracking-wider text-black/40">
-                                                {t('LOADING', 'Loading')}
-                                            </div>
-                                        )}
-                                    </div>
+                                    <NfcShareQr
+                                        url={publicProfileUrl}
+                                        title={`@${shareUsername}`}
+                                        qrDataUrl={qrDataUrl}
+                                        t={t}
+                                        onShared={() => setShareSheetOpen(false)}
+                                    />
                                 </div>
                             </div>
 
@@ -16827,15 +16826,13 @@ const App = () => {
                                         </div>
                                     </div>
                                     <div className="flex-1 flex items-center justify-center">
-                                        <div className="relative p-2.5 bg-white rounded-2xl border border-white/10">
-                                            {shareModalQr ? (
-                                                <img src={shareModalQr} alt={`QR code for @${shareModalProfile.username}`} className="block w-[126px] h-[126px]" />
-                                            ) : (
-                                                <div className="w-[126px] h-[126px] flex items-center justify-center text-[11px] font-bold uppercase tracking-wider text-black/40">
-                                                    {t('LOADING', 'Loading')}
-                                                </div>
-                                            )}
-                                        </div>
+                                        <NfcShareQr
+                                            url={profileShareUrl}
+                                            title={`@${shareModalProfile.username}`}
+                                            qrDataUrl={shareModalQr}
+                                            t={t}
+                                            onShared={() => setShareModalProfile(null)}
+                                        />
                                     </div>
                                 </div>
 
