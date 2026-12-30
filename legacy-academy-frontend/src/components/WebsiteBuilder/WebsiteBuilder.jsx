@@ -175,8 +175,9 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
         return next;
     });
 
-    // Shared image compression helper — converts a File to a compressed JPEG data URL
-    // maxWidth: max pixel width, quality: JPEG quality 0-1
+    // Shared image compression helper — converts a File to a compressed data URL.
+    // Transparent source formats (PNG/WebP/GIF/AVIF/HEIC/BMP) keep their alpha channel via
+    // WebP (fallback PNG) so transparent logos/cover images never get flattened onto black.
     const compressImageFile = (file, maxWidth = 800, quality = 0.75) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -193,8 +194,17 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 const canvas = document.createElement('canvas');
                 canvas.width = width;
                 canvas.height = height;
-                const ctx = canvas.getContext('2d');
+                const mime = String(file.type || '').toLowerCase();
+                const name = String(file.name || '').toLowerCase();
+                const mayHaveAlpha = /^image\/(png|webp|gif|avif|heic|heif|bmp)$/.test(mime) || /\.(png|webp|gif|avif|heic|heif|bmp)$/.test(name);
+                const ctx = canvas.getContext('2d', { alpha: mayHaveAlpha });
+                if (mayHaveAlpha) ctx.clearRect(0, 0, width, height);
                 ctx.drawImage(img, 0, 0, width, height);
+                if (mayHaveAlpha) {
+                    const webp = canvas.toDataURL('image/webp', quality);
+                    resolve(webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/png'));
+                    return;
+                }
                 resolve(canvas.toDataURL('image/jpeg', quality));
             };
             img.src = event.target.result;
@@ -1538,14 +1548,11 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         }}
                     >
                         <div className="flex-1 flex flex-col w-full overflow-x-hidden relative">
-                            {/* Global Navbar */}
+                            {/* Global Navbar — hidden entirely when no logo is set */}
+                            {config.logo && (
                             <nav className={`absolute top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 md:px-12 py-4 sm:py-5 md:py-6 flex items-center justify-between ${resolvedPalette === 'light' ? 'border-b border-black/5' : 'border-b border-white/5'}`}>
                             <div className="flex items-center gap-3 min-w-0">
-                                {config.logo ? (
-                                    <img src={config.logo} alt="Logo" className="h-7 sm:h-8 w-auto object-contain drop-shadow-lg shrink-0" />
-                                ) : (
-                                    <span className="font-black tracking-tight text-base sm:text-lg drop-shadow-md truncate">{config.businessName}</span>
-                                )}
+                                <img src={config.logo} alt="Logo" className="h-9 sm:h-10 w-auto object-contain shrink-0" />
                             </div>
                             <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-75">
                                 {config.hasStore && config.products?.length > 0 && (
@@ -1561,6 +1568,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 </div>
                             </div>
                         </nav>
+                            )}
 
                         {/* Dynamic Template Renderer (Matches PublicWebsiteViewer) */}
                         <WebsiteTemplateRenderer

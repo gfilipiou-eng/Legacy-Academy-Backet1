@@ -107,18 +107,27 @@ export const compressImageTo4K = async (file, options = {}) => {
         return file;
     }
 
+    // Transparent source formats keep their alpha channel so PNG/WebP logos never flatten to black.
+    const preserveAlpha = /^image\/(png|webp|gif|avif|heic|heif|bmp|tiff?)$/i.test(mime) ||
+        /\.(png|webp|gif|avif|heic|heif|bmp|tiff?)$/i.test(String(file.name || ''));
+
     const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d', { alpha: preserveAlpha });
     if (!ctx) {
         if (isBitmap && source?.close) source.close();
         return file;
     }
 
-    // Try WebP first (sharpest 4K compression), fallback to JPEG if unsupported
-    const tryFormats = [
-        { type: 'image/webp', ext: '.webp' },
-        { type: 'image/jpeg', ext: '.jpg' },
-    ];
+    // Try WebP first (sharpest 4K compression); fall back to PNG for transparent sources, JPEG otherwise
+    const tryFormats = preserveAlpha
+        ? [
+            { type: 'image/webp', ext: '.webp' },
+            { type: 'image/png', ext: '.png' },
+        ]
+        : [
+            { type: 'image/webp', ext: '.webp' },
+            { type: 'image/jpeg', ext: '.jpg' },
+        ];
 
     // Step down resolution only if needed to fit comfortably under Cloudinary's 10MB limit
     const dimSteps = [maxDim, Math.min(maxDim, 2880), Math.min(maxDim, 2048), Math.min(maxDim, 1600)]
@@ -136,8 +145,12 @@ export const compressImageTo4K = async (file, options = {}) => {
 
             canvas.width = outW;
             canvas.height = outH;
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, outW, outH);
+            if (preserveAlpha) {
+                ctx.clearRect(0, 0, outW, outH);
+            } else {
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, outW, outH);
+            }
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(source, 0, 0, outW, outH);

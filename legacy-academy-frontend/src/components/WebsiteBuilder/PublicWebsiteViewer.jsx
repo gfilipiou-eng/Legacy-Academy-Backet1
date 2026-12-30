@@ -134,14 +134,11 @@ export const PublicWebsiteViewer = ({ config }) => {
             }}
         >
             <div className="w-full md:max-w-7xl md:mx-auto flex-1 flex flex-col relative">
-            {/* Global Navbar — Identical to Live Preview */}
+            {/* Global Navbar — Identical to Live Preview. Hidden entirely when no logo is set. */}
+            {config.logo && (
             <nav className={`absolute top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 md:px-12 py-4 sm:py-5 md:py-6 flex items-center justify-between ${resolvedPalette === 'light' ? 'border-b border-black/5' : 'border-b border-white/5'}`}>
                 <div className="flex items-center gap-3 min-w-0">
-                    {config.logo ? (
-                        <img src={config.logo} alt="Logo" className="h-7 sm:h-8 w-auto object-contain drop-shadow-lg shrink-0" />
-                    ) : (
-                        <span className="font-black tracking-tight text-base sm:text-lg drop-shadow-md truncate max-w-[220px] sm:max-w-none">{config.businessName}</span>
-                    )}
+                    <img src={config.logo} alt="Logo" className="h-9 sm:h-10 w-auto object-contain shrink-0" />
                 </div>
                 <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-75">
                     {config.hasStore && normalizedProducts?.length > 0 && (
@@ -157,6 +154,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                     </div>
                 </div>
             </nav>
+            )}
 
             {/* Render Template Body based on config.template */}
             <WebsiteTemplateRenderer config={normalizedConfig} activeTheme={activeTheme} setZoomImage={setZoomImage} resolvedPalette={resolvedPalette} />
