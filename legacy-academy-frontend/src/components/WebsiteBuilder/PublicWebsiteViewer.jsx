@@ -138,7 +138,7 @@ export const PublicWebsiteViewer = ({ config }) => {
             {config.logo && (
             <nav className={`absolute top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 md:px-12 py-4 sm:py-5 md:py-6 flex items-center justify-between ${resolvedPalette === 'light' ? 'border-b border-black/5' : 'border-b border-white/5'}`}>
                 <div className="flex items-center gap-3 min-w-0">
-                    <img src={config.logo} alt="Logo" className="h-9 sm:h-10 w-auto object-contain shrink-0" />
+                    <img src={config.logo} alt="Logo" className="h-20 sm:h-28 w-auto object-contain shrink-0" />
                 </div>
                 <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-75">
                     {config.hasStore && normalizedProducts?.length > 0 && (

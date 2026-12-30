@@ -816,14 +816,14 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                     )}
                                     <label className="cursor-pointer text-[var(--builder-primary)] hover:underline flex items-center gap-1">
                                         <Icons.Upload className="w-3 h-3" /> Upload
-                                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, 'logo', 300)} />
+                                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, 'logo', 800)} />
                                     </label>
                                 </div>
                             </label>
                             {config.logo && (config.logo.startsWith('data:image') || config.logo.startsWith('blob:')) ? (
                                 <div className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl px-4 py-3 text-white/50 text-sm italic flex items-center justify-between">
                                     <span>Uploaded Image</span>
-                                    <img src={config.logo} alt="Preview" className="h-6 w-auto object-contain rounded" />
+                                    <img src={config.logo} alt="Preview" className="h-12 w-auto object-contain rounded" />
                                 </div>
                             ) : (
                                 <input 
@@ -1552,7 +1552,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             {config.logo && (
                             <nav className={`absolute top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 md:px-12 py-4 sm:py-5 md:py-6 flex items-center justify-between ${resolvedPalette === 'light' ? 'border-b border-black/5' : 'border-b border-white/5'}`}>
                             <div className="flex items-center gap-3 min-w-0">
-                                <img src={config.logo} alt="Logo" className="h-9 sm:h-10 w-auto object-contain shrink-0" />
+                                <img src={config.logo} alt="Logo" className="h-20 sm:h-28 w-auto object-contain shrink-0" />
                             </div>
                             <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-75">
                                 {config.hasStore && config.products?.length > 0 && (
