@@ -1414,40 +1414,44 @@ const CommentView = ({
                   </div>
                 )}
 
-                {/* Interactive Post Action Bar (IG + FB + Threads) */}
+                {/* Interactive Post Action Bar — identical to the Home feed (same order + style) */}
                 {!readOnly && (
-                  <div className="flex items-center justify-between mt-2 pt-1 text-[var(--app-secondary)] relative">
-                    <div className="flex items-center gap-3.5 sm:gap-4 flex-wrap">
-                      {/* Like */}
+                  <div className="flex items-center justify-between mt-2 pt-1 -ml-1.5 text-[var(--app-secondary)] relative">
+                    <div className="flex items-center gap-2.5 sm:gap-4">
+                      {/* REPOST */}
+                      <button
+                        type="button"
+                        onClick={handleTogglePostRepost}
+                        title={t('REPOST', 'Repost')}
+                        aria-label={t('REPOST', 'Repost')}
+                        className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
+                          hasRepostedPost ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'
+                        }`}
+                      >
+                        <div className="p-1.5 rounded-full">
+                          <Icons.Repost className="w-[18px] h-[18px] transition-transform duration-200" />
+                        </div>
+                        <span className="tabular-nums">{post.reposts?.length || 0}</span>
+                      </button>
+
+                      {/* LIKE */}
                       <button
                         type="button"
                         onClick={handleTogglePostLike}
                         title={t('LIKE', 'Like')}
                         aria-label={t('LIKE', 'Like')}
-                        className={`flex items-center gap-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
-                          hasLikedPost ? 'text-red-500' : 'sm:hover:text-red-500'
+                        className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
+                          hasLikedPost ? 'text-[#d4af37]' : 'text-[var(--app-secondary)] hover:text-[#d4af37]'
                         }`}
                       >
-                        <Icons.Heart className={`w-[19px] h-[19px] ${hasLikedPost ? 'fill-current' : ''}`} />
+                        <div className="p-1.5 rounded-full">
+                          <Icons.Heart className={`w-[18px] h-[18px] ${hasLikedPost ? 'fill-current' : ''}`} />
+                        </div>
                         <span className="tabular-nums">{post.likes?.length || 0}</span>
                       </button>
 
-                      {/* Dislike */}
-                      <button
-                        type="button"
-                        onClick={handleTogglePostDislike}
-                        title={t('DISLIKE', 'Dislike')}
-                        aria-label={t('DISLIKE', 'Dislike')}
-                        className={`flex items-center gap-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
-                          hasDislikedPost ? 'text-[#F97316]' : 'sm:hover:text-[#F97316]'
-                        }`}
-                      >
-                        <Icons.ThumbsDown className={`w-[18px] h-[18px] ${hasDislikedPost ? 'fill-current' : ''}`} />
-                        <span className="tabular-nums">{post.dislikes?.length || 0}</span>
-                      </button>
-
-                      {/* Reaction Picker Toggle */}
-                      <div className="relative">
+                      {/* REACT */}
+                      <div className="relative" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1457,12 +1461,11 @@ const CommentView = ({
                           }}
                           title={t('REACT', 'React')}
                           aria-label={t('REACT', 'React')}
-                          className={`flex items-center gap-1 text-[13px] font-semibold px-2 py-0.5 rounded-full transition-colors cursor-pointer ${
-                            userPostReaction ? 'text-red-500 bg-red-600/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                          className={`px-1.5 py-0.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                            userPostReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                           }`}
                         >
-                          <span>{userPostReaction || '🔥'}</span>
-                          <span className="text-[11px]">{t('REACT', 'React')}</span>
+                          {userPostReaction || '🔥+'}
                         </button>
 
                         <EmojiReactionTray
@@ -1475,18 +1478,20 @@ const CommentView = ({
                         />
                       </div>
 
-                      {/* Repost */}
+                      {/* DISLIKE */}
                       <button
                         type="button"
-                        onClick={handleTogglePostRepost}
-                        title={t('REPOST', 'Repost')}
-                        aria-label={t('REPOST', 'Repost')}
-                        className={`flex items-center gap-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
-                          hasRepostedPost ? 'text-[#00BA7C]' : 'sm:hover:text-[#00BA7C]'
+                        onClick={handleTogglePostDislike}
+                        title={t('DISLIKE', 'Dislike')}
+                        aria-label={t('DISLIKE', 'Dislike')}
+                        className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
+                          hasDislikedPost ? 'text-[#F97316]' : 'text-[var(--app-secondary)] sm:hover:text-[#F97316]'
                         }`}
                       >
-                        <Icons.Repost className="w-[18px] h-[18px]" />
-                        <span className="tabular-nums">{post.reposts?.length || 0}</span>
+                        <div className="p-1.5 rounded-full">
+                          <Icons.ThumbsDown className={`w-[18px] h-[18px] ${hasDislikedPost ? 'fill-current' : ''}`} />
+                        </div>
+                        <span className="tabular-nums">{post.dislikes?.length || 0}</span>
                       </button>
                     </div>
                   </div>

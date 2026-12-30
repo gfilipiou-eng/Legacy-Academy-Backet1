@@ -115,6 +115,30 @@ img, video {
   image-rendering: auto;
 }
 
+/* ===== GLOBAL CRISP TEXT RENDERING (station 4K sharpness — PC + mobile) =====
+   Every glyph must stay on native vector rasterization so text/fonts never
+   look pixelated, even inside GPU-composited layers (zoom, tap-scale, sheets).
+   Text is intentionally NOT promoted with translateZ/backface-hidden. */
+html, body, #root {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+}
+
+h1, h2, h3, h4, h5, h6, p, span, a, button, label, li,
+input, textarea, select, small, strong, em, b, i, th, td, code, pre {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
+}
+
+/* Vector icons stay crisp (never bitmap-snapped to pixel grid) */
+svg {
+  shape-rendering: geometricPrecision;
+}
+
 /* ===== AVATAR TRANSPARENT PNG FIX ===== */
 /* background-color on <img> shows through transparent pixels — works on all browsers, no circle breaking */
 .post-card-avatar img,

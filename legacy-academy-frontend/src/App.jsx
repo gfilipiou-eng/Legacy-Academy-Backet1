@@ -10471,9 +10471,20 @@ const applyZoom = (zoom) => {
     const appContent = document.getElementById('zoomable-content');
     const z = Math.max(0.95, Math.min(1, Number(zoom) || 1));
     if (appContent) {
-        appContent.style.transformOrigin = 'top center';
-        appContent.style.transform = `scale(${z})`;
-        // No adjustments needed since we're only scaling content
+        // Prefer CSS `zoom`: it re-lays-out and re-rasterizes text at the target
+        // size (vector-crisp). The old `transform: scale()` rasterized once and
+        // scaled the bitmap, which blurred/pixelated every font on PC + mobile.
+        const canUseZoom = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('zoom', '1');
+        if (canUseZoom) {
+            appContent.style.transform = '';
+            appContent.style.transformOrigin = '';
+            appContent.style.zoom = String(z);
+        } else {
+            // Fallback for engines without `zoom` support.
+            appContent.style.zoom = '';
+            appContent.style.transformOrigin = 'top center';
+            appContent.style.transform = `scale(${z})`;
+        }
     }
     localStorage.setItem('uiZoom', String(z));
 };
@@ -13015,6 +13026,12 @@ const App = () => {
                 const contributors = entry.contributorMap.size > 0
                     ? Array.from(entry.contributorMap.values()).slice(0, 3)
                     : (Array.isArray(s?.contributors) ? s.contributors.slice(0, 3) : []);
+                // A tag is "self-only" when the current user is the sole author who
+                // ever posted it (no other voices). Those must never auto-trend —
+                // otherwise whatever hashtag you type jumps straight to Trending.
+                const uid = String(user?._id || '');
+                const onlySelf = entry.authorIds.size > 0 && uid !== '' &&
+                    Array.from(entry.authorIds).every(id => String(id) === uid);
                 return {
                     key: entry.key,
                     label,
@@ -13025,10 +13042,15 @@ const App = () => {
                     authorCount,
                     followers,
                     contributors,
-                    score
+                    score,
+                    serverConfirmed: !!s,
+                    onlySelf
                 };
             })
             .filter(item => item.count > 0 || item.followers > 0)
+            // Keep the current user's own brand-new hashtags out of Trending until
+            // other people (or the server's global stats) confirm them.
+            .filter(item => !(item.onlySelf && !item.serverConfirmed))
             .sort((a, b) =>
                 (b.score - a.score) ||
                 (b.followers - a.followers) ||
@@ -13039,7 +13061,7 @@ const App = () => {
             )
             .slice(0, 50)
             .map((item, idx) => ({ ...item, rank: idx + 1 }));
-    }, [posts, users, hashtagFollowCounts, serverTrendingHashtags, hashtagEngDeltaMap, hashtagCountDeltaMap]);
+    }, [posts, users, user?._id, hashtagFollowCounts, serverTrendingHashtags, hashtagEngDeltaMap, hashtagCountDeltaMap]);
 
     const trendingHashtags = React.useMemo(() => trendingHashtagStats.slice(0, 8).map(item => item.key), [trendingHashtagStats]);
 
@@ -16236,35 +16258,47 @@ const App = () => {
                                 );
                             })()}
 
-                            {/* Trending Tags — Authentic X Dark OLED Style (all tags, scrollable on PC) */}
+                            {/* Trending Tags — refined premium style (all tags, scrollable on PC) */}
                             {Array.isArray(trendingHashtagStats) && trendingHashtagStats.length > 0 && (
                                 <div className="shrink-0 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
-                                    <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2">
-                                        <span className="text-[13.5px] font-bold text-[var(--app-text)] tracking-[-0.01em]">
+                                    <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2 bg-gradient-to-r from-[var(--gold-glow-soft,rgba(212,175,55,0.12))] to-transparent">
+                                        <span className="inline-flex items-center gap-2 text-[13.5px] font-bold text-[var(--app-text)] tracking-[-0.01em]">
+                                            <Icons.TrendingUp className="w-4 h-4 text-[var(--gold-primary,#d4af37)]" />
                                             {t('TRENDING_TAGS', 'Trending')}
                                         </span>
-                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--app-secondary)] tabular-nums">
-                                            <span>{trendingHashtagStats.length}</span>
-                                            <Icons.Hash className="w-3.5 h-3.5" />
+                                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[10.5px] font-semibold text-[var(--app-secondary)] tabular-nums">
+                                            <Icons.Hash className="w-3 h-3" />
+                                            {trendingHashtagStats.length}
                                         </span>
                                     </div>
-                                    <div className="divide-y divide-[var(--app-border)] max-h-[340px] overflow-y-auto oled-scrollbar overscroll-contain">
+                                    <div className="p-1.5 max-h-[360px] overflow-y-auto oled-scrollbar overscroll-contain">
                                         {trendingHashtagStats.map((item) => {
                                             const isFollowed = followedHashtags.includes(item.key);
                                             const followerCount = Math.max(0, Number(hashtagFollowCounts[item.key] || 0));
+                                            const isTop = item.rank <= 3;
+                                            const isHot = Number(item.recent24h || 0) > 0;
                                             return (
                                                 <div
                                                     key={item.key}
                                                     onClick={() => handleHashtagClick(item.label)}
-                                                    className="w-full px-4 py-2.5 hover:bg-[var(--app-hover)] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                                                    className="group relative w-full px-2.5 py-2 rounded-[13px] hover:bg-[var(--app-hover)] active:bg-[var(--app-hover)] flex items-center gap-3 transition-colors cursor-pointer text-left"
                                                 >
-                                                    <span className="w-4 shrink-0 text-center font-mono text-[11px] font-semibold tabular-nums text-[var(--app-secondary)]">
+                                                    <span className={`shrink-0 w-7 h-7 rounded-[10px] flex items-center justify-center text-[11.5px] font-black tabular-nums border ${isTop ? 'border-transparent text-[#1a1400] bg-gradient-to-br from-[#f7e08a] via-[#d4af37] to-[#a97f18] shadow-[0_2px_10px_rgba(212,175,55,0.35)]' : 'border-[var(--app-border)] bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
                                                         {item.rank}
                                                     </span>
                                                     <div className="min-w-0 flex-1">
-                                                        <div className="text-[13.5px] font-bold text-[var(--app-text)] leading-tight truncate">{item.label}</div>
-                                                        <div className="mt-0.5 text-[11px] text-[var(--app-secondary)] tabular-nums truncate">
-                                                            {item.count} {t('POSTS_LABEL', 'posts')} · {followerCount} {t('FOLLOWERS_LABEL', 'followers')}
+                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                            <span className="text-[13.5px] font-bold text-[var(--app-text)] leading-tight truncate">{item.label}</span>
+                                                            {isHot && (
+                                                                <Icons.TrendingUp className="w-3.5 h-3.5 shrink-0 text-[var(--gold-primary,#d4af37)]" />
+                                                            )}
+                                                        </div>
+                                                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--app-secondary)] tabular-nums truncate">
+                                                            <span className="font-semibold text-[var(--app-text)]/85">{item.count}</span>
+                                                            <span>{t('POSTS_LABEL', 'posts')}</span>
+                                                            <span className="opacity-40">·</span>
+                                                            <span className="font-semibold text-[var(--app-text)]/85">{followerCount}</span>
+                                                            <span>{t('FOLLOWERS_LABEL', 'followers')}</span>
                                                         </div>
                                                     </div>
                                                     <button
@@ -16274,7 +16308,7 @@ const App = () => {
                                                             playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                                             handleToggleFollowHashtag(item.label);
                                                         }}
-                                                        className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] hover:border-white/35' : 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)] hover:opacity-90'}`}
+                                                        className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap transition-colors ${isFollowed ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] group-hover:border-white/35' : 'bg-[var(--app-text,#e7e9ea)] border-transparent text-[var(--app-bg,#000000)] hover:opacity-90'}`}
                                                     >
                                                         {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
                                                     </button>
