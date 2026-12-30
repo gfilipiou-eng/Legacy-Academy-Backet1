@@ -3034,6 +3034,28 @@ input[type="search"],
 textarea {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
+
+/* ===== SEARCH INPUT — keep only ONE clear (X) button =====
+   Desktop WebKit/Blink add a native cancel "X" on type="search" that
+   duplicated our custom clear button. Hide the native one everywhere. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+input[type="search"]::-ms-clear,
+input[type="search"]::-ms-reveal {
+  display: none;
+  width: 0;
+  height: 0;
+}
+input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
 input:focus,
 textarea:focus {
   box-shadow: 0 0 0 2px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.05) !important;
