@@ -16283,7 +16283,7 @@ const App = () => {
                                                     onClick={() => handleHashtagClick(item.label)}
                                                     className="group relative w-full px-2.5 py-2 rounded-[13px] hover:bg-[var(--app-hover)] active:bg-[var(--app-hover)] flex items-center gap-3 transition-colors cursor-pointer text-left"
                                                 >
-                                                    <span className={`shrink-0 w-7 h-7 rounded-[10px] flex items-center justify-center text-[11.5px] font-black tabular-nums border ${isTop ? 'border-transparent text-[#1a1400] bg-gradient-to-br from-[#f7e08a] via-[#d4af37] to-[#a97f18] shadow-[0_2px_10px_rgba(212,175,55,0.35)]' : 'border-[var(--app-border)] bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
+                                                    <span className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[11.5px] font-black tabular-nums border ${isTop ? 'border-transparent text-[#1a1400] bg-gradient-to-br from-[#f7e08a] via-[#d4af37] to-[#a97f18] shadow-[0_2px_10px_rgba(212,175,55,0.35)]' : 'border-[var(--app-border)] bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
                                                         {item.rank}
                                                     </span>
                                                     <div className="min-w-0 flex-1">
