@@ -11150,11 +11150,9 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 </div>
                                 <div className="flex-1 flex items-center justify-center">
                                     <NfcShareQr
-                                        url={publicProfileUrl}
                                         title={`@${shareUsername}`}
                                         qrDataUrl={qrDataUrl}
                                         t={t}
-                                        onShared={() => setShareSheetOpen(false)}
                                     />
                                 </div>
                             </div>
@@ -16827,11 +16825,9 @@ const App = () => {
                                     </div>
                                     <div className="flex-1 flex items-center justify-center">
                                         <NfcShareQr
-                                            url={profileShareUrl}
                                             title={`@${shareModalProfile.username}`}
                                             qrDataUrl={shareModalQr}
                                             t={t}
-                                            onShared={() => setShareModalProfile(null)}
                                         />
                                     </div>
                                 </div>
