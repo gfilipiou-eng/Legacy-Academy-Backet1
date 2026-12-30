@@ -8722,14 +8722,14 @@ const ProfileModal = ({
                                     src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)} 
                                     autoPlay loop muted playsInline preload="metadata" 
                                     disablePictureInPicture disableRemotePlayback 
-                                    className="w-full h-full object-cover opacity-95" 
+                                    className="w-full h-full object-cover object-top opacity-95" 
                                     onError={() => setCoverPicError(true)} 
                                 />
                             ) : (
                                 <img 
                                     key={displayUser.coverPic}
                                     src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)} 
-                                    className="w-full h-full object-cover opacity-95" 
+                                    className="w-full h-full object-cover object-top opacity-95" 
                                     alt="" 
                                     loading="eager"
                                     decoding="async"
@@ -8763,26 +8763,28 @@ const ProfileModal = ({
                         <div className="relative w-full max-w-full box-border profile-edit-form bg-black pb-20 animate-fade-in">
                             {/* Live Cover Banner + Overlapping Avatar Studio (pure obsidian matching New Post) */}
                             <div className="relative w-full">
-                                <div className="relative w-full h-[156px] sm:h-[188px] overflow-hidden bg-black">
+                                <div className="relative w-full h-[280px] sm:h-[330px] overflow-hidden bg-black">
                                     {displayUser?.coverPic && !coverPicError && (
                                         displayUser.coverPic.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
                                             <video
                                                 key={displayUser.coverPic}
                                                 src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)}
                                                 autoPlay loop muted playsInline preload="metadata"
-                                                className="absolute inset-0 w-full h-full object-cover opacity-90"
+                                                className="absolute inset-0 w-full h-full object-cover object-top opacity-95"
                                                 onError={() => setCoverPicError(true)}
                                             />
                                         ) : (
                                             <img
                                                 key={displayUser.coverPic}
                                                 src={resolveMediaUrl(displayUser.coverPic, null, false, false, true)}
-                                                className="absolute inset-0 w-full h-full object-cover opacity-90"
+                                                className="absolute inset-0 w-full h-full object-cover object-top opacity-95"
                                                 alt=""
                                                 onError={() => setCoverPicError(true)}
                                             />
                                         )
                                     )}
+                                    {/* Same scrim as the profile / linkprofile for a complete, premium look */}
+                                    <div className="absolute inset-0 hype-cover-scrim pointer-events-none" />
 
                                     {/* Floating Cover Controls */}
                                     <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-2 z-10">
@@ -10766,12 +10768,12 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
             {resolvedPublicCoverPic && (
                 <div className="absolute top-0 left-0 right-0 h-[280px] sm:h-[330px] z-0 overflow-hidden pointer-events-none">
                     {String(resolvedPublicCoverPic).match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ? (
-                        <video key={resolvedPublicCoverPic} src={resolvedPublicCoverPic} autoPlay loop muted playsInline preload="metadata" className="w-full h-full object-cover opacity-95" />
+                        <video key={resolvedPublicCoverPic} src={resolvedPublicCoverPic} autoPlay loop muted playsInline preload="metadata" className="w-full h-full object-cover object-top opacity-95" />
                     ) : (
                         <SafeImg
                             key={resolvedPublicCoverPic}
                             src={resolvedPublicCoverPic}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover object-top"
                             fadeTo={0.95}
                             alt=""
                             loading="eager"
