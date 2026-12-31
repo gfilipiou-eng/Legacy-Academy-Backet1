@@ -99,7 +99,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="text-red-500 hover:underline break-all"
+          className="text-[#d4af37] hover:underline break-all"
         >
           {cleanDisplay}
         </a>
@@ -117,7 +117,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
               e.stopPropagation();
               onMentionClick?.(uname);
             }}
-            className="text-red-500 font-semibold hover:underline cursor-pointer inline"
+            className="text-[#d4af37] font-semibold hover:underline cursor-pointer inline"
           >
             {sub}
           </button>
@@ -132,7 +132,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
               e.stopPropagation();
               onHashtagClick?.(sub);
             }}
-            className="text-[#1D9BF0] font-normal sm:hover:underline cursor-pointer inline"
+            className="text-[#d4af37] font-normal sm:hover:underline cursor-pointer inline"
           >
             {sub}
           </button>
@@ -870,7 +870,7 @@ const CommentView = ({
     return shell(
       <div className="flex-1 flex items-center justify-center px-6">
         <div className="flex items-center gap-2.5 text-[var(--app-secondary,#777777)] font-medium text-sm">
-          <Icons.Loader className="w-5 h-5 text-red-600" />
+          <Icons.Loader className="w-5 h-5 text-[#d4af37]" />
           <span>{t('LOADING', 'Loading...')}</span>
         </div>
       </div>
@@ -958,7 +958,7 @@ const CommentView = ({
       <div
         key={c._id}
         id={`comment-${c._id}`}
-        className={`relative flex gap-2.5 sm:gap-3 transition-colors duration-500 ${isReply ? 'pt-2.5 pb-1' : 'py-3.5 px-4 sm:px-5 border-b border-[var(--app-border)]'} ${activeMenuId === c._id || reactPicker.id === c._id ? 'z-30' : 'z-10'} ${highlightCommentId === String(c._id) ? 'bg-[#d4af37]/12 ring-1 ring-inset ring-[#d4af37]/45 rounded-xl' : ''}`}
+        className={`comment-view__item ${isReply ? 'comment-view__item--reply pt-2.5 pb-1' : 'comment-view__item--root py-3.5 px-4 sm:px-5'} relative flex gap-2.5 sm:gap-3 transition-colors duration-500 ${activeMenuId === c._id || reactPicker.id === c._id ? 'z-30' : 'z-10'} ${highlightCommentId === String(c._id) ? 'bg-[#d4af37]/12 ring-1 ring-inset ring-[#d4af37]/45 rounded-xl' : ''}`}
         onClick={() => {
           if (!readOnly && editingCommentId !== c._id) {
             triggerDoubleTapLike(`c-${c._id}`, () => {
@@ -970,7 +970,7 @@ const CommentView = ({
         {/* Double-tap heart pop feedback */}
         {heartBurstId === `c-${c._id}` && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-40">
-            <Icons.Heart className="w-10 h-10 text-red-500 fill-current animate-ping" />
+            <Icons.Heart className="w-10 h-10 text-[#d4af37] fill-current animate-ping" />
           </div>
         )}
 
@@ -986,14 +986,14 @@ const CommentView = ({
             <ProfileAvatar user={mergedCommentAuthor} />
           </div>
           {hasConnectorBelow && (
-            <div className="w-[1.5px] flex-1 min-h-[14px] bg-gradient-to-b from-red-600/45 via-[var(--app-border)] to-[var(--app-border)] rounded-full mt-1.5" />
+            <div className="w-[1.5px] flex-1 min-h-[14px] bg-gradient-to-b from-[#d4af37]/45 via-[var(--app-border)] to-[var(--app-border)] rounded-full mt-1.5" />
           )}
         </div>
 
         {/* Content column */}
         <div className="flex-1 min-w-0">
           {c.isPinned && !isReply && (
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-red-600/12 border border-red-600/25 text-[10px] font-bold uppercase tracking-[0.08em] text-red-500 mb-1.5">
+            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-[#d4af37]/12 border border-[#d4af37]/30 text-[10px] font-bold uppercase tracking-[0.08em] text-[#d4af37] mb-1.5">
               <Icons.Sparkles className="w-3 h-3" />
               <span>{t('PINNED_COMMENT', 'Pinned by author')}</span>
             </div>
@@ -1047,7 +1047,7 @@ const CommentView = ({
               <textarea
                 value={editText}
                 onChange={(e) => setEditText(e.target.value)}
-                className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] focus:border-red-600 rounded-xl px-3 py-2 text-[15px] text-[var(--app-text)] outline-none min-h-[76px] resize-none leading-relaxed"
+                className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] focus:border-[#d4af37] rounded-xl px-3 py-2 text-[15px] text-[var(--app-text)] outline-none min-h-[76px] resize-none leading-relaxed"
                 autoFocus
               />
               <div className="flex gap-2 justify-end">
@@ -1061,7 +1061,7 @@ const CommentView = ({
                 <button
                   type="button"
                   onClick={() => handleEdit(c._id, editText)}
-                  className="px-4 py-1.5 rounded-full bg-red-600 text-white text-[12px] font-semibold touch-manipulation cursor-pointer"
+                  className="px-4 py-1.5 rounded-full bg-[#d4af37] text-black text-[12px] font-semibold touch-manipulation cursor-pointer"
                 >
                   {t('SAVE') || 'Save'}
                 </button>
@@ -1072,7 +1072,7 @@ const CommentView = ({
               {c.replyToUsername && isReply && (
                 <div className="text-[12px] text-[var(--app-secondary)] mb-0.5">
                   {t('REPLYING_TO', 'Replying to')}{' '}
-                  <span className="text-red-500 font-semibold">@{c.replyToUsername}</span>
+                  <span className="text-[#d4af37] font-semibold">@{c.replyToUsername}</span>
                 </div>
               )}
 
@@ -1108,7 +1108,7 @@ const CommentView = ({
                         onClick={() => handleToggleCommentReaction(c._id, emoji)}
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
                           isMine
-                            ? 'bg-red-600/15 border-red-600/40 text-red-500'
+                            ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
                             : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                         }`}
                       >
@@ -1128,7 +1128,7 @@ const CommentView = ({
                   disabled={readOnly}
                   onClick={() => handleToggleCommentLike(c._id)}
                   className={`flex items-center gap-1 text-[12px] font-semibold transition-colors cursor-pointer ${
-                    likedByMe ? 'text-red-500' : 'hover:text-red-500'
+                    likedByMe ? 'text-[#d4af37]' : 'hover:text-[#d4af37]'
                   }`}
                 >
                   <Icons.Heart className={`w-4 h-4 transition-transform active:scale-125 ${likedByMe ? 'fill-current' : ''}`} />
@@ -1166,7 +1166,7 @@ const CommentView = ({
                         setReactPicker(prev => (prev.id === c._id ? { id: null, anchorEl: null } : { id: c._id, anchorEl: targetEl }));
                       }}
                       className={`text-[12px] font-semibold px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                        myReaction ? 'text-red-500 bg-red-600/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                        myReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                       }`}
                       title={t('REACT', 'React')}
                     >
@@ -1222,7 +1222,7 @@ const CommentView = ({
                       setActiveMenuId(null);
                       handleToggleCommentPin(c._id);
                     }}
-                    className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-red-500 hover:bg-[var(--app-hover)] flex items-center gap-3 touch-manipulation cursor-pointer"
+                    className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[#d4af37] hover:bg-[var(--app-hover)] flex items-center gap-3 touch-manipulation cursor-pointer"
                   >
                     <Icons.Sparkles className="w-5 h-5" />
                     <span>{c.isPinned ? t('UNPIN_COMMENT', 'Unpin comment') : t('PIN_COMMENT', 'Pin comment')}</span>
@@ -1320,7 +1320,7 @@ const CommentView = ({
                   <ProfileAvatar user={mergedPostAuthor} />
                 </div>
                 {(post.comments?.length || 0) > 0 && (
-                  <div className="w-[1.5px] flex-1 min-h-[16px] bg-gradient-to-b from-red-600/50 via-[var(--app-border)] to-[var(--app-border)] rounded-full mt-2" />
+                  <div className="w-[1.5px] flex-1 min-h-[16px] bg-gradient-to-b from-[#d4af37]/50 via-[var(--app-border)] to-[var(--app-border)] rounded-full mt-2" />
                 )}
               </div>
 
@@ -1370,7 +1370,7 @@ const CommentView = ({
                   >
                     {heartBurstId === 'post-media' && (
                       <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-30">
-                        <Icons.Heart className="w-16 h-16 text-red-500 fill-current animate-ping" />
+                        <Icons.Heart className="w-16 h-16 text-[#d4af37] fill-current animate-ping" />
                       </div>
                     )}
                     {post.videoUrl ? (
@@ -1402,7 +1402,7 @@ const CommentView = ({
                           }}
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11.5px] font-semibold cursor-pointer ${
                             userPostReaction === emoji
-                              ? 'bg-red-600/15 border-red-600/40 text-red-500'
+                              ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
                               : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)]'
                           }`}
                         >
@@ -1516,7 +1516,7 @@ const CommentView = ({
                   onClick={() => setSortMode(tab.key)}
                   className={`px-3 py-1 rounded-[8px] text-[11.5px] font-bold whitespace-nowrap border transition-colors cursor-pointer ${
                     sortMode === tab.key
-                      ? 'bg-red-600 border-red-600 text-white'
+                      ? 'bg-[#d4af37] border-[#d4af37] text-black'
                       : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                   }`}
                 >
@@ -1544,14 +1544,14 @@ const CommentView = ({
                     {renderCommentNode(rootComment, { isReply: false, rootId: rId, hasConnectorBelow: replies.length > 0 })}
 
                     {replies.length > 0 && (
-                      <div className="ml-[33px] sm:ml-[37px] pl-3.5 pr-4 sm:pr-5 pb-3 border-l-[1.5px] border-red-600/25 border-b border-b-[var(--app-border)] bg-[var(--app-hover)]/15">
+                      <div className="ml-[33px] sm:ml-[37px] pl-3.5 pr-4 sm:pr-5 pb-3 border-l-[1.5px] border-[#d4af37]/25 border-b border-b-[var(--app-border)] bg-[var(--app-hover)]/15">
                         {!isThreadExpanded ? (
                           <button
                             type="button"
                             onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: true }))}
-                            className="flex items-center gap-2 py-2 text-[12px] font-bold text-red-500 hover:underline cursor-pointer"
+                            className="flex items-center gap-2 py-2 text-[12px] font-bold text-[#d4af37] hover:underline cursor-pointer"
                           >
-                            <span className="w-4 h-px bg-red-600/40 inline-block" />
+                            <span className="w-4 h-px bg-[#d4af37]/40 inline-block" />
                             <span>
                               {t('VIEW_REPLIES', 'View')} {replies.length} {replies.length === 1 ? t('REPLY_SINGULAR', 'reply') : t('REPLIES_PLURAL', 'replies')}
                             </span>
@@ -1606,9 +1606,9 @@ const CommentView = ({
           <div className="max-w-[620px] lg:max-w-[680px] mx-auto space-y-2">
             {/* Replying-to Chip */}
             {replyTarget && (
-              <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-red-600/10 border border-red-600/25 text-[12px]">
+              <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/30 text-[12px]">
                 <span className="text-[var(--app-text)] font-medium">
-                  {t('REPLYING_TO', 'Replying to')} <span className="text-red-500 font-bold">@{replyTarget.username}</span>
+                  {t('REPLYING_TO', 'Replying to')} <span className="text-[#d4af37] font-bold">@{replyTarget.username}</span>
                 </span>
                 <button
                   type="button"
@@ -1670,7 +1670,7 @@ const CommentView = ({
                       onClick={handleAudioSubmit}
                       disabled={isSending}
                       aria-label={t('SEND', 'Send')}
-                      className="px-4 py-1.5 bg-red-600 text-white font-semibold text-[13px] rounded-full disabled:opacity-40 active:scale-95 transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="px-4 py-1.5 bg-[#d4af37] text-black font-semibold text-[13px] rounded-full disabled:opacity-40 active:scale-95 transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>{t('SEND', 'Send')}</span>
                       <Icons.ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -1684,7 +1684,7 @@ const CommentView = ({
                     const ta = document.getElementById(`comment-input-${postId}`);
                     if (ta) ta.style.height = 'auto';
                   }}
-                  className="flex-1 flex items-end gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-red-600/60 transition-colors touch-manipulation"
+                  className="flex-1 flex items-end gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[#d4af37]/60 focus-within:shadow-[0_0_0_3px_rgba(212,175,55,0.10)] transition-all touch-manipulation"
                 >
                   <div className="w-7 h-7 mb-0.5 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
                     <ProfileAvatar user={currentUser} />
@@ -1712,7 +1712,7 @@ const CommentView = ({
                   <button
                     type="button"
                     onClick={toggleCommentRecording}
-                    className="p-1.5 mb-0.5 text-[var(--app-secondary)] hover:text-red-500 rounded-full transition-colors active:scale-95 shrink-0 cursor-pointer"
+                    className="p-1.5 mb-0.5 text-[var(--app-secondary)] hover:text-[#d4af37] rounded-full transition-colors active:scale-95 shrink-0 cursor-pointer"
                     aria-label={t('VOICE_REPLY', 'Voice reply')}
                   >
                     <Icons.Mic className="w-[18px] h-[18px]" />
@@ -1721,7 +1721,7 @@ const CommentView = ({
                     type="submit"
                     disabled={!commentText.trim() || isSending}
                     aria-label={t('SEND', 'Send')}
-                    className="w-8 h-8 mb-0.5 rounded-full bg-red-600 text-white flex items-center justify-center disabled:opacity-25 hover:bg-red-500 transition-all active:scale-90 shrink-0 cursor-pointer"
+                    className="w-8 h-8 mb-0.5 rounded-full bg-[#d4af37] text-black flex items-center justify-center disabled:opacity-25 hover:bg-[#e2c766] transition-all active:scale-90 shrink-0 cursor-pointer"
                   >
                     <Icons.ArrowUp className="w-4 h-4 stroke-[2.5]" />
                   </button>

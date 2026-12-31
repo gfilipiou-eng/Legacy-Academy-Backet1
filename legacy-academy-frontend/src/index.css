@@ -4198,25 +4198,60 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 
 
 
-/* ===== EDITORIAL COMMENT & THREAD OVERRIDES ===== */
+/* ===== PREMIUM COMMENT & THREAD OVERRIDES ===== */
 .x-comment {
   display: flex !important;
   gap: 12px !important;
   align-items: flex-start !important;
-  padding: 13px 16px !important;
-  margin: 0 !important;
-  background: transparent !important;
-  border-bottom: 1px solid var(--app-border, rgba(255, 255, 255, 0.08)) !important;
+  margin: 0 0 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 16px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.030) 0%, rgba(255, 255, 255, 0.010) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+  transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease !important;
+}
+
+.x-comment.x-comment--root {
+  padding: 14px 16px !important;
+}
+
+.x-comment.x-comment--reply {
+  padding: 10px 12px !important;
+  background: rgba(255, 255, 255, 0.014) !important;
+  box-shadow: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .x-comment.x-comment--root:hover {
+    border-color: rgba(212, 175, 55, 0.30) !important;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    transform: translateY(-1px);
+  }
+  .x-comment.x-comment--reply:hover {
+    border-color: rgba(212, 175, 55, 0.22) !important;
+  }
 }
 
 .x-comment__avatar {
-  width: 36px !important;
-  height: 36px !important;
+  width: 38px !important;
+  height: 38px !important;
   border-radius: 9999px !important;
   overflow: hidden !important;
   flex-shrink: 0 !important;
   background: #14171d !important;
   border: 1px solid var(--app-border, rgba(255, 255, 255, 0.1)) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.035) !important;
+  transition: box-shadow 200ms ease, border-color 200ms ease !important;
+}
+
+.x-comment__avatar--founder {
+  border-color: rgba(212, 175, 55, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14) !important;
+}
+
+.x-comment.x-comment--reply .x-comment__avatar {
+  width: 30px !important;
+  height: 30px !important;
   box-shadow: none !important;
 }
 
@@ -4337,6 +4372,67 @@ body.bg-light .x-comment__time,
 body.bg-light .post-detail-modal__sheet .x-comment__dot,
 body.bg-light .post-detail-modal__sheet .x-comment__time {
   color: #536471 !important;
+}
+
+/* Premium pill action bar inside comments */
+.x-comment__action {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 11px !important;
+  border-radius: 9999px !important;
+  border: 1px solid transparent !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+  color: var(--app-secondary, #71767b) !important;
+  background: transparent !important;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 160ms ease !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .x-comment__action:hover {
+    background: var(--app-hover, rgba(255, 255, 255, 0.06)) !important;
+    color: var(--app-text, #f3f5f7) !important;
+  }
+}
+
+.x-comment__action:active {
+  transform: scale(0.95);
+}
+
+.x-comment__action--like.is-active,
+.x-comment__action--react.is-active {
+  color: #d4af37 !important;
+  border-color: rgba(212, 175, 55, 0.38) !important;
+  background: rgba(212, 175, 55, 0.12) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .x-comment__action--like:hover,
+  .x-comment__action--react:hover {
+    color: #d4af37 !important;
+    background: rgba(212, 175, 55, 0.10) !important;
+  }
+}
+
+body.bg-light .x-comment {
+  background: linear-gradient(180deg, rgba(15, 20, 25, 0.028) 0%, rgba(15, 20, 25, 0.008) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+
+body.bg-light .x-comment.x-comment--reply {
+  background: rgba(15, 20, 25, 0.02) !important;
+}
+
+body.bg-light .x-comment.x-comment--root:hover {
+  border-color: rgba(212, 175, 55, 0.45) !important;
+  box-shadow: 0 10px 26px rgba(15, 20, 25, 0.10) !important;
+}
+
+body.bg-light .x-comment__action:hover {
+  background: rgba(15, 20, 25, 0.06) !important;
+  color: #0f1419 !important;
 }
 
 /* Classic Twitter Cards & Feed Styling */
