@@ -4364,80 +4364,8 @@ body.bg-light .comment-view__sheet .x-comment__time {
   color: #536471 !important;
 }
 
-/* Clean minimal action bar inside comments (no borders or effects) */
-.x-comment__action {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  padding: 5px 8px !important;
-  border-radius: 8px !important;
-  border: none !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  line-height: 1 !important;
-  color: var(--app-secondary, #71767b) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-@media (max-width: 640px) {
-  .x-comment.x-comment--root {
-    padding: 16px 16px !important;
-    gap: 12px !important;
-  }
-  .x-comment__username {
-    font-size: 15px !important;
-  }
-  .x-comment__time {
-    font-size: 12.5px !important;
-  }
-  .x-comment__text {
-    font-size: 15.5px !important;
-    line-height: 1.52 !important;
-  }
-  .x-comment__action {
-    font-size: 13.5px !important;
-    padding: 6px 8px !important;
-    gap: 6px !important;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .x-comment__action:hover {
-    background: var(--app-hover, rgba(255, 255, 255, 0.06)) !important;
-    color: var(--app-text, #f3f5f7) !important;
-  }
-}
-
-.x-comment__action--like.is-active {
-  color: #d4af37 !important;
-}
-
-.x-comment__action--react.is-active {
-  color: #d4af37 !important;
-  background: rgba(212, 175, 55, 0.12) !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .x-comment__action--like:hover {
-    color: #d4af37 !important;
-    background: rgba(212, 175, 55, 0.10) !important;
-  }
-}
-
 body.bg-light .x-comment {
   border-bottom-color: rgba(15, 20, 25, 0.08) !important;
-}
-
-body.bg-light .x-comment__action:hover {
-  background: rgba(15, 20, 25, 0.06) !important;
-  color: #0f1419 !important;
-}
-
-body.bg-light .x-comment__action--react.is-active {
-  color: #b58c1b !important;
-  background: rgba(212, 175, 55, 0.14) !important;
 }
 
 /* Classic Twitter Cards & Feed Styling */

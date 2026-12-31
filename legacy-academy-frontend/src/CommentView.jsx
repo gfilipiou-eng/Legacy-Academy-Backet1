@@ -1098,9 +1098,9 @@ const CommentView = ({
                         type="button"
                         disabled={readOnly}
                         onClick={() => handleToggleCommentReaction(c._id, emoji)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
                           isMine
-                            ? 'bg-[var(--app-text)]/10 border-[var(--app-text)]/30 text-[var(--app-text)]'
+                            ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
                             : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                         }`}
                       >
@@ -1112,14 +1112,16 @@ const CommentView = ({
                 </div>
               )}
 
-              {/* Clean Editorial Action Row */}
-              <div className="x-comment__actions flex items-center gap-2 sm:gap-3 mt-2 text-[var(--app-secondary)] relative" onClick={(e) => e.stopPropagation()}>
+              {/* Action Row */}
+              <div className="flex items-center gap-4 mt-2 text-[var(--app-secondary)] relative" onClick={(e) => e.stopPropagation()}>
                 {/* Like Heart */}
                 <button
                   type="button"
                   disabled={readOnly}
                   onClick={() => handleToggleCommentLike(c._id)}
-                  className={`x-comment__action x-comment__action--like ${likedByMe ? 'is-active' : ''}`}
+                  className={`flex items-center gap-1 text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                    likedByMe ? 'text-[#d4af37]' : 'hover:text-[#d4af37]'
+                  }`}
                 >
                   <Icons.Heart className={`w-4 h-4 ${likedByMe ? 'fill-current' : ''}`} />
                   {likesCount > 0 && <span className="tabular-nums">{likesCount}</span>}
@@ -1138,7 +1140,7 @@ const CommentView = ({
                       setExpandedThreads(prev => ({ ...prev, [effectiveRootId]: true }));
                       setTimeout(() => document.getElementById(`comment-input-${postId}`)?.focus(), 40);
                     }}
-                    className="x-comment__action"
+                    className="flex items-center gap-1 text-[12.5px] font-semibold hover:text-[var(--app-text)] transition-colors cursor-pointer"
                   >
                     <Icons.Comment className="w-4 h-4" />
                     <span>{t('REPLY', 'Reply')}</span>
@@ -1155,7 +1157,9 @@ const CommentView = ({
                         const targetEl = e.currentTarget;
                         setReactPicker(prev => (prev.id === c._id ? { id: null, anchorEl: null } : { id: c._id, anchorEl: targetEl }));
                       }}
-                      className={`x-comment__action x-comment__action--react ${myReaction ? 'is-active' : ''}`}
+                      className={`text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                        myReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                      }`}
                       title={t('REACT', 'React')}
                     >
                       {myReaction || '🔥+'}
@@ -1178,7 +1182,7 @@ const CommentView = ({
                     type="button"
                     onClick={() => handleTranslateComment(c._id, c.text)}
                     disabled={translatingMap[c._id]}
-                    className="x-comment__action ml-auto disabled:opacity-50"
+                    className="text-[12px] font-semibold hover:text-[var(--app-text)] transition-colors cursor-pointer ml-auto disabled:opacity-50"
                   >
                     {translatingMap[c._id]
                       ? '...'
@@ -1382,7 +1386,7 @@ const CommentView = ({
                           }}
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11.5px] font-semibold cursor-pointer ${
                             userPostReaction === emoji
-                              ? 'bg-[var(--app-text)]/10 border-[var(--app-text)]/30 text-[var(--app-text)]'
+                              ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
                               : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)]'
                           }`}
                         >

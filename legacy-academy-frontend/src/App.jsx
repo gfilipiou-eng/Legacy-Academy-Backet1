@@ -1773,9 +1773,9 @@ const CommentItem = memo(({
                                                 e.stopPropagation();
                                                 onReactComment?.(post._id, comment._id, emoji);
                                             }}
-                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
                                                 isMine
-                                                    ? 'bg-[var(--app-text)]/10 border-[var(--app-text)]/30 text-[var(--app-text)]'
+                                                    ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
                                                     : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                                             }`}
                                         >
@@ -1787,8 +1787,8 @@ const CommentItem = memo(({
                             </div>
                         )}
 
-                        {/* Clean Editorial Action Bar */}
-                        <div className="x-comment__actions flex items-center gap-2 sm:gap-3 mt-2 text-[var(--app-secondary,#71767b)] relative">
+                        {/* Action Bar */}
+                        <div className="flex items-center gap-4 mt-2 text-[var(--app-secondary,#71767b)] relative">
                             {onLikeComment && (
                                 <button
                                     type="button"
@@ -1796,7 +1796,9 @@ const CommentItem = memo(({
                                         e.stopPropagation();
                                         onLikeComment(post._id, comment._id);
                                     }}
-                                    className={`x-comment__action x-comment__action--like ${likedByMe ? 'is-active' : ''}`}
+                                    className={`flex items-center gap-1 text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                                        likedByMe ? 'text-[#d4af37]' : 'hover:text-[#d4af37]'
+                                    }`}
                                 >
                                     <Icons.Heart className={`w-4 h-4 ${likedByMe ? 'fill-current' : ''}`} />
                                     {likesCount > 0 && <span className="tabular-nums">{likesCount}</span>}
@@ -1813,7 +1815,7 @@ const CommentItem = memo(({
                                         username: commentAuthor?.username
                                     });
                                 }}
-                                className="x-comment__action"
+                                className="flex items-center gap-1 text-[12.5px] font-semibold hover:text-[var(--app-text)] transition-colors cursor-pointer"
                             >
                                 <Icons.Comment className="w-4 h-4" />
                                 <span>{t('REPLY', 'Reply')}</span>
@@ -1830,7 +1832,9 @@ const CommentItem = memo(({
                                         }}
                                         title={t('REACT', 'React')}
                                         aria-label={t('REACT', 'React')}
-                                        className={`x-comment__action x-comment__action--react ${myReaction ? 'is-active' : ''}`}
+                                        className={`text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                                            myReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                                        }`}
                                     >
                                         {myReaction || '🔥+'}
                                     </button>
@@ -1850,7 +1854,7 @@ const CommentItem = memo(({
                                     type="button"
                                     onClick={(e) => { e.stopPropagation(); handleTranslate(); }}
                                     disabled={isTranslating}
-                                    className="x-comment__action ml-auto disabled:opacity-50"
+                                    className="text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors cursor-pointer ml-auto disabled:opacity-50"
                                 >
                                     {isTranslating ? '...' : (translatedText ? t('SHOW_ORIGINAL', 'Original') : t('SEE_TRANSLATION', 'Translate'))}
                                 </button>
