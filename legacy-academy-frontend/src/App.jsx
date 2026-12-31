@@ -217,6 +217,40 @@ const writePublicProfileCache = (username, payload) => {
     }
 };
 
+// Drops EVERY cached Linkprofile snapshot (session + local storage) so a fresh
+// avatar/cover change or delete is reflected instantly — no stale background.
+const clearPublicProfileCache = (username = null) => {
+    if (typeof window === 'undefined') return;
+    const purge = (storage, onlyKey) => {
+        if (!storage) return;
+        try {
+            if (onlyKey) {
+                storage.removeItem(onlyKey);
+                return;
+            }
+            const keys = [];
+            for (let i = 0; i < storage.length; i += 1) {
+                const k = storage.key(i);
+                if (k && k.startsWith(PUBLIC_PROFILE_CACHE_PREFIX)) keys.push(k);
+            }
+            keys.forEach((k) => storage.removeItem(k));
+        } catch {
+            // Ignore storage failures in private mode / quota errors.
+        }
+    };
+    if (username) {
+        const normKey = `${PUBLIC_PROFILE_CACHE_PREFIX}${normalizeProfileCacheKey(username)}`;
+        const rawKey = `${PUBLIC_PROFILE_CACHE_PREFIX}${username}`;
+        purge(window.sessionStorage, normKey);
+        purge(window.sessionStorage, rawKey);
+        purge(window.localStorage, normKey);
+        purge(window.localStorage, rawKey);
+        return;
+    }
+    purge(window.sessionStorage);
+    purge(window.localStorage);
+};
+
 const GREEK_PHONETIC = {
     'a': 'α', 'b': 'β', 'c': 'ψ', 'd': 'δ', 'e': 'ε', 'f': 'φ', 'g': 'γ', 'h': 'η', 'i': 'ι', 'j': 'ξ', 'k': 'κ', 'l': 'λ', 'm': 'μ', 'n': 'ν', 'o': 'ο', 'p': 'π', 'q': 'θ', 'r': 'ρ', 's': 'σ', 't': 'τ', 'u': 'υ', 'v': 'ω', 'w': 'ς', 'x': 'χ', 'y': 'υ', 'z': 'ζ',
     'A': 'Α', 'B': 'Β', 'C': 'Ψ', 'D': 'Δ', 'E': 'Ε', 'F': 'Φ', 'G': 'Γ', 'H': 'Η', 'I': 'Ι', 'J': 'Ξ', 'K': 'Κ', 'L': 'Λ', 'M': 'Μ', 'N': 'Ν', 'O': 'Ο', 'P': 'Π', 'Q': 'Θ', 'R': 'Ρ', 'S': 'Σ', 'T': 'Τ', 'U': 'Υ', 'V': 'Ω', 'W': 'Σ', 'X': 'Χ', 'Y': 'Υ', 'Z': 'Ζ'
@@ -12340,12 +12374,9 @@ const App = () => {
             });
         }
 
-        // Always invalidate cached Linkprofile snapshots whenever any profile updates/deletes avatar or cover
-        try {
-            Object.keys(window.sessionStorage).forEach((k) => {
-                if (k.startsWith(PUBLIC_PROFILE_CACHE_PREFIX)) window.sessionStorage.removeItem(k);
-            });
-        } catch (e) {}
+        // Always invalidate cached Linkprofile snapshots (session + local) whenever any
+        // profile updates/deletes avatar or cover — so backgrounds vanish instantly.
+        clearPublicProfileCache();
 
         // Update open Linkprofile (PublicProfileLinktree) IMMEDIATELY on change/delete
         setPublicUser(prev => {
