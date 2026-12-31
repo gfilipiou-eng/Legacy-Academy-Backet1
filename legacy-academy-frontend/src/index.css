@@ -2878,8 +2878,8 @@ button:active,
 .post-card-root * {
   -webkit-tap-highlight-color: transparent !important;
 }
-.post-card-root:not(.founder-gold-card):active,
-.post-card-root:not(.founder-gold-card):hover {
+.post-card-root:active,
+.post-card-root:hover {
   transform: none !important;
   background-color: transparent !important;
   transition: none !important;
@@ -3789,126 +3789,6 @@ body.bg-light .no-touch-effect:focus {
 }
 .hype-meter-pulse {
   animation: hype-meter-pulse-kf 620ms ease-out;
-}
-
-/* ===== FOUNDER RARE GOLD HOLOGRAPHIC CARD (Pokemon Gold Secret Rare feel) ===== */
-@keyframes founder-gold-foil-sweep {
-  0% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
-  12% { opacity: 1; }
-  48% { transform: translateX(220%) skewX(-20deg); opacity: 1; }
-  55%, 100% { transform: translateX(220%) skewX(-20deg); opacity: 0; }
-}
-
-@keyframes founder-gold-prismatic-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-.post-card-root.founder-gold-card {
-  position: relative !important;
-  overflow: hidden !important;
-  border-radius: 18px !important;
-  margin-top: 8px !important;
-  margin-bottom: 8px !important;
-  border: 1px solid rgba(212, 175, 55, 0.38) !important;
-  background:
-    radial-gradient(120% 85% at 12% 0%, rgba(255, 224, 128, 0.11) 0%, rgba(212, 175, 55, 0.045) 45%, rgba(18, 14, 6, 0.55) 100%),
-    #070604 !important;
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.45),
-    0 0 22px rgba(212, 175, 55, 0.10),
-    inset 0 1px 0 rgba(255, 240, 178, 0.28),
-    inset 0 -1px 0 rgba(212, 175, 55, 0.16) !important;
-}
-
-.post-card-root.founder-gold-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background-image:
-    repeating-linear-gradient(
-      125deg,
-      rgba(255, 232, 160, 0.03) 0px,
-      rgba(255, 232, 160, 0.03) 2px,
-      transparent 2px,
-      transparent 9px
-    ),
-    linear-gradient(
-      120deg,
-      rgba(212, 175, 55, 0.08) 0%,
-      rgba(255, 239, 170, 0.06) 25%,
-      rgba(245, 190, 75, 0.09) 50%,
-      rgba(255, 224, 140, 0.05) 75%,
-      rgba(212, 175, 55, 0.08) 100%
-    );
-  background-size: auto, 220% 220%;
-  animation: founder-gold-prismatic-shift 7s ease-in-out infinite;
-  opacity: 0.75;
-}
-
-.post-card-root.founder-gold-card::after {
-  content: "";
-  position: absolute;
-  top: -15%;
-  bottom: -15%;
-  left: 0;
-  width: 52%;
-  pointer-events: none;
-  z-index: 2;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 223, 120, 0.08) 25%,
-    rgba(255, 248, 210, 0.24) 48%,
-    rgba(212, 175, 55, 0.14) 65%,
-    transparent 100%
-  );
-  animation: founder-gold-foil-sweep 4.8s ease-in-out infinite;
-}
-
-@media (hover: hover) and (min-width: 1024px) {
-  .post-card-root.founder-gold-card:hover {
-    border-color: rgba(235, 197, 84, 0.58) !important;
-    box-shadow:
-      0 12px 34px rgba(0, 0, 0, 0.52),
-      0 0 28px rgba(212, 175, 55, 0.18),
-      inset 0 1px 0 rgba(255, 244, 196, 0.36),
-      inset 0 -1px 0 rgba(212, 175, 55, 0.22) !important;
-  }
-}
-
-body.bg-light .post-card-root.founder-gold-card {
-  border-color: rgba(184, 142, 28, 0.45) !important;
-  background:
-    radial-gradient(120% 85% at 12% 0%, rgba(255, 228, 138, 0.26) 0%, rgba(212, 175, 55, 0.09) 48%, rgba(255, 250, 235, 0.96) 100%),
-    #fffdf6 !important;
-  box-shadow:
-    0 8px 24px rgba(168, 130, 32, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(212, 175, 55, 0.2) !important;
-}
-
-body.bg-light .post-card-root.founder-gold-card::after {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(212, 175, 55, 0.10) 28%,
-    rgba(255, 255, 255, 0.55) 50%,
-    rgba(212, 175, 55, 0.14) 70%,
-    transparent 100%
-  );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .post-card-root.founder-gold-card::before,
-  .post-card-root.founder-gold-card::after {
-    animation: none !important;
-  }
-  .post-card-root.founder-gold-card::after {
-    opacity: 0 !important;
-  }
 }
 
 /* Clean bordered 4-column profile stats card (OLED black) */
