@@ -937,5 +937,10 @@
   "NOTIF_GROUP_REPOSTED": "αναδημοσίευσαν τη δημοσίευσή σου",
   "NOTIF_GROUP_REACTED": "αντέδρασαν στη δημοσίευσή σου",
   "NOTIF_GROUP_COMMENT_LIKED": "τους άρεσε το σχόλιό σου",
-  "NOTIF_GROUP_COMMENT_REACTED": "αντέδρασαν στο σχόλιό σου"
+  "NOTIF_GROUP_COMMENT_REACTED": "αντέδρασαν στο σχόλιό σου",
+  "HYPE_SPARK": "Σπίθα",
+  "HYPE_WARMING": "Ζεσταίνεται",
+  "HYPE_ON_FIRE": "Φωτιά",
+  "HYPE_LEGENDARY": "Θρυλικό",
+  "HYPE_FOUNDER": "Ιδρυτής"
 }

@@ -996,7 +996,7 @@ const CommentView = ({
             <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
               <button
                 type="button"
-                className="x-comment__username font-semibold text-[14px] text-[var(--app-text)] truncate hover:underline touch-manipulation cursor-pointer"
+                className="x-comment__username font-semibold text-[15px] text-[var(--app-text)] truncate hover:underline touch-manipulation cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   onViewProfile?.(mergedCommentAuthor);
@@ -1007,7 +1007,7 @@ const CommentView = ({
               <VerifiedBadge
                 isFounder={isFounder}
                 isUser={!isFounder && showBadge}
-                className="w-3.5 h-3.5 shrink-0"
+                className="w-4 h-4 shrink-0"
                 user={mergedCommentAuthor}
               />
             </div>
@@ -1062,7 +1062,7 @@ const CommentView = ({
           ) : (
             <>
               {c.replyToUsername && isReply && (
-                <div className="text-[12px] text-[var(--app-secondary)] mb-0.5">
+                <div className="text-[12.5px] text-[var(--app-secondary)] mb-0.5">
                   {t('REPLYING_TO', 'Replying to')}{' '}
                   <span className="text-[#1D9BF0] font-medium">@{c.replyToUsername}</span>
                 </div>
@@ -1113,7 +1113,7 @@ const CommentView = ({
               )}
 
               {/* Clean Editorial Action Row */}
-              <div className="x-comment__actions flex items-center gap-3.5 mt-2 text-[var(--app-secondary)] relative" onClick={(e) => e.stopPropagation()}>
+              <div className="x-comment__actions flex items-center gap-2 sm:gap-3 mt-2 text-[var(--app-secondary)] relative" onClick={(e) => e.stopPropagation()}>
                 {/* Like Heart */}
                 <button
                   type="button"
@@ -1121,7 +1121,7 @@ const CommentView = ({
                   onClick={() => handleToggleCommentLike(c._id)}
                   className={`x-comment__action x-comment__action--like ${likedByMe ? 'is-active' : ''}`}
                 >
-                  <Icons.Heart className={`w-[15px] h-[15px] ${likedByMe ? 'fill-current' : ''}`} />
+                  <Icons.Heart className={`w-4 h-4 ${likedByMe ? 'fill-current' : ''}`} />
                   {likesCount > 0 && <span className="tabular-nums">{likesCount}</span>}
                 </button>
 
@@ -1140,7 +1140,7 @@ const CommentView = ({
                     }}
                     className="x-comment__action"
                   >
-                    <Icons.Comment className="w-[15px] h-[15px]" />
+                    <Icons.Comment className="w-4 h-4" />
                     <span>{t('REPLY', 'Reply')}</span>
                   </button>
                 )}
@@ -1494,7 +1494,7 @@ const CommentView = ({
                   key={tab.key}
                   type="button"
                   onClick={() => setSortMode(tab.key)}
-                  className={`px-3.5 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap cursor-pointer ${
                     sortMode === tab.key
                       ? 'bg-[var(--app-text)] text-[var(--app-bg)]'
                       : 'bg-[var(--app-hover)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
@@ -1526,13 +1526,13 @@ const CommentView = ({
                     {renderCommentNode(rootComment, { isReply: false, rootId: rId, hasReplies: replies.length > 0 })}
 
                     {replies.length > 0 && (
-                      <div className="pl-12 sm:pl-14 pr-4 pb-2.5 border-b border-[var(--app-border)]">
-                        <div className="pl-3.5 border-l border-[var(--app-border)]">
+                      <div className="pl-10 sm:pl-14 pr-4 pb-2.5 border-b border-[var(--app-border)]">
+                        <div className="pl-3 sm:pl-3.5 border-l border-[var(--app-border)]">
                           {!isThreadExpanded ? (
                             <button
                               type="button"
                               onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: true }))}
-                              className="flex items-center gap-2 py-1.5 text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
+                              className="flex items-center gap-2 py-2 text-[13px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
                             >
                               <span className="w-4 h-px bg-[var(--app-border)] inline-block" />
                               <span>
@@ -1552,7 +1552,7 @@ const CommentView = ({
                                 <button
                                   type="button"
                                   onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: false }))}
-                                  className="mt-1 text-[11.5px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
+                                  className="mt-1.5 text-[12.5px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
                                 >
                                   {t('HIDE_REPLIES', 'Hide replies')}
                                 </button>

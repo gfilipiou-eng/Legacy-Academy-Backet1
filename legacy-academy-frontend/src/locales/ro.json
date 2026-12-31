@@ -931,5 +931,10 @@
   "NOTIF_GROUP_REPOSTED": "au repostat postarea ta",
   "NOTIF_GROUP_REACTED": "au reacționat la postarea ta",
   "NOTIF_GROUP_COMMENT_LIKED": "au apreciat comentariul tău",
-  "NOTIF_GROUP_COMMENT_REACTED": "au reacționat la comentariul tău"
+  "NOTIF_GROUP_COMMENT_REACTED": "au reacționat la comentariul tău",
+  "HYPE_SPARK": "Scânteie",
+  "HYPE_WARMING": "Se încinge",
+  "HYPE_ON_FIRE": "În Flăcări",
+  "HYPE_LEGENDARY": "Legendar",
+  "HYPE_FOUNDER": "Fondator"
 }

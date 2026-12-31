@@ -4204,7 +4204,7 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 }
 
 .x-comment.x-comment--root {
-  padding: 14px 16px !important;
+  padding: 15px 16px !important;
 }
 
 .x-comment.x-comment--root.x-comment--has-replies {
@@ -4213,15 +4213,15 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 }
 
 .x-comment.x-comment--reply {
-  padding: 10px 0 !important;
+  padding: 11px 0 !important;
   border-bottom: none !important;
   background: transparent !important;
   box-shadow: none !important;
 }
 
 .x-comment__avatar {
-  width: 36px !important;
-  height: 36px !important;
+  width: 40px !important;
+  height: 40px !important;
   border-radius: 9999px !important;
   overflow: hidden !important;
   flex-shrink: 0 !important;
@@ -4231,8 +4231,8 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 }
 
 .x-comment.x-comment--reply .x-comment__avatar {
-  width: 28px !important;
-  height: 28px !important;
+  width: 32px !important;
+  height: 32px !important;
   box-shadow: none !important;
 }
 
@@ -4325,22 +4325,22 @@ body.bg-light .hype-cover-scrim {
 }
 
 .x-comment__username {
-  font-size: 14px !important;
+  font-size: 14.5px !important;
   font-weight: 600 !important;
   color: var(--app-text, #f3f5f7) !important;
 }
 
 .x-comment__dot,
 .x-comment__time {
-  font-size: 12px !important;
+  font-size: 12.5px !important;
   color: var(--app-secondary, #71767b) !important;
 }
 
 .x-comment__text {
-  font-size: 14.5px !important;
-  line-height: 1.48 !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
   color: var(--app-text, #f3f5f7) !important;
-  margin: 3px 0 2px !important;
+  margin: 4px 0 2px !important;
 }
 
 body.bg-light .x-comment__username,
@@ -4368,17 +4368,39 @@ body.bg-light .comment-view__sheet .x-comment__time {
 .x-comment__action {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 5px !important;
-  padding: 4px 6px !important;
+  gap: 6px !important;
+  padding: 5px 8px !important;
   border-radius: 8px !important;
   border: none !important;
-  font-size: 12.5px !important;
+  font-size: 13px !important;
   font-weight: 500 !important;
   line-height: 1 !important;
   color: var(--app-secondary, #71767b) !important;
   background: transparent !important;
   box-shadow: none !important;
   transform: none !important;
+}
+
+@media (max-width: 640px) {
+  .x-comment.x-comment--root {
+    padding: 16px 16px !important;
+    gap: 12px !important;
+  }
+  .x-comment__username {
+    font-size: 15px !important;
+  }
+  .x-comment__time {
+    font-size: 12.5px !important;
+  }
+  .x-comment__text {
+    font-size: 15.5px !important;
+    line-height: 1.52 !important;
+  }
+  .x-comment__action {
+    font-size: 13.5px !important;
+    padding: 6px 8px !important;
+    gap: 6px !important;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

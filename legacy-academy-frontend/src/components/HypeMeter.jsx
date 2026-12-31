@@ -9,11 +9,14 @@ const toCount = (value) => {
 };
 
 const TIERS = [
-    { key: 'CHILL', min: 0, label: 'Chill', color: '#60a5fa', glow: 'rgba(96,165,250,0.45)' },
+    { key: 'SPARK', min: 0, label: 'Spark', color: '#60a5fa', glow: 'rgba(96,165,250,0.45)' },
     { key: 'WARMING', min: 25, label: 'Warming', color: '#f59e0b', glow: 'rgba(245,158,11,0.45)' },
     { key: 'ON_FIRE', min: 50, label: 'On Fire', color: '#f97316', glow: 'rgba(249,115,22,0.5)' },
     { key: 'LEGENDARY', min: 75, label: 'Legendary', color: '#d4af37', glow: 'rgba(212,175,55,0.55)' },
 ];
+
+// Founder posts are always maxed out on their own exclusive top tier.
+const FOUNDER_TIER = { key: 'FOUNDER', min: 100, label: 'Founder', color: '#d4af37', glow: 'rgba(212,175,55,0.65)' };
 
 const tierForLevel = (level) => {
     let tier = TIERS[0];
@@ -28,7 +31,7 @@ const tierForLevel = (level) => {
  * 0-100 level using a saturating curve so the meter keeps moving without ever
  * pinning to 100. Pure function — safe to reuse for sorting/analytics.
  */
-export const computeHype = (post) => {
+export const computeHype = (post, isFounder = false) => {
     const likes = toCount(post?.likes);
     const dislikes = toCount(post?.dislikes);
     const reposts = toCount(post?.reposts);
@@ -46,11 +49,12 @@ export const computeHype = (post) => {
         (saves * 2.5) +
         (dislikes * 0.4);
     const level = Math.max(0, Math.min(100, Math.round((score / (score + 140)) * 100)));
-    return { score, level, tier: tierForLevel(level) };
+    if (isFounder) return { score, level: 100, tier: FOUNDER_TIER, founder: true };
+    return { score, level, tier: tierForLevel(level), founder: false };
 };
 
 const TierIcon = ({ tier, className }) => {
-    if (tier.key === 'LEGENDARY') return <Icons.Crown className={className} />;
+    if (tier.key === 'FOUNDER' || tier.key === 'LEGENDARY') return <Icons.Crown className={className} />;
     if (tier.key === 'ON_FIRE') return <Icons.Flame className={className} />;
     if (tier.key === 'WARMING') return <Icons.Zap className={className} />;
     return <Icons.Sparkles className={className} />;
@@ -67,11 +71,13 @@ const EMBERS = [
 /**
  * HypeMeter — a compact, animated engagement meter rendered under a post.
  * Fills up live as likes / reactions / comments / reposts / saves grow, switches
- * tier (Chill → Warming → On Fire → Legendary) and fires a small ember burst +
- * sound when it levels up. Purely presentational; no data fetching.
+ * tier (Spark → Warming → On Fire → Legendary) and fires a small ember burst +
+ * sound when it levels up. Posts authored by the Founder always sit on their own
+ * exclusive top tier. Purely presentational; no data fetching.
  */
-const HypeMeter = memo(({ post, t, className = '' }) => {
-    const { level, tier } = useMemo(() => computeHype(post), [post]);
+const HypeMeter = memo(({ post, t, className = '', isFounder = false }) => {
+    const founder = isFounder || String(post?.author?.role || post?.authorRole || '').toLowerCase() === 'founder';
+    const { level, tier } = useMemo(() => computeHype(post, founder), [post, founder]);
     const prevLevelRef = useRef(level);
     const prevTierRef = useRef(tier.key);
     const [pulse, setPulse] = useState(false);
@@ -114,7 +120,9 @@ const HypeMeter = memo(({ post, t, className = '' }) => {
                     className="absolute inset-y-0 left-0 rounded-full"
                     style={{
                         width: `${Math.max(level, 3)}%`,
-                        background: `linear-gradient(90deg, ${tier.color}aa, ${tier.color})`,
+                        background: founder
+                            ? 'linear-gradient(90deg, #b8891f, #d4af37, #f3d778)'
+                            : `linear-gradient(90deg, ${tier.color}aa, ${tier.color})`,
                         boxShadow: `0 0 10px ${tier.glow}`,
                         transition: 'width 520ms cubic-bezier(0.22, 1, 0.36, 1)',
                     }}

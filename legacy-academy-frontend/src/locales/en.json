@@ -937,5 +937,10 @@
   "NOTIF_GROUP_REPOSTED": "reposted your post",
   "NOTIF_GROUP_REACTED": "reacted to your post",
   "NOTIF_GROUP_COMMENT_LIKED": "liked your comment",
-  "NOTIF_GROUP_COMMENT_REACTED": "reacted to your comment"
+  "NOTIF_GROUP_COMMENT_REACTED": "reacted to your comment",
+  "HYPE_SPARK": "Spark",
+  "HYPE_WARMING": "Warming",
+  "HYPE_ON_FIRE": "On Fire",
+  "HYPE_LEGENDARY": "Legendary",
+  "HYPE_FOUNDER": "Founder"
 }

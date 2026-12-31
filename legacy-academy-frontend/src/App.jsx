@@ -1676,12 +1676,12 @@ const CommentItem = memo(({
                 <div className="x-comment__header flex items-center justify-between gap-2 mb-0.5">
                     <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span
-                            className="x-comment__username font-semibold text-[14px] text-[var(--app-text)] hover:underline cursor-pointer truncate"
+                            className="x-comment__username font-semibold text-[15px] text-[var(--app-text)] hover:underline cursor-pointer truncate"
                             onClick={() => onViewProfile && onViewProfile(commentAuthor)}
                         >
                             {commentAuthor?.username || 'User'}
                         </span>
-                        <VerifiedBadge isFounder={isFounder} isUser={!isFounder && showBadge} className="w-3.5 h-3.5 shrink-0" user={commentAuthor} forceGold={isFounder && !commentAuthor?.settings?.badgeColor} />
+                        <VerifiedBadge isFounder={isFounder} isUser={!isFounder && showBadge} className="w-4 h-4 shrink-0" user={commentAuthor} forceGold={isFounder && !commentAuthor?.settings?.badgeColor} />
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                         <span className="x-comment__time whitespace-nowrap">
@@ -1733,7 +1733,7 @@ const CommentItem = memo(({
                 ) : (
                     <>
                         {comment.replyToUsername && isReply && (
-                            <div className="text-[12px] text-[var(--app-secondary)] mb-0.5">
+                            <div className="text-[12.5px] text-[var(--app-secondary)] mb-0.5">
                                 {t('REPLYING_TO', 'Replying to')} <span className="text-[#1D9BF0] font-medium">@{comment.replyToUsername}</span>
                             </div>
                         )}
@@ -1788,7 +1788,7 @@ const CommentItem = memo(({
                         )}
 
                         {/* Clean Editorial Action Bar */}
-                        <div className="x-comment__actions flex items-center gap-3.5 mt-2 text-[var(--app-secondary,#71767b)] relative">
+                        <div className="x-comment__actions flex items-center gap-2 sm:gap-3 mt-2 text-[var(--app-secondary,#71767b)] relative">
                             {onLikeComment && (
                                 <button
                                     type="button"
@@ -1798,7 +1798,7 @@ const CommentItem = memo(({
                                     }}
                                     className={`x-comment__action x-comment__action--like ${likedByMe ? 'is-active' : ''}`}
                                 >
-                                    <Icons.Heart className={`w-[15px] h-[15px] ${likedByMe ? 'fill-current' : ''}`} />
+                                    <Icons.Heart className={`w-4 h-4 ${likedByMe ? 'fill-current' : ''}`} />
                                     {likesCount > 0 && <span className="tabular-nums">{likesCount}</span>}
                                 </button>
                             )}
@@ -1815,7 +1815,7 @@ const CommentItem = memo(({
                                 }}
                                 className="x-comment__action"
                             >
-                                <Icons.Comment className="w-[15px] h-[15px]" />
+                                <Icons.Comment className="w-4 h-4" />
                                 <span>{t('REPLY', 'Reply')}</span>
                             </button>
 
@@ -2488,7 +2488,7 @@ const PostDetailModal = ({
                                                 key={tab.key}
                                                 type="button"
                                                 onClick={() => setCommentSort(tab.key)}
-                                                className={`px-3.5 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer ${
+                                                className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap cursor-pointer ${
                                                     commentSort === tab.key
                                                         ? 'bg-[var(--app-text)] text-[var(--app-bg)]'
                                                         : 'bg-[var(--app-hover)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
@@ -2524,13 +2524,13 @@ const PostDetailModal = ({
                                                         hasReplies={reps.length > 0}
                                                     />
                                                     {reps.length > 0 && (
-                                                        <div className="pl-12 sm:pl-14 pr-4 pb-2.5 border-b border-[var(--app-border)]">
-                                                            <div className="pl-3.5 border-l border-[var(--app-border)]">
+                                                        <div className="pl-10 sm:pl-14 pr-4 pb-2.5 border-b border-[var(--app-border)]">
+                                                            <div className="pl-3 sm:pl-3.5 border-l border-[var(--app-border)]">
                                                                 {!expanded ? (
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: true }))}
-                                                                        className="flex items-center gap-2 py-1.5 text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
+                                                                        className="flex items-center gap-2 py-2 text-[13px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
                                                                     >
                                                                         <span className="w-4 h-px bg-[var(--app-border)] inline-block" />
                                                                         <span>{t('VIEW_REPLIES', 'View')} {reps.length} {reps.length === 1 ? t('REPLY_SINGULAR', 'reply') : t('REPLIES_PLURAL', 'replies')}</span>
@@ -2561,7 +2561,7 @@ const PostDetailModal = ({
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: false }))}
-                                                                                className="mt-1 text-[11.5px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
+                                                                                className="mt-1.5 text-[12.5px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
                                                                             >
                                                                                 {t('HIDE_REPLIES', 'Hide replies')}
                                                                             </button>
@@ -3632,7 +3632,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
         if (!resolvedReposter) resolvedReposter = { username: 'Agent', _id: rId };
     }
 
-    const isFounder = author?.role === 'Founder';
+    const isFounder = String(author?.role || post?.authorRole || '').toLowerCase() === 'founder';
     const isOwner = isSameId(author?._id || author, user?._id);
     const hasEnoughEquity = user ? (user.sharesBalance || 0) >= 0.01 : false;
     const isNSFW = post.is18Plus;
@@ -4014,7 +4014,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                             </div>
                         )}
 
-                        <HypeMeter post={post} t={t} />
+                        <HypeMeter post={post} t={t} isFounder={isFounder} />
 
                         {/* IG / Threads Inline Comment Preview Strip */}
                         {!isReadOnly && !showComments && (post.comments?.length || 0) > 0 && (() => {
@@ -4029,12 +4029,12 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                 else setShowComments(true);
                             };
                             return (
-                                <div className="mt-2.5 pt-2 pb-2 pl-3 pr-2.5 border-l-[2px] border-[var(--app-border)] rounded-r-[10px] bg-[var(--app-hover)]/40 space-y-1.5" onClick={openComments}>
+                                <div className="mt-2.5 pt-2.5 pb-2.5 pl-3.5 pr-3 border-l-[2px] border-[var(--app-border)] rounded-r-[10px] bg-[var(--app-hover)]/40 space-y-2" onClick={openComments}>
                                     {allC.length > 2 && (
                                         <button
                                             type="button"
                                             onClick={openComments}
-                                            className="text-[12.5px] font-medium text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors cursor-pointer block"
+                                            className="text-[13px] font-medium text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors cursor-pointer block"
                                         >
                                             {t('VIEW_ALL_COMMENTS', 'View all')} {allC.length} {allC.length === 1 ? t('COMMENT_SINGULAR', 'comment') : t('COMMENTS_PLURAL', 'comments')}
                                         </button>
@@ -4049,10 +4049,10 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                             <div
                                                 key={c._id || idx}
                                                 onClick={openComments}
-                                                className="flex items-center justify-between gap-2 text-[13px] leading-snug cursor-pointer group/preview"
+                                                className="flex items-center justify-between gap-2 text-[14px] leading-snug cursor-pointer group/preview"
                                             >
-                                                <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                                                    <div className="w-4 h-4 rounded-full overflow-hidden shrink-0 border border-[var(--app-border)] bg-neutral-900">
+                                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                                    <div className="w-5 h-5 rounded-full overflow-hidden shrink-0 border border-[var(--app-border)] bg-neutral-900">
                                                         <ProfileAvatar user={cAuthor} />
                                                     </div>
                                                     <span className="font-semibold text-[var(--app-text)] shrink-0 truncate max-w-[110px]">
@@ -10637,6 +10637,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
         const mediaUrl = resolveMediaUrl(post?.image || post?.thumbnailUrl || post?.videoUrl, null, false, false);
         if (mediaUrl) setZoomImage(mediaUrl);
     }, []);
+    const linkProfileUsers = useMemo(() => (publicUser ? [publicUser] : EMPTY_ARRAY), [publicUser]);
 
     const publicDisplayPosts = useMemo(() => {
         if (!publicUser) return EMPTY_ARRAY;
@@ -11126,7 +11127,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     key={p._id}
                                     post={p}
                                     user={null}
-                                    allUsers={EMPTY_ARRAY}
+                                    allUsers={linkProfileUsers}
                                     forcePause={false}
                                     onHashtagClick={noopPostAction}
                                     onLike={noopPostAction}

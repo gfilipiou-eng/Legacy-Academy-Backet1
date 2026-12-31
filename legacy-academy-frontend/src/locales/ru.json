@@ -931,5 +931,10 @@
   "NOTIF_GROUP_REPOSTED": "сделали репост вашей записи",
   "NOTIF_GROUP_REACTED": "отреагировали на вашу запись",
   "NOTIF_GROUP_COMMENT_LIKED": "оценили ваш комментарий",
-  "NOTIF_GROUP_COMMENT_REACTED": "отреагировали на ваш комментарий"
+  "NOTIF_GROUP_COMMENT_REACTED": "отреагировали на ваш комментарий",
+  "HYPE_SPARK": "Искра",
+  "HYPE_WARMING": "Разогрев",
+  "HYPE_ON_FIRE": "В огне",
+  "HYPE_LEGENDARY": "Легенда",
+  "HYPE_FOUNDER": "Основатель"
 }

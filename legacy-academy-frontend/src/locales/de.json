@@ -931,5 +931,10 @@
   "NOTIF_GROUP_REPOSTED": "haben deinen Beitrag repostet",
   "NOTIF_GROUP_REACTED": "haben auf deinen Beitrag reagiert",
   "NOTIF_GROUP_COMMENT_LIKED": "gefällt dein Kommentar",
-  "NOTIF_GROUP_COMMENT_REACTED": "haben auf deinen Kommentar reagiert"
+  "NOTIF_GROUP_COMMENT_REACTED": "haben auf deinen Kommentar reagiert",
+  "HYPE_SPARK": "Funke",
+  "HYPE_WARMING": "Steigend",
+  "HYPE_ON_FIRE": "Am Brennen",
+  "HYPE_LEGENDARY": "Legendär",
+  "HYPE_FOUNDER": "Gründer"
 }

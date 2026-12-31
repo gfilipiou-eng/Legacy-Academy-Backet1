@@ -931,5 +931,10 @@
   "NOTIF_GROUP_REPOSTED": "gönderini yeniden paylaştı",
   "NOTIF_GROUP_REACTED": "gönderine tepki verdi",
   "NOTIF_GROUP_COMMENT_LIKED": "yorumunu beğendi",
-  "NOTIF_GROUP_COMMENT_REACTED": "yorumuna tepki verdi"
+  "NOTIF_GROUP_COMMENT_REACTED": "yorumuna tepki verdi",
+  "HYPE_SPARK": "Kıvılcım",
+  "HYPE_WARMING": "Isınıyor",
+  "HYPE_ON_FIRE": "Alev Aldı",
+  "HYPE_LEGENDARY": "Efsanevi",
+  "HYPE_FOUNDER": "Kurucu"
 }

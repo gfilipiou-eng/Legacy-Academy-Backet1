@@ -931,5 +931,10 @@
   "NOTIF_GROUP_REPOSTED": "repostearon tu publicación",
   "NOTIF_GROUP_REACTED": "reaccionaron a tu publicación",
   "NOTIF_GROUP_COMMENT_LIKED": "les gustó tu comentario",
-  "NOTIF_GROUP_COMMENT_REACTED": "reaccionaron a tu comentario"
+  "NOTIF_GROUP_COMMENT_REACTED": "reaccionaron a tu comentario",
+  "HYPE_SPARK": "Chispa",
+  "HYPE_WARMING": "Subiendo",
+  "HYPE_ON_FIRE": "En Llamas",
+  "HYPE_LEGENDARY": "Legendario",
+  "HYPE_FOUNDER": "Fundador"
 }
