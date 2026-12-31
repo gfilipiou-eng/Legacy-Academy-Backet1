@@ -4072,7 +4072,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                             e.stopPropagation();
                                                             onLikeComment(post._id, c._id);
                                                         }}
-                                                        className={`p-1 shrink-0 transition-colors cursor-pointer ${cLiked ? 'text-[#F91880]' : 'text-[var(--app-secondary)] hover:text-[#F91880]'}`}
+                                                        className={`p-1 shrink-0 transition-colors cursor-pointer ${cLiked ? 'text-[#d4af37]' : 'text-[var(--app-secondary)] hover:text-[#d4af37]'}`}
                                                     >
                                                         <Icons.Heart className={`w-3.5 h-3.5 ${cLiked ? 'fill-current' : ''}`} />
                                                     </button>

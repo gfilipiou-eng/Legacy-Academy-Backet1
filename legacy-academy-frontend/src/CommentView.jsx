@@ -1421,7 +1421,7 @@ const CommentView = ({
                         title={t('LIKE', 'Like')}
                         aria-label={t('LIKE', 'Like')}
                         className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
-                          hasLikedPost ? 'text-[#F91880]' : 'text-[var(--app-secondary)] hover:text-[#F91880]'
+                          hasLikedPost ? 'text-[#d4af37]' : 'text-[var(--app-secondary)] hover:text-[#d4af37]'
                         }`}
                       >
                         <div className="p-1.5 rounded-full">
@@ -1442,7 +1442,7 @@ const CommentView = ({
                           title={t('REACT', 'React')}
                           aria-label={t('REACT', 'React')}
                           className={`px-1.5 py-0.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                            userPostReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                            userPostReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                           }`}
                         >
                           {userPostReaction || '🔥+'}

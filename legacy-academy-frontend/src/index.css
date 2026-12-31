@@ -4531,18 +4531,18 @@ body.bg-light .comment-view__sheet .x-comment__time {
 }
 
 .x-comment__action--like.is-active {
-  color: #F91880 !important;
+  color: #d4af37 !important;
 }
 
 .x-comment__action--react.is-active {
-  color: var(--app-text, #f3f5f7) !important;
-  background: var(--app-hover, rgba(255, 255, 255, 0.08)) !important;
+  color: #d4af37 !important;
+  background: rgba(212, 175, 55, 0.12) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .x-comment__action--like:hover {
-    color: #F91880 !important;
-    background: rgba(249, 24, 128, 0.08) !important;
+    color: #d4af37 !important;
+    background: rgba(212, 175, 55, 0.10) !important;
   }
 }
 
@@ -4556,8 +4556,8 @@ body.bg-light .x-comment__action:hover {
 }
 
 body.bg-light .x-comment__action--react.is-active {
-  color: #0f1419 !important;
-  background: rgba(15, 20, 25, 0.08) !important;
+  color: #b58c1b !important;
+  background: rgba(212, 175, 55, 0.14) !important;
 }
 
 /* Classic Twitter Cards & Feed Styling */

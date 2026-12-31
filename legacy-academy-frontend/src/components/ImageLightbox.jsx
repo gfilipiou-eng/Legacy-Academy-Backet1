@@ -245,11 +245,11 @@ export const ImageLightbox = ({
                         <button
                             type="button"
                             onClick={handleLikeClick}
-                            className={`group flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer px-2 ${isLiked ? 'text-[#F91880]' : 'text-gray-300 hover:text-[#F91880]'}`}
+                            className={`group flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer px-2 ${isLiked ? 'text-[#d4af37]' : 'text-gray-300 hover:text-[#d4af37]'}`}
                             title="Like"
                         >
-                            <div className="p-1.5 rounded-full group-hover:bg-[#F91880]/15 transition-colors">
-                                <Icons.Heart key={`lk-pop-${likePop}`} className={`w-5 h-5 ${isLiked ? 'text-[#F91880] fill-current' : 'text-gray-300 group-hover:text-[#F91880]'}`} />
+                            <div className="p-1.5 rounded-full group-hover:bg-[#d4af37]/15 transition-colors">
+                                <Icons.Heart key={`lk-pop-${likePop}`} className={`w-5 h-5 ${isLiked ? 'text-[#d4af37] fill-current' : 'text-gray-300 group-hover:text-[#d4af37]'}`} />
                             </div>
                             <span className="tabular-nums text-xs">{localLikes.length}</span>
                         </button>
