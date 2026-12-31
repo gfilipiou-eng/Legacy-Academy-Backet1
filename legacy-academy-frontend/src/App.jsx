@@ -2215,6 +2215,7 @@ const PostDetailModal = ({
                     style={{ WebkitOverflowScrolling: 'touch' }}
                 >
                     {/* Post Content */}
+                    {Boolean(post.desc && String(post.desc).trim()) && (
                     <div className="px-5 py-4 bg-transparent z-10 relative">
                         <p className="text-[16px] sm:text-[17px] text-[var(--app-text)] leading-relaxed whitespace-pre-wrap break-words font-medium">
                             {parseText((translatedText || post.desc) && (translatedText || post.desc).length > 800 && !isExpanded ? (translatedText || post.desc).slice(0, 800) + '...' : (translatedText || post.desc), (tag) => {
@@ -2231,17 +2232,18 @@ const PostDetailModal = ({
                                 </button>
                             )}
                         </p>
-                        <div className="mt-4">
+                        <div className="mt-3">
                             <button
                                 onClick={handleTranslate}
                                 disabled={isTranslating}
-                                className="text-[13px] font-bold text-[#1D9BF0] hover:bg-[#1D9BF0]/10 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-colors"
+                                className="text-[13px] font-bold text-[#1D9BF0] hover:bg-[#1D9BF0]/10 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                                 <Icons.Globe className={`w-4 h-4 ${isTranslating ? 'animate-spin' : ''}`} />
                                 {isTranslating ? t('DECRYPTING', 'Translating...') : (translatedText ? t('SHOW_ORIGINAL', 'Show Original') : t('SEE_TRANSLATION', 'Translate'))}
                             </button>
                         </div>
                     </div>
+                    )}
 
                     {/* Image/Video/Audio Section */}
                     {postHasMedia(post) && (
@@ -3233,14 +3235,14 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
     );
 });
 
-const StoriesBar = ({ stories, user, onAddStory, onViewStory, imgKey }) => {
+const StoriesBar = ({ stories, user, allUsers = [], onAddStory, onViewStory, imgKey }) => {
     const { t } = useTranslation(user);
     const cardBgs = [
-        'from-[#261114] via-[#171217] to-[#0b0d12]',
-        'from-[#111c26] via-[#11161f] to-[#0b0d12]',
-        'from-[#22190f] via-[#161412] to-[#0b0d12]',
-        'from-[#122019] via-[#101715] to-[#0b0d12]',
-        'from-[#1b1626] via-[#13121c] to-[#0b0d12]',
+        'from-[#1e1b2e] via-[#12111c] to-[#08090d]',
+        'from-[#13202c] via-[#0e151e] to-[#08090d]',
+        'from-[#241a14] via-[#15110e] to-[#08090d]',
+        'from-[#13221b] via-[#0e1713] to-[#08090d]',
+        'from-[#231524] via-[#150f17] to-[#08090d]',
     ];
     return (
         <div className="storyline-strip flex gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar py-3 px-4 border-b border-[var(--app-border)] bg-transparent">
@@ -3250,19 +3252,20 @@ const StoriesBar = ({ stories, user, onAddStory, onViewStory, imgKey }) => {
                 <button
                     type="button"
                     onClick={onAddStory}
-                    className="storyline-card relative flex flex-col justify-between shrink-0 w-[82px] h-[112px] sm:w-[92px] sm:h-[124px] rounded-[14px] overflow-hidden border border-dashed border-[var(--app-border)] sm:hover:border-[#d4af37]/60 bg-[var(--app-hover)] p-2 text-left transition-colors cursor-pointer group touch-manipulation"
+                    style={{ WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
+                    className="storyline-card storyline-card--add relative flex flex-col justify-between shrink-0 w-[94px] h-[128px] sm:w-[104px] sm:h-[140px] rounded-[18px] overflow-hidden border border-[var(--app-border)] bg-[var(--app-hover)] p-2.5 text-left transition-colors cursor-pointer group touch-manipulation"
                 >
-                    <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
+                    <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
                         <ProfileAvatar user={user} className="object-cover w-full h-full" key={imgKey} cacheKey={imgKey} />
                     </div>
                     <div className="flex flex-col gap-1.5 min-w-0">
-                        <div className="w-6 h-6 rounded-[8px] bg-[#d4af37] flex items-center justify-center text-black shrink-0">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                        <div className="w-7 h-7 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center shrink-0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
                                 <line x1="12" y1="5" x2="12" y2="19"></line>
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                             </svg>
                         </div>
-                        <span className="text-[10.5px] font-semibold text-[var(--app-text)] leading-tight line-clamp-2">
+                        <span className="text-[11px] font-semibold text-[var(--app-text)] leading-tight line-clamp-2">
                             {t('ADD_STORYLINE', t('YOUR_STORY') || 'Add Storyline')}
                         </span>
                     </div>
@@ -3271,55 +3274,95 @@ const StoriesBar = ({ stories, user, onAddStory, onViewStory, imgKey }) => {
 
             {/* OTHER USERS' STORYLINE CARDS */}
             {stories && stories.map((s, i) => {
-                const isYT = isYouTubeUrl(s.videoUrl);
-                const isNativeVideo = (!isYT) && ((s.videoUrl && s.videoUrl.match(/\.(mp4|mov|webm|avi|m4v)$/i)) || (s.image && s.image.match(/\.(mp4|mov|webm|avi|m4v)$/i)));
-                const authorName = s.author?.username || 'Agent';
-                const hasStoryMedia = postHasMedia(s);
-                const storyMediaUrl = hasStoryMedia ? (s.thumbnailUrl || s.image || s.videoUrl) : null;
+                const rawAuthId = s.author?._id || s.author;
+                const liveAuth = (allUsers || []).find(u => isSameId(u._id, rawAuthId));
+                const storyAuthor = liveAuth ? { ...(typeof s.author === 'object' ? s.author : {}), ...liveAuth } : (typeof s.author === 'object' ? s.author : { _id: rawAuthId, username: s.authorName });
+                const authorName = storyAuthor?.username || s.authorName || 'Agent';
+
+                const isYT = isYouTubeUrl(s.videoUrl || s.thumbnailUrl || s.image);
+                const ytId = isYT ? getYouTubeId(s.videoUrl || s.thumbnailUrl || s.image) : null;
+                const isNativeVideo = !isYT && (
+                    (s.videoUrl && /\.(mp4|mov|webm|avi|m4v)(\?|$)/i.test(s.videoUrl)) ||
+                    (s.image && /\.(mp4|mov|webm|avi|m4v)(\?|$)/i.test(s.image))
+                );
+                const hasVisualMedia = Boolean(
+                    ytId || isNativeVideo || isPostMediaPath(s.thumbnailUrl) || isPostMediaPath(s.image)
+                );
+                const rawMediaPath = s.thumbnailUrl || s.image || s.videoUrl;
+                const isCloudinaryVideo = Boolean(rawMediaPath && String(rawMediaPath).includes('cloudinary.com') && String(rawMediaPath).includes('/video/upload/'));
+                const storyPosterUrl = ytId
+                    ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
+                    : (isNativeVideo && !isCloudinaryVideo
+                        ? null
+                        : (rawMediaPath ? resolveMediaUrl(rawMediaPath, isNativeVideo ? null : 400, false, isNativeVideo) : null));
+                const storyVideoSrc = (isNativeVideo && !storyPosterUrl) ? resolveMediaUrl(s.videoUrl || s.image) : null;
                 const gradClass = cardBgs[i % cardBgs.length];
+                const textPreview = getPostTextPreview(s.desc || s.content || '', hasVisualMedia ? 36 : 85);
 
                 return (
                     <button
                         type="button"
                         key={s._id || i}
                         onClick={() => onViewStory(s)}
-                        className="storyline-card relative flex flex-col justify-between shrink-0 w-[82px] h-[112px] sm:w-[92px] sm:h-[124px] rounded-[14px] overflow-hidden border border-[#d4af37]/45 sm:hover:border-[#d4af37] bg-[#0d1015] text-left transition-colors cursor-pointer group touch-manipulation"
+                        style={{ WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
+                        className="storyline-card storyline-card--story relative flex flex-col justify-between shrink-0 w-[94px] h-[128px] sm:w-[104px] sm:h-[140px] rounded-[18px] overflow-hidden border border-white/15 bg-[#0b0d12] text-left transition-colors cursor-pointer group touch-manipulation"
                     >
-                        {/* Media or dark editorial backdrop */}
+                        {/* Backdrop gradient */}
                         <div className={`absolute inset-0 bg-gradient-to-br ${gradClass} z-0`} />
-                        {hasStoryMedia && storyMediaUrl && (
+
+                        {/* Visual Media (Image / YT thumb / Cloudinary video poster / Native video fallback) */}
+                        {hasVisualMedia && storyPosterUrl && (
                             <img
-                                src={resolveMediaUrl(storyMediaUrl, null, false, true)}
+                                src={storyPosterUrl}
                                 className="absolute inset-0 w-full h-full object-cover object-center z-[1] transition-transform duration-300 sm:group-hover:scale-105"
+                                loading="lazy"
+                                decoding="async"
                                 alt=""
-                                onError={(e) => { e.target.style.display = 'none'; }}
+                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
                             />
                         )}
-                        {/* Crisp bottom dark scrim for legibility */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/45 z-[2]" />
-                        {/* Top red hairline accent */}
-                        <div className="absolute inset-x-0 top-0 h-[2px] bg-[#d4af37] z-[3]" />
+                        {hasVisualMedia && !storyPosterUrl && storyVideoSrc && (
+                            <video
+                                src={storyVideoSrc}
+                                className="absolute inset-0 w-full h-full object-cover object-center z-[1] pointer-events-none"
+                                muted
+                                playsInline
+                                preload="metadata"
+                            />
+                        )}
 
-                        {/* Top row: mini avatar + video pill */}
-                        <div className="relative z-[4] flex items-center justify-between p-1.5">
-                            <div className="w-6 h-6 rounded-full overflow-hidden border border-white/25 bg-[#14171d] shrink-0">
-                                <ProfileAvatar user={s.author} className="w-full h-full object-cover" />
+                        {/* Scrim for crisp white text legibility */}
+                        <div className={`absolute inset-0 z-[2] ${hasVisualMedia ? 'bg-gradient-to-t from-black/90 via-black/25 to-black/40' : 'bg-gradient-to-t from-black/75 via-transparent to-black/30'}`} />
+
+                        {/* Top row: avatar + video badge */}
+                        <div className="relative z-[4] flex items-center justify-between p-2">
+                            <div className="w-7 h-7 rounded-full overflow-hidden border border-white/35 bg-[#14171d] shrink-0">
+                                <ProfileAvatar user={storyAuthor} className="w-full h-full object-cover" />
                             </div>
                             {(isNativeVideo || isYT) && (
-                                <div className="w-5 h-5 rounded-[6px] bg-black/75 border border-white/15 flex items-center justify-center text-white shrink-0">
-                                    <Icons.Play className="w-2.5 h-2.5 fill-white pl-[1px]" />
+                                <div className="w-6 h-6 rounded-full bg-black/65 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shrink-0">
+                                    <Icons.Play className="w-3 h-3 fill-white pl-[1px]" />
                                 </div>
                             )}
                         </div>
 
-                        {/* Bottom caption + handle */}
-                        <div className="relative z-[4] px-2 pb-2 min-w-0">
-                            {!hasStoryMedia && s.desc && (
-                                <p className="text-[10px] font-medium text-white/85 leading-tight line-clamp-2 mb-1 break-words">
-                                    {getPostTextPreview(s.desc, 28)}
+                        {/* Center text for text-only Storylines */}
+                        {!hasVisualMedia && textPreview && (
+                            <div className="relative z-[4] flex-1 flex items-center px-2.5 py-0.5 overflow-hidden">
+                                <p className="text-[11.5px] sm:text-[12px] font-semibold text-white !text-white keep-white leading-[1.3] line-clamp-4 break-words">
+                                    {textPreview}
+                                </p>
+                            </div>
+                        )}
+
+                        {/* Bottom caption (for media storylines with text) + username */}
+                        <div className="relative z-[4] px-2.5 pb-2.5 min-w-0 space-y-0.5">
+                            {hasVisualMedia && textPreview && (
+                                <p className="text-[10.5px] font-medium text-white/85 !text-white keep-white leading-tight line-clamp-1 break-words">
+                                    {textPreview}
                                 </p>
                             )}
-                            <span className="block text-[10.5px] font-bold text-white truncate leading-tight">
+                            <span className="block text-[11px] font-bold text-white !text-white keep-white truncate leading-tight">
                                 {authorName}
                             </span>
                         </div>
@@ -9611,6 +9654,7 @@ const ProfileModal = ({
                                             <StoriesBar
                                                 stories={userStories}
                                                 user={isMe ? currentUser : null}
+                                                allUsers={allUsers}
                                                 imgKey={imgKey}
                                                 onAddStory={() => onOpenCreate?.()}
                                                 onViewStory={(s) => onOpenDetail(s)}
@@ -15760,7 +15804,7 @@ const App = () => {
                                         </div>
                                     )}
 
-                                    {activeTab !== 'search' && activeTab !== 'cartels' && <StoriesBar stories={stories} user={user} imgKey={imgKey} key={imgKey || 'stories'} onAddStory={() => { setCreateModeStory(true); setIsCreateOpen(true); }} onViewStory={(s) => setSelectedPost(s)} />}
+                                    {activeTab !== 'search' && activeTab !== 'cartels' && <StoriesBar stories={stories} user={user} allUsers={users} imgKey={imgKey} key={imgKey || 'stories'} onAddStory={() => { setCreateModeStory(true); setIsCreateOpen(true); }} onViewStory={(s) => setSelectedPost(s)} />}
                                     {activeTab === 'home' && feedSortOrder === 'hashtags' && trendingHashtagStats.length > 0 && (
                                         <div className="px-4 py-2.5 border-b border-[var(--app-border)] flex items-center gap-2 overflow-x-auto no-scrollbar">
                                             <button

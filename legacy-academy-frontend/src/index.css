@@ -4288,6 +4288,10 @@ body.bg-light .hype-cover-scrim {
 .storyline-card {
   scroll-snap-align: start;
 }
+body.bg-light .storyline-card--story p,
+body.bg-light .storyline-card--story span {
+  color: #ffffff !important;
+}
 
 .x-comment__body {
   flex: 1 !important;
@@ -4375,13 +4379,13 @@ body.bg-light select:not(.website-builder-panel select):not([data-dark-surface] 
   color: #0f1419;
 }
 
-body.bg-light .text-white:not(.bubble-space-overlay *):not(.website-builder-panel *):not(.liquid-image-card *):not(.keep-white):not([data-dark-surface] *):not(.bg-black *):not(.bg-neutral-900 *):not(.descriptor-founder-entrepreneur *):not(.descriptor-founder-prestige *) {
+body.bg-light .text-white:not(.bubble-space-overlay *):not(.website-builder-panel *):not(.liquid-image-card *):not(.storyline-card--story *):not(.keep-white):not([data-dark-surface] *):not(.bg-black *):not(.bg-neutral-900 *):not(.descriptor-founder-entrepreneur *):not(.descriptor-founder-prestige *) {
   color: #0f1419;
 }
 
-body.bg-light .text-white\/95:not(.bubble-space-overlay *):not(.website-builder-panel *):not(.liquid-image-card *):not(.keep-white):not([data-dark-surface] *):not(.bg-black *):not(.bg-neutral-900 *),
-body.bg-light .text-white\/90:not(.bubble-space-overlay *):not(.website-builder-panel *):not(.liquid-image-card *):not(.keep-white):not([data-dark-surface] *):not(.bg-black *):not(.bg-neutral-900 *),
-body.bg-light .text-white\/80:not(.bubble-space-overlay *):not(.website-builder-panel *):not(.liquid-image-card *):not(.keep-white):not([data-dark-surface] *):not(.bg-black *):not(.bg-neutral-900 *) {
+body.bg-light .text-white\/95:not(.bubble-space-overlay *):not(.website-builder-panel *):not(.liquid-image-card *):not(.storyline-card--story *):not(.keep-white):not([data-dark-surface] *):not(.bg-black *):not(.bg-neutral-900 *),
+body.bg-light .text-white\/90:not(.bubble-space-overlay *):not(.website-builder-panel *):not(.liquid-image-card *):not(.storyline-card--story *):not(.keep-white):not([data-dark-surface] *):not(.bg-black *):not(.bg-neutral-900 *),
+body.bg-light .text-white\/80:not(.bubble-space-overlay *):not(.website-builder-panel *):not(.liquid-image-card *):not(.storyline-card--story *):not(.keep-white):not([data-dark-surface] *):not(.bg-black *):not(.bg-neutral-900 *) {
   color: #0f1419;
 }
 
