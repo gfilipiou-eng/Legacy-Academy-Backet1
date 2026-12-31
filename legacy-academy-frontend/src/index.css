@@ -3776,6 +3776,31 @@ body.bg-light .no-touch-effect:focus {
   );
 }
 
+/* ===== HYPE METER (live post engagement meter) ===== */
+@keyframes hype-meter-shimmer-kf {
+  0% { transform: translateX(-130%); }
+  100% { transform: translateX(430%); }
+}
+.hype-meter-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: hype-meter-shimmer-kf 1.8s ease-in-out infinite;
+}
+@keyframes hype-meter-ember-kf {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), -28px) scale(1.15); }
+}
+.hype-meter-ember {
+  animation: hype-meter-ember-kf 800ms ease-out forwards;
+}
+@keyframes hype-meter-pulse-kf {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.3); }
+}
+.hype-meter-pulse {
+  animation: hype-meter-pulse-kf 620ms ease-out;
+}
+
 /* Clean bordered 4-column profile stats card (OLED black) */
 .profile-stats-card {
   border: 1px solid var(--app-border, rgba(255, 255, 255, 0.11));

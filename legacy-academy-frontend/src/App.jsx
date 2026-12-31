@@ -53,6 +53,7 @@ import LaunchSplash from './components/LaunchSplash';
 import EmojiReactionTray from './components/EmojiReactionTray';
 import HashtagHubModal from './components/HashtagHubModal';
 import PlayerCardHeader from './components/PlayerCardHeader';
+import HypeMeter from './components/HypeMeter';
 import SmartNotificationsCenter from './components/SmartNotificationsCenter';
 import './components/Whispers/whispers.css';
 import {
@@ -2415,6 +2416,7 @@ const PostDetailModal = ({
                                             </button>
                                         </div>
                                     </div>
+                                    <HypeMeter post={post} t={t} />
                                 </>
                             );
                         })()}
@@ -4013,6 +4015,8 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                 </div>
                             </div>
                         )}
+
+                        <HypeMeter post={post} t={t} />
 
                         {/* IG / Threads Inline Comment Preview Strip */}
                         {!isReadOnly && !showComments && (post.comments?.length || 0) > 0 && (() => {
