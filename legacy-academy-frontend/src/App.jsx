@@ -1581,7 +1581,8 @@ const CommentItem = memo(({
     userBadgeKey,
     onReply,
     isReply = false,
-    rootId = null
+    rootId = null,
+    hasReplies = false
 }) => {
     const [isEditing, setIsEditing] = useState(false);
     const [editText, setEditText] = useState(comment.text);
@@ -1649,16 +1650,12 @@ const CommentItem = memo(({
     };
 
     return (
-        <motion.div
-            layout
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            className={`x-comment relative group ${isReply ? 'x-comment--reply' : 'x-comment--root'} ${menuOpen || Boolean(reactAnchorEl) ? 'z-50' : 'z-10'}`}
+        <div
+            className={`x-comment relative ${isReply ? 'x-comment--reply' : 'x-comment--root'} ${!isReply && hasReplies ? 'x-comment--has-replies' : ''} ${menuOpen || Boolean(reactAnchorEl) ? 'z-50' : 'z-10'}`}
         >
             {/* Avatar */}
             <div
-                className={`x-comment__avatar relative cursor-pointer ${isFounder ? 'x-comment__avatar--founder' : ''}`}
+                className="x-comment__avatar relative cursor-pointer"
                 onClick={() => onViewProfile && onViewProfile(commentAuthor)}
             >
                 <div className="w-full h-full rounded-full overflow-hidden">
@@ -1667,29 +1664,44 @@ const CommentItem = memo(({
             </div>
 
             {/* Body */}
-            <div className="x-comment__body pr-7">
+            <div className="x-comment__body">
                 {comment.isPinned && !isReply && (
-                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-[#d4af37]/15 border border-[#d4af37]/25 text-[10px] font-bold uppercase tracking-[0.08em] text-[#d4af37] mb-1">
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[10.5px] font-semibold text-[var(--app-secondary)] mb-1.5">
                         <Icons.Sparkles className="w-3 h-3" />
                         <span>{t('PINNED_COMMENT', 'Pinned by author')}</span>
                     </div>
                 )}
 
-                {/* Threads-style Single-Line Comment Header */}
+                {/* Single-Line Comment Header */}
                 <div className="x-comment__header flex items-center justify-between gap-2 mb-0.5">
                     <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span
-                            className="x-comment__username font-semibold text-[14.5px] text-[var(--app-text)] hover:underline cursor-pointer truncate"
+                            className="x-comment__username font-semibold text-[14px] text-[var(--app-text)] hover:underline cursor-pointer truncate"
                             onClick={() => onViewProfile && onViewProfile(commentAuthor)}
                         >
                             {commentAuthor?.username || 'User'}
                         </span>
                         <VerifiedBadge isFounder={isFounder} isUser={!isFounder && showBadge} className="w-3.5 h-3.5 shrink-0" user={commentAuthor} forceGold={isFounder && !commentAuthor?.settings?.badgeColor} />
                     </div>
-                    <span className="x-comment__time shrink-0 pr-1">
-                        <CyberDate date={comment.createdAt} t={t} lang={lang} />
-                        {comment.editedAt ? ` · ${t('EDITED', 'Edited')}` : ''}
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="x-comment__time whitespace-nowrap">
+                            <CyberDate date={comment.createdAt} t={t} lang={lang} />
+                            {comment.editedAt ? ` · ${t('EDITED', 'Edited')}` : ''}
+                        </span>
+                        {(canEdit || canDelete || canPin || comment.text) && !isEditing && (
+                            <button
+                                type="button"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setMenuOpen(!menuOpen);
+                                }}
+                                className="p-1 -mr-1 rounded-full text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] cursor-pointer touch-manipulation"
+                                aria-label="Comment actions"
+                            >
+                                <Icons.MoreHorizontal className="w-4 h-4" />
+                            </button>
+                        )}
+                    </div>
                 </div>
 
                 {/* Edit mode */}
@@ -1699,20 +1711,20 @@ const CommentItem = memo(({
                             autoFocus
                             value={editText}
                             onChange={e => setEditText(e.target.value)}
-                            className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-xl px-3 py-2.5 text-[15px] text-[var(--app-text)] outline-none mb-2 focus:border-[#d4af37] min-h-[72px] resize-none leading-relaxed"
+                            className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] rounded-xl px-3 py-2.5 text-[15px] text-[var(--app-text)] outline-none mb-2 focus:border-[var(--app-text)]/40 min-h-[72px] resize-none leading-relaxed"
                         />
                         <div className="flex gap-2 justify-end">
                             <button
                                 type="button"
                                 onClick={() => setIsEditing(false)}
-                                className="px-4 py-1.5 rounded-full border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] active:scale-95 transition-all cursor-pointer"
+                                className="px-4 py-1.5 rounded-full border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
                             >
                                 {t('CANCEL')}
                             </button>
                             <button
                                 type="button"
                                 onClick={handleSave}
-                                className="px-4 py-1.5 rounded-full bg-[#d4af37] text-black text-[12px] font-semibold active:scale-95 transition-all cursor-pointer"
+                                className="px-4 py-1.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] text-[12px] font-semibold cursor-pointer"
                             >
                                 {t('SAVE')}
                             </button>
@@ -1722,7 +1734,7 @@ const CommentItem = memo(({
                     <>
                         {comment.replyToUsername && isReply && (
                             <div className="text-[12px] text-[var(--app-secondary)] mb-0.5">
-                                {t('REPLYING_TO', 'Replying to')} <span className="text-[#d4af37] font-semibold">@{comment.replyToUsername}</span>
+                                {t('REPLYING_TO', 'Replying to')} <span className="text-[#1D9BF0] font-medium">@{comment.replyToUsername}</span>
                             </div>
                         )}
 
@@ -1748,7 +1760,7 @@ const CommentItem = memo(({
                             </div>
                         )}
 
-                        {/* Facebook-style Reaction Summary Pills */}
+                        {/* Reaction Summary Pills */}
                         {reactionEntries.length > 0 && (
                             <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                                 {reactionEntries.map(([emoji, usersArr]) => {
@@ -1761,9 +1773,9 @@ const CommentItem = memo(({
                                                 e.stopPropagation();
                                                 onReactComment?.(post._id, comment._id, emoji);
                                             }}
-                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
                                                 isMine
-                                                    ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
+                                                    ? 'bg-[var(--app-text)]/10 border-[var(--app-text)]/30 text-[var(--app-text)]'
                                                     : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                                             }`}
                                         >
@@ -1775,8 +1787,8 @@ const CommentItem = memo(({
                             </div>
                         )}
 
-                        {/* Premium Action Bar (IG / FB / Threads) */}
-                        <div className="x-comment__actions flex items-center gap-1.5 mt-2 text-[var(--app-secondary,#71767b)] relative">
+                        {/* Clean Editorial Action Bar */}
+                        <div className="x-comment__actions flex items-center gap-3.5 mt-2 text-[var(--app-secondary,#71767b)] relative">
                             {onLikeComment && (
                                 <button
                                     type="button"
@@ -1848,22 +1860,8 @@ const CommentItem = memo(({
                 )}
             </div>
 
-            {/* Options Dropdown / Bottom Sheet (Pin / Copy / Edit / Delete) */}
-            {(canEdit || canDelete || canPin || comment.text) && !isEditing && (
-                <div className="absolute right-0 top-2.5 z-30">
-                    <button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setMenuOpen(!menuOpen);
-                        }}
-                        className="p-1.5 rounded-full bg-[var(--app-hover)] hover:bg-[var(--app-border)] border border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)] active:scale-95 transition-all cursor-pointer touch-manipulation"
-                        aria-label="Comment actions"
-                    >
-                        <Icons.MoreHorizontal className="w-4 h-4" />
-                    </button>
-
-                    {menuOpen && createPortal(
+            {/* Options Bottom Sheet (Pin / Copy / Edit / Delete) */}
+            {(canEdit || canDelete || canPin || comment.text) && !isEditing && menuOpen && createPortal(
                         <>
                             <div
                                 className="fixed inset-0 z-[99998] bg-black/60 backdrop-blur-sm cursor-default"
@@ -1893,9 +1891,9 @@ const CommentItem = memo(({
                                                 onPinComment(post._id, comment._id);
                                                 setMenuOpen(false);
                                             }}
-                                            className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-red-500 hover:bg-[var(--app-hover)] transition-colors flex items-center gap-3 cursor-pointer touch-manipulation"
+                                            className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] transition-colors flex items-center gap-3 cursor-pointer touch-manipulation"
                                         >
-                                            <Icons.Sparkles className="w-5 h-5" />
+                                            <Icons.Sparkles className="w-5 h-5 text-[var(--app-secondary)]" />
                                             <span>{comment.isPinned ? t('UNPIN_COMMENT', 'Unpin comment') : t('PIN_COMMENT', 'Pin comment')}</span>
                                         </button>
                                     )}
@@ -1947,10 +1945,8 @@ const CommentItem = memo(({
                             </div>
                         </>,
                         document.body
-                    )}
-                </div>
             )}
-        </motion.div>
+        </div>
     );
 });
 
@@ -2412,7 +2408,7 @@ const PostDetailModal = ({
                                             </button>
                                         </div>
                                     </div>
-                                    <HypeMeter post={post} t={t} />
+                                    <HypeMeter post={post} t={t} isFounder={isAuthorFounder} />
                                 </>
                             );
                         })()}
@@ -2492,9 +2488,9 @@ const PostDetailModal = ({
                                                 key={tab.key}
                                                 type="button"
                                                 onClick={() => setCommentSort(tab.key)}
-                                                className={`px-3 py-1 rounded-full text-[12px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                                                className={`px-3.5 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer ${
                                                     commentSort === tab.key
-                                                        ? 'bg-[#d4af37] text-black'
+                                                        ? 'bg-[var(--app-text)] text-[var(--app-bg)]'
                                                         : 'bg-[var(--app-hover)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                                                 }`}
                                             >
@@ -2502,7 +2498,7 @@ const PostDetailModal = ({
                                             </button>
                                         ))}
                                     </div>
-                                    <div className="px-1 py-1">
+                                    <div>
                                         {filtered.slice(0, 80).map((c, idx) => {
                                             const rId = String(c._id);
                                             const reps = byParent[rId] || [];
@@ -2525,51 +2521,54 @@ const PostDetailModal = ({
                                                         userBadgeKey={`${user?.settings?.badgeColor}-${user?.settings?.showBadge}`}
                                                         onReply={handleReplySelect}
                                                         rootId={rId}
+                                                        hasReplies={reps.length > 0}
                                                     />
                                                     {reps.length > 0 && (
-                                                        <div className="pl-12 sm:pl-14 pr-4 border-b border-[var(--app-border)] bg-[var(--app-hover)]/20 pb-2">
-                                                            {!expanded ? (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: true }))}
-                                                                    className="flex items-center gap-2 py-2 text-[12px] font-bold text-[#d4af37] hover:underline cursor-pointer"
-                                                                >
-                                                                    <span className="w-5 h-px bg-[var(--app-border)] inline-block" />
-                                                                    <span>{t('VIEW_REPLIES', 'View')} {reps.length} {reps.length === 1 ? t('REPLY_SINGULAR', 'reply') : t('REPLIES_PLURAL', 'replies')}</span>
-                                                                </button>
-                                                            ) : (
-                                                                <>
-                                                                    {reps.map(rep => (
-                                                                        <CommentItem
-                                                                            key={rep._id}
-                                                                            comment={rep}
-                                                                            post={post}
-                                                                            user={user}
-                                                                            allUsers={allUsers}
-                                                                            onEdit={onEditComment}
-                                                                            onDelete={(cid) => onDeleteComment(post._id, cid)}
-                                                                            onLikeComment={onLikeComment}
-                                                                            onReactComment={onReactComment}
-                                                                            t={t}
-                                                                            lang={lang}
-                                                                            onViewProfile={onViewProfile}
-                                                                            userBadgeKey={`${user?.settings?.badgeColor}-${user?.settings?.showBadge}`}
-                                                                            onReply={handleReplySelect}
-                                                                            isReply={true}
-                                                                            rootId={rId}
-                                                                        />
-                                                                    ))}
-                                                                    {reps.length > 1 && (
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: false }))}
-                                                                            className="mt-1 text-[11.5px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
-                                                                        >
-                                                                            {t('HIDE_REPLIES', 'Hide replies')}
-                                                                        </button>
-                                                                    )}
-                                                                </>
-                                                            )}
+                                                        <div className="pl-12 sm:pl-14 pr-4 pb-2.5 border-b border-[var(--app-border)]">
+                                                            <div className="pl-3.5 border-l border-[var(--app-border)]">
+                                                                {!expanded ? (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: true }))}
+                                                                        className="flex items-center gap-2 py-1.5 text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
+                                                                    >
+                                                                        <span className="w-4 h-px bg-[var(--app-border)] inline-block" />
+                                                                        <span>{t('VIEW_REPLIES', 'View')} {reps.length} {reps.length === 1 ? t('REPLY_SINGULAR', 'reply') : t('REPLIES_PLURAL', 'replies')}</span>
+                                                                    </button>
+                                                                ) : (
+                                                                    <>
+                                                                        {reps.map(rep => (
+                                                                            <CommentItem
+                                                                                key={rep._id}
+                                                                                comment={rep}
+                                                                                post={post}
+                                                                                user={user}
+                                                                                allUsers={allUsers}
+                                                                                onEdit={onEditComment}
+                                                                                onDelete={(cid) => onDeleteComment(post._id, cid)}
+                                                                                onLikeComment={onLikeComment}
+                                                                                onReactComment={onReactComment}
+                                                                                t={t}
+                                                                                lang={lang}
+                                                                                onViewProfile={onViewProfile}
+                                                                                userBadgeKey={`${user?.settings?.badgeColor}-${user?.settings?.showBadge}`}
+                                                                                onReply={handleReplySelect}
+                                                                                isReply={true}
+                                                                                rootId={rId}
+                                                                            />
+                                                                        ))}
+                                                                        {reps.length > 1 && (
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: false }))}
+                                                                                className="mt-1 text-[11.5px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
+                                                                            >
+                                                                                {t('HIDE_REPLIES', 'Hide replies')}
+                                                                            </button>
+                                                                        )}
+                                                                    </>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     )}
                                                 </div>
@@ -2582,13 +2581,13 @@ const PostDetailModal = ({
                     </div>
                 </div>
 
-                {/* Sleek Threads + IG Bottom Reply Bar */}
-                <div className="px-3 sm:px-4 pt-2 pb-2.5 bg-[var(--app-bg)]/95 backdrop-blur-2xl shrink-0 z-[100] border-t border-[var(--app-border)]" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
+                {/* Clean Unified Bottom Reply Bar */}
+                <div className="x-comment-composer px-3 sm:px-4 pt-2 pb-2.5 bg-[var(--app-bg)]/95 backdrop-blur-2xl shrink-0 z-[100] border-t border-[var(--app-border)]" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}>
                     <div className="w-full max-w-[620px] mx-auto space-y-2">
                         {replyTarget?.username && (
-                            <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/25 text-[12px]">
+                            <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] text-[12px]">
                                 <span className="text-[var(--app-text)] font-medium">
-                                    {t('REPLYING_TO', 'Replying to')} <span className="text-[#d4af37] font-bold">@{replyTarget.username}</span>
+                                    {t('REPLYING_TO', 'Replying to')} <span className="text-[#1D9BF0] font-semibold">@{replyTarget.username}</span>
                                 </span>
                                 <button type="button" onClick={() => setReplyTarget(null)} className="text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer">
                                     <Icons.X className="w-3.5 h-3.5" />
@@ -2640,7 +2639,10 @@ const PostDetailModal = ({
                                                 if (replyTarget.username) fd.append('replyToUsername', replyTarget.username);
                                             }
                                             onComment(post._id, fd); setCommentAudio(null); setCommentText(''); setReplyTarget(null);
-                                        }} className="px-4 py-1.5 bg-red-600 text-white font-semibold text-[13px] rounded-full active:scale-95 transition-all">{t('SEND', 'Send')}</button>
+                                        }} className="px-4 py-1.5 bg-[var(--app-text)] text-[var(--app-bg)] font-semibold text-[13px] rounded-full inline-flex items-center gap-1.5 cursor-pointer">
+                                            <span>{t('SEND', 'Send')}</span>
+                                            <Icons.ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" />
+                                        </button>
                                     </div>
                                 </div>
                             ) : (
@@ -2653,7 +2655,7 @@ const PostDetailModal = ({
                                         const ta = document.getElementById(`comment-input-${post._id}`);
                                         if (ta) ta.style.height = 'auto';
                                     }
-                                }} className="flex-1 flex items-end gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[#d4af37]/60 transition-colors touch-manipulation">
+                                }} className="flex-1 flex items-end gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[var(--app-text)]/35 transition-colors touch-manipulation">
                                     <div className="w-7 h-7 mb-0.5 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
                                         <ProfileAvatar user={user} />
                                     </div>
@@ -2670,14 +2672,14 @@ const PostDetailModal = ({
                                         className="flex-1 bg-transparent py-1.5 px-1 text-[16px] sm:text-[15px] text-[var(--app-text)] outline-none placeholder:text-[var(--app-secondary)] resize-none min-h-[36px] max-h-[120px] custom-scrollbar leading-snug"
                                         rows="1"
                                     />
-                                    <button type="button" onClick={toggleCommentRecording} className="p-1.5 mb-0.5 text-[var(--app-secondary)] hover:text-red-500 rounded-full transition-colors active:scale-95 shrink-0 cursor-pointer" aria-label={t('VOICE_REPLY', 'Voice reply')}>
+                                    <button type="button" onClick={toggleCommentRecording} className="p-1.5 mb-0.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors shrink-0 cursor-pointer" aria-label={t('VOICE_REPLY', 'Voice reply')}>
                                         <Icons.Mic className="w-[18px] h-[18px]" />
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={!commentText.trim()}
                                         aria-label={t('SEND', 'Send')}
-                                        className="w-8 h-8 mb-0.5 rounded-full bg-[#d4af37] text-black flex items-center justify-center disabled:opacity-25 hover:bg-[#c9a63a] transition-all active:scale-90 shrink-0 cursor-pointer"
+                                        className="w-8 h-8 mb-0.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center disabled:opacity-25 hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
                                     >
                                         <Icons.ArrowUp className="w-4 h-4 stroke-[2.5]" />
                                     </button>
@@ -3499,7 +3501,7 @@ const PostCommentInput = forwardRef(({ post, user, t, onComment }, ref) => {
     };
 
     return (
-        <div className="w-full">
+        <div className="x-comment-composer w-full">
             {isRecordingComment ? (
                 <div className="bg-red-500/10 border border-red-500/30 rounded-[22px] px-4 py-2.5 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-red-500 text-[13.5px] font-semibold animate-pulse">
@@ -4027,7 +4029,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                 else setShowComments(true);
                             };
                             return (
-                                <div className="mt-2.5 pt-2 pb-2 pl-3 pr-2.5 border-l-[2px] border-[#d4af37]/35 rounded-r-[10px] bg-[var(--app-hover)]/40 space-y-1.5" onClick={openComments}>
+                                <div className="mt-2.5 pt-2 pb-2 pl-3 pr-2.5 border-l-[2px] border-[var(--app-border)] rounded-r-[10px] bg-[var(--app-hover)]/40 space-y-1.5" onClick={openComments}>
                                     {allC.length > 2 && (
                                         <button
                                             type="button"
@@ -4057,7 +4059,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                         {cAuthor?.username || c.authorName || 'Agent'}
                                                     </span>
                                                     {c.isPinned && (
-                                                        <Icons.Sparkles className="w-3 h-3 text-[#d4af37] shrink-0" />
+                                                        <Icons.Sparkles className="w-3 h-3 text-[var(--app-secondary)] shrink-0" />
                                                     )}
                                                     <span className="text-[var(--app-secondary)] truncate">
                                                         {c.text ? c.text : (c.audioUrl ? `🎙️ ${t('VOICE_NOTE', 'Voice note')}` : '')}
@@ -4070,7 +4072,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                             e.stopPropagation();
                                                             onLikeComment(post._id, c._id);
                                                         }}
-                                                        className={`p-1 shrink-0 transition-colors cursor-pointer ${cLiked ? 'text-[#d4af37]' : 'text-[var(--app-secondary)] hover:text-[#d4af37]'}`}
+                                                        className={`p-1 shrink-0 transition-colors cursor-pointer ${cLiked ? 'text-[#F91880]' : 'text-[var(--app-secondary)] hover:text-[#F91880]'}`}
                                                     >
                                                         <Icons.Heart className={`w-3.5 h-3.5 ${cLiked ? 'fill-current' : ''}`} />
                                                     </button>

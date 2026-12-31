@@ -99,7 +99,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="text-[#d4af37] hover:underline break-all"
+          className="text-[#1D9BF0] hover:underline break-all"
         >
           {cleanDisplay}
         </a>
@@ -117,7 +117,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
               e.stopPropagation();
               onMentionClick?.(uname);
             }}
-            className="text-[#d4af37] font-semibold hover:underline cursor-pointer inline"
+            className="text-[#1D9BF0] font-normal hover:underline cursor-pointer inline"
           >
             {sub}
           </button>
@@ -132,7 +132,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
               e.stopPropagation();
               onHashtagClick?.(sub);
             }}
-            className="text-[#d4af37] font-normal sm:hover:underline cursor-pointer inline"
+            className="text-[#1D9BF0] font-normal sm:hover:underline cursor-pointer inline"
           >
             {sub}
           </button>
@@ -223,9 +223,7 @@ const CommentView = ({
   const [reactPicker, setReactPicker] = useState({ id: null, anchorEl: null }); // { id: 'post' | commentId, anchorEl }
   const [translatedMap, setTranslatedMap] = useState({});
   const [translatingMap, setTranslatingMap] = useState({});
-  const [heartBurstId, setHeartBurstId] = useState(null);
   const [showEmojiBar, setShowEmojiBar] = useState(true);
-  const lastTapRef = useRef({});
 
   // Comment composer state
   const [commentText, setCommentText] = useState('');
@@ -775,18 +773,6 @@ const CommentView = ({
     else startCommentRecording();
   };
 
-  const triggerDoubleTapLike = (key, onLikeAction) => {
-    const now = Date.now();
-    const prevTap = lastTapRef.current[key] || 0;
-    lastTapRef.current[key] = now;
-    if (now - prevTap < 280) {
-      lastTapRef.current[key] = 0;
-      setHeartBurstId(key);
-      setTimeout(() => setHeartBurstId(curr => (curr === key ? null : curr)), 650);
-      onLikeAction();
-    }
-  };
-
   // Build threaded structure (IG / Threads / FB style)
   const { rootComments, repliesByParent, hasAuthorReplies, hasVoiceNotes } = useMemo(() => {
     const all = Array.isArray(post?.comments) ? post.comments : [];
@@ -850,19 +836,42 @@ const CommentView = ({
   }, [post?.comments, post?.author, sortMode]);
 
   const shell = (content) => createPortal(
-    <div
-      className="comment-view fixed inset-0 z-[9999] flex flex-col bg-[var(--app-bg,#000000)] text-[var(--app-text,#f3f5f7)] touch-manipulation overscroll-contain"
-      style={{
-        isolation: 'isolate',
-        paddingTop: 'env(safe-area-inset-top, 0px)',
-        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-        ...(viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : {})
-      }}
-      onClick={() => setReactPicker({ id: null, anchorEl: null })}
-    >
-      {content}
-      <ImageLightbox src={zoomImage} onClose={() => setZoomImage(null)} alt="Post media" />
-    </div>,
+    readOnly ? (
+      <div
+        className="comment-view comment-view--standalone fixed inset-0 z-[9999] flex flex-col touch-manipulation overscroll-contain"
+        style={{
+          isolation: 'isolate',
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+          ...(viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : {})
+        }}
+        onClick={() => setReactPicker({ id: null, anchorEl: null })}
+      >
+        {content}
+        <ImageLightbox src={zoomImage} onClose={() => setZoomImage(null)} alt="Post media" />
+      </div>
+    ) : (
+      <div
+        className="comment-view fixed inset-0 z-[9999] flex items-end md:items-center justify-center bg-black/80 md:bg-black/60 md:backdrop-blur-md p-0 md:p-8 overflow-hidden touch-manipulation overscroll-contain"
+        style={{
+          isolation: 'isolate',
+          ...(viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : {})
+        }}
+        onClick={(e) => {
+          setReactPicker({ id: null, anchorEl: null });
+          if (e.target === e.currentTarget && onClose) onClose();
+        }}
+      >
+        <div
+          className="comment-view__sheet w-full h-full max-h-full md:h-[88vh] md:max-h-[90vh] md:max-w-[620px] bg-[var(--app-bg)] text-[var(--app-text)] md:rounded-[24px] rounded-t-[24px] border-t md:border border-[var(--app-border)] flex flex-col overflow-hidden relative shadow-[0_-10px_40px_rgba(0,0,0,0.5)] md:shadow-2xl overscroll-contain"
+          onClick={(e) => e.stopPropagation()}
+          style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
+          {content}
+        </div>
+        <ImageLightbox src={zoomImage} onClose={() => setZoomImage(null)} alt="Post media" />
+      </div>
+    ),
     document.body
   );
 
@@ -870,7 +879,7 @@ const CommentView = ({
     return shell(
       <div className="flex-1 flex items-center justify-center px-6">
         <div className="flex items-center gap-2.5 text-[var(--app-secondary,#777777)] font-medium text-sm">
-          <Icons.Loader className="w-5 h-5 text-[#d4af37]" />
+          <Icons.Loader className="w-5 h-5 text-[var(--app-secondary)]" />
           <span>{t('LOADING', 'Loading...')}</span>
         </div>
       </div>
@@ -942,7 +951,7 @@ const CommentView = ({
     };
   };
 
-  const renderCommentNode = (c, { isReply = false, rootId = null, hasConnectorBelow = false } = {}) => {
+  const renderCommentNode = (c, { isReply = false, rootId = null, hasReplies = false } = {}) => {
     const { commentAuthorId, mergedCommentAuthor, isFounder, showBadge, isPostAuthor } = resolveCommentAuthor(c);
     const isCommentAuthor = String(commentAuthorId) === String(currentUser?._id);
     const canEdit = isCommentAuthor || currentUser?.role === 'Founder';
@@ -958,53 +967,36 @@ const CommentView = ({
       <div
         key={c._id}
         id={`comment-${c._id}`}
-        className={`comment-view__item ${isReply ? 'comment-view__item--reply pt-2.5 pb-1' : 'comment-view__item--root py-3.5 px-4 sm:px-5'} relative flex gap-2.5 sm:gap-3 transition-colors duration-500 ${activeMenuId === c._id || reactPicker.id === c._id ? 'z-30' : 'z-10'} ${highlightCommentId === String(c._id) ? 'bg-[#d4af37]/12 ring-1 ring-inset ring-[#d4af37]/45 rounded-xl' : ''}`}
-        onClick={() => {
-          if (!readOnly && editingCommentId !== c._id) {
-            triggerDoubleTapLike(`c-${c._id}`, () => {
-              if (!likedByMe) handleToggleCommentLike(c._id);
-            });
-          }
-        }}
+        className={`x-comment relative ${isReply ? 'x-comment--reply' : 'x-comment--root'} ${!isReply && hasReplies ? 'x-comment--has-replies' : ''} ${activeMenuId === c._id || reactPicker.id === c._id ? 'z-50' : 'z-10'} ${highlightCommentId === String(c._id) ? '!bg-[var(--app-hover)]' : ''}`}
       >
-        {/* Double-tap heart pop feedback */}
-        {heartBurstId === `c-${c._id}` && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-40">
-            <Icons.Heart className="w-10 h-10 text-[#d4af37] fill-current animate-ping" />
-          </div>
-        )}
-
-        {/* Avatar column */}
-        <div className="shrink-0 flex flex-col items-center">
-          <div
-            className={`${isReply ? 'w-7 h-7' : 'w-9 h-9'} rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] cursor-pointer`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onViewProfile?.(mergedCommentAuthor);
-            }}
-          >
+        {/* Avatar */}
+        <div
+          className="x-comment__avatar relative cursor-pointer"
+          onClick={(e) => {
+            e.stopPropagation();
+            onViewProfile?.(mergedCommentAuthor);
+          }}
+        >
+          <div className="w-full h-full rounded-full overflow-hidden">
             <ProfileAvatar user={mergedCommentAuthor} />
           </div>
-          {hasConnectorBelow && (
-            <div className="w-[1.5px] flex-1 min-h-[14px] bg-gradient-to-b from-[#d4af37]/45 via-[var(--app-border)] to-[var(--app-border)] rounded-full mt-1.5" />
-          )}
         </div>
 
         {/* Content column */}
-        <div className="flex-1 min-w-0">
+        <div className="x-comment__body">
           {c.isPinned && !isReply && (
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-[#d4af37]/12 border border-[#d4af37]/30 text-[10px] font-bold uppercase tracking-[0.08em] text-[#d4af37] mb-1.5">
+            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[10.5px] font-semibold text-[var(--app-secondary)] mb-1.5">
               <Icons.Sparkles className="w-3 h-3" />
               <span>{t('PINNED_COMMENT', 'Pinned by author')}</span>
             </div>
           )}
 
           {/* Header row */}
-          <div className="flex items-center justify-between gap-2 mb-0.5">
+          <div className="x-comment__header flex items-center justify-between gap-2 mb-0.5">
             <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
               <button
                 type="button"
-                className="font-semibold text-[14px] text-[var(--app-text)] truncate hover:underline touch-manipulation cursor-pointer"
+                className="x-comment__username font-semibold text-[14px] text-[var(--app-text)] truncate hover:underline touch-manipulation cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   onViewProfile?.(mergedCommentAuthor);
@@ -1015,13 +1007,13 @@ const CommentView = ({
               <VerifiedBadge
                 isFounder={isFounder}
                 isUser={!isFounder && showBadge}
-                className="w-[14px] h-[14px] shrink-0"
+                className="w-3.5 h-3.5 shrink-0"
                 user={mergedCommentAuthor}
               />
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-[12px] text-[var(--app-secondary)] whitespace-nowrap">
+              <span className="x-comment__time whitespace-nowrap">
                 {formatDate(c.createdAt, t, lang)}
                 {c.editedAt ? ` · ${t('EDITED', 'Edited')}` : ''}
               </span>
@@ -1047,21 +1039,21 @@ const CommentView = ({
               <textarea
                 value={editText}
                 onChange={(e) => setEditText(e.target.value)}
-                className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] focus:border-[#d4af37] rounded-xl px-3 py-2 text-[15px] text-[var(--app-text)] outline-none min-h-[76px] resize-none leading-relaxed"
+                className="w-full bg-[var(--app-hover)] border border-[var(--app-border)] focus:border-[var(--app-text)]/40 rounded-xl px-3 py-2 text-[15px] text-[var(--app-text)] outline-none min-h-[72px] resize-none leading-relaxed"
                 autoFocus
               />
               <div className="flex gap-2 justify-end">
                 <button
                   type="button"
                   onClick={() => setEditingCommentId(null)}
-                  className="px-4 py-1.5 rounded-full border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-secondary)] touch-manipulation cursor-pointer"
+                  className="px-4 py-1.5 rounded-full border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] touch-manipulation cursor-pointer"
                 >
                   {t('CANCEL') || 'Cancel'}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleEdit(c._id, editText)}
-                  className="px-4 py-1.5 rounded-full bg-[#d4af37] text-black text-[12px] font-semibold touch-manipulation cursor-pointer"
+                  className="px-4 py-1.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] text-[12px] font-semibold touch-manipulation cursor-pointer"
                 >
                   {t('SAVE') || 'Save'}
                 </button>
@@ -1072,12 +1064,12 @@ const CommentView = ({
               {c.replyToUsername && isReply && (
                 <div className="text-[12px] text-[var(--app-secondary)] mb-0.5">
                   {t('REPLYING_TO', 'Replying to')}{' '}
-                  <span className="text-[#d4af37] font-semibold">@{c.replyToUsername}</span>
+                  <span className="text-[#1D9BF0] font-medium">@{c.replyToUsername}</span>
                 </div>
               )}
 
               {c.text && (
-                <p className="text-[14.5px] leading-[1.45] text-[var(--app-text)] whitespace-pre-wrap break-words">
+                <p className="x-comment__text whitespace-pre-wrap break-words">
                   {renderRichText(
                     translatedMap[c._id] || c.text,
                     (uname) => {
@@ -1090,12 +1082,12 @@ const CommentView = ({
               )}
 
               {c.audioUrl && (
-                <div className="mt-2 w-full max-w-xs" onClick={(e) => e.stopPropagation()}>
+                <div className="mt-2 w-full max-w-[240px]" onClick={(e) => e.stopPropagation()}>
                   <VoiceNotePlayer src={resolveMediaUrl(c.audioUrl)} t={t} />
                 </div>
               )}
 
-              {/* Reaction Summary Pills (Facebook style) */}
+              {/* Reaction Summary Pills */}
               {commentReactionEntries.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5" onClick={(e) => e.stopPropagation()}>
                   {commentReactionEntries.map(([emoji, usersArr]) => {
@@ -1106,9 +1098,9 @@ const CommentView = ({
                         type="button"
                         disabled={readOnly}
                         onClick={() => handleToggleCommentReaction(c._id, emoji)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
                           isMine
-                            ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
+                            ? 'bg-[var(--app-text)]/10 border-[var(--app-text)]/30 text-[var(--app-text)]'
                             : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                         }`}
                       >
@@ -1120,18 +1112,16 @@ const CommentView = ({
                 </div>
               )}
 
-              {/* IG / FB / Threads Action Row */}
-              <div className="flex items-center gap-4 mt-2 text-[var(--app-secondary)] relative" onClick={(e) => e.stopPropagation()}>
+              {/* Clean Editorial Action Row */}
+              <div className="x-comment__actions flex items-center gap-3.5 mt-2 text-[var(--app-secondary)] relative" onClick={(e) => e.stopPropagation()}>
                 {/* Like Heart */}
                 <button
                   type="button"
                   disabled={readOnly}
                   onClick={() => handleToggleCommentLike(c._id)}
-                  className={`flex items-center gap-1 text-[12px] font-semibold transition-colors cursor-pointer ${
-                    likedByMe ? 'text-[#d4af37]' : 'hover:text-[#d4af37]'
-                  }`}
+                  className={`x-comment__action x-comment__action--like ${likedByMe ? 'is-active' : ''}`}
                 >
-                  <Icons.Heart className={`w-4 h-4 transition-transform active:scale-125 ${likedByMe ? 'fill-current' : ''}`} />
+                  <Icons.Heart className={`w-[15px] h-[15px] ${likedByMe ? 'fill-current' : ''}`} />
                   {likesCount > 0 && <span className="tabular-nums">{likesCount}</span>}
                 </button>
 
@@ -1148,14 +1138,14 @@ const CommentView = ({
                       setExpandedThreads(prev => ({ ...prev, [effectiveRootId]: true }));
                       setTimeout(() => document.getElementById(`comment-input-${postId}`)?.focus(), 40);
                     }}
-                    className="flex items-center gap-1 text-[12px] font-semibold hover:text-[var(--app-text)] transition-colors cursor-pointer"
+                    className="x-comment__action"
                   >
-                    <Icons.Comment className="w-4 h-4" />
+                    <Icons.Comment className="w-[15px] h-[15px]" />
                     <span>{t('REPLY', 'Reply')}</span>
                   </button>
                 )}
 
-                {/* Facebook-style Reaction Picker Trigger */}
+                {/* Reaction Picker Trigger */}
                 {!readOnly && (
                   <div className="relative">
                     <button
@@ -1165,9 +1155,7 @@ const CommentView = ({
                         const targetEl = e.currentTarget;
                         setReactPicker(prev => (prev.id === c._id ? { id: null, anchorEl: null } : { id: c._id, anchorEl: targetEl }));
                       }}
-                      className={`text-[12px] font-semibold px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                        myReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
-                      }`}
+                      className={`x-comment__action x-comment__action--react ${myReaction ? 'is-active' : ''}`}
                       title={t('REACT', 'React')}
                     >
                       {myReaction || '🔥+'}
@@ -1190,7 +1178,7 @@ const CommentView = ({
                     type="button"
                     onClick={() => handleTranslateComment(c._id, c.text)}
                     disabled={translatingMap[c._id]}
-                    className="text-[11.5px] font-semibold hover:text-[var(--app-text)] transition-colors cursor-pointer ml-auto"
+                    className="x-comment__action ml-auto disabled:opacity-50"
                   >
                     {translatingMap[c._id]
                       ? '...'
@@ -1207,13 +1195,13 @@ const CommentView = ({
         {/* Bottom Sheet Action Menu */}
         {activeMenuId === c._id && createPortal(
           <>
-            <div className="fixed inset-0 z-[30000] bg-black/70 touch-manipulation" onClick={() => setActiveMenuId(null)} />
+            <div className="fixed inset-0 z-[30000] bg-black/60 backdrop-blur-sm touch-manipulation" onClick={() => setActiveMenuId(null)} />
             <div className="fixed inset-x-0 bottom-0 z-[30001] flex justify-center pointer-events-none">
               <div
-                className="w-full max-w-[620px] pointer-events-auto bg-[var(--app-bg,#121214)] border-t border-[var(--app-border)] rounded-t-3xl py-3 animate-in slide-in-from-bottom duration-200"
+                className="w-full max-w-[620px] pointer-events-auto bg-[var(--app-bg,#121214)] border-t border-[var(--app-border)] rounded-t-3xl py-4 animate-in slide-in-from-bottom duration-200"
                 style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
               >
-                <div className="w-10 h-1 bg-[var(--app-secondary)]/30 rounded-full mx-auto mb-3" />
+                <div className="w-10 h-1 bg-[var(--app-secondary)]/30 rounded-full mx-auto mb-4 md:hidden" />
 
                 {canPinComments && !isReply && (
                   <button
@@ -1222,9 +1210,9 @@ const CommentView = ({
                       setActiveMenuId(null);
                       handleToggleCommentPin(c._id);
                     }}
-                    className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[#d4af37] hover:bg-[var(--app-hover)] flex items-center gap-3 touch-manipulation cursor-pointer"
+                    className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] flex items-center gap-3 touch-manipulation cursor-pointer"
                   >
-                    <Icons.Sparkles className="w-5 h-5" />
+                    <Icons.Sparkles className="w-5 h-5 text-[var(--app-secondary)]" />
                     <span>{c.isPinned ? t('UNPIN_COMMENT', 'Unpin comment') : t('PIN_COMMENT', 'Pin comment')}</span>
                   </button>
                 )}
@@ -1283,45 +1271,51 @@ const CommentView = ({
 
   return shell(
     <>
-      {/* Editorial Threads Header */}
+      {/* Clean Modal / Thread Header */}
       <header className="shrink-0 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 backdrop-blur-xl z-50">
-        <div className="max-w-[620px] lg:max-w-[680px] mx-auto px-3 sm:px-4 h-[52px] flex items-center justify-between">
+        <div className={`${readOnly ? 'max-w-[620px] mx-auto' : ''} px-4 h-[54px] flex items-center justify-between`}>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 -ml-1 rounded-full hover:bg-[var(--app-hover)] active:scale-95 transition-all flex items-center justify-center touch-manipulation cursor-pointer"
+            className="w-9 h-9 -ml-1 rounded-full hover:bg-[var(--app-hover)] flex items-center justify-center touch-manipulation cursor-pointer md:hidden"
             aria-label={t('BACK_TO_HQ', 'Back')}
           >
             <Icons.Back className="w-5 h-5 text-[var(--app-text)]" />
           </button>
+          <div className="hidden md:block w-9" aria-hidden="true" />
           <div className="flex flex-col items-center">
             <h1 className="text-[16px] font-bold text-[var(--app-text)] tracking-tight leading-none">{t('COMMENTS', 'Comments')}</h1>
-            <span className="text-[11px] text-[var(--app-secondary)] font-medium mt-0.5 tabular-nums">
+            <span className="text-[11.5px] text-[var(--app-secondary)] font-medium mt-0.5 tabular-nums">
               {post.comments?.length || 0} {(post.comments?.length || 0) === 1 ? t('COMMENT_SINGULAR', 'comment') : t('COMMENTS_PLURAL', 'comments')}
             </span>
           </div>
-          <div className="w-9 h-9 -mr-1" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="hidden md:flex p-2 text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] rounded-full transition-colors bg-[var(--app-hover)] cursor-pointer"
+            aria-label={t('CLOSE', 'Close')}
+          >
+            <Icons.X className="w-4 h-4" />
+          </button>
+          <div className="w-9 md:hidden" aria-hidden="true" />
         </div>
       </header>
 
       <div
         className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar"
-        style={{ WebkitOverflowScrolling: 'touch', paddingBottom: 'max(7rem, calc(env(safe-area-inset-bottom, 0px) + 6rem))' }}
+        style={{ WebkitOverflowScrolling: 'touch' }}
       >
-        <div className="max-w-[620px] lg:max-w-[680px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full">
-          {/* Original Post (Editorial Parent Row) */}
-          <div className="px-4 sm:px-5 pt-4 pb-3.5 border-b border-[var(--app-border)] bg-[var(--app-hover)]/[0.16]">
+        <div className={`${readOnly ? 'max-w-[620px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full' : 'w-full'}`}>
+          {/* Original Post Row */}
+          <div className="px-4 sm:px-5 pt-4 pb-3.5 border-b border-[var(--app-border)]">
             <div className="flex gap-3">
-              <div className="shrink-0 flex flex-col items-center">
+              <div className="shrink-0">
                 <div
                   className="relative w-10 h-10 cursor-pointer rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d]"
                   onClick={() => onViewProfile && onViewProfile(mergedPostAuthor)}
                 >
                   <ProfileAvatar user={mergedPostAuthor} />
                 </div>
-                {(post.comments?.length || 0) > 0 && (
-                  <div className="w-[1.5px] flex-1 min-h-[16px] bg-gradient-to-b from-[#d4af37]/50 via-[var(--app-border)] to-[var(--app-border)] rounded-full mt-2" />
-                )}
               </div>
 
               <div className="flex-1 min-w-0">
@@ -1358,21 +1352,7 @@ const CommentView = ({
                 )}
 
                 {(post.image || post.videoUrl) && (
-                  <div
-                    className="mt-2.5 rounded-xl overflow-hidden border border-[var(--app-border)] bg-black relative"
-                    onClick={() => {
-                      if (!readOnly) {
-                        triggerDoubleTapLike('post-media', () => {
-                          if (!hasLikedPost) handleTogglePostLike();
-                        });
-                      }
-                    }}
-                  >
-                    {heartBurstId === 'post-media' && (
-                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-30">
-                        <Icons.Heart className="w-16 h-16 text-[#d4af37] fill-current animate-ping" />
-                      </div>
-                    )}
+                  <div className="mt-2.5 rounded-xl overflow-hidden border border-[var(--app-border)] bg-black relative">
                     {post.videoUrl ? (
                       <video src={resolveMediaUrl(post.videoUrl)} controls playsInline className="w-full h-auto bg-black" />
                     ) : (
@@ -1387,7 +1367,7 @@ const CommentView = ({
                   </div>
                 )}
 
-                {/* Post Reactions Summary (Facebook style) */}
+                {/* Post Reactions Summary */}
                 {(totalPostReactions > 0 || (post.likes?.length || 0) > 0) && (
                   <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-[var(--app-border)]/50 text-[12px] text-[var(--app-secondary)]">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -1402,7 +1382,7 @@ const CommentView = ({
                           }}
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11.5px] font-semibold cursor-pointer ${
                             userPostReaction === emoji
-                              ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
+                              ? 'bg-[var(--app-text)]/10 border-[var(--app-text)]/30 text-[var(--app-text)]'
                               : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)]'
                           }`}
                         >
@@ -1414,7 +1394,7 @@ const CommentView = ({
                   </div>
                 )}
 
-                {/* Interactive Post Action Bar — identical to the Home feed (same order + style) */}
+                {/* Interactive Post Action Bar */}
                 {!readOnly && (
                   <div className="flex items-center justify-between mt-2 pt-1 -ml-1.5 text-[var(--app-secondary)] relative">
                     <div className="flex items-center gap-2.5 sm:gap-4">
@@ -1429,7 +1409,7 @@ const CommentView = ({
                         }`}
                       >
                         <div className="p-1.5 rounded-full">
-                          <Icons.Repost className="w-[18px] h-[18px] transition-transform duration-200" />
+                          <Icons.Repost className="w-[18px] h-[18px]" />
                         </div>
                         <span className="tabular-nums">{post.reposts?.length || 0}</span>
                       </button>
@@ -1441,7 +1421,7 @@ const CommentView = ({
                         title={t('LIKE', 'Like')}
                         aria-label={t('LIKE', 'Like')}
                         className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
-                          hasLikedPost ? 'text-[#d4af37]' : 'text-[var(--app-secondary)] hover:text-[#d4af37]'
+                          hasLikedPost ? 'text-[#F91880]' : 'text-[var(--app-secondary)] hover:text-[#F91880]'
                         }`}
                       >
                         <div className="p-1.5 rounded-full">
@@ -1462,7 +1442,7 @@ const CommentView = ({
                           title={t('REACT', 'React')}
                           aria-label={t('REACT', 'React')}
                           className={`px-1.5 py-0.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                            userPostReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                            userPostReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                           }`}
                         >
                           {userPostReaction || '🔥+'}
@@ -1500,9 +1480,9 @@ const CommentView = ({
             </div>
           </div>
 
-          {/* Sort & Filter Pills Bar (Facebook / Threads style) */}
+          {/* Sort & Filter Pills Bar (identical to PostDetailModal) */}
           {(post.comments?.length || 0) > 0 && (
-            <div className="px-4 sm:px-5 py-2.5 border-b border-[var(--app-border)] flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="px-4 py-2.5 border-b border-[var(--app-border)] flex items-center gap-2 overflow-x-auto no-scrollbar">
               {[
                 { key: 'top', label: t('SORT_TOP', 'Top') },
                 { key: 'newest', label: t('SORT_NEWEST', 'Newest') },
@@ -1514,10 +1494,10 @@ const CommentView = ({
                   key={tab.key}
                   type="button"
                   onClick={() => setSortMode(tab.key)}
-                  className={`px-3 py-1 rounded-[8px] text-[11.5px] font-bold whitespace-nowrap border transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer ${
                     sortMode === tab.key
-                      ? 'bg-[#d4af37] border-[#d4af37] text-black'
-                      : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
+                      ? 'bg-[var(--app-text)] text-[var(--app-bg)]'
+                      : 'bg-[var(--app-hover)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                   }`}
                 >
                   {tab.label}
@@ -1526,13 +1506,15 @@ const CommentView = ({
             </div>
           )}
 
-          {/* Replies Feed */}
-          <div>
+          {/* Comments Feed */}
+          <div className="pb-6">
             {rootComments.length === 0 ? (
-              <div className="py-16 text-center px-4">
-                <Icons.MessageCircle className="w-10 h-10 text-[var(--app-secondary)]/50 mx-auto mb-3" />
-                <p className="text-[var(--app-text)] text-[15px] font-semibold mb-1">{t('ZERO_COMMENTS', 'No comments yet')}</p>
-                <p className="text-[var(--app-secondary)] text-[13px]">{t('BE_FIRST_COMMENT', 'Be the first to comment!')}</p>
+              <div className="flex flex-col items-center justify-center py-14 px-4 text-center">
+                <div className="w-14 h-14 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] flex items-center justify-center mb-3 text-[var(--app-secondary)]">
+                  <Icons.MessageSquare className="w-7 h-7" />
+                </div>
+                <h3 className="text-[var(--app-text)] font-semibold text-[16px] mb-1">{t('NO_COMMENTS_TITLE', 'No comments yet')}</h3>
+                <p className="text-[var(--app-secondary)] text-[14px]">{t('BE_FIRST_COMMENT', 'Be the first to comment!')}</p>
               </div>
             ) : (
               rootComments.map((rootComment) => {
@@ -1541,41 +1523,43 @@ const CommentView = ({
                 const isThreadExpanded = expandedThreads[rId] ?? (replies.length <= 1);
                 return (
                   <div key={rId}>
-                    {renderCommentNode(rootComment, { isReply: false, rootId: rId, hasConnectorBelow: replies.length > 0 })}
+                    {renderCommentNode(rootComment, { isReply: false, rootId: rId, hasReplies: replies.length > 0 })}
 
                     {replies.length > 0 && (
-                      <div className="ml-[33px] sm:ml-[37px] pl-3.5 pr-4 sm:pr-5 pb-3 border-l-[1.5px] border-[#d4af37]/25 border-b border-b-[var(--app-border)] bg-[var(--app-hover)]/15">
-                        {!isThreadExpanded ? (
-                          <button
-                            type="button"
-                            onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: true }))}
-                            className="flex items-center gap-2 py-2 text-[12px] font-bold text-[#d4af37] hover:underline cursor-pointer"
-                          >
-                            <span className="w-4 h-px bg-[#d4af37]/40 inline-block" />
-                            <span>
-                              {t('VIEW_REPLIES', 'View')} {replies.length} {replies.length === 1 ? t('REPLY_SINGULAR', 'reply') : t('REPLIES_PLURAL', 'replies')}
-                            </span>
-                          </button>
-                        ) : (
-                          <div>
-                            {replies.map((rep, rIdx) =>
-                              renderCommentNode(rep, {
-                                isReply: true,
-                                rootId: rId,
-                                hasConnectorBelow: rIdx < replies.length - 1
-                              })
-                            )}
-                            {replies.length > 1 && (
-                              <button
-                                type="button"
-                                onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: false }))}
-                                className="mt-1.5 text-[11.5px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
-                              >
-                                {t('HIDE_REPLIES', 'Hide replies')}
-                              </button>
-                            )}
-                          </div>
-                        )}
+                      <div className="pl-12 sm:pl-14 pr-4 pb-2.5 border-b border-[var(--app-border)]">
+                        <div className="pl-3.5 border-l border-[var(--app-border)]">
+                          {!isThreadExpanded ? (
+                            <button
+                              type="button"
+                              onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: true }))}
+                              className="flex items-center gap-2 py-1.5 text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
+                            >
+                              <span className="w-4 h-px bg-[var(--app-border)] inline-block" />
+                              <span>
+                                {t('VIEW_REPLIES', 'View')} {replies.length} {replies.length === 1 ? t('REPLY_SINGULAR', 'reply') : t('REPLIES_PLURAL', 'replies')}
+                              </span>
+                            </button>
+                          ) : (
+                            <>
+                              {replies.map((rep) =>
+                                renderCommentNode(rep, {
+                                  isReply: true,
+                                  rootId: rId,
+                                  hasReplies: false
+                                })
+                              )}
+                              {replies.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedThreads(prev => ({ ...prev, [rId]: false }))}
+                                  className="mt-1 text-[11.5px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer"
+                                >
+                                  {t('HIDE_REPLIES', 'Hide replies')}
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1587,7 +1571,7 @@ const CommentView = ({
         </div>
       </div>
 
-      {/* Composer Footer (IG Quick Emoji Bar + Replying Pill + Voice + Input) */}
+      {/* Clean Unified Bottom Reply Bar */}
       {readOnly ? (
         <div
           className="shrink-0 px-4 py-3.5 border-t border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 text-center"
@@ -1599,16 +1583,16 @@ const CommentView = ({
         </div>
       ) : (
         <div
-          className="shrink-0 px-3 sm:px-4 pt-2 pb-2.5 bg-[var(--app-bg,#000000)]/95 backdrop-blur-2xl border-t border-[var(--app-border)] z-[100]"
+          className="x-comment-composer shrink-0 px-3 sm:px-4 pt-2 pb-2.5 bg-[var(--app-bg,#000000)]/95 backdrop-blur-2xl border-t border-[var(--app-border)] z-[100]"
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="max-w-[620px] lg:max-w-[680px] mx-auto space-y-2">
+          <div className="max-w-[620px] mx-auto space-y-2">
             {/* Replying-to Chip */}
             {replyTarget && (
-              <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/30 text-[12px]">
+              <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] text-[12px]">
                 <span className="text-[var(--app-text)] font-medium">
-                  {t('REPLYING_TO', 'Replying to')} <span className="text-[#d4af37] font-bold">@{replyTarget.username}</span>
+                  {t('REPLYING_TO', 'Replying to')} <span className="text-[#1D9BF0] font-semibold">@{replyTarget.username}</span>
                 </span>
                 <button
                   type="button"
@@ -1620,7 +1604,7 @@ const CommentView = ({
               </div>
             )}
 
-            {/* Instagram-style Quick Emoji Strip */}
+            {/* Quick Emoji Strip */}
             {showEmojiBar && !isRecordingComment && !commentAudio && (
               <div className="grid grid-cols-8 items-center gap-0.5 w-full">
                 {QUICK_EMOJIS.map(emoji => (
@@ -1631,7 +1615,7 @@ const CommentView = ({
                       setCommentText(prev => `${prev}${emoji}`);
                       document.getElementById(`comment-input-${postId}`)?.focus();
                     }}
-                    className="h-9 rounded-full flex items-center justify-center text-[19px] leading-none sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
+                    className="h-9 rounded-full flex items-center justify-center text-[18px] leading-none sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                   >
                     {emoji}
                   </button>
@@ -1641,7 +1625,7 @@ const CommentView = ({
 
             <div className="flex items-end gap-2.5 w-full">
               {isRecordingComment ? (
-                <div className="flex-1 bg-red-500/10 border border-red-500/30 rounded-[22px] px-4 py-2.5 flex items-center justify-between">
+                <div className="flex-1 bg-red-500/10 border border-red-500/30 rounded-[24px] px-4 py-2.5 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-red-500 text-[14px] font-semibold animate-pulse">
                     <Icons.Mic className="w-5 h-5" />
                     {t('RECORDING', 'Recording...')}
@@ -1650,13 +1634,13 @@ const CommentView = ({
                     <button type="button" onClick={() => stopRecording(true)} className="p-1 text-[var(--app-secondary)] hover:text-red-500 transition-colors cursor-pointer">
                       <Icons.Trash2 className="w-5 h-5" />
                     </button>
-                    <button type="button" onClick={() => stopRecording(false)} className="px-4 py-1.5 bg-red-600 text-white font-semibold text-[13px] rounded-full active:scale-95 transition-all cursor-pointer">
+                    <button type="button" onClick={() => stopRecording(false)} className="px-4 py-1.5 bg-red-600 text-white font-semibold text-[13px] rounded-full cursor-pointer">
                       {t('STOP', 'Stop')}
                     </button>
                   </div>
                 </div>
               ) : commentAudio ? (
-                <div className="flex-1 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[22px] px-4 py-2.5 flex items-center justify-between">
+                <div className="flex-1 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-4 py-2.5 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-[var(--app-text)] text-[14px] font-semibold">
                     <Icons.Play className="w-4 h-4 fill-current" />
                     {t('VOICE_NOTE_READY', 'Voice note ready')}
@@ -1670,7 +1654,7 @@ const CommentView = ({
                       onClick={handleAudioSubmit}
                       disabled={isSending}
                       aria-label={t('SEND', 'Send')}
-                      className="px-4 py-1.5 bg-[#d4af37] text-black font-semibold text-[13px] rounded-full disabled:opacity-40 active:scale-95 transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="px-4 py-1.5 bg-[var(--app-text)] text-[var(--app-bg)] font-semibold text-[13px] rounded-full disabled:opacity-40 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>{t('SEND', 'Send')}</span>
                       <Icons.ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -1684,7 +1668,7 @@ const CommentView = ({
                     const ta = document.getElementById(`comment-input-${postId}`);
                     if (ta) ta.style.height = 'auto';
                   }}
-                  className="flex-1 flex items-end gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[#d4af37]/60 focus-within:shadow-[0_0_0_3px_rgba(212,175,55,0.10)] transition-all touch-manipulation"
+                  className="flex-1 flex items-end gap-2 bg-[var(--app-hover)] border border-[var(--app-border)] rounded-[24px] px-3 py-1.5 focus-within:border-[var(--app-text)]/35 transition-colors touch-manipulation"
                 >
                   <div className="w-7 h-7 mb-0.5 shrink-0 rounded-full overflow-hidden border border-[var(--app-border)]">
                     <ProfileAvatar user={currentUser} />
@@ -1712,7 +1696,7 @@ const CommentView = ({
                   <button
                     type="button"
                     onClick={toggleCommentRecording}
-                    className="p-1.5 mb-0.5 text-[var(--app-secondary)] hover:text-[#d4af37] rounded-full transition-colors active:scale-95 shrink-0 cursor-pointer"
+                    className="p-1.5 mb-0.5 text-[var(--app-secondary)] hover:text-[var(--app-text)] rounded-full transition-colors shrink-0 cursor-pointer"
                     aria-label={t('VOICE_REPLY', 'Voice reply')}
                   >
                     <Icons.Mic className="w-[18px] h-[18px]" />
@@ -1721,7 +1705,7 @@ const CommentView = ({
                     type="submit"
                     disabled={!commentText.trim() || isSending}
                     aria-label={t('SEND', 'Send')}
-                    className="w-8 h-8 mb-0.5 rounded-full bg-[#d4af37] text-black flex items-center justify-center disabled:opacity-25 hover:bg-[#e2c766] transition-all active:scale-90 shrink-0 cursor-pointer"
+                    className="w-8 h-8 mb-0.5 rounded-full bg-[var(--app-text)] text-[var(--app-bg)] flex items-center justify-center disabled:opacity-25 hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
                   >
                     <Icons.ArrowUp className="w-4 h-4 stroke-[2.5]" />
                   </button>
