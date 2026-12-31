@@ -16015,37 +16015,37 @@ const App = () => {
                                                 {!searchQuery.trim() && (
                                                 <div className="flex flex-col gap-3">
                                                     <div className="flex items-center justify-between px-1">
-                                                        <h3 className="text-[13px] font-bold text-[var(--app-text)] tracking-[-0.01em] flex items-center gap-2">
+                                                        <h3 className="text-[14px] font-bold text-[var(--app-text)] tracking-[-0.01em] flex items-center gap-2">
                                                             {t('TRENDING_NOW', 'Top posts')}
                                                         </h3>
                                                     </div>
-                                                    <div 
-                                                        className="flex gap-4 p-1 overflow-x-auto custom-scrollbar pb-4"
+                                                    <div
+                                                        className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 px-0.5"
                                                     >
-                                                        {[...(posts || [])].sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0)).slice(0, 6).map((post, i) => (
+                                                        {[...(posts || [])].sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0)).slice(0, 6).map((post, i) => {
+                                                            const authId = post.author?._id || post.author;
+                                                            const trendAuthor = (users || []).find(u => isSameId(u._id, authId)) || post.author;
+                                                            const isVidPost = Boolean(post.videoUrl || (post.image && post.image.match(/\.(mp4|mov|webm)$/i)));
+                                                            const isYtPost = isYouTubeUrl(post.videoUrl || post.thumbnailUrl || post.image || '');
+                                                            return (
                                                             <div
                                                                 key={post._id || i}
                                                                 onClick={() => setSelectedPost(post)}
-                                                                className="flex-shrink-0 w-[280px] sm:w-[320px] liquid-image-card cursor-pointer snap-center group"
+                                                                style={{ WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
+                                                                className="flex-shrink-0 w-[64vw] max-w-[248px] sm:w-[256px] liquid-image-card rounded-[22px] overflow-hidden border border-[var(--app-border)] bg-[#0b0b0e] cursor-pointer snap-start group relative"
                                                             >
-                                                                {/* Meander corners */}
-                                                                <div className="hidden" />
-                                                                <div className="hidden" />
-                                                                <div className="hidden" />
-                                                                <div className="hidden" />
-                                                                
-                                                                <div className="w-full aspect-[4/5] relative bg-black overflow-hidden">
+                                                                <div className="w-full aspect-[4/5] relative bg-[#0b0b0e] overflow-hidden rounded-[22px]">
                                                                     {postHasMedia(post) ? (
-                                                                         isYouTubeUrl(post.videoUrl || post.thumbnailUrl || post.image || '') ? (
+                                                                         isYtPost ? (
                                                                              <div className="w-full h-full relative">
-                                                                                 <img src={`https://img.youtube.com/vi/${getYouTubeId(post.videoUrl || post.thumbnailUrl || post.image)}/hqdefault.jpg`} className="w-full h-full object-cover" loading="lazy" decoding="async" alt="" />
-                                                                                 <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/10 transition-colors">
-                                                                                     <div className="w-12 h-12 rounded-none border border-white bg-white text-black flex items-center justify-center shadow-none backdrop-blur-sm">
-                                                                                         <Icons.Play className="w-6 h-6 text-black ml-1" />
+                                                                                 <img src={`https://img.youtube.com/vi/${getYouTubeId(post.videoUrl || post.thumbnailUrl || post.image)}/hqdefault.jpg`} className="w-full h-full object-cover transition-transform duration-300 sm:group-hover:scale-[1.03]" loading="lazy" decoding="async" alt="" />
+                                                                                 <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                                                                                     <div className="w-11 h-11 rounded-full border border-white/25 bg-black/60 backdrop-blur-md text-white flex items-center justify-center">
+                                                                                         <Icons.Play className="w-5 h-5 text-white ml-0.5 fill-current" />
                                                                                      </div>
                                                                                  </div>
                                                                              </div>
-                                                                         ) : (post.videoUrl || (post.image && post.image.match(/\.(mp4|mov|webm)$/i))) ? (
+                                                                         ) : isVidPost ? (
                                                                              <video
                                                                                 src={resolveMediaUrl(post.videoUrl || post.image, 640)}
                                                                                 poster={resolveMediaUrl(post.thumbnailUrl || post.videoUrl || post.image, 640, false, true)}
@@ -16058,35 +16058,59 @@ const App = () => {
                                                                          ) : (
                                                                              <img
                                                                                  src={resolveMediaUrl(post.image || post.thumbnailUrl, 640)}
-                                                                                 className="w-full h-full object-cover"
+                                                                                 className="w-full h-full object-cover transition-transform duration-300 sm:group-hover:scale-[1.03]"
                                                                                  loading="lazy"
                                                                                  decoding="async"
                                                                                  alt=""
                                                                              />
                                                                          )
                                                                     ) : (
-                                                                        <div className="w-full h-full bg-gradient-to-br from-black via-[#0a0a0a] to-black flex items-center justify-center p-5 text-center">
-                                                                            <span className="font-semibold text-white/90 !text-white keep-white text-sm sm:text-base leading-snug line-clamp-6 break-words" style={{ color: '#ffffff' }}>{getPostTextPreview(post.content || post.desc)}</span>
+                                                                        <div className="w-full h-full bg-gradient-to-br from-[#141418] via-[#0c0c0f] to-[#050507] flex items-center justify-center p-5 text-center">
+                                                                            <span className="font-semibold text-white/95 !text-white keep-white text-[14.5px] sm:text-[15.5px] leading-snug line-clamp-5 break-words" style={{ color: '#ffffff' }}>{getPostTextPreview(post.content || post.desc)}</span>
                                                                         </div>
                                                                     )}
-                                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none" />
-                                                                    
-                                                                    <div className="absolute bottom-0 left-0 right-0 p-4 space-y-2 z-10">
-                                                                        <div className="flex items-center gap-2 mb-1">
-                                                                            <div className="w-6 h-6 rounded-full overflow-hidden border border-white/20 shrink-0">
-                                                                                <ProfileAvatar user={post.author} />
-                                                                            </div>
-                                                                            <span className="text-[11px] font-bold text-white !text-white keep-white tracking-wide truncate shadow-sm" style={{ color: '#ffffff' }}>
-                                                                                {post.author?.username || 'Agent'}
+                                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/15 pointer-events-none" />
+
+                                                                    {/* Top badges: Rank + Video pill */}
+                                                                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
+                                                                        <span className="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[11px] font-bold text-white tabular-nums">
+                                                                            #{i + 1}
+                                                                        </span>
+                                                                        {isVidPost && !isYtPost && (
+                                                                            <span className="w-7 h-7 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center text-white">
+                                                                                <Icons.Play className="w-3.5 h-3.5 ml-0.5 fill-current" />
                                                                             </span>
+                                                                        )}
+                                                                    </div>
+
+                                                                    {/* Album cover bottom info */}
+                                                                    <div className="absolute bottom-0 left-0 right-0 p-3.5 sm:p-4 space-y-1.5 z-10">
+                                                                        <div className="flex items-center gap-2">
+                                                                            <div className="w-6 h-6 rounded-full overflow-hidden border border-white/25 shrink-0 bg-neutral-900">
+                                                                                <ProfileAvatar user={trendAuthor} />
+                                                                            </div>
+                                                                            <span className="text-[12.5px] font-semibold text-white !text-white keep-white truncate" style={{ color: '#ffffff' }}>
+                                                                                {trendAuthor?.username || 'Agent'}
+                                                                            </span>
+                                                                            <VerifiedBadge
+                                                                                isFounder={String(trendAuthor?.role || '').toLowerCase() === 'founder'}
+                                                                                isUser={String(trendAuthor?.role || '').toLowerCase() !== 'founder' && trendAuthor?.settings?.showBadge !== false}
+                                                                                className="w-3.5 h-3.5 shrink-0"
+                                                                                user={trendAuthor}
+                                                                                hideFootball={true}
+                                                                            />
                                                                         </div>
-                                                                        <p className="text-xs text-white/90 !text-white keep-white font-medium line-clamp-2 leading-snug drop-shadow-md break-words" style={{ color: 'rgba(255, 255, 255, 0.95)' }}>{getPostTextPreview(post.content || post.desc, 90)}</p>
-                                                                        <div className="flex items-center gap-4 text-[10px] text-white !text-white keep-white font-black uppercase tracking-widest pt-1" style={{ color: '#ffffff' }}>
-                                                                            <div className="flex items-center gap-1.5" style={{ color: '#ffffff' }}>
-                                                                                <Icons.Heart className="w-3.5 h-3.5" />
+                                                                        {getPostTextPreview(post.content || post.desc, 90) && (
+                                                                            <p className="text-[12px] text-white/85 !text-white keep-white font-medium line-clamp-2 leading-snug break-words" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
+                                                                                {getPostTextPreview(post.content || post.desc, 90)}
+                                                                            </p>
+                                                                        )}
+                                                                        <div className="flex items-center gap-3.5 text-[11.5px] text-white/90 !text-white keep-white font-semibold tabular-nums pt-0.5" style={{ color: 'rgba(255, 255, 255, 0.92)' }}>
+                                                                            <div className="flex items-center gap-1">
+                                                                                <Icons.Heart className="w-3.5 h-3.5 text-[#d4af37]" />
                                                                                 <span>{post.likes?.length || 0}</span>
                                                                             </div>
-                                                                            <div className="flex items-center gap-1.5 text-gray-300" style={{ color: 'rgba(255, 255, 255, 0.8)' }}>
+                                                                            <div className="flex items-center gap-1">
                                                                                 <Icons.MessageSquare className="w-3.5 h-3.5" />
                                                                                 <span>{post.comments?.length || 0}</span>
                                                                             </div>
@@ -16094,7 +16118,8 @@ const App = () => {
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        ))}
+                                                            );
+                                                        })}
                                                     </div>
                                                 </div>
                                                 )}

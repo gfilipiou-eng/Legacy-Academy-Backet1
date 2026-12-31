@@ -2086,12 +2086,20 @@ button, a, [role="button"], .cursor-pointer, .nav-drawer-item, .bottom-nav-item,
   }
 }
 
+.liquid-image-card {
+  border-radius: 22px !important;
+  overflow: hidden !important;
+}
+
 @media (hover: hover) {
-  .premium-post-card:hover, .liquid-image-card:hover {
+  .premium-post-card:hover {
     background: rgba(0, 0, 0, 0.3);
     border-color: rgba(255, 255, 255, 0.1) !important;
     box-shadow: none !important;
     transform: none;
+  }
+  .liquid-image-card:hover {
+    border-color: rgba(255, 255, 255, 0.24) !important;
   }
 }
 

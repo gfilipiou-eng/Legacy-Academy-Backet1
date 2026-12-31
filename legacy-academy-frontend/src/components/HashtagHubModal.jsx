@@ -426,7 +426,7 @@ const HashtagHubModal = ({
                                 {t('NO_MEDIA_IN_TOPIC', 'No photos or videos under this hashtag yet.')}
                             </div>
                         ) : (
-                            <div className="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1">
+                            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-2">
                                 {mediaPosts.map((p) => {
                                     const thumb = p.thumbnailUrl || p.image || p.videoUrl;
                                     const isVid = Boolean(p.videoUrl) || (p.image && /\.(mp4|mov|webm)$/i.test(p.image));
@@ -435,7 +435,8 @@ const HashtagHubModal = ({
                                             key={p._id}
                                             type="button"
                                             onClick={() => onOpenMedia?.(p)}
-                                            className="relative aspect-square bg-neutral-950 overflow-hidden cursor-pointer group"
+                                            style={{ WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
+                                            className="relative aspect-[4/5] rounded-2xl bg-neutral-950 overflow-hidden cursor-pointer group border border-white/10"
                                         >
                                             {isVid && !p.thumbnailUrl && !p.image ? (
                                                 <video
@@ -457,8 +458,8 @@ const HashtagHubModal = ({
                                                     <Icons.Play className="w-3.5 h-3.5 ml-0.5 fill-current" />
                                                 </div>
                                             )}
-                                            <div className="absolute bottom-1 left-1.5 flex items-center gap-1 text-white text-[10.5px] font-bold drop-shadow">
-                                                <Icons.Heart className="w-3 h-3 fill-current text-red-500" />
+                                            <div className="absolute bottom-1.5 left-2 flex items-center gap-1 text-white text-[11px] font-bold drop-shadow">
+                                                <Icons.Heart className="w-3 h-3 fill-current text-[#d4af37]" />
                                                 <span className="tabular-nums">{p.likes?.length || 0}</span>
                                             </div>
                                         </button>
