@@ -16012,7 +16012,17 @@ const App = () => {
                                                     );
                                                 })()}
 
-                                                {!searchQuery.trim() && (
+                                                {!searchQuery.trim() && (() => {
+                                                    const topVisualPosts = [...(posts || [])]
+                                                        .filter((p) => (
+                                                            p &&
+                                                            !(p.isStory === true || String(p.isStory) === 'true') &&
+                                                            (isPostMediaPath(p.image) || isPostMediaPath(p.videoUrl) || isPostMediaPath(p.thumbnailUrl))
+                                                        ))
+                                                        .sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0))
+                                                        .slice(0, 6);
+                                                    if (topVisualPosts.length === 0) return null;
+                                                    return (
                                                 <div className="flex flex-col gap-3">
                                                     <div className="flex items-center justify-between px-1">
                                                         <h3 className="text-[14px] font-bold text-[var(--app-text)] tracking-[-0.01em] flex items-center gap-2">
@@ -16022,11 +16032,16 @@ const App = () => {
                                                     <div
                                                         className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 px-0.5"
                                                     >
-                                                        {[...(posts || [])].sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0)).slice(0, 6).map((post, i) => {
+                                                        {topVisualPosts.map((post, i) => {
                                                             const authId = post.author?._id || post.author;
                                                             const trendAuthor = (users || []).find(u => isSameId(u._id, authId)) || post.author;
                                                             const isVidPost = Boolean(post.videoUrl || (post.image && post.image.match(/\.(mp4|mov|webm)$/i)));
                                                             const isYtPost = isYouTubeUrl(post.videoUrl || post.thumbnailUrl || post.image || '');
+                                                            const cleanCaption = String(post.content || post.desc || '')
+                                                                .replace(/(^|\s)#[\p{L}\p{N}_]+/gu, ' ')
+                                                                .replace(/\s+/g, ' ')
+                                                                .trim();
+                                                            const captionPreview = cleanCaption ? getPostTextPreview(cleanCaption, 80) : '';
                                                             return (
                                                             <div
                                                                 key={post._id || i}
@@ -16035,39 +16050,33 @@ const App = () => {
                                                                 className="flex-shrink-0 w-[64vw] max-w-[248px] sm:w-[256px] liquid-image-card rounded-[22px] overflow-hidden border border-[var(--app-border)] bg-[#0b0b0e] cursor-pointer snap-start group relative"
                                                             >
                                                                 <div className="w-full aspect-[4/5] relative bg-[#0b0b0e] overflow-hidden rounded-[22px]">
-                                                                    {postHasMedia(post) ? (
-                                                                         isYtPost ? (
-                                                                             <div className="w-full h-full relative">
-                                                                                 <img src={`https://img.youtube.com/vi/${getYouTubeId(post.videoUrl || post.thumbnailUrl || post.image)}/hqdefault.jpg`} className="w-full h-full object-cover transition-transform duration-300 sm:group-hover:scale-[1.03]" loading="lazy" decoding="async" alt="" />
-                                                                                 <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                                                                                     <div className="w-11 h-11 rounded-full border border-white/25 bg-black/60 backdrop-blur-md text-white flex items-center justify-center">
-                                                                                         <Icons.Play className="w-5 h-5 text-white ml-0.5 fill-current" />
-                                                                                     </div>
-                                                                                 </div>
-                                                                             </div>
-                                                                         ) : isVidPost ? (
-                                                                             <video
-                                                                                src={resolveMediaUrl(post.videoUrl || post.image, 640)}
-                                                                                poster={resolveMediaUrl(post.thumbnailUrl || post.videoUrl || post.image, 640, false, true)}
-                                                                                className="w-full h-full object-cover pointer-events-none"
-                                                                                muted
-                                                                                loop
-                                                                                playsInline
-                                                                                preload="metadata"
-                                                                            />
-                                                                         ) : (
-                                                                             <img
-                                                                                 src={resolveMediaUrl(post.image || post.thumbnailUrl, 640)}
-                                                                                 className="w-full h-full object-cover transition-transform duration-300 sm:group-hover:scale-[1.03]"
-                                                                                 loading="lazy"
-                                                                                 decoding="async"
-                                                                                 alt=""
-                                                                             />
-                                                                         )
-                                                                    ) : (
-                                                                        <div className="w-full h-full bg-gradient-to-br from-[#141418] via-[#0c0c0f] to-[#050507] flex items-center justify-center p-5 text-center">
-                                                                            <span className="font-semibold text-white/95 !text-white keep-white text-[14.5px] sm:text-[15.5px] leading-snug line-clamp-5 break-words" style={{ color: '#ffffff' }}>{getPostTextPreview(post.content || post.desc)}</span>
+                                                                    {isYtPost ? (
+                                                                        <div className="w-full h-full relative">
+                                                                            <img src={`https://img.youtube.com/vi/${getYouTubeId(post.videoUrl || post.thumbnailUrl || post.image)}/hqdefault.jpg`} className="w-full h-full object-cover transition-transform duration-300 sm:group-hover:scale-[1.03]" loading="lazy" decoding="async" alt="" />
+                                                                            <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                                                                                <div className="w-11 h-11 rounded-full border border-white/25 bg-black/60 backdrop-blur-md text-white flex items-center justify-center">
+                                                                                    <Icons.Play className="w-5 h-5 text-white ml-0.5 fill-current" />
+                                                                                </div>
+                                                                            </div>
                                                                         </div>
+                                                                    ) : isVidPost ? (
+                                                                        <video
+                                                                            src={resolveMediaUrl(post.videoUrl || post.image, 640)}
+                                                                            poster={resolveMediaUrl(post.thumbnailUrl || post.videoUrl || post.image, 640, false, true)}
+                                                                            className="w-full h-full object-cover pointer-events-none"
+                                                                            muted
+                                                                            loop
+                                                                            playsInline
+                                                                            preload="metadata"
+                                                                        />
+                                                                    ) : (
+                                                                        <img
+                                                                            src={resolveMediaUrl(post.image || post.thumbnailUrl, 640)}
+                                                                            className="w-full h-full object-cover transition-transform duration-300 sm:group-hover:scale-[1.03]"
+                                                                            loading="lazy"
+                                                                            decoding="async"
+                                                                            alt=""
+                                                                        />
                                                                     )}
                                                                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/15 pointer-events-none" />
 
@@ -16100,9 +16109,9 @@ const App = () => {
                                                                                 hideFootball={true}
                                                                             />
                                                                         </div>
-                                                                        {getPostTextPreview(post.content || post.desc, 90) && (
+                                                                        {captionPreview && (
                                                                             <p className="text-[12px] text-white/85 !text-white keep-white font-medium line-clamp-2 leading-snug break-words" style={{ color: 'rgba(255, 255, 255, 0.9)' }}>
-                                                                                {getPostTextPreview(post.content || post.desc, 90)}
+                                                                                {captionPreview}
                                                                             </p>
                                                                         )}
                                                                         <div className="flex items-center gap-3.5 text-[11.5px] text-white/90 !text-white keep-white font-semibold tabular-nums pt-0.5" style={{ color: 'rgba(255, 255, 255, 0.92)' }}>
@@ -16122,7 +16131,8 @@ const App = () => {
                                                         })}
                                                     </div>
                                                 </div>
-                                                )}
+                                                    );
+                                                })()}
                                             </div>
                                         )}
                                         <div className={activeTab === 'home' ? '' : 'space-y-6'}>
