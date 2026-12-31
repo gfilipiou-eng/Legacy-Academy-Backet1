@@ -241,15 +241,15 @@ export const ImageLightbox = ({
 
                 {post ? (
                     <div className="flex items-center justify-between w-full max-w-md px-4 py-1.5 text-gray-300 bg-white/[0.08] backdrop-blur-xl rounded-full border border-white/10">
-                        {/* LIKE */}
+                        {/* LIKE (Red Heart) */}
                         <button
                             type="button"
                             onClick={handleLikeClick}
-                            className={`group flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer px-2 ${isLiked ? 'text-[#d4af37]' : 'text-gray-300 hover:text-[#d4af37]'}`}
+                            className={`group flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer px-2 ${isLiked ? 'text-[#FF3040]' : 'text-gray-300 hover:text-[#FF3040]'}`}
                             title="Like"
                         >
-                            <div className="p-1.5 rounded-full group-hover:bg-[#d4af37]/15 transition-colors">
-                                <Icons.Heart key={`lk-pop-${likePop}`} className={`w-5 h-5 ${isLiked ? 'text-[#d4af37] fill-current' : 'text-gray-300 group-hover:text-[#d4af37]'}`} />
+                            <div className={`p-1.5 rounded-full transition-colors ${isLiked ? 'bg-[#FF3040]/15' : 'group-hover:bg-[#FF3040]/15'}`}>
+                                <Icons.Heart key={`lk-pop-${likePop}`} className={`w-5 h-5 ${isLiked ? 'text-[#FF3040] fill-current' : 'text-gray-300 group-hover:text-[#FF3040]'}`} />
                             </div>
                             <span className="tabular-nums text-xs">{localLikes.length}</span>
                         </button>
@@ -283,15 +283,15 @@ export const ImageLightbox = ({
                             <span className="tabular-nums text-xs">{localReposts.length}</span>
                         </button>
 
-                        {/* DISLIKE */}
+                        {/* DISLIKE (Facebook Blue) */}
                         <button
                             type="button"
                             onClick={handleDislikeClick}
-                            className={`group flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer px-2 ${isDisliked ? 'text-[#F97316]' : 'text-gray-300 hover:text-[#F97316]'}`}
+                            className={`group flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer px-2 ${isDisliked ? 'text-[#1877F2]' : 'text-gray-300 hover:text-[#1877F2]'}`}
                             title="Dislike"
                         >
-                            <div className="p-1.5 rounded-full group-hover:bg-[#F97316]/15 transition-colors">
-                                <Icons.ThumbsDown key={`dk-pop-${dislikePop}`} className={`w-5 h-5 ${isDisliked ? 'text-[#F97316] fill-current' : 'text-gray-300 group-hover:text-[#F97316]'}`} />
+                            <div className={`p-1.5 rounded-full transition-colors ${isDisliked ? 'bg-[#1877F2]/15' : 'group-hover:bg-[#1877F2]/15'}`}>
+                                <Icons.ThumbsDown key={`dk-pop-${dislikePop}`} className={`w-5 h-5 ${isDisliked ? 'text-[#1877F2] fill-current' : 'text-gray-300 group-hover:text-[#1877F2]'}`} />
                             </div>
                             <span className="tabular-nums text-xs">{localDislikes.length}</span>
                         </button>

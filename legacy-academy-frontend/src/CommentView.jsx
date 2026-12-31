@@ -1100,7 +1100,7 @@ const CommentView = ({
                         onClick={() => handleToggleCommentReaction(c._id, emoji)}
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
                           isMine
-                            ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
+                            ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
                             : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                         }`}
                       >
@@ -1113,14 +1113,14 @@ const CommentView = ({
               )}
 
               {/* Action Row */}
-              <div className="flex items-center gap-4 mt-2 text-[var(--app-secondary)] relative" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center gap-3 mt-2 text-[var(--app-secondary)] relative" onClick={(e) => e.stopPropagation()}>
                 {/* Like Heart */}
                 <button
                   type="button"
                   disabled={readOnly}
                   onClick={() => handleToggleCommentLike(c._id)}
-                  className={`flex items-center gap-1 text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                    likedByMe ? 'text-[#d4af37]' : 'hover:text-[#d4af37]'
+                  className={`inline-flex items-center gap-1.5 px-2 py-1 -ml-1.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                    likedByMe ? 'text-[#FF3040] bg-[#FF3040]/10' : 'sm:hover:text-[#FF3040] sm:hover:bg-[#FF3040]/10'
                   }`}
                 >
                   <Icons.Heart className={`w-4 h-4 ${likedByMe ? 'fill-current' : ''}`} />
@@ -1140,7 +1140,7 @@ const CommentView = ({
                       setExpandedThreads(prev => ({ ...prev, [effectiveRootId]: true }));
                       setTimeout(() => document.getElementById(`comment-input-${postId}`)?.focus(), 40);
                     }}
-                    className="flex items-center gap-1 text-[12.5px] font-semibold hover:text-[var(--app-text)] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[12.5px] font-semibold sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                   >
                     <Icons.Comment className="w-4 h-4" />
                     <span>{t('REPLY', 'Reply')}</span>
@@ -1157,8 +1157,8 @@ const CommentView = ({
                         const targetEl = e.currentTarget;
                         setReactPicker(prev => (prev.id === c._id ? { id: null, anchorEl: null } : { id: c._id, anchorEl: targetEl }));
                       }}
-                      className={`text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                        myReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                      className={`text-[12.5px] font-semibold px-2 py-1 rounded-full transition-colors cursor-pointer ${
+                        myReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                       }`}
                       title={t('REACT', 'React')}
                     >
@@ -1386,7 +1386,7 @@ const CommentView = ({
                           }}
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11.5px] font-semibold cursor-pointer ${
                             userPostReaction === emoji
-                              ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
+                              ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
                               : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)]'
                           }`}
                         >
@@ -1401,34 +1401,34 @@ const CommentView = ({
                 {/* Interactive Post Action Bar */}
                 {!readOnly && (
                   <div className="flex items-center justify-between mt-2 pt-1 -ml-1.5 text-[var(--app-secondary)] relative">
-                    <div className="flex items-center gap-2.5 sm:gap-4">
+                    <div className="flex items-center gap-2 sm:gap-3.5">
                       {/* REPOST */}
                       <button
                         type="button"
                         onClick={handleTogglePostRepost}
                         title={t('REPOST', 'Repost')}
                         aria-label={t('REPOST', 'Repost')}
-                        className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
+                        className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
                           hasRepostedPost ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'
                         }`}
                       >
-                        <div className="p-1.5 rounded-full">
+                        <div className="p-1.5 rounded-full sm:group-hover:bg-[#00BA7C]/10 transition-colors">
                           <Icons.Repost className="w-[18px] h-[18px]" />
                         </div>
                         <span className="tabular-nums">{post.reposts?.length || 0}</span>
                       </button>
 
-                      {/* LIKE */}
+                      {/* LIKE (Red Heart) */}
                       <button
                         type="button"
                         onClick={handleTogglePostLike}
                         title={t('LIKE', 'Like')}
                         aria-label={t('LIKE', 'Like')}
-                        className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
-                          hasLikedPost ? 'text-[#d4af37]' : 'text-[var(--app-secondary)] hover:text-[#d4af37]'
+                        className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
+                          hasLikedPost ? 'text-[#FF3040]' : 'text-[var(--app-secondary)] hover:text-[#FF3040]'
                         }`}
                       >
-                        <div className="p-1.5 rounded-full">
+                        <div className={`p-1.5 rounded-full transition-colors ${hasLikedPost ? 'bg-[#FF3040]/12' : 'sm:group-hover:bg-[#FF3040]/10'}`}>
                           <Icons.Heart className={`w-[18px] h-[18px] ${hasLikedPost ? 'fill-current' : ''}`} />
                         </div>
                         <span className="tabular-nums">{post.likes?.length || 0}</span>
@@ -1445,8 +1445,8 @@ const CommentView = ({
                           }}
                           title={t('REACT', 'React')}
                           aria-label={t('REACT', 'React')}
-                          className={`px-1.5 py-0.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                            userPostReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                          className={`px-2 py-1 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                            userPostReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                           }`}
                         >
                           {userPostReaction || '🔥+'}
@@ -1462,17 +1462,17 @@ const CommentView = ({
                         />
                       </div>
 
-                      {/* DISLIKE */}
+                      {/* DISLIKE (Facebook Blue) */}
                       <button
                         type="button"
                         onClick={handleTogglePostDislike}
                         title={t('DISLIKE', 'Dislike')}
                         aria-label={t('DISLIKE', 'Dislike')}
-                        className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
-                          hasDislikedPost ? 'text-[#F97316]' : 'text-[var(--app-secondary)] sm:hover:text-[#F97316]'
+                        className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
+                          hasDislikedPost ? 'text-[#1877F2]' : 'text-[var(--app-secondary)] sm:hover:text-[#1877F2]'
                         }`}
                       >
-                        <div className="p-1.5 rounded-full">
+                        <div className={`p-1.5 rounded-full transition-colors ${hasDislikedPost ? 'bg-[#1877F2]/12' : 'sm:group-hover:bg-[#1877F2]/10'}`}>
                           <Icons.ThumbsDown className={`w-[18px] h-[18px] ${hasDislikedPost ? 'fill-current' : ''}`} />
                         </div>
                         <span className="tabular-nums">{post.dislikes?.length || 0}</span>

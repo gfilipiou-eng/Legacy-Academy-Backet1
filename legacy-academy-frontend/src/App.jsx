@@ -1775,7 +1775,7 @@ const CommentItem = memo(({
                                             }}
                                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
                                                 isMine
-                                                    ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
+                                                    ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
                                                     : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                                             }`}
                                         >
@@ -1788,7 +1788,7 @@ const CommentItem = memo(({
                         )}
 
                         {/* Action Bar */}
-                        <div className="flex items-center gap-4 mt-2 text-[var(--app-secondary,#71767b)] relative">
+                        <div className="flex items-center gap-3 mt-2 text-[var(--app-secondary,#71767b)] relative">
                             {onLikeComment && (
                                 <button
                                     type="button"
@@ -1796,8 +1796,8 @@ const CommentItem = memo(({
                                         e.stopPropagation();
                                         onLikeComment(post._id, comment._id);
                                     }}
-                                    className={`flex items-center gap-1 text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                                        likedByMe ? 'text-[#d4af37]' : 'hover:text-[#d4af37]'
+                                    className={`inline-flex items-center gap-1.5 px-2 py-1 -ml-1.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                                        likedByMe ? 'text-[#FF3040] bg-[#FF3040]/10' : 'sm:hover:text-[#FF3040] sm:hover:bg-[#FF3040]/10'
                                     }`}
                                 >
                                     <Icons.Heart className={`w-4 h-4 ${likedByMe ? 'fill-current' : ''}`} />
@@ -1815,7 +1815,7 @@ const CommentItem = memo(({
                                         username: commentAuthor?.username
                                     });
                                 }}
-                                className="flex items-center gap-1 text-[12.5px] font-semibold hover:text-[var(--app-text)] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[12.5px] font-semibold sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                             >
                                 <Icons.Comment className="w-4 h-4" />
                                 <span>{t('REPLY', 'Reply')}</span>
@@ -1832,8 +1832,8 @@ const CommentItem = memo(({
                                         }}
                                         title={t('REACT', 'React')}
                                         aria-label={t('REACT', 'React')}
-                                        className={`text-[12.5px] font-semibold px-1.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                                            myReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                                        className={`text-[12.5px] font-semibold px-2 py-1 rounded-full transition-colors cursor-pointer ${
+                                            myReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                                         }`}
                                     >
                                         {myReaction || '🔥+'}
@@ -2310,7 +2310,7 @@ const PostDetailModal = ({
                                                     onClick={(e) => { e.stopPropagation(); onReact?.(post._id, emoji); }}
                                                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11.5px] font-semibold cursor-pointer ${
                                                         myPostReaction === emoji
-                                                            ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
+                                                            ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
                                                             : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)]'
                                                     }`}
                                                 >
@@ -2321,11 +2321,11 @@ const PostDetailModal = ({
                                         </div>
                                     )}
                                     <div className="flex items-center justify-between w-full text-[var(--app-secondary)]">
-                                        <div className="flex items-center gap-3 sm:gap-5">
+                                        <div className="flex items-center gap-2 sm:gap-4">
                                             {/* COMMENTS */}
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setDetailCommentPop(v => v + 1); document.getElementById(`comment-input-${post._id}`)?.focus(); }}
-                                                className="group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none text-[var(--app-secondary)] hover:text-[#1D9BF0]"
+                                                className="group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none text-[var(--app-secondary)] hover:text-[#1D9BF0]"
                                                 title={t('REPLY', 'Reply')}
                                                 aria-label={t('REPLY', 'Reply')}
                                             >
@@ -2338,7 +2338,7 @@ const PostDetailModal = ({
                                             {/* REPOSTS */}
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setDetailRepostPop(v => v + 1); onRepost?.(post._id); }}
-                                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.reposts?.some(id => isSameId(id, user?._id)) ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'}`}
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none ${post.reposts?.some(id => isSameId(id, user?._id)) ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'}`}
                                                 title={t('REPOST', 'Repost')}
                                                 aria-label={t('REPOST', 'Repost')}
                                             >
@@ -2357,11 +2357,11 @@ const PostDetailModal = ({
                                                     playSound(isLiked ? 'cyber_unlike' : 'cyber_like');
                                                     onLike?.(post._id);
                                                 }}
-                                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#d4af37]' : 'text-[var(--app-secondary)] hover:text-[#d4af37]'}`}
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none ${post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#FF3040]' : 'text-[var(--app-secondary)] hover:text-[#FF3040]'}`}
                                                 title={t('LIKE', 'Like')}
                                                 aria-label={t('LIKE', 'Like')}
                                             >
-                                                <div className="p-2 rounded-full group-hover:bg-[#d4af37]/10 transition-colors">
+                                                <div className={`p-2 rounded-full transition-colors ${post.likes?.some(id => isSameId(id, user?._id)) ? 'bg-[#FF3040]/12' : 'group-hover:bg-[#FF3040]/10'}`}>
                                                     <Icons.Heart key={`dlk-${detailLikePop}`} className={`w-[18px] h-[18px] ${post.likes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                                 </div>
                                                 <span className="tabular-nums pr-1">{post.likes?.length || 0}</span>
@@ -2377,7 +2377,7 @@ const PostDetailModal = ({
                                                             const el = e.currentTarget;
                                                             setPostReactAnchorEl(prev => (prev ? null : el));
                                                         }}
-                                                        className={`px-2 py-1 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${myPostReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'}`}
+                                                        className={`px-2.5 py-1 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${myPostReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'}`}
                                                         title={t('REACT', 'React')}
                                                         aria-label={t('REACT', 'React')}
                                                     >
@@ -2394,18 +2394,18 @@ const PostDetailModal = ({
                                                 </div>
                                             )}
 
-                                            {/* DISLIKE */}
+                                            {/* DISLIKE (Facebook Blue) */}
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     setDetailDislikePop(v => v + 1);
                                                     onDislike?.(post._id);
                                                 }}
-                                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors cursor-pointer select-none ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#F97316]' : 'text-[var(--app-secondary)] sm:hover:text-[#F97316]'}`}
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#1877F2]' : 'text-[var(--app-secondary)] sm:hover:text-[#1877F2]'}`}
                                                 title={t('DISLIKE', 'Dislike')}
                                                 aria-label={t('DISLIKE', 'Dislike')}
                                             >
-                                                <div className="p-2 rounded-full sm:group-hover:bg-[#F97316]/10 transition-colors">
+                                                <div className={`p-2 rounded-full transition-colors ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'bg-[#1877F2]/12' : 'sm:group-hover:bg-[#1877F2]/10'}`}>
                                                     <Icons.ThumbsDown key={`ddk-${detailDislikePop}`} className={`w-[18px] h-[18px] transition-transform duration-200 ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                                 </div>
                                                 <span className="tabular-nums pr-1">{post.dislikes?.length || 0}</span>
@@ -3100,14 +3100,14 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
 
     const getTypeConfig = () => {
         switch(note.type) {
-            case 'like': return { color: 'bg-[#d4af37]', accentBar: 'bg-[#d4af37]', icon: Icons.Heart, textClass: 'text-[#d4af37]' };
-            case 'dislike': return { color: 'bg-orange-500', accentBar: 'bg-orange-500', icon: Icons.ThumbsDown, textClass: 'text-orange-400' };
+            case 'like': return { color: 'bg-[#FF3040]', accentBar: 'bg-[#FF3040]', icon: Icons.Heart, textClass: 'text-[#FF3040]' };
+            case 'dislike': return { color: 'bg-[#1877F2]', accentBar: 'bg-[#1877F2]', icon: Icons.ThumbsDown, textClass: 'text-[#1877F2]' };
             case 'repost': return { color: 'bg-emerald-600', accentBar: 'bg-emerald-500', icon: Icons.Repost, textClass: 'text-emerald-400' };
             case 'reaction':
-            case 'comment_reaction': return { color: 'bg-[#d4af37]', accentBar: 'bg-[#d4af37]', icon: Icons.Sparkles, textClass: 'text-[#d4af37]' };
+            case 'comment_reaction': return { color: 'bg-[#FF3040]', accentBar: 'bg-[#FF3040]', icon: Icons.Sparkles, textClass: 'text-[#FF3040]' };
             case 'comment':
             case 'reply': return { color: 'bg-blue-500', accentBar: 'bg-blue-500', icon: Icons.MessageSquare, textClass: 'text-blue-400' };
-            case 'comment_like': return { color: 'bg-[#d4af37]', accentBar: 'bg-[#d4af37]', icon: Icons.Heart, textClass: 'text-[#d4af37]' };
+            case 'comment_like': return { color: 'bg-[#FF3040]', accentBar: 'bg-[#FF3040]', icon: Icons.Heart, textClass: 'text-[#FF3040]' };
             case 'comment_pin': return { color: 'bg-[#d4af37]', accentBar: 'bg-[#d4af37]', icon: Icons.Sparkles, textClass: 'text-[#d4af37]' };
             case 'message': return { color: 'bg-emerald-600', accentBar: 'bg-emerald-500', icon: Icons.Mail, textClass: 'text-emerald-400' };
             case 'follow':
@@ -3873,7 +3873,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     onClick={() => onReact?.(post._id, emoji)}
                                                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold transition-colors cursor-pointer ${
                                                         myReaction === emoji
-                                                            ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
+                                                            ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
                                                             : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
                                                     }`}
                                                 >
@@ -3884,7 +3884,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                         </div>
                                     )}
                                     <div className="flex items-center justify-between -ml-1.5 text-[var(--app-secondary)]">
-                                        <div className="flex items-center gap-2.5 sm:gap-4">
+                                        <div className="flex items-center gap-2 sm:gap-3.5">
                                             {/* COMMENTS */}
                                             <button
                                                 onClick={(e) => {
@@ -3898,13 +3898,13 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                         setShowComments(!showComments);
                                                     }
                                                 }}
-                                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
-                                                    showComments ? 'text-[#1D9BF0]' : 'text-[var(--app-secondary)] hover:text-[var(--app-text)]'
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
+                                                    showComments ? 'text-[#1D9BF0]' : 'text-[var(--app-secondary)] hover:text-[#1D9BF0]'
                                                 }`}
                                                 title={t('REPLY', 'Reply')}
                                                 aria-label={t('REPLY', 'Reply')}
                                             >
-                                                <div className="p-1.5 rounded-full">
+                                                <div className="p-1.5 rounded-full sm:group-hover:bg-[#1D9BF0]/10 transition-colors">
                                                     <Icons.MessageSquare key={`cmt-${tweetCommentPop}`} className="w-[18px] h-[18px]" />
                                                 </div>
                                                 <span className="tabular-nums">{post.comments?.length || 0}</span>
@@ -3917,19 +3917,19 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     setTweetRepostPop(v => v + 1);
                                                     onRepost && onRepost(post._id);
                                                 }}
-                                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
                                                     post.reposts?.some(id => isSameId(id, user?._id)) ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'
                                                 }`}
                                                 title={t('REPOST', 'Repost')}
                                                 aria-label={t('REPOST', 'Repost')}
                                             >
-                                                <div className="p-1.5 rounded-full">
+                                                <div className="p-1.5 rounded-full sm:group-hover:bg-[#00BA7C]/10 transition-colors">
                                                     <Icons.Repost key={`rp-${tweetRepostPop}`} className="w-[18px] h-[18px] transition-transform duration-200" />
                                                 </div>
                                                 <span className="tabular-nums">{post.reposts?.length || 0}</span>
                                             </button>
 
-                                            {/* LIKE */}
+                                            {/* LIKE (Red Heart) */}
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
@@ -3938,13 +3938,13 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     playSound(isLiked ? 'cyber_unlike' : 'cyber_like');
                                                     onLike(post._id);
                                                 }}
-                                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
-                                                    post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#d4af37]' : 'text-[var(--app-secondary)] hover:text-[#d4af37]'
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
+                                                    post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#FF3040]' : 'text-[var(--app-secondary)] hover:text-[#FF3040]'
                                                 }`}
                                                 title={t('LIKE', 'Like')}
                                                 aria-label={t('LIKE', 'Like')}
                                             >
-                                                <div className="p-1.5 rounded-full">
+                                                <div className={`p-1.5 rounded-full transition-colors ${post.likes?.some(id => isSameId(id, user?._id)) ? 'bg-[#FF3040]/12' : 'sm:group-hover:bg-[#FF3040]/10'}`}>
                                                     <Icons.Heart key={`lk-${tweetLikePop}`} className={`w-[18px] h-[18px] ${post.likes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                                 </div>
                                                 <span className="tabular-nums">{post.likes?.length || 0}</span>
@@ -3960,8 +3960,8 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                             const el = e.currentTarget;
                                                             setCardReactAnchorEl(prev => (prev ? null : el));
                                                         }}
-                                                        className={`px-1.5 py-0.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                                                            myReaction ? 'text-[#d4af37] bg-[#d4af37]/10' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
+                                                        className={`px-2 py-1 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                                                            myReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
                                                         }`}
                                                         title={t('REACT', 'React')}
                                                         aria-label={t('REACT', 'React')}
@@ -3979,20 +3979,20 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                 </div>
                                             )}
 
-                                            {/* DISLIKE */}
+                                            {/* DISLIKE (Facebook Blue) */}
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     setTweetDislikePop(v => v + 1);
                                                     onDislike && onDislike(post._id);
                                                 }}
-                                                className={`group flex items-center gap-1 text-[13px] font-normal transition-colors select-none pointer-events-auto cursor-pointer ${
-                                                    post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#F97316]' : 'text-[var(--app-secondary)] sm:hover:text-[#F97316]'
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
+                                                    post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#1877F2]' : 'text-[var(--app-secondary)] sm:hover:text-[#1877F2]'
                                                 }`}
                                                 title={t('DISLIKE', 'Dislike')}
                                                 aria-label={t('DISLIKE', 'Dislike')}
                                             >
-                                                <div className="p-1.5 rounded-full">
+                                                <div className={`p-1.5 rounded-full transition-colors ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'bg-[#1877F2]/12' : 'sm:group-hover:bg-[#1877F2]/10'}`}>
                                                     <Icons.ThumbsDown key={`dk-${tweetDislikePop}`} className={`w-[18px] h-[18px] ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                                 </div>
                                                 <span className="tabular-nums">{post.dislikes?.length || 0}</span>
@@ -4002,18 +4002,22 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                 </div>
                             );
                         })() : (
-                            <div className="flex items-center justify-between mt-2.5 max-w-[320px] text-[var(--app-secondary)]">
-                                <div className="flex items-center gap-1.5 text-[var(--app-secondary)]">
-                                    <Icons.Repost className="w-[18px] h-[18px]" />
-                                    <span className="text-[13px] tabular-nums">{post.reposts?.length || 0}</span>
+                            <div className="flex items-center gap-2.5 sm:gap-3 mt-2.5 flex-wrap text-[var(--app-secondary)]">
+                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--app-hover)] text-[var(--app-secondary)]">
+                                    <Icons.MessageSquare className="w-[15px] h-[15px]" />
+                                    <span className="text-[12.5px] font-semibold tabular-nums">{post.comments?.length || 0}</span>
                                 </div>
-                                <div className="flex items-center gap-1.5 text-[var(--app-secondary)]">
-                                    <Icons.Heart className="w-[18px] h-[18px]" />
-                                    <span className="text-[13px] tabular-nums">{post.likes?.length || 0}</span>
+                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${(post.reposts?.length || 0) > 0 ? 'bg-[#00BA7C]/12 text-[#00BA7C]' : 'bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
+                                    <Icons.Repost className="w-[15px] h-[15px]" />
+                                    <span className="text-[12.5px] font-semibold tabular-nums">{post.reposts?.length || 0}</span>
                                 </div>
-                                <div className="flex items-center gap-1.5 text-[var(--app-secondary)]">
-                                    <Icons.ThumbsDown className="w-[18px] h-[18px]" />
-                                    <span className="text-[13px] tabular-nums">{post.dislikes?.length || 0}</span>
+                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${(post.likes?.length || 0) > 0 ? 'bg-[#FF3040]/12 text-[#FF3040]' : 'bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
+                                    <Icons.Heart className={`w-[15px] h-[15px] ${(post.likes?.length || 0) > 0 ? 'fill-current' : ''}`} />
+                                    <span className="text-[12.5px] font-semibold tabular-nums">{post.likes?.length || 0}</span>
+                                </div>
+                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${(post.dislikes?.length || 0) > 0 ? 'bg-[#1877F2]/12 text-[#1877F2]' : 'bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
+                                    <Icons.ThumbsDown className={`w-[15px] h-[15px] ${(post.dislikes?.length || 0) > 0 ? 'fill-current' : ''}`} />
+                                    <span className="text-[12.5px] font-semibold tabular-nums">{post.dislikes?.length || 0}</span>
                                 </div>
                             </div>
                         )}
@@ -4076,7 +4080,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                             e.stopPropagation();
                                                             onLikeComment(post._id, c._id);
                                                         }}
-                                                        className={`p-1 shrink-0 transition-colors cursor-pointer ${cLiked ? 'text-[#d4af37]' : 'text-[var(--app-secondary)] hover:text-[#d4af37]'}`}
+                                                        className={`p-1 shrink-0 transition-colors cursor-pointer ${cLiked ? 'text-[#FF3040]' : 'text-[var(--app-secondary)] hover:text-[#FF3040]'}`}
                                                     >
                                                         <Icons.Heart className={`w-3.5 h-3.5 ${cLiked ? 'fill-current' : ''}`} />
                                                     </button>
@@ -16114,13 +16118,13 @@ const App = () => {
                                                                                 {captionPreview}
                                                                             </p>
                                                                         )}
-                                                                        <div className="flex items-center gap-3.5 text-[11.5px] text-white/90 !text-white keep-white font-semibold tabular-nums pt-0.5" style={{ color: 'rgba(255, 255, 255, 0.92)' }}>
-                                                                            <div className="flex items-center gap-1">
-                                                                                <Icons.Heart className="w-3.5 h-3.5 text-[#d4af37]" />
+                                                                        <div className="flex items-center gap-2 pt-0.5">
+                                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/15 text-[11.5px] font-semibold text-white !text-white keep-white tabular-nums">
+                                                                                <Icons.Heart className="w-3.5 h-3.5 text-[#FF3040] fill-current" />
                                                                                 <span>{post.likes?.length || 0}</span>
                                                                             </div>
-                                                                            <div className="flex items-center gap-1">
-                                                                                <Icons.MessageSquare className="w-3.5 h-3.5" />
+                                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/15 text-[11.5px] font-semibold text-white !text-white keep-white tabular-nums">
+                                                                                <Icons.MessageSquare className="w-3.5 h-3.5 text-white/90" />
                                                                                 <span>{post.comments?.length || 0}</span>
                                                                             </div>
                                                                         </div>
