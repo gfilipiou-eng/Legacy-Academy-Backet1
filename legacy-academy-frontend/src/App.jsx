@@ -2145,7 +2145,7 @@ const PostDetailModal = ({
     }
 
     const isOwner = isSameId(author?._id, user?._id);
-    const isAuthorFounder = author?.role === 'Founder';
+    const isAuthorFounder = String(author?.role || post?.authorRole || '').toLowerCase() === 'founder';
     const authorShowBadge = isAuthorFounder ? true : (author?.settings?.showBadge !== false);
 
     const handleClearComments = async () => {
@@ -3687,7 +3687,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
       }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.3, ease: 'easeInOut' }}
-      className={`post-card-root group relative w-full max-w-full border-b border-[var(--app-border)] transition-colors cursor-pointer select-text ${cardSpacingClass}`}
+      className={`post-card-root ${isFounder ? 'founder-gold-card' : ''} group relative w-full max-w-full border-b border-[var(--app-border)] transition-colors cursor-pointer select-text ${cardSpacingClass}`}
     >
             {/* UPLOADING OVERLAY */}
             {post.isUploading && (

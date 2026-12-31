@@ -107,7 +107,7 @@ const HypeMeter = memo(({ post, t, className = '', isFounder = false }) => {
     const label = t ? t(`HYPE_${tier.key}`, tier.label) : tier.label;
 
     return (
-        <div className={`relative flex items-center gap-2 mt-2 ${className}`} aria-label={`${label} · ${level}%`}>
+        <div className={`relative flex items-center gap-2 mt-2 ${className}`} aria-label={founder ? label : `${label} · ${level}%`}>
             <span
                 className={`shrink-0 inline-flex ${pulse ? 'hype-meter-pulse' : ''}`}
                 style={{ color: tier.color, filter: `drop-shadow(0 0 6px ${tier.glow})` }}
@@ -121,17 +121,17 @@ const HypeMeter = memo(({ post, t, className = '', isFounder = false }) => {
                     style={{
                         width: `${Math.max(level, 3)}%`,
                         background: founder
-                            ? 'linear-gradient(90deg, #b8891f, #d4af37, #f3d778)'
+                            ? 'linear-gradient(90deg, #a67c1e, #d4af37, #fae08c, #d4af37)'
                             : `linear-gradient(90deg, ${tier.color}aa, ${tier.color})`,
                         boxShadow: `0 0 10px ${tier.glow}`,
                         transition: 'width 520ms cubic-bezier(0.22, 1, 0.36, 1)',
                     }}
                 />
-                {level >= 50 && <div className="hype-meter-shimmer absolute inset-y-0 w-1/3 pointer-events-none" />}
+                {(founder || level >= 50) && <div className="hype-meter-shimmer absolute inset-y-0 w-1/3 pointer-events-none" />}
             </div>
 
             <span className="shrink-0 text-[10.5px] font-semibold tabular-nums" style={{ color: tier.color }}>
-                {label} · {level}%
+                {founder ? label : `${label} · ${level}%`}
             </span>
 
             {burst > 0 && pulse && (
