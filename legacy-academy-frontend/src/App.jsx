@@ -312,7 +312,12 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
                     transform = `w_${avSize},h_${avSize},c_fill,g_auto,${avQ},f_auto`;
                 } else if (width && !isNaN(width)) {
                     const maxCap = isDesktop4K ? 3840 : (isEcoNetwork ? 960 : 1440);
-                    const safeW = Math.min(Math.max(Math.round(width), 120), maxCap);
+                    // HiDPI (2x/1.5x) PC screens need a larger source than the CSS px
+                    // request or the browser upscales and the image looks pixelated.
+                    // Mobile is intentionally left untouched (dprBoost stays 1).
+                    const dpr = typeof window !== 'undefined' ? Math.min(Math.max(window.devicePixelRatio || 1, 1), 3) : 1;
+                    const dprBoost = isDesktop4K ? Math.min(Math.max(dpr, 1), 2) : 1;
+                    const safeW = Math.min(Math.max(Math.round(width * dprBoost), 120), maxCap);
                     transform = isVideo
                         ? `w_${Math.min(safeW, isDesktop4K ? 2160 : (isEcoNetwork ? 720 : 1080))},c_limit,${vidQ},vc_auto`
                         : `w_${safeW},c_limit,${imgQ},f_auto`;
