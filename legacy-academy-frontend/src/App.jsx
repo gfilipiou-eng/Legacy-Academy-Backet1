@@ -3764,8 +3764,8 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                 <div className={`flex ${headerGapClass} w-full max-w-full`}>
                     {/* LEFT COL: AVATAR + THREAD CONNECTOR */}
                     <div className="shrink-0 flex flex-col items-center pt-0.5">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 relative cursor-pointer rounded-full overflow-hidden bg-black shrink-0 ring-1 ring-white/[0.08] hover:ring-[#d4af37]/45 transition-shadow" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
-                            <ProfileAvatar user={author} className="object-cover w-full h-full" cacheKey={cacheKey} />
+                        <div className="w-10 h-10 sm:w-11 sm:h-11 relative cursor-pointer rounded-full overflow-hidden bg-black shrink-0 ring-1 ring-white/[0.08] hover:ring-[#d4af37]/45 transition-shadow" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
+                            <ProfileAvatar user={author} size="medium" className="object-cover w-full h-full" cacheKey={cacheKey} />
                         </div>
                         {!isReadOnly && (post.comments?.length || 0) > 0 && (
                             <div className="w-[1.5px] flex-1 min-h-[14px] bg-gradient-to-b from-[#d4af37]/45 via-[var(--app-border)] to-transparent rounded-full mt-2" />
@@ -4806,6 +4806,7 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
     if (!isOpen) return null;
     return (
         <div
+            data-chat-modal="true"
             className="fixed inset-0 z-[2200] flex items-center justify-center p-0 sm:p-5 overflow-hidden"
             style={viewportBounds ? { top: viewportBounds.top, height: viewportBounds.height, bottom: 'auto' } : undefined}
         >
