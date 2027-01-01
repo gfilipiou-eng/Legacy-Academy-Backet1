@@ -3292,6 +3292,11 @@ body.bg-light .comment-view--standalone {
     inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
 }
 
+/* Every button gathers too — icons shrink with the pill (X-style) */
+.bottom-nav-glass.threads-nav-compact .threads-nav-icon {
+  transform: scale(0.84);
+}
+
 /* Sliding X-style active pill inside inset-1 track */
 .threads-nav-active-lens {
   border-radius: 9999px;
@@ -4172,6 +4177,7 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
    with zero pixelation.
    ========================================================================== */
 .pm-root {
+  --pm-w: 480px;
   background:
     radial-gradient(1100px 620px at 50% -8%, rgba(212, 175, 55, 0.10), transparent 62%),
     radial-gradient(900px 560px at 50% 118%, rgba(29, 155, 240, 0.06), transparent 62%),
@@ -4180,8 +4186,8 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 
 /* The centered phone column */
 #app-content.pm-frame {
-  width: 430px !important;
-  max-width: 430px !important;
+  width: var(--pm-w) !important;
+  max-width: var(--pm-w) !important;
   margin: 0 auto !important;
   background: var(--app-bg) !important;
   border-left: 1px solid var(--app-border, rgba(255, 255, 255, 0.09));
@@ -4195,28 +4201,17 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   overflow: hidden;
 }
 
-/* Floating exit control (sits in the empty gutter beside the phone column) */
-.pm-exit {
-  top: 50%;
-  right: 28px;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  color: #ffffff;
-  background: rgba(14, 14, 18, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+/* Keep the side menu glued to the phone column instead of the full viewport,
+   so on a PC it slides in from the "phone" edge exactly like on mobile. */
+.pm-root .pm-drawer {
+  left: calc(50% - (var(--pm-w) / 2)) !important;
+  right: calc(50% - (var(--pm-w) / 2)) !important;
 }
-.pm-exit:hover {
-  background: rgba(24, 24, 30, 0.95);
-  border-color: rgba(212, 175, 55, 0.5);
-  transform: translateY(-50%) scale(1.03);
-}
-.pm-exit:active {
-  transform: translateY(-50%) scale(0.97);
+
+/* Keep full-screen modal panels within the phone column too */
+.pm-root .profile-modal-shell,
+.pm-root .settings-modal-shell {
+  max-width: var(--pm-w) !important;
 }
 
 

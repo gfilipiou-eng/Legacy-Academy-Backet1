@@ -7469,7 +7469,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
     };
 
     return (
-        <div className="fixed inset-0 z-[2000] flex pointer-events-none overscroll-contain">
+        <div className="pm-drawer fixed inset-0 z-[2000] flex pointer-events-none overscroll-contain">
             <div
                 className={`absolute inset-0 bg-black/84 pointer-events-auto z-[100] ${isClosing ? 'drawer-backdrop closing' : 'drawer-backdrop'}`}
                 onClick={handleClose}
@@ -11725,20 +11725,11 @@ const App = () => {
         };
     }, []);
 
-    // ===== PHONE MIRROR MODE =====
-    // On desktop this renders the whole platform as a centered, phone-width
-    // column (1:1 pixel mapping — no scaling, so nothing pixelates) so it looks
-    // and feels exactly like the mobile app on a PC.
-    const [phoneMirror, setPhoneMirror] = useState(() => {
-        try { return localStorage.getItem('phoneMirror') === 'true'; } catch { return false; }
-    });
-    const setPhoneMirrorMode = useCallback((on) => {
-        const next = Boolean(on);
-        setPhoneMirror(next);
-        try { localStorage.setItem('phoneMirror', next ? 'true' : 'false'); } catch {}
-        playCyberSFX('menu');
-    }, []);
-    const mirrorOn = phoneMirror && desktopMode.lg;
+    // ===== PHONE VIEW (permanently on for desktop) =====
+    // On desktop the platform ALWAYS renders as a centered, phone-width column
+    // (1:1 pixel mapping — no scaling, so nothing pixelates) so it looks and
+    // behaves exactly like the mobile app. Mobile keeps its native layout.
+    const mirrorOn = desktopMode.lg;
 
     useEffect(() => {
         let title = 'Legacy';
@@ -15471,7 +15462,6 @@ const App = () => {
                                         { id: 'bubbles', icon: Icons.ThoughtBubble, label: t('BUBBLES', 'Thought Bubbles'), action: () => setIsBubbleSpaceOpen(true) },
                                         { id: 'website_builder', icon: Icons.LayoutTemplate, label: t('WEBSITE_BUILDER', 'Website Builder'), action: () => setIsWebsiteBuilderOpen(true) },
                                         { id: 'settings', icon: Icons.Settings, label: t('SETTINGS', 'Settings'), action: () => setIsSettingsOpen(true) },
-                                        { id: 'phoneview', icon: Icons.Smartphone, label: t('PHONE_VIEW', 'Phone View'), action: () => setPhoneMirrorMode(true) },
                                     ].map((item) => {
                                         const isActive = activeTab === item.id;
                                         const NavIcon = item.icon;
@@ -16472,20 +16462,6 @@ const App = () => {
                         </aside>
                         )}
                     </div>
-
-                    {/* PHONE MIRROR — desktop control to leave the phone column */}
-                    {mirrorOn && (
-                        <button
-                            type="button"
-                            onClick={() => setPhoneMirrorMode(false)}
-                            title={t('EXIT_PHONE_VIEW', 'Exit Phone View')}
-                            aria-label={t('EXIT_PHONE_VIEW', 'Exit Phone View')}
-                            className="pm-exit fixed z-[9999] items-center gap-2 px-5 py-3 rounded-full cursor-pointer"
-                        >
-                            <Icons.MonitorSmartphone className="w-5 h-5 shrink-0" />
-                            <span className="text-[13px] font-semibold whitespace-nowrap">{t('EXIT_PHONE_VIEW', 'Exit Phone View')}</span>
-                        </button>
-                    )}
 
                     <ScrollToTop mainScrollRef={mainScrollRef} />
 
