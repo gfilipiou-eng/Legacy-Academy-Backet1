@@ -4208,6 +4208,13 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   right: calc(50% - (var(--pm-w) / 2)) !important;
 }
 
+/* The bottom nav must sit INSIDE the phone column on a PC — not stretched
+   edge-to-edge across the whole screen. */
+.pm-root .app-bottom-nav {
+  left: calc(50% - (var(--pm-w) / 2)) !important;
+  right: calc(50% - (var(--pm-w) / 2)) !important;
+}
+
 /* Keep full-screen modal panels within the phone column too */
 .pm-root .profile-modal-shell,
 .pm-root .settings-modal-shell {

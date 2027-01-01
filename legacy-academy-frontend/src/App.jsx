@@ -7478,7 +7478,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
             />
 
             <div className={`
-                nav-drawer-panel fixed top-0 left-0 bottom-0 h-full w-[min(84vw,320px)] sm:w-[320px]
+                nav-drawer-panel absolute top-0 left-0 bottom-0 h-full w-[min(84vw,320px)] sm:w-[320px]
                 flex flex-col pointer-events-auto z-[101] overflow-hidden border-r border-white/[0.11]
                 ${isClosing ? 'drawer-panel closing' : 'drawer-panel'}
             `}

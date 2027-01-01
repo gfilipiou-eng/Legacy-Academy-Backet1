@@ -281,7 +281,7 @@ const BottomNavbar = memo(({
     return (
         <nav
             ref={navRef}
-            className={`${forceVisible ? '' : 'lg:hidden'} fixed bottom-0 left-0 right-0 z-[100] pointer-events-none flex justify-center px-3 transition-[transform,opacity] duration-[180ms] ease-out ${
+            className={`app-bottom-nav ${forceVisible ? '' : 'lg:hidden'} fixed bottom-0 left-0 right-0 z-[100] pointer-events-none flex justify-center px-3 transition-[transform,opacity] duration-[180ms] ease-out ${
                 isKeyboardVisible ? 'translate-y-[150%] opacity-0 invisible' : 'opacity-100 visible'
             }`}
             style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom, 12px))' }}
