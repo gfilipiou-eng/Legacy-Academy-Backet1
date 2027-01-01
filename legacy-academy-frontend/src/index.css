@@ -4177,7 +4177,7 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
    with zero pixelation.
    ========================================================================== */
 .pm-root {
-  --pm-w: 480px;
+  --pm-w: 560px;
   background:
     radial-gradient(1100px 620px at 50% -8%, rgba(212, 175, 55, 0.10), transparent 62%),
     radial-gradient(900px 560px at 50% 118%, rgba(29, 155, 240, 0.06), transparent 62%),
