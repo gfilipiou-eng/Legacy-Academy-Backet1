@@ -438,7 +438,7 @@ const CartelPostCard = ({ post, user, onEdit, onDelete, t }) => {
                                     onClick={openMenu}
                                     aria-label="Post options"
                                     aria-expanded={showMenu}
-                                    className="w-8 h-8 flex items-center justify-center rounded-full text-white/55 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
+                                    className="three-dots-btn w-8 h-8 flex items-center justify-center rounded-full cursor-pointer"
                                 >
                                     <Icons.MoreHorizontal className="w-4 h-4" />
                                 </button>
@@ -446,7 +446,8 @@ const CartelPostCard = ({ post, user, onEdit, onDelete, t }) => {
                                     <div className="fixed inset-0 z-[99999]" onClick={() => setShowMenu(false)}>
                                         <div
                                             onClick={(e) => e.stopPropagation()}
-                                            className="fixed bg-[#0a0a0c] border border-white/[0.16] rounded-2xl overflow-hidden min-w-[168px] py-1 shadow-[0_14px_38px_rgba(0,0,0,0.85)]"
+                                            data-dark-surface="true"
+                                            className="fixed solid-action-menu rounded-2xl overflow-hidden min-w-[180px] p-2 flex flex-col gap-1.5"
                                             style={{
                                                 top: menuPos.top,
                                                 right: menuPos.right,
@@ -456,16 +457,15 @@ const CartelPostCard = ({ post, user, onEdit, onDelete, t }) => {
                                             <button
                                                 type="button"
                                                 onClick={() => { setShowMenu(false); onEdit(post); }}
-                                                className="flex items-center gap-2.5 w-full px-4 py-3 text-[13.5px] text-white hover:bg-white/[0.08] transition font-medium cursor-pointer text-left"
+                                                className="solid-menu-btn solid-menu-btn--edit flex items-center gap-2.5 w-full px-3.5 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer text-left"
                                             >
-                                                <Icons.Edit className="w-4 h-4 text-white/75 shrink-0" />
+                                                <Icons.Edit className="w-4 h-4 shrink-0" />
                                                 <span>{t('EDIT_POST', 'Edit')}</span>
                                             </button>
-                                            <div className="h-px bg-white/[0.08] mx-2" />
                                             <button
                                                 type="button"
                                                 onClick={() => { setShowMenu(false); onDelete(post._id); }}
-                                                className="flex items-center gap-2.5 w-full px-4 py-3 text-[13.5px] text-red-400 hover:bg-red-500/12 transition font-medium cursor-pointer text-left"
+                                                className="solid-menu-btn solid-menu-btn--danger flex items-center gap-2.5 w-full px-3.5 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer text-left"
                                             >
                                                 <Icons.Trash className="w-4 h-4 shrink-0" />
                                                 <span>{t('DELETE', 'Delete')}</span>

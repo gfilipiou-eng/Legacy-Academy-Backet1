@@ -11,6 +11,7 @@ const BottomNavbar = memo(({
     onProfile,
     ProfileAvatar,
     isProfileActive = false,
+    forceVisible = false,
 }) => {
     const unreadCount = useMemo(
         () => (alerts || []).filter((n) => !n.read).length,
@@ -255,10 +256,20 @@ const BottomNavbar = memo(({
         };
     }, []);
 
-    // High-contrast icons — clearly readable on mobile over any photo, text, or theme
-    const navItemBaseClass = 'threads-nav-item relative h-[44px] w-full max-w-[72px] sm:max-w-[68px] flex items-center justify-center rounded-2xl select-none cursor-pointer touch-manipulation bg-transparent';
-    const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-text,#ffffff)] sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
-    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-[26px] h-[26px] sm:w-[23px] sm:h-[23px] text-[var(--app-text,#ffffff)] ${isActive ? 'opacity-100' : 'opacity-90 sm:opacity-80 sm:group-hover:opacity-100'}`;
+    // High-contrast X-style icons — 5 equal flex-1 rounded-full buttons with sliding active pill
+    const activeIndex = isProfileActive
+        ? 4
+        : activeTab === 'alerts'
+            ? 3
+            : activeTab === 'search'
+                ? 1
+                : activeTab === 'home'
+                    ? 0
+                    : -1;
+
+    const navItemBaseClass = 'threads-nav-item relative size-full flex items-center justify-center rounded-full select-none cursor-pointer touch-manipulation bg-transparent';
+    const navItemClass = (isActive, tabKey) => `${navItemBaseClass} ${isActive ? 'text-[var(--app-text,#ffffff)]' : 'text-[var(--app-text,#ffffff)]/85 sm:hover:text-[var(--app-text,#ffffff)]'} ${pressedTab === tabKey ? 'is-nav-pressed' : ''}`;
+    const iconClass = (isActive) => `threads-nav-icon relative z-10 w-6 h-6 transition-transform duration-150 ${isActive ? 'text-[var(--app-text,#ffffff)] opacity-100' : 'text-[var(--app-text,#ffffff)] opacity-85 group-hover:opacity-100'}`;
 
     const handleTouchCancel = () => {
         touchStartX.current = 0;
@@ -270,108 +281,151 @@ const BottomNavbar = memo(({
     return (
         <nav
             ref={navRef}
-            className={`lg:hidden fixed bottom-0 left-0 right-0 z-[100] pointer-events-none flex justify-center transition-[transform,opacity] duration-[180ms] ease-out ${
+            className={`${forceVisible ? '' : 'lg:hidden'} fixed bottom-0 left-0 right-0 z-[100] pointer-events-none flex justify-center px-3 transition-[transform,opacity] duration-[180ms] ease-out ${
                 isKeyboardVisible ? 'translate-y-[150%] opacity-0 invisible' : 'opacity-100 visible'
             }`}
+            style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom, 12px))' }}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
             onTouchCancel={handleTouchCancel}
-            aria-label="Bottom Navigation"
+            aria-label="Primary"
         >
-            {/* LIQUID-GLASS DOCK — gathers horizontally into a floating capsule on scroll */}
+            {/* X-STYLE FLOATING GLASS BOTTOM BAR — shrinks smoothly on tap/scroll */}
             <div
-                className={`bottom-nav-glass threads-bottom-bar w-full max-w-[2000px] sm:max-w-[500px] sm:mx-auto rounded-[24px] px-2 sm:px-3 pt-0 pb-[max(16px,calc(env(safe-area-inset-bottom,0px)*1))] sm:py-1.5 sm:mb-4 grid grid-cols-5 items-center relative origin-bottom pointer-events-auto transition-[max-width,padding,margin,border-radius,border-color,box-shadow,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                data-bottom-bar=""
+                className={`bottom-nav-glass threads-bottom-bar pointer-events-auto relative flex w-full items-stretch overflow-hidden select-none rounded-full p-1 transition-[width,max-width,height,transform,background-color,border-color,box-shadow] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isCollapsed ? 'threads-nav-compact' : ''
-                }`}
+                } ${pressedTab ? 'is-dock-pressed' : ''}`}
             >
+                {/* Sliding 20% active pill indicator (X-style) */}
+                {activeIndex >= 0 && (
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-1 z-0">
+                        <span
+                            className="threads-nav-active-lens block h-full rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            style={{
+                                width: '20%',
+                                transform: `translateX(${activeIndex * 100}%)`,
+                            }}
+                        />
+                    </span>
+                )}
+
                 {/* Tab: Home */}
-                <button
-                    type="button"
-                    tabIndex={0}
-                    onClick={() => { triggerTabPress('home', true); playCyberSFX('menu'); onTabChange('home'); }}
-                    aria-label="Home"
-                    aria-current={activeTab === 'home' ? 'page' : undefined}
-                    className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
-                >
-                    <div className={navItemClass(activeTab === 'home', 'home')}>
-                        {activeTab === 'home' && <span className="threads-nav-active-lens" aria-hidden="true" />}
-                        <Icons.Home className={iconClass(activeTab === 'home')} fill={activeTab === 'home' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'home' ? '2.2' : '2.0'} shapeRendering="geometricPrecision" />
-                    </div>
-                </button>
-
-                {/* Tab: Search */}
-                <button
-                    type="button"
-                    tabIndex={0}
-                    onClick={() => { triggerTabPress('search', true); playCyberSFX('menu'); onTabChange('search'); }}
-                    aria-label="Search"
-                    aria-current={activeTab === 'search' ? 'page' : undefined}
-                    className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
-                >
-                    <div className={navItemClass(activeTab === 'search', 'search')}>
-                        {activeTab === 'search' && <span className="threads-nav-active-lens" aria-hidden="true" />}
-                        <Icons.Search className={iconClass(activeTab === 'search')} fill="none" stroke="currentColor" strokeWidth={activeTab === 'search' ? '2.6' : '2.1'} shapeRendering="geometricPrecision" />
-                    </div>
-                </button>
-
-                {/* Tab: Create — Threads rounded squircle pill */}
-                <button
-                    type="button"
-                    tabIndex={0}
-                    onClick={() => { triggerTabPress('create', false); playCyberSFX('cyber_open'); onCreate(); }}
-                    aria-label="Create post"
-                    className="threads-nav-btn flex items-center justify-center relative z-20 w-full min-w-0 group cursor-pointer"
-                >
-                    <div className={`threads-create-pill w-[48px] h-[36px] sm:w-[48px] sm:h-[34px] flex items-center justify-center rounded-[13px] ${pressedTab === 'create' ? 'is-nav-pressed' : ''}`}>
-                        <Icons.Plus className="threads-nav-icon w-[22px] h-[22px] sm:w-[20px] sm:h-[20px] stroke-[2.5]" stroke="currentColor" shapeRendering="geometricPrecision" />
-                    </div>
-                </button>
-
-                {/* Tab: Alerts */}
-                <button
-                    type="button"
-                    tabIndex={0}
-                    onClick={() => { triggerTabPress('alerts', true); playCyberSFX('menu'); onTabChange('alerts'); }}
-                    aria-label="Alerts"
-                    aria-current={activeTab === 'alerts' ? 'page' : undefined}
-                    className="threads-nav-btn flex items-center justify-center relative w-full min-w-0 group"
-                >
-                    <div className={navItemClass(activeTab === 'alerts', 'alerts')}>
-                        {activeTab === 'alerts' && <span className="threads-nav-active-lens" aria-hidden="true" />}
-                        <span className="relative z-10 inline-flex items-center justify-center">
-                            <Icons.Bell className={iconClass(activeTab === 'alerts')} fill={activeTab === 'alerts' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={activeTab === 'alerts' ? '2.2' : '2.0'} shapeRendering="geometricPrecision" />
-                            {unreadCount > 0 && (
-                                <span className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 bg-[#FF3040] rounded-full flex items-center justify-center border-[1.5px] border-black/80 z-20">
-                                    <span className="text-[10px] font-bold text-white leading-none tabular-nums">
-                                        {unreadCount > 9 ? '9+' : unreadCount}
-                                    </span>
-                                </span>
-                            )}
-                        </span>
-                    </div>
-                </button>
-
-                {/* Tab: Profile */}
-                <button
-                    type="button"
-                    tabIndex={0}
-                    onClick={() => { triggerTabPress('profile', true); playCyberSFX('menu'); onProfile(); }}
-                    aria-label="Profile"
-                    aria-current={isProfileActive ? 'page' : undefined}
-                    className="threads-nav-btn flex items-center justify-center w-full min-w-0 group"
-                >
-                    <div className={navItemClass(isProfileActive, 'profile')}>
-                        {isProfileActive && <span className="threads-nav-active-lens" aria-hidden="true" />}
-                        <div className={`threads-nav-icon relative z-10 overflow-hidden bg-neutral-900 w-[28px] h-[28px] sm:w-[27px] sm:h-[27px] rounded-full ${isProfileActive ? 'ring-[2px] ring-[var(--app-text,#ffffff)] ring-offset-2 ring-offset-black/70' : 'ring-1 ring-white/40 opacity-95 group-hover:opacity-100'}`}>
-                            {ProfileAvatar ? (
-                                <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
+                <div className="relative flex min-w-0 flex-1 z-10">
+                    <button
+                        type="button"
+                        tabIndex={0}
+                        onClick={() => { triggerTabPress('home', true); playCyberSFX('menu'); onTabChange('home'); }}
+                        aria-label="Home"
+                        aria-current={activeTab === 'home' ? 'page' : undefined}
+                        className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
+                    >
+                        <div className={navItemClass(activeTab === 'home', 'home')}>
+                            {activeTab === 'home' ? (
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" className={iconClass(true)} aria-hidden="true" shapeRendering="geometricPrecision">
+                                    <path d="M10.06 2.6a3.5 3.5 0 0 1 3.88 0l6.5 4.33A3.5 3.5 0 0 1 22 9.83v8.67a3.5 3.5 0 0 1-3.5 3.5h-4.25v-5.25a2.25 2.25 0 0 0-4.5 0V22H5.5A3.5 3.5 0 0 1 2 18.5V9.84a3.5 3.5 0 0 1 1.56-2.91z" />
+                                </svg>
                             ) : (
-                                <Icons.User className="w-full h-full p-1 text-white/80" />
+                                <Icons.Home className={iconClass(false)} fill="none" stroke="currentColor" strokeWidth="2.0" shapeRendering="geometricPrecision" />
                             )}
                         </div>
-                    </div>
-                </button>
+                    </button>
+                </div>
+
+                {/* Tab: Search / Explore */}
+                <div className="relative flex min-w-0 flex-1 z-10">
+                    <button
+                        type="button"
+                        tabIndex={0}
+                        onClick={() => { triggerTabPress('search', true); playCyberSFX('menu'); onTabChange('search'); }}
+                        aria-label="Explore"
+                        aria-current={activeTab === 'search' ? 'page' : undefined}
+                        className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
+                    >
+                        <div className={navItemClass(activeTab === 'search', 'search')}>
+                            {activeTab === 'search' ? (
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" className={iconClass(true)} aria-hidden="true" shapeRendering="geometricPrecision">
+                                    <path fillRule="evenodd" d="M10.75 1.5a9.25 9.25 0 0 1 7.36 14.85l4.27 4.27-1.76 1.76-4.27-4.27a9.25 9.25 0 1 1-5.6-16.61m0 2.5a6.75 6.75 0 1 0 0 13.5 6.75 6.75 0 0 0 0-13.5" clipRule="evenodd" />
+                                </svg>
+                            ) : (
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" className={iconClass(false)} aria-hidden="true" shapeRendering="geometricPrecision">
+                                    <path fillRule="evenodd" d="M10.75 1.75a9 9 0 0 1 7.03 14.62l4.43 4.42-1.42 1.42-4.42-4.43a9 9 0 1 1-5.62-16.03m0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14" clipRule="evenodd" />
+                                </svg>
+                            )}
+                        </div>
+                    </button>
+                </div>
+
+                {/* Tab: Create */}
+                <div className="relative flex min-w-0 flex-1 z-10">
+                    <button
+                        type="button"
+                        tabIndex={0}
+                        onClick={() => { triggerTabPress('create', false); playCyberSFX('cyber_open'); onCreate(); }}
+                        aria-label="Create post"
+                        className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
+                    >
+                        <div className={`threads-create-pill flex items-center justify-center rounded-full transition-all duration-150 ${isCollapsed ? 'w-9 h-9' : 'w-11 h-11'} ${pressedTab === 'create' ? 'is-nav-pressed' : ''}`}>
+                            <Icons.Plus className="threads-nav-icon w-[22px] h-[22px] stroke-[2.4]" stroke="currentColor" shapeRendering="geometricPrecision" />
+                        </div>
+                    </button>
+                </div>
+
+                {/* Tab: Alerts / Notifications */}
+                <div className="relative flex min-w-0 flex-1 z-10">
+                    <button
+                        type="button"
+                        tabIndex={0}
+                        onClick={() => { triggerTabPress('alerts', true); playCyberSFX('menu'); onTabChange('alerts'); }}
+                        aria-label="Notifications"
+                        aria-current={activeTab === 'alerts' ? 'page' : undefined}
+                        className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
+                    >
+                        <div className={navItemClass(activeTab === 'alerts', 'alerts')}>
+                            <span className="relative z-10 inline-flex items-center justify-center">
+                                {activeTab === 'alerts' ? (
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" className={iconClass(true)} aria-hidden="true" shapeRendering="geometricPrecision">
+                                        <path d="M12 2a8.06 8.06 0 0 1 8 7.04L21.13 18H16.9a5 5 0 0 1-9.8 0H2.87L4 9.05A8.06 8.06 0 0 1 12 2M9.17 18a3 3 0 0 0 5.66 0z" />
+                                    </svg>
+                                ) : (
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" className={iconClass(false)} aria-hidden="true" shapeRendering="geometricPrecision">
+                                        <path d="M12 2a8.06 8.06 0 0 1 8 7.04L21.13 18H16.9a5 5 0 0 1-9.8 0H2.87L4 9.05A8.06 8.06 0 0 1 12 2M9.17 18a3 3 0 0 0 5.66 0zM12 4a6.06 6.06 0 0 0-6.02 5.3L5.13 16h13.73l-.85-6.7A6.06 6.06 0 0 0 12 4" />
+                                    </svg>
+                                )}
+                                {unreadCount > 0 && (
+                                    <span className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 bg-[#FF3040] rounded-full flex items-center justify-center border-[1.5px] border-black/80 z-20">
+                                        <span className="text-[10px] font-bold text-white leading-none tabular-nums">
+                                            {unreadCount > 9 ? '9+' : unreadCount}
+                                        </span>
+                                    </span>
+                                )}
+                            </span>
+                        </div>
+                    </button>
+                </div>
+
+                {/* Tab: Profile */}
+                <div className="relative flex min-w-0 flex-1 z-10">
+                    <button
+                        type="button"
+                        tabIndex={0}
+                        onClick={() => { triggerTabPress('profile', true); playCyberSFX('menu'); onProfile(); }}
+                        aria-label="Profile"
+                        aria-current={isProfileActive ? 'page' : undefined}
+                        className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
+                    >
+                        <div className={navItemClass(isProfileActive, 'profile')}>
+                            <div className={`threads-nav-icon relative z-10 overflow-hidden bg-black w-[27px] h-[27px] rounded-full ${isProfileActive ? 'ring-[2px] ring-white' : 'ring-1 ring-white/35 opacity-95 group-hover:opacity-100'}`}>
+                                {ProfileAvatar ? (
+                                    <ProfileAvatar user={user} className="w-full h-full object-cover" priority cacheKey={user?.updatedAt || user?._id} />
+                                ) : (
+                                    <Icons.User className="w-full h-full p-1 text-white/80" />
+                                )}
+                            </div>
+                        </div>
+                    </button>
+                </div>
             </div>
         </nav>
     );

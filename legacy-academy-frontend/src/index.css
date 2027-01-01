@@ -144,7 +144,8 @@ svg {
 .post-card-avatar img,
 .rounded-full > img,
 [class*="rounded-full"] > img {
-  background-color: #111111;
+  background-color: #000000;
+  image-rendering: auto;
 }
 
 body.bg-light {
@@ -3210,18 +3211,25 @@ body.bg-light .comment-view--standalone {
 .bottom-nav-glass {
   position: relative;
   isolation: isolate;
+  width: min(394px, 100%) !important;
+  max-width: 394px !important;
+  height: 64px !important;
+  border-radius: 9999px !important;
   background-clip: padding-box;
-  background: rgba(12, 12, 16, 0.74) !important;
-  backdrop-filter: blur(26px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(16, 16, 20, 0.72) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
   box-shadow:
-    0 18px 42px -12px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -10px 18px -14px rgba(0, 0, 0, 0.55) !important;
+    0 12px 34px -8px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.bottom-nav-glass.is-dock-pressed {
+  transform: scale(0.975) !important;
 }
 
 /* Subtle top specular sheen — never washes out white icons */
@@ -3269,40 +3277,34 @@ body.bg-light .comment-view--standalone {
   z-index: 1;
 }
 
-/* Scroll-collapsed "gather": crisp floating smoked-glass capsule */
+/* Scroll/tap-collapsed "gather": sleek X floating capsule shrink */
 .bottom-nav-glass.threads-nav-compact {
-  max-width: 318px !important;
-  border-radius: 999px !important;
+  width: min(312px, calc(100% - 36px)) !important;
+  max-width: 312px !important;
+  height: 52px !important;
+  border-radius: 9999px !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  padding-top: 3px !important;
-  padding-bottom: 3px !important;
-  margin-bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) * 1 + 10px)) !important;
-  background: rgba(12, 12, 16, 0.78) !important;
-  backdrop-filter: blur(26px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+  background: rgba(16, 16, 20, 0.78) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
   box-shadow:
-    0 20px 44px -12px rgba(0, 0, 0, 0.82),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -10px 18px -14px rgba(0, 0, 0, 0.55) !important;
+    0 14px 36px -8px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
 }
 
-/* Subtle active pill behind active icon without washing it out */
+/* Sliding X-style active pill inside inset-1 track */
 .threads-nav-active-lens {
-  position: absolute;
-  inset: 4px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   pointer-events: none;
-  z-index: 0;
 }
 
 .threads-create-pill {
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.30);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.15s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.15s ease, width 0.24s ease, height 0.24s ease;
 }
 
 @media (hover: hover) {
@@ -3363,23 +3365,19 @@ body.bg-light .comment-view--standalone {
   transition: transform 0.14s ease-out, opacity 0.14s ease-out;
 }
 
-/* Floating tab bar on mobile — high-contrast smoked liquid glass */
+/* Keep floating X capsule rounded-full on all mobile widths */
 @media (max-width: 639px) {
   .bottom-nav-glass {
-    max-width: calc(100% - 20px) !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    margin-bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px)) !important;
-    border-radius: 26px !important;
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
+    width: min(394px, 100%) !important;
+    max-width: 394px !important;
+    height: 64px !important;
+    border-radius: 9999px !important;
   }
   .bottom-nav-glass.threads-nav-compact {
-    max-width: 318px !important;
-    border-radius: 999px !important;
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
-    margin-bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) * 1 + 10px)) !important;
+    width: min(312px, calc(100% - 36px)) !important;
+    max-width: 312px !important;
+    height: 52px !important;
+    border-radius: 9999px !important;
   }
 }
 
@@ -3432,7 +3430,7 @@ body.bg-light .threads-create-pill:hover {
 
 @media (max-width: 639px) {
   body.bg-light .bottom-nav-glass {
-    border-radius: 26px !important;
+    border-radius: 9999px !important;
   }
 }
 
@@ -4166,6 +4164,61 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   filter: blur(0.5px);
 }
 
+/* ==========================================================================
+   PHONE MIRROR MODE — desktop "device view"
+   Renders the whole platform as a centered, phone-width column so on a PC it
+   looks and behaves exactly like the mobile app. Nothing is scaled — the
+   column is a fixed 1:1 pixel width, so text, images and UI stay razor sharp
+   with zero pixelation.
+   ========================================================================== */
+.pm-root {
+  background:
+    radial-gradient(1100px 620px at 50% -8%, rgba(212, 175, 55, 0.10), transparent 62%),
+    radial-gradient(900px 560px at 50% 118%, rgba(29, 155, 240, 0.06), transparent 62%),
+    #000 !important;
+}
+
+/* The centered phone column */
+#app-content.pm-frame {
+  width: 430px !important;
+  max-width: 430px !important;
+  margin: 0 auto !important;
+  background: var(--app-bg) !important;
+  border-left: 1px solid var(--app-border, rgba(255, 255, 255, 0.09));
+  border-right: 1px solid var(--app-border, rgba(255, 255, 255, 0.09));
+  border-radius: 44px 44px 0 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 1px rgba(255, 255, 255, 0.045),
+    0 40px 90px -20px rgba(0, 0, 0, 0.9),
+    0 0 160px rgba(212, 175, 55, 0.06);
+  overflow: hidden;
+}
+
+/* Floating exit control (sits in the empty gutter beside the phone column) */
+.pm-exit {
+  top: 50%;
+  right: 28px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  color: #ffffff;
+  background: rgba(14, 14, 18, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+.pm-exit:hover {
+  background: rgba(24, 24, 30, 0.95);
+  border-color: rgba(212, 175, 55, 0.5);
+  transform: translateY(-50%) scale(1.03);
+}
+.pm-exit:active {
+  transform: translateY(-50%) scale(0.97);
+}
+
 
 
 
@@ -4640,6 +4693,105 @@ html[data-keyboard-open="true"] .auth-footer {
 .wb-typography-root[style*="--wb-heading-weight: 9"] h1,
 .wb-typography-root[style*="--wb-heading-weight: 9"] h2 {
   font-weight: var(--wb-heading-weight);
+}
+
+/* Solid pure-black dropdowns, comment action sheets & non-transparent buttons */
+.three-dots-btn {
+  background-color: #0b0b0e !important;
+  color: #a1a1aa !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.three-dots-btn:hover {
+  background-color: #16161b !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+.three-dots-btn:active {
+  opacity: 1 !important;
+  background-color: #1d1d24 !important;
+  color: #ffffff !important;
+  transform: scale(0.94) !important;
+}
+
+.solid-action-menu {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.94) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.solid-action-sheet {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.92) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.solid-menu-btn {
+  background-color: #0e0e12 !important;
+  color: #f4f4f5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.solid-menu-btn:hover {
+  background-color: #18181f !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.solid-menu-btn:active {
+  opacity: 1 !important;
+  background-color: #20202a !important;
+  transform: scale(0.98) !important;
+}
+
+.solid-menu-btn--edit {
+  background-color: #07131e !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(29, 155, 240, 0.28) !important;
+}
+
+.solid-menu-btn--edit:hover {
+  background-color: #0c1f30 !important;
+  border-color: rgba(29, 155, 240, 0.45) !important;
+  color: #60c5ff !important;
+}
+
+.solid-menu-btn--edit:active {
+  opacity: 1 !important;
+  background-color: #112940 !important;
+  transform: scale(0.98) !important;
+}
+
+.solid-menu-btn--danger {
+  background-color: #17080b !important;
+  color: #f87171 !important;
+  border: 1px solid rgba(239, 68, 68, 0.28) !important;
+}
+
+.solid-menu-btn--danger:hover {
+  background-color: #240c11 !important;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #fca5a5 !important;
+}
+
+.solid-menu-btn--danger:active {
+  opacity: 1 !important;
+  background-color: #2f1017 !important;
+  transform: scale(0.98) !important;
 }
 
 

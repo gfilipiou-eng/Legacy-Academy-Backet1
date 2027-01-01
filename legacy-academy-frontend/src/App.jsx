@@ -53,7 +53,6 @@ import LaunchSplash from './components/LaunchSplash';
 import EmojiReactionTray from './components/EmojiReactionTray';
 import HashtagHubModal from './components/HashtagHubModal';
 import PlayerCardHeader from './components/PlayerCardHeader';
-import HypeMeter from './components/HypeMeter';
 import SmartNotificationsCenter from './components/SmartNotificationsCenter';
 import './components/Whispers/whispers.css';
 import {
@@ -276,7 +275,7 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
     const isMobileUA = /Mobi|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
     const conn = typeof navigator !== 'undefined' ? (navigator.connection || navigator.mozConnection || navigator.webkitConnection) : null;
     const isEcoNetwork = Boolean(conn && (conn.saveData || /^(slow-)?2g|3g$/i.test(String(conn.effectiveType || ''))));
-    const isDesktop4K = typeof window !== 'undefined' && !isMobileUA && window.innerWidth >= 1024 && !isEcoNetwork;
+    const isDesktop4K = typeof window !== 'undefined' && window.innerWidth >= 1024 && !isEcoNetwork;
 
     // AUTO-OPTIMIZE CLOUDINARY: Full crisp 4K on PC, smart data-saving on mobile
     const isVersionedCloudinary = cleanUrl.includes('cloudinary.com') && /\/v\d+\//.test(cleanUrl);
@@ -285,13 +284,13 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
         if (parts.length < 2) return cleanUrl;
         if (!parts[1].startsWith('c_') && !parts[1].startsWith('w_') && !parts[1].startsWith('so_') && !parts[1].startsWith('q_')) {
             const isVideo = cleanUrl.includes('/video/upload/');
-            const imgQ = isDesktop4K ? 'q_auto:best' : (isEcoNetwork ? 'q_auto:eco' : 'q_auto:good');
+            const imgQ = isEcoNetwork ? 'q_auto:good' : 'q_auto:best';
             const vidQ = isDesktop4K ? 'q_auto:good' : 'q_auto:eco';
 
             if (isCover) {
                 const coverTx = isVideo
-                    ? `w_${isDesktop4K ? 2160 : (isEcoNetwork ? 720 : 960)},c_limit,${vidQ},vc_auto`
-                    : `w_${isDesktop4K ? 3840 : (isEcoNetwork ? 960 : 1280)},c_limit,${imgQ},f_auto`;
+                    ? `w_${isDesktop4K ? 2160 : (isEcoNetwork ? 720 : 1280)},c_limit,${vidQ},vc_auto`
+                    : `w_${isDesktop4K ? 3840 : (isEcoNetwork ? 960 : 1920)},c_limit,${imgQ},f_auto`;
                 url = parts[0] + '/upload/' + coverTx + '/' + parts[1];
             } else {
                 let transform = '';
@@ -299,16 +298,18 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
                     transform = `so_0.0,w_${isDesktop4K ? 1920 : (isEcoNetwork ? 480 : 720)},c_limit,f_auto,${isDesktop4K ? 'q_auto:good' : 'q_auto:eco'}`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.jpg');
                 } else if (isAvatar && isVideo) {
-                    const avVid = isDesktop4K ? 320 : 192;
+                    const avVid = isDesktop4K ? 384 : 256;
                     transform = `w_${avVid},h_${avVid},c_fill,so_0,eo_2,${isDesktop4K ? 'q_auto:good' : 'q_auto:eco'},f_webp,fl_animated`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.webp');
                 } else if (isAvatar) {
-                    const isLargeAvatar = Boolean(width && !isNaN(width) && width >= 240);
-                    const avSize = isDesktop4K
-                        ? (isLargeAvatar ? 512 : 256)
-                        : (isEcoNetwork ? (isLargeAvatar ? 240 : 128) : (isLargeAvatar ? 384 : 192));
-                    const avQ = isEcoNetwork ? 'q_auto:eco' : (isDesktop4K ? 'q_auto:best' : 'q_auto:good');
-                    transform = `w_${avSize},h_${avSize},c_fill,g_face,${avQ},f_auto`;
+                    const dpr = typeof window !== 'undefined' ? Math.min(Math.max(window.devicePixelRatio || 1, 1), 3) : 2;
+                    const requestedPx = (width && !isNaN(width)) ? Number(width) : 44;
+                    const targetRaw = Math.round(requestedPx * Math.min(Math.max(dpr * 1.5, 2), 4));
+                    const avSize = isEcoNetwork
+                        ? (requestedPx >= 120 ? 256 : 128)
+                        : (targetRaw <= 104 ? 96 : targetRaw <= 144 ? 128 : targetRaw <= 192 ? 160 : targetRaw <= 280 ? 256 : targetRaw <= 400 ? 384 : 512);
+                    const avQ = isEcoNetwork ? 'q_auto:good' : 'q_auto:best';
+                    transform = `w_${avSize},h_${avSize},c_fill,g_auto,${avQ},f_auto`;
                 } else if (width && !isNaN(width)) {
                     const maxCap = isDesktop4K ? 3840 : (isEcoNetwork ? 960 : 1440);
                     const safeW = Math.min(Math.max(Math.round(width), 120), maxCap);
@@ -1287,7 +1288,8 @@ const ProfileAvatar = ({ user, size = "normal", className, onClick, priority = f
         ? (user.username || user.fromUsername || user.author?.username || user.name) 
         : null;
 
-    const optimizedUrl = resolveMediaUrl(rawUrl, size === 'large' ? 384 : 192, !String(rawUrl || '').includes('/video/upload/'), false, false, cacheKey);
+    const targetAvatarPx = size === 'large' ? 160 : (size === 'medium' ? 64 : 44);
+    const optimizedUrl = resolveMediaUrl(rawUrl, targetAvatarPx, !String(rawUrl || '').includes('/video/upload/'), false, false, cacheKey);
     const flatMediaUrl = useRawFallback ? rawUrl : (optimizedUrl || rawUrl);
     const isVideo = rawUrl && (String(rawUrl).match(/\.(mp4|mov|webm)($|\?)/i) || String(rawUrl).includes('/video/upload/')) && flatMediaUrl;
 
@@ -1373,11 +1375,11 @@ const ProfileAvatar = ({ user, size = "normal", className, onClick, priority = f
                 key={flatMediaUrl}
                 ref={handleImgRef}
                 src={flatMediaUrl}
-                className={`${finalClassName.replace(/opacity-\d+/g, '')} absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+                className={`${finalClassName.replace(/opacity-\d+/g, '')} absolute inset-0 transition-opacity duration-200 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                 onClick={onClick}
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : undefined}
-                decoding={priority ? 'sync' : 'async'}
+                decoding="sync"
                 alt=""
                 onLoad={() => setImgLoaded(true)}
                 onError={() => {
@@ -1453,7 +1455,7 @@ const DropdownMenu = ({ post, user, onShare, onEdit, onDelete, onSave, t }) => {
 
     return (
         <div className="relative shrink-0 z-30">
-            <button ref={btnRef} onClick={toggle} className="p-1.5 sm:p-2 bg-[var(--app-hover,rgba(255,255,255,0.05))] hover:brightness-110 backdrop-blur-[40px] border border-[var(--app-border,rgba(255,255,255,0.1))] text-[var(--app-secondary,#71767b)] hover:text-[var(--app-text,#ffffff)] rounded-full transition-all active:scale-95 touch-manipulation select-none cursor-pointer">
+            <button ref={btnRef} onClick={toggle} className="three-dots-btn p-1.5 sm:p-2 rounded-full transition-all touch-manipulation select-none cursor-pointer">
                 <Icons.MoreHorizontal className="w-5 h-5" />
             </button>
             {showMenu && createPortal(
@@ -1466,7 +1468,7 @@ const DropdownMenu = ({ post, user, onShare, onEdit, onDelete, onSave, t }) => {
                             left: `${coords.left}px`,
                             zIndex: 10001
                         }}
-                        className="w-[200px] liquid-glass-video-panel rounded-2xl overflow-hidden flex flex-col gap-0.5 p-1.5 animate-fade-in border border-[var(--app-border)]"
+                        className="w-[210px] solid-action-menu rounded-2xl overflow-hidden flex flex-col gap-1.5 p-2 animate-fade-in"
                     >
                         {post.desc && (
                             <button
@@ -1477,24 +1479,24 @@ const DropdownMenu = ({ post, user, onShare, onEdit, onDelete, onSave, t }) => {
                                     setCopiedType('text');
                                     setTimeout(() => { setCopiedType(null); setShowMenu(false); }, 550);
                                 }}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors sm:hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] cursor-pointer"
+                                className="solid-menu-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-left cursor-pointer"
                             >
-                                <Icons.Copy className="w-4 h-4 text-[var(--app-secondary)]" />
-                                <span className="text-xs font-bold text-[var(--app-text)]">
+                                <Icons.Copy className="w-4 h-4 shrink-0 text-white/80" />
+                                <span className="text-[13px] font-semibold">
                                     {copiedType === 'text' ? t('COPIED', 'Copied') : t('COPY_TEXT', 'Copy text')}
                                 </span>
                             </button>
                         )}
                         {isOwner && (
-                            <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(post); setShowMenu(false); }} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors hover:bg-[var(--app-hover,rgba(255,255,255,0.08))] active:scale-95 cursor-pointer ${post.desc ? 'border-t border-[var(--app-border)]/50' : ''}`}>
-                                <Icons.Edit className="w-4 h-4 text-[#1D9BF0]" />
-                                <span className="text-xs font-bold text-[#1D9BF0]">{t('EDIT', 'Edit')}</span>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(post); setShowMenu(false); }} className="solid-menu-btn solid-menu-btn--edit flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-left cursor-pointer">
+                                <Icons.Edit className="w-4 h-4 shrink-0" />
+                                <span className="text-[13px] font-semibold">{t('EDIT', 'Edit')}</span>
                             </button>
                         )}
                         {canDelete && (
-                            <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(post._id); setShowMenu(false); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-left transition-colors hover:bg-red-500/10 active:scale-95 cursor-pointer">
-                                <Icons.Trash className="w-4 h-4 text-red-500" />
-                                <span className="text-xs font-bold text-red-500">{t('DELETE', 'Delete')}</span>
+                            <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(post._id); setShowMenu(false); }} className="solid-menu-btn solid-menu-btn--danger flex items-center gap-3 px-3.5 py-2.5 rounded-xl w-full text-left cursor-pointer">
+                                <Icons.Trash className="w-4 h-4 shrink-0" />
+                                <span className="text-[13px] font-semibold">{t('DELETE', 'Delete')}</span>
                             </button>
                         )}
                     </div>
@@ -1695,7 +1697,7 @@ const CommentItem = memo(({
                                     e.stopPropagation();
                                     setMenuOpen(!menuOpen);
                                 }}
-                                className="p-1 -mr-1 rounded-full text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] cursor-pointer touch-manipulation"
+                                className="three-dots-btn w-7 h-7 flex items-center justify-center -mr-1 rounded-full cursor-pointer touch-manipulation"
                                 aria-label="Comment actions"
                             >
                                 <Icons.MoreHorizontal className="w-4 h-4" />
@@ -1868,83 +1870,85 @@ const CommentItem = memo(({
             {(canEdit || canDelete || canPin || comment.text) && !isEditing && menuOpen && createPortal(
                         <>
                             <div
-                                className="fixed inset-0 z-[99998] bg-black/60 backdrop-blur-sm cursor-default"
+                                className="fixed inset-0 z-[99998] bg-transparent cursor-default"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setMenuOpen(false);
                                 }}
                             />
                             <div className="fixed inset-x-0 bottom-0 z-[99999] flex justify-center pointer-events-none">
-                                <div className="w-full max-w-[620px] pointer-events-auto bg-[var(--app-bg,#121214)] border-t border-[var(--app-border)] rounded-t-3xl py-4 animate-in slide-in-from-bottom duration-200" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
-                                    <div className="w-10 h-1 bg-[var(--app-secondary)]/30 rounded-full mx-auto mb-4 md:hidden" />
+                                <div className="w-full max-w-[620px] pointer-events-auto solid-action-sheet rounded-t-3xl px-4 pt-3 pb-4 animate-in slide-in-from-bottom duration-200" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}>
+                                    <div className="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3.5 md:hidden" />
 
                                     <button
                                         type="button"
                                         onClick={(e) => { e.stopPropagation(); setMenuOpen(false); }}
-                                        className="absolute top-3 right-4 p-1.5 rounded-full bg-[var(--app-hover)] text-[var(--app-secondary)] hover:text-[var(--app-text)] transition-colors md:hidden"
+                                        className="three-dots-btn absolute top-3 right-4 w-8 h-8 flex items-center justify-center rounded-full md:hidden"
                                         aria-label={t('CLOSE', 'Close')}
                                     >
                                         <Icons.X className="w-4 h-4" />
                                     </button>
 
-                                    {canPin && (
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onPinComment(post._id, comment._id);
-                                                setMenuOpen(false);
-                                            }}
-                                            className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] transition-colors flex items-center gap-3 cursor-pointer touch-manipulation"
-                                        >
-                                            <Icons.Sparkles className="w-5 h-5 text-[var(--app-secondary)]" />
-                                            <span>{comment.isPinned ? t('UNPIN_COMMENT', 'Unpin comment') : t('PIN_COMMENT', 'Pin comment')}</span>
-                                        </button>
-                                    )}
+                                    <div className="flex flex-col gap-2 mt-1">
+                                        {canPin && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    onPinComment(post._id, comment._id);
+                                                    setMenuOpen(false);
+                                                }}
+                                                className="solid-menu-btn w-full px-4 py-3.5 rounded-2xl text-left text-[15px] font-semibold flex items-center gap-3 cursor-pointer touch-manipulation"
+                                            >
+                                                <Icons.Sparkles className="w-5 h-5 shrink-0 text-white/80" />
+                                                <span>{comment.isPinned ? t('UNPIN_COMMENT', 'Unpin comment') : t('PIN_COMMENT', 'Pin comment')}</span>
+                                            </button>
+                                        )}
 
-                                    {comment.text && (
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                navigator.clipboard?.writeText(comment.text);
-                                                setMenuOpen(false);
-                                            }}
-                                            className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] transition-colors flex items-center gap-3 border-t border-[var(--app-border)]/40 cursor-pointer touch-manipulation"
-                                        >
-                                            <Icons.Copy className="w-5 h-5 text-[var(--app-secondary)]" />
-                                            <span>{t('COPY_TEXT', 'Copy text')}</span>
-                                        </button>
-                                    )}
+                                        {comment.text && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    navigator.clipboard?.writeText(comment.text);
+                                                    setMenuOpen(false);
+                                                }}
+                                                className="solid-menu-btn w-full px-4 py-3.5 rounded-2xl text-left text-[15px] font-semibold flex items-center gap-3 cursor-pointer touch-manipulation"
+                                            >
+                                                <Icons.Copy className="w-5 h-5 shrink-0 text-white/80" />
+                                                <span>{t('COPY_TEXT', 'Copy text')}</span>
+                                            </button>
+                                        )}
 
-                                    {canEdit && (
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setIsEditing(true);
-                                                setMenuOpen(false);
-                                            }}
-                                            className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] transition-colors flex items-center gap-3 border-t border-[var(--app-border)]/40 cursor-pointer touch-manipulation"
-                                        >
-                                            <Icons.Edit className="w-5 h-5 text-[var(--app-secondary)]" />
-                                            <span>{t('EDIT')}</span>
-                                        </button>
-                                    )}
-                                    {canDelete && (
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onDelete(comment._id);
-                                                setMenuOpen(false);
-                                            }}
-                                            className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-red-500 hover:bg-red-500/10 transition-colors flex items-center gap-3 border-t border-[var(--app-border)] cursor-pointer touch-manipulation"
-                                        >
-                                            <Icons.Trash className="w-5 h-5" />
-                                            <span>{t('DELETE')}</span>
-                                        </button>
-                                    )}
+                                        {canEdit && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setIsEditing(true);
+                                                    setMenuOpen(false);
+                                                }}
+                                                className="solid-menu-btn solid-menu-btn--edit w-full px-4 py-3.5 rounded-2xl text-left text-[15px] font-semibold flex items-center gap-3 cursor-pointer touch-manipulation"
+                                            >
+                                                <Icons.Edit className="w-5 h-5 shrink-0" />
+                                                <span>{t('EDIT')}</span>
+                                            </button>
+                                        )}
+                                        {canDelete && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    onDelete(comment._id);
+                                                    setMenuOpen(false);
+                                                }}
+                                                className="solid-menu-btn solid-menu-btn--danger w-full px-4 py-3.5 rounded-2xl text-left text-[15px] font-semibold flex items-center gap-3 cursor-pointer touch-manipulation"
+                                            >
+                                                <Icons.Trash className="w-5 h-5 shrink-0" />
+                                                <span>{t('DELETE')}</span>
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </>,
@@ -2414,7 +2418,6 @@ const PostDetailModal = ({
                                             </button>
                                         </div>
                                     </div>
-                                    <HypeMeter post={post} t={t} isFounder={isAuthorFounder} />
                                 </>
                             );
                         })()}
@@ -3761,7 +3764,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                 <div className={`flex ${headerGapClass} w-full max-w-full`}>
                     {/* LEFT COL: AVATAR + THREAD CONNECTOR */}
                     <div className="shrink-0 flex flex-col items-center pt-0.5">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 relative cursor-pointer rounded-full overflow-hidden bg-[#14171d] shrink-0 border border-[var(--app-border)] hover:border-[#d4af37]/45 transition-colors" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 relative cursor-pointer rounded-full overflow-hidden bg-black shrink-0 ring-1 ring-white/[0.08] hover:ring-[#d4af37]/45 transition-shadow" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
                             <ProfileAvatar user={author} className="object-cover w-full h-full" cacheKey={cacheKey} />
                         </div>
                         {!isReadOnly && (post.comments?.length || 0) > 0 && (
@@ -4064,8 +4067,6 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                 </div>
                             </div>
                         )}
-
-                        <HypeMeter post={post} t={t} isFounder={isFounder} />
 
                         {/* IG / Threads Inline Comment Preview Strip */}
                         {!isReadOnly && !showComments && (post.comments?.length || 0) > 0 && (() => {
@@ -11724,6 +11725,21 @@ const App = () => {
         };
     }, []);
 
+    // ===== PHONE MIRROR MODE =====
+    // On desktop this renders the whole platform as a centered, phone-width
+    // column (1:1 pixel mapping — no scaling, so nothing pixelates) so it looks
+    // and feels exactly like the mobile app on a PC.
+    const [phoneMirror, setPhoneMirror] = useState(() => {
+        try { return localStorage.getItem('phoneMirror') === 'true'; } catch { return false; }
+    });
+    const setPhoneMirrorMode = useCallback((on) => {
+        const next = Boolean(on);
+        setPhoneMirror(next);
+        try { localStorage.setItem('phoneMirror', next ? 'true' : 'false'); } catch {}
+        playCyberSFX('menu');
+    }, []);
+    const mirrorOn = phoneMirror && desktopMode.lg;
+
     useEffect(() => {
         let title = 'Legacy';
         if (publicProfileUsername) {
@@ -15424,11 +15440,11 @@ const App = () => {
                 )}
                 </>
             ) : (
-                <div className="fixed inset-0 w-full h-full bg-[var(--app-bg)] text-[var(--app-text)] font-sans overflow-hidden flex flex-col">
-                    <div className="fixed inset-0 z-0 pointer-events-none" style={{ backgroundColor: 'var(--app-bg)' }}></div>
-                    <div id="app-content" className="flex-1 overflow-hidden relative flex flex-col lg:flex-row lg:justify-center min-h-0 w-full">
+                <div className={`fixed inset-0 w-full h-full bg-[var(--app-bg)] text-[var(--app-text)] font-sans overflow-hidden flex flex-col${mirrorOn ? ' pm-root' : ''}`}>
+                    <div className="fixed inset-0 z-0 pointer-events-none" style={{ backgroundColor: mirrorOn ? 'transparent' : 'var(--app-bg)' }}></div>
+                    <div id="app-content" className={`flex-1 overflow-hidden relative flex flex-col lg:flex-row lg:justify-center min-h-0 w-full${mirrorOn ? ' pm-frame' : ''}`}>
                         {/* DESKTOP LEFT NAVIGATION RAIL (mounted ONLY >= 1024px so mobile/F12 has zero hidden DOM) */}
-                        {desktopMode.lg && (
+                        {desktopMode.lg && !mirrorOn && (
                         <aside className="desktop-nav-aside flex w-[228px] xl:w-[248px] shrink-0 h-full border-r border-[var(--app-border)] flex-col justify-between px-4 py-5 select-none z-20">
                             <div className="flex flex-col gap-5 min-h-0 overflow-y-auto no-scrollbar">
                                 {/* Clean Brand Logo */}
@@ -15455,6 +15471,7 @@ const App = () => {
                                         { id: 'bubbles', icon: Icons.ThoughtBubble, label: t('BUBBLES', 'Thought Bubbles'), action: () => setIsBubbleSpaceOpen(true) },
                                         { id: 'website_builder', icon: Icons.LayoutTemplate, label: t('WEBSITE_BUILDER', 'Website Builder'), action: () => setIsWebsiteBuilderOpen(true) },
                                         { id: 'settings', icon: Icons.Settings, label: t('SETTINGS', 'Settings'), action: () => setIsSettingsOpen(true) },
+                                        { id: 'phoneview', icon: Icons.Smartphone, label: t('PHONE_VIEW', 'Phone View'), action: () => setPhoneMirrorMode(true) },
                                     ].map((item) => {
                                         const isActive = activeTab === item.id;
                                         const NavIcon = item.icon;
@@ -15501,8 +15518,8 @@ const App = () => {
                                     onClick={() => viewProfile(user)}
                                     className="flex-1 min-w-0 flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--app-hover)] transition-colors cursor-pointer text-left"
                                 >
-                                    <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--app-border)] bg-[#14171d] shrink-0">
-                                        <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
+                                    <div className="w-10 h-10 rounded-full overflow-hidden ring-1 ring-white/15 bg-black shrink-0">
+                                        <ProfileAvatar user={user} size="normal" priority={true} cacheKey={imgKey} className="w-full h-full object-cover" />
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-1 min-w-0">
@@ -15525,10 +15542,10 @@ const App = () => {
                         </aside>
                         )}
 
-                        <main ref={mainScrollRef} className="flex-1 lg:max-w-[680px] overflow-y-auto no-scrollbar app-main-scroll p-0 relative z-10 overscroll-y-contain min-h-0 h-full w-full" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
+                        <main ref={mainScrollRef} className={`flex-1 ${mirrorOn ? 'max-w-full' : 'lg:max-w-[680px]'} overflow-y-auto no-scrollbar app-main-scroll p-0 relative z-10 overscroll-y-contain min-h-0 h-full w-full`} style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
                         <header className="liquid-glass-header relative sm:sticky sm:top-0 w-full z-[35] text-[var(--app-text,#ffffff)] border-b border-[var(--app-border)] shrink-0 pt-[env(safe-area-inset-top,0px)]">
                             <div className="max-w-[620px] lg:max-w-[680px] mx-auto px-3 sm:px-4 h-[52px] sm:h-[56px] flex items-center justify-between">
-                                <div className="w-10 flex items-center justify-start lg:hidden">
+                                <div className={`w-10 flex items-center justify-start ${mirrorOn ? '' : 'lg:hidden'}`}>
                                     <EnhancedButton
                                         onClick={() => { playCyberSFX('cyber_open'); setIsDrawerOpen(true); }}
                                         className="relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-transparent sm:hover:bg-[var(--app-hover)] transition-colors duration-150 z-50 p-2 -ml-1.5 group touch-manipulation cursor-pointer select-none"
@@ -15542,13 +15559,13 @@ const App = () => {
                                         </svg>
                                     </EnhancedButton>
                                 </div>
-                                <div className="hidden lg:flex items-center gap-2.5 min-w-0">
+                                <div className={`${mirrorOn ? 'hidden' : 'hidden lg:flex'} items-center gap-2.5 min-w-0`}>
                                     <span className="w-1 h-4 rounded-[2px] bg-[#d4af37] shrink-0" />
                                     <h1 className="text-[16px] font-bold text-[var(--app-text)] tracking-tight truncate">
                                         {activeTab === 'home' ? (t('HOME') || 'Home') : activeTab === 'search' ? t('SEARCH', 'Search') : activeTab === 'alerts' ? (t('NOTIFICATIONS_TITLE') || 'Notifications') : activeTab === 'cartels' ? t('CARTELS', 'Sessions') : activeTab === 'exchange' ? 'Empire Capital' : 'Legacy'}
                                     </h1>
                                 </div>
-                                <div className="flex-1 flex justify-center items-center lg:hidden">
+                                <div className={`flex-1 flex justify-center items-center ${mirrorOn ? '' : 'lg:hidden'}`}>
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -15572,7 +15589,7 @@ const App = () => {
                                     <button
                                         type="button"
                                         onClick={() => { setCreateInitialDesc(''); setCreateModeStory(true); setIsCreateOpen(true); }}
-                                        className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--app-hover)] hover:border-[#d4af37]/50 border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-text)] transition-colors cursor-pointer"
+                                        className={`${mirrorOn ? 'hidden' : 'hidden lg:inline-flex'} items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--app-hover)] hover:border-[#d4af37]/50 border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-text)] transition-colors cursor-pointer`}
                                     >
                                         <Icons.Plus className="w-3.5 h-3.5 text-[#d4af37]" />
                                         <span>{t('ADD_STORYLINE', 'Storyline')}</span>
@@ -15580,7 +15597,7 @@ const App = () => {
                                 </div>
                             </div>
                         </header>
-                        <div id="zoomable-content" className="pt-0 max-w-[620px] lg:max-w-[680px] mx-auto sm:border-x sm:border-[var(--app-border)] min-h-[calc(100dvh-56px)] pb-[calc(96px+env(safe-area-inset-bottom,16px))] lg:pb-12">
+                        <div id="zoomable-content" className={`pt-0 ${mirrorOn ? 'max-w-full' : 'max-w-[620px] lg:max-w-[680px]'} mx-auto sm:border-x sm:border-[var(--app-border)] min-h-[calc(100dvh-56px)] pb-[calc(96px+env(safe-area-inset-bottom,16px))] ${mirrorOn ? '' : 'lg:pb-12'}`}>
                             {activeTab === 'exchange' ? (
                                 <div className="animate-fade-in p-4 sm:p-8">
                                     <div className="mb-6 px-2">
@@ -16236,7 +16253,7 @@ const App = () => {
         </main>
 
                         {/* DESKTOP RIGHT CONTEXTUAL RAIL (mounted ONLY >= 1280px so mobile/F12 has zero hidden DOM) */}
-                        {desktopMode.xl && (
+                        {desktopMode.xl && !mirrorOn && (
                         <aside className="flex w-[300px] 2xl:w-[320px] shrink-0 h-full min-h-0 border-l border-[var(--app-border)] bg-[var(--app-bg)] flex-col gap-4 px-5 py-5 overflow-y-auto oled-scrollbar overscroll-contain z-20">
                             {/* Quick Search Box — X-style pill */}
                             <button
@@ -16253,7 +16270,7 @@ const App = () => {
                                 const myId = safeId(user);
                                 const handle = String(user?.username || '').toLowerCase().replace(/\s+/g, '');
                                 const myPostCount = (posts || []).filter(p => isSameId(p.author, myId) && p.isStory !== true && String(p.isStory) !== 'true').length;
-                                const myCover = user?.coverPic ? resolveMediaUrl(user.coverPic, 960, false, false, true) : null;
+                                const myCover = user?.coverPic ? resolveMediaUrl(user.coverPic, 1920, false, false, true) : null;
                                 const isVideoCover = myCover && /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(myCover);
                                 const profileStats = [
                                     { k: 'posts', v: myPostCount, l: t('POSTS', 'Posts') },
@@ -16262,21 +16279,25 @@ const App = () => {
                                 ];
                                 return (
                                     <div className="shrink-0 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
-                                        {/* Compact Banner Header */}
-                                        <div className="relative h-[68px] w-full overflow-hidden bg-[#060607]">
-                                            {myCover && !isVideoCover ? (
-                                                <img src={myCover} alt="" className="w-full h-full object-cover opacity-85" loading="lazy" decoding="async" />
+                                        {/* Clean Banner Header */}
+                                        <div className="relative h-[96px] w-full overflow-hidden bg-[#060607]">
+                                            {myCover ? (
+                                                isVideoCover ? (
+                                                    <video src={myCover} className="w-full h-full object-cover" autoPlay muted loop playsInline preload="metadata" />
+                                                ) : (
+                                                    <img src={myCover} alt="" className="w-full h-full object-cover" loading="eager" decoding="sync" />
+                                                )
                                             ) : (
-                                                <div className="w-full h-full" style={{ background: 'linear-gradient(135deg, #101012 0%, #040405 60%, #09090b 100%)' }} />
+                                                <div className="w-full h-full" style={{ background: 'linear-gradient(135deg, #121216 0%, #050507 60%, #0c0c10 100%)' }} />
                                             )}
-                                            <div className="absolute inset-0 bg-gradient-to-t from-[var(--app-card-bg,#000000)] via-black/30 to-transparent" />
+                                            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--app-card-bg,#000000)] via-black/35 to-transparent" />
                                         </div>
 
                                         {/* Overlapping Avatar + Streak */}
-                                        <div className="px-4 -mt-7 relative z-10 flex items-end justify-between gap-2">
-                                            <div className="relative w-14 h-14 shrink-0">
-                                                <div className="w-14 h-14 rounded-full overflow-hidden ring-[3px] ring-[var(--app-card-bg,#000000)] bg-black">
-                                                    <ProfileAvatar user={user} cacheKey={imgKey} className="w-full h-full object-cover" />
+                                        <div className="px-4 -mt-8 relative z-10 flex items-end justify-between gap-2">
+                                            <div className="relative w-[60px] h-[60px] shrink-0">
+                                                <div className="w-[60px] h-[60px] rounded-full overflow-hidden ring-[3px] ring-[var(--app-card-bg,#000000)] border border-white/15 bg-black shadow-[0_6px_20px_rgba(0,0,0,0.75)]">
+                                                    <ProfileAvatar user={user} size="medium" priority={true} cacheKey={imgKey} className="w-full h-full object-cover" />
                                                 </div>
                                                 <span
                                                     className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-[2.5px] ring-[var(--app-card-bg,#000000)]"
@@ -16452,6 +16473,20 @@ const App = () => {
                         )}
                     </div>
 
+                    {/* PHONE MIRROR — desktop control to leave the phone column */}
+                    {mirrorOn && (
+                        <button
+                            type="button"
+                            onClick={() => setPhoneMirrorMode(false)}
+                            title={t('EXIT_PHONE_VIEW', 'Exit Phone View')}
+                            aria-label={t('EXIT_PHONE_VIEW', 'Exit Phone View')}
+                            className="pm-exit fixed z-[9999] items-center gap-2 px-5 py-3 rounded-full cursor-pointer"
+                        >
+                            <Icons.MonitorSmartphone className="w-5 h-5 shrink-0" />
+                            <span className="text-[13px] font-semibold whitespace-nowrap">{t('EXIT_PHONE_VIEW', 'Exit Phone View')}</span>
+                        </button>
+                    )}
+
                     <ScrollToTop mainScrollRef={mainScrollRef} />
 
 
@@ -16532,6 +16567,7 @@ const App = () => {
                         ProfileAvatar={ProfileAvatar}
                         isProfileActive={isProfileOpen && profileUser && user && isSameId(profileUser._id, user._id)}
                         onOpenBubbles={() => setIsBubbleSpaceOpen(true)}
+                        forceVisible={mirrorOn}
                     />
 
                     <NavigationDrawer

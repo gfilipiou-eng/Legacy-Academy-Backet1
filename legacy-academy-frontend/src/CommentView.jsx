@@ -1024,7 +1024,7 @@ const CommentView = ({
                     e.stopPropagation();
                     setActiveMenuId(activeMenuId === c._id ? null : c._id);
                   }}
-                  className="p-1 -mr-1 rounded-full text-[var(--app-secondary)] hover:text-[var(--app-text)] hover:bg-[var(--app-hover)] touch-manipulation cursor-pointer"
+                  className="three-dots-btn w-7 h-7 flex items-center justify-center -mr-1 rounded-full touch-manipulation cursor-pointer"
                   aria-label={t('COMMENT_ACTIONS', 'Comment actions')}
                 >
                   <Icons.MoreHorizontal className="w-4 h-4" />
@@ -1199,71 +1199,73 @@ const CommentView = ({
         {/* Bottom Sheet Action Menu */}
         {activeMenuId === c._id && createPortal(
           <>
-            <div className="fixed inset-0 z-[30000] bg-black/60 backdrop-blur-sm touch-manipulation" onClick={() => setActiveMenuId(null)} />
+            <div className="fixed inset-0 z-[30000] bg-transparent touch-manipulation" onClick={() => setActiveMenuId(null)} />
             <div className="fixed inset-x-0 bottom-0 z-[30001] flex justify-center pointer-events-none">
               <div
-                className="w-full max-w-[620px] pointer-events-auto bg-[var(--app-bg,#121214)] border-t border-[var(--app-border)] rounded-t-3xl py-4 animate-in slide-in-from-bottom duration-200"
+                className="w-full max-w-[620px] pointer-events-auto solid-action-sheet rounded-t-3xl px-4 pt-3 pb-4 animate-in slide-in-from-bottom duration-200"
                 style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
               >
-                <div className="w-10 h-1 bg-[var(--app-secondary)]/30 rounded-full mx-auto mb-4 md:hidden" />
+                <div className="w-10 h-1 bg-white/25 rounded-full mx-auto mb-3.5 md:hidden" />
 
-                {canPinComments && !isReply && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveMenuId(null);
-                      handleToggleCommentPin(c._id);
-                    }}
-                    className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] flex items-center gap-3 touch-manipulation cursor-pointer"
-                  >
-                    <Icons.Sparkles className="w-5 h-5 text-[var(--app-secondary)]" />
-                    <span>{c.isPinned ? t('UNPIN_COMMENT', 'Unpin comment') : t('PIN_COMMENT', 'Pin comment')}</span>
-                  </button>
-                )}
+                <div className="flex flex-col gap-2">
+                  {canPinComments && !isReply && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveMenuId(null);
+                        handleToggleCommentPin(c._id);
+                      }}
+                      className="solid-menu-btn w-full px-4 py-3.5 rounded-2xl text-left text-[15px] font-semibold flex items-center gap-3 touch-manipulation cursor-pointer"
+                    >
+                      <Icons.Sparkles className="w-5 h-5 shrink-0 text-white/80" />
+                      <span>{c.isPinned ? t('UNPIN_COMMENT', 'Unpin comment') : t('PIN_COMMENT', 'Pin comment')}</span>
+                    </button>
+                  )}
 
-                {c.text && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(c.text);
-                      setActiveMenuId(null);
-                      showToast(t('COPIED', 'Copied'));
-                    }}
-                    className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] flex items-center gap-3 border-t border-[var(--app-border)]/50 touch-manipulation cursor-pointer"
-                  >
-                    <Icons.FileText className="w-5 h-5 text-[var(--app-secondary)]" />
-                    <span>{t('COPY_TEXT', 'Copy text')}</span>
-                  </button>
-                )}
+                  {c.text && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(c.text);
+                        setActiveMenuId(null);
+                        showToast(t('COPIED', 'Copied'));
+                      }}
+                      className="solid-menu-btn w-full px-4 py-3.5 rounded-2xl text-left text-[15px] font-semibold flex items-center gap-3 touch-manipulation cursor-pointer"
+                    >
+                      <Icons.FileText className="w-5 h-5 shrink-0 text-white/80" />
+                      <span>{t('COPY_TEXT', 'Copy text')}</span>
+                    </button>
+                  )}
 
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveMenuId(null);
-                      setEditingCommentId(c._id);
-                      setEditText(c.text || '');
-                    }}
-                    className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-[var(--app-text)] hover:bg-[var(--app-hover)] flex items-center gap-3 border-t border-[var(--app-border)]/50 touch-manipulation cursor-pointer"
-                  >
-                    <Icons.Edit className="w-5 h-5 text-[var(--app-secondary)]" />
-                    <span>{t('EDIT') || 'Edit'}</span>
-                  </button>
-                )}
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveMenuId(null);
+                        setEditingCommentId(c._id);
+                        setEditText(c.text || '');
+                      }}
+                      className="solid-menu-btn solid-menu-btn--edit w-full px-4 py-3.5 rounded-2xl text-left text-[15px] font-semibold flex items-center gap-3 touch-manipulation cursor-pointer"
+                    >
+                      <Icons.Edit className="w-5 h-5 shrink-0" />
+                      <span>{t('EDIT') || 'Edit'}</span>
+                    </button>
+                  )}
 
-                {canDelete && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveMenuId(null);
-                      handleDelete(c._id);
-                    }}
-                    className="w-full px-5 py-3.5 text-left text-[15px] font-semibold text-red-500 hover:bg-red-500/10 flex items-center gap-3 border-t border-[var(--app-border)] touch-manipulation cursor-pointer"
-                  >
-                    <Icons.Trash className="w-5 h-5" />
-                    <span>{t('DELETE') || 'Delete'}</span>
-                  </button>
-                )}
+                  {canDelete && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveMenuId(null);
+                        handleDelete(c._id);
+                      }}
+                      className="solid-menu-btn solid-menu-btn--danger w-full px-4 py-3.5 rounded-2xl text-left text-[15px] font-semibold flex items-center gap-3 touch-manipulation cursor-pointer"
+                    >
+                      <Icons.Trash className="w-5 h-5 shrink-0" />
+                      <span>{t('DELETE') || 'Delete'}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </>,

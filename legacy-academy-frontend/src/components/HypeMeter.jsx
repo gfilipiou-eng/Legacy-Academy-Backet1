@@ -74,6 +74,7 @@ const HypeMeter = memo(({ post, t, className = '', isFounder = false }) => {
     const prevTierRef = useRef(tier.key);
 
     useEffect(() => {
+        if (founder) return undefined;
         const prevLevel = prevLevelRef.current;
         const prevTier = prevTierRef.current;
         prevLevelRef.current = level;
@@ -89,7 +90,9 @@ const HypeMeter = memo(({ post, t, className = '', isFounder = false }) => {
             }
         }
         return undefined;
-    }, [level, tier.key, tier.min]);
+    }, [founder, level, tier.key, tier.min]);
+
+    if (founder) return null;
 
     const label = t ? t(`HYPE_${tier.key}`, tier.label) : tier.label;
 
