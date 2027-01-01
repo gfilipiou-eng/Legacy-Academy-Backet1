@@ -4192,7 +4192,10 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   background: var(--app-bg) !important;
   border-left: 1px solid var(--app-border, rgba(255, 255, 255, 0.09));
   border-right: 1px solid var(--app-border, rgba(255, 255, 255, 0.09));
-  border-radius: 44px 44px 0 0;
+  /* Flat top edge on PC (no rounded "device" corners) — a border-radius clip on
+     the main content column forces a masked compositing layer that rasterizes
+     the whole subtree and blurs text/icons on some GPUs. */
+  border-radius: 0;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
     0 0 0 1px rgba(255, 255, 255, 0.045),
@@ -4216,12 +4219,14 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 }
 
 /* Solid phone dock: kill the translucent glass so the gold page glow behind
-   never bleeds through as a washed-out white/yellow band on the navbar. */
+   never bleeds through as a washed-out white/yellow band on the navbar, and
+   drop backdrop-filter entirely so the dock (and its icons) stay razor sharp
+   on PC instead of being re-rasterized through a blur layer. */
 .pm-root .bottom-nav-glass,
 .pm-root .bottom-nav-glass.threads-nav-compact {
-  background: rgba(13, 13, 16, 0.94) !important;
-  backdrop-filter: blur(14px) saturate(120%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(120%) !important;
+  background: #0c0c0f !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* Profile sheet fills the phone column like a real mobile screen (no desktop card) */
@@ -4268,6 +4273,20 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   left: 0 !important;
   right: 0 !important;
   width: auto !important;
+}
+/* Website Spaces list: force the MOBILE single-column card layout on PC too */
+.pm-root [data-website-builder="true"] .md\:grid-cols-2 {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* Slightly larger post avatars on PC only (mobile keeps its 40/44px sizing).
+   The repost label padding is bumped to match so the columns stay aligned. */
+.pm-root .pm-post-avatar {
+  width: 50px !important;
+  height: 50px !important;
+}
+.pm-root .pm-repost-indent {
+  padding-left: 62px !important;
 }
 
 

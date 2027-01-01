@@ -1288,7 +1288,11 @@ const ProfileAvatar = ({ user, size = "normal", className, onClick, priority = f
         ? (user.username || user.fromUsername || user.author?.username || user.name) 
         : null;
 
-    const targetAvatarPx = size === 'large' ? 160 : (size === 'medium' ? 64 : 44);
+    // Crisper avatar source on PC (desktop phone-mirror renders at 1:1 so a
+    // larger source is needed for sharpness); mobile keeps its smaller request.
+    const isDesktopPx = typeof window !== 'undefined' && window.innerWidth >= 1024;
+    const baseAvatarPx = size === 'large' ? 160 : (size === 'medium' ? 64 : 44);
+    const targetAvatarPx = isDesktopPx ? Math.round(baseAvatarPx * 1.75) : baseAvatarPx;
     const optimizedUrl = resolveMediaUrl(rawUrl, targetAvatarPx, !String(rawUrl || '').includes('/video/upload/'), false, false, cacheKey);
     const flatMediaUrl = useRawFallback ? rawUrl : (optimizedUrl || rawUrl);
     const isVideo = rawUrl && (String(rawUrl).match(/\.(mp4|mov|webm)($|\?)/i) || String(rawUrl).includes('/video/upload/')) && flatMediaUrl;
@@ -3754,7 +3758,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
             {/* CARD CONTENT */}
             <div className="relative z-10 flex flex-col w-full max-w-full">
                 {resolvedReposter && (
-                    <div className="flex items-center gap-2 mb-1.5 pl-11 sm:pl-12 text-[var(--app-secondary)] text-[12px] font-bold">
+                    <div className="pm-repost-indent flex items-center gap-2 mb-1.5 pl-11 sm:pl-12 text-[var(--app-secondary)] text-[12px] font-bold">
                         <Icons.Repost className="w-3.5 h-3.5 text-[#00BA7C]" />
                         <span>
                             {(resolvedReposter?.username || 'Agent') === user?.username ? t('YOU_REPOSTED', 'You Reposted') : `${resolvedReposter?.username || 'Agent'} ${t('REPOSTED', 'reposted')}`}
@@ -3764,7 +3768,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                 <div className={`flex ${headerGapClass} w-full max-w-full`}>
                     {/* LEFT COL: AVATAR + THREAD CONNECTOR */}
                     <div className="shrink-0 flex flex-col items-center pt-0.5">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 relative cursor-pointer rounded-full overflow-hidden bg-black shrink-0 ring-1 ring-white/[0.08] hover:ring-[#d4af37]/45 transition-shadow" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
+                        <div className="pm-post-avatar w-10 h-10 sm:w-11 sm:h-11 relative cursor-pointer rounded-full overflow-hidden bg-black shrink-0 ring-1 ring-white/[0.08] hover:ring-[#d4af37]/45 transition-shadow" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
                             <ProfileAvatar user={author} size="medium" className="object-cover w-full h-full" cacheKey={cacheKey} />
                         </div>
                         {!isReadOnly && (post.comments?.length || 0) > 0 && (
