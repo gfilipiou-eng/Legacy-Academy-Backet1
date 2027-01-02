@@ -90,7 +90,7 @@ const EmojiReactionTray = ({
                     zIndex: 99991,
                     opacity: pos.ready ? 1 : 0,
                 }}
-                className="reaction-tray-glass flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-full select-none"
+                className="reaction-tray-glass flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 rounded-full select-none"
             >
                 {emojis.map((emoji) => {
                     const isSelected = activeEmoji === emoji;
@@ -107,7 +107,7 @@ const EmojiReactionTray = ({
                                 WebkitTapHighlightColor: 'transparent',
                                 touchAction: 'manipulation',
                             }}
-                            className={`reaction-emoji-btn relative w-9 h-9 rounded-full flex items-center justify-center text-[19px] leading-none cursor-pointer shrink-0 border ${
+                            className={`reaction-emoji-btn relative w-11 h-11 rounded-full flex items-center justify-center text-[24px] leading-none cursor-pointer shrink-0 border ${
                                 isSelected
                                     ? 'reaction-emoji-btn--active'
                                     : 'border-transparent'
@@ -117,7 +117,7 @@ const EmojiReactionTray = ({
                             {isSelected && (
                                 <span
                                     aria-hidden="true"
-                                    className="absolute bottom-[3px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#e8dcc4]"
+                                    className="absolute bottom-[3px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white"
                                 />
                             )}
                         </button>
@@ -130,7 +130,7 @@ const EmojiReactionTray = ({
 };
 
 /**
- * Crisp vector reaction trigger button matching the obsidian champagne-bronze UI.
+ * Crisp vector reaction trigger button matching the neutral obsidian UI.
  */
 export const ReactionTriggerButton = ({
     activeEmoji = null,
@@ -155,18 +155,18 @@ export const ReactionTriggerButton = ({
             disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'
         } ${
             activeEmoji
-                ? 'h-7 px-2.5 text-[13px] leading-none bg-[#bfa46e]/16 border-[#bfa46e]/45 text-[var(--app-text)]'
+                ? 'h-8 px-2.5 text-[16px] leading-none bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
                 : isOpen
-                    ? 'h-7 w-7 bg-[#bfa46e]/14 border-[#bfa46e]/40 text-[#bfa46e]'
-                    : 'h-7 w-7 border-transparent text-[var(--app-secondary)] sm:hover:text-[#bfa46e] sm:hover:bg-[#bfa46e]/10 sm:hover:border-[#bfa46e]/25'
+                    ? 'h-8 w-8 bg-[var(--app-hover)] border-[var(--app-text)]/25 text-[var(--app-text)]'
+                    : 'h-8 w-8 border-transparent text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
         } ${className}`}
     >
         {activeEmoji ? (
             <span className="leading-none">{activeEmoji}</span>
         ) : (
             <svg
-                width="16"
-                height="16"
+                width="19"
+                height="19"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -187,7 +187,7 @@ export const ReactionTriggerButton = ({
 );
 
 /**
- * Sorted reaction summary pills with champagne-bronze active state.
+ * Sorted reaction summary pills with clean neutral glass styling.
  */
 export const ReactionSummaryPills = ({
     entries = [],
@@ -220,18 +220,18 @@ export const ReactionSummaryPills = ({
                             WebkitTapHighlightColor: 'transparent',
                             touchAction: 'manipulation',
                         }}
-                        className={`reaction-pill inline-flex items-center gap-1 rounded-full font-semibold border ${
-                            compact ? 'px-2 py-0.5 text-[11.5px]' : 'px-2.5 py-0.5 text-[12px]'
+                        className={`reaction-pill inline-flex items-center gap-1.5 rounded-full font-semibold border ${
+                            compact ? 'px-2.5 py-0.5 text-[12.5px]' : 'px-3 py-1 text-[13px]'
                         } ${
                             disabled ? 'opacity-60 cursor-default' : 'cursor-pointer'
                         } ${
                             isMine
                                 ? 'reaction-pill--active'
-                                : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:border-[#bfa46e]/35'
+                                : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:border-[var(--app-text)]/25'
                         }`}
                     >
-                        <span className="leading-none text-[13px]">{emoji}</span>
-                        <span className="tabular-nums text-[11px] font-semibold tracking-tight">{usersArr.length}</span>
+                        <span className="leading-none text-[15px]">{emoji}</span>
+                        <span className="tabular-nums text-[12px] font-semibold tracking-tight">{usersArr.length}</span>
                     </button>
                 );
             })}
