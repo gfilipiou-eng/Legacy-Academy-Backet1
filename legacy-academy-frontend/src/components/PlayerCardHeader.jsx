@@ -39,27 +39,27 @@ const PlayerCardHeader = ({
     return (
         <div
             className={`fm-player-card hype-profile-hero relative w-full bg-transparent select-text ${
-                hasCover ? 'pt-12 sm:pt-20' : 'pt-1 sm:pt-2'
+                hasCover ? 'pt-10 sm:pt-16' : 'pt-1 sm:pt-2'
             }`}
         >
-            {/* Row 1: Crisp circular avatar + clean status pills */}
+            {/* Row 1: Prominent Bluesky-scale circular avatar + clean status pills */}
             <div className="flex items-end justify-between gap-2.5">
                 <div
                     onClick={onAvatarClick || undefined}
-                    className={`hype-avatar-ring relative shrink-0 w-[86px] h-[86px] sm:w-[102px] sm:h-[102px] rounded-full p-[2.5px] ${
+                    className={`hype-avatar-ring relative shrink-0 w-[116px] h-[116px] sm:w-[138px] sm:h-[138px] rounded-full p-[2px] ${
                         onAvatarClick ? 'cursor-pointer active:scale-[0.97] transition-transform duration-150' : ''
                     }`}
                     style={{
-                        background: 'linear-gradient(135deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.10) 100%)',
+                        background: 'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.10) 100%)',
                         boxShadow: '0 12px 30px rgba(0,0,0,0.58)',
                     }}
                 >
-                    <div className="w-full h-full rounded-full overflow-hidden bg-[#0e1014] ring-[3px] ring-[var(--app-bg,#000000)]">
+                    <div className="w-full h-full rounded-full overflow-hidden bg-[#0e1014] ring-[4px] sm:ring-[5px] ring-[var(--app-bg,#000000)]">
                         {avatarNode}
                     </div>
                     {showOnlineStatus && isOnline && (
                         <span
-                            className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-400 ring-[3px] ring-[var(--app-bg,#000000)]"
+                            className="absolute bottom-1 right-1 w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full bg-emerald-400 ring-[3px] ring-[var(--app-bg,#000000)]"
                             aria-label={t('ONLINE', 'Online')}
                         />
                     )}
