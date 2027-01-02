@@ -308,10 +308,22 @@ body.bg-royal-gold, body.bg-blood-red {
 }
 
 .text-link-chip--url,
-.text-link-chip--tag,
 .text-link-chip--mention {
   display: inline;
   color: #c1121f;
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+}
+
+.text-link-chip--tag {
+  display: inline;
+  color: #1d9bf0;
   background: transparent;
   border: none;
   backdrop-filter: none;

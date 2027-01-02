@@ -621,7 +621,7 @@ const parseText = (text, onHashtagClick, onMentionClick) => {
                             e.stopPropagation(); 
                             if (onHashtagClick) onHashtagClick(subPart);
                         }} 
-                        className="text-[#c1121f] sm:hover:underline cursor-pointer font-normal"
+                        className="text-[#1D9BF0] sm:hover:underline cursor-pointer font-normal"
                     >
                         {subPart}
                     </span>
@@ -10068,7 +10068,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
                                             key={item.key}
                                             type="button"
                                             onClick={() => handlePickHashtag(item.label)}
-                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#c1121f]/12 border border-[#c1121f]/35 text-[#c1121f] text-[12px] font-medium shrink-0 cursor-pointer sm:hover:bg-[#c1121f]/20"
+                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1D9BF0]/12 border border-[#1D9BF0]/35 text-[#1D9BF0] text-[12px] font-medium shrink-0 cursor-pointer sm:hover:bg-[#1D9BF0]/20"
                                         >
                                             <span>{item.label}</span>
                                             <span className="text-[10px] text-white/50 tabular-nums">{item.count}</span>
@@ -10092,7 +10092,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
                                     <button
                                         type="button"
                                         onClick={() => setShowTagPicker(v => !v)}
-                                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 ${showTagPicker ? 'bg-[#c1121f]/15 border-[#c1121f]/45 text-[#c1121f]' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/80'}`}
+                                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 ${showTagPicker ? 'bg-[#1D9BF0]/15 border-[#1D9BF0]/45 text-[#1D9BF0]' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/80'}`}
                                     >
                                         <Icons.Hash className="w-3.5 h-3.5" />
                                         <span>{t('HASHTAGS', 'Hashtags')}</span>
@@ -10137,7 +10137,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
                                 <button
                                     type="button"
                                     onClick={() => setShowTagPicker(v => !v)}
-                                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${showTagPicker ? 'bg-[#c1121f]/20 border-[#c1121f]/50 text-[#c1121f]' : 'bg-white/[0.08] border-white/[0.1] text-white/85'}`}
+                                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${showTagPicker ? 'bg-[#1D9BF0]/20 border-[#1D9BF0]/50 text-[#1D9BF0]' : 'bg-white/[0.08] border-white/[0.1] text-white/85'}`}
                                 >
                                     <Icons.Hash className="w-3.5 h-3.5" />
                                     <span>{t('HASHTAGS', 'Tags')}</span>
