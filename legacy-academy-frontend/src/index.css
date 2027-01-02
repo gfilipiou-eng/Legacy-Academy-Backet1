@@ -3228,8 +3228,11 @@ body.bg-light .comment-view--standalone {
   -webkit-user-select: none;
 }
 
+/* Pressing must NEVER scale or move the bar. A transform:scale() here made the
+   dock visibly shrink/shift on every tap and resampled the round icons into a
+   soft look (worst on non-HiDPI screens). Keep a crisp, instant opacity change. */
 .bottom-nav-glass.is-dock-pressed {
-  transform: scale(0.975) !important;
+  transform: none !important;
 }
 
 /* Subtle top specular sheen — never washes out white icons */
@@ -3297,12 +3300,18 @@ body.bg-light .comment-view--standalone {
   transform: scale(0.84);
 }
 
-/* Sliding X-style active pill inside inset-1 track */
+/* Sliding X-style active pill inside inset-1 track. Promoted to its own
+   compositor layer (translate3d + will-change) so the horizontal slide is a
+   pure GPU transform — it never re-rasterizes the blurred dock behind it, which
+   is what made the navbar stutter while navigating (mobile AND PC). */
 .threads-nav-active-lens {
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.13);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .threads-create-pill {
@@ -3346,13 +3355,13 @@ body.bg-light .comment-view--standalone {
 
 .threads-nav-btn:active .threads-nav-icon,
 .threads-nav-item.is-nav-pressed .threads-nav-icon {
-  transform: scale(0.84) !important;
+  transform: none !important;
   opacity: 0.60 !important;
 }
 
 .threads-create-pill.is-nav-pressed,
 .threads-nav-btn:active .threads-create-pill {
-  transform: scale(0.88) !important;
+  transform: none !important;
   opacity: 0.70 !important;
 }
 
@@ -4229,6 +4238,19 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   -webkit-backdrop-filter: none !important;
 }
 
+/* PC: the navbar icon drop-shadow filter pushes every round icon onto its own
+   raster layer, which resamples the avatar and keeps the circles soft. Dropping
+   it on PC keeps the circular icons/avatars pixel-native and razor sharp. */
+.pm-root .threads-nav-icon {
+  filter: none !important;
+}
+
+/* PC: the compact "gather" shrink must not rescale (and soften) the round
+   icons — keep them pixel-native. */
+.pm-root .bottom-nav-glass.threads-nav-compact .threads-nav-icon {
+  transform: none !important;
+}
+
 /* Profile sheet fills the phone column like a real mobile screen (no desktop card) */
 .pm-root .profile-modal-shell {
   width: var(--pm-w) !important;
@@ -4287,6 +4309,40 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 }
 .pm-root .pm-repost-indent {
   padding-left: 62px !important;
+}
+
+/* ==========================================================================
+   LINK PROFILE (shared / public profile page) — phone column on PC.
+   This page renders as `fixed inset-0`, i.e. full desktop width. On a PC that
+   stretches the fixed-height cover image edge-to-edge, so object-cover zooms
+   hard into it and the photo ends up "cut" — nothing like the mobile view.
+   Constrain the whole page to the same 560px centred column the app uses on PC
+   (no transform, so text/images stay 1:1 and razor sharp).
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .profile-page-scroll {
+    left: 0 !important;
+    right: 0 !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: var(--pm-w, 560px) !important;
+    max-width: var(--pm-w, 560px) !important;
+    padding-inline: 0 !important;
+    border-left: 1px solid var(--app-border, rgba(255, 255, 255, 0.09));
+    border-right: 1px solid var(--app-border, rgba(255, 255, 255, 0.09));
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.045),
+      0 40px 90px -20px rgba(0, 0, 0, 0.9);
+  }
+
+  /* The floating back / share controls are `fixed` to the viewport, so on a
+     wide PC screen they drift to the far edges. Anchor them to the column. */
+  .profile-page-scroll .profile-float-btn-back {
+    left: calc(50% - (var(--pm-w, 560px) / 2) + 16px) !important;
+  }
+  .profile-page-scroll .profile-float-btn-share {
+    right: calc(50% - (var(--pm-w, 560px) / 2) + 16px) !important;
+  }
 }
 
 

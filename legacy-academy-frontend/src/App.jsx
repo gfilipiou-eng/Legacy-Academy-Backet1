@@ -302,12 +302,16 @@ const resolveMediaUrl = (path, width = null, isAvatar = false, isPoster = false,
                     transform = `w_${avVid},h_${avVid},c_fill,so_0,eo_2,${isDesktop4K ? 'q_auto:good' : 'q_auto:eco'},f_webp,fl_animated`;
                     parts[1] = parts[1].replace(/\.(mp4|mov|webm|m4v)$/i, '.webp');
                 } else if (isAvatar) {
-                    const dpr = typeof window !== 'undefined' ? Math.min(Math.max(window.devicePixelRatio || 1, 1), 3) : 2;
+                    // Ask for just enough pixels for the real device size (+ a small
+                    // safety margin). Over-requesting makes Cloudinary's c_fill UPSCALE
+                    // small originals, which is exactly what makes circular avatars look
+                    // soft/pixelated on PC (the phone-mirror) while staying fine on mobile.
+                    const dpr = typeof window !== 'undefined' ? Math.min(Math.max(window.devicePixelRatio || 1, 1), 3) : 1.5;
                     const requestedPx = (width && !isNaN(width)) ? Number(width) : 44;
-                    const targetRaw = Math.round(requestedPx * Math.min(Math.max(dpr * 1.5, 2), 4));
+                    const targetRaw = Math.round(requestedPx * dpr * 1.15);
                     const avSize = isEcoNetwork
-                        ? (requestedPx >= 120 ? 256 : 128)
-                        : (targetRaw <= 104 ? 96 : targetRaw <= 144 ? 128 : targetRaw <= 192 ? 160 : targetRaw <= 280 ? 256 : targetRaw <= 400 ? 384 : 512);
+                        ? (targetRaw >= 120 ? 192 : 96)
+                        : (targetRaw <= 48 ? 48 : targetRaw <= 64 ? 64 : targetRaw <= 96 ? 96 : targetRaw <= 128 ? 128 : targetRaw <= 192 ? 192 : targetRaw <= 256 ? 256 : targetRaw <= 384 ? 384 : 512);
                     const avQ = isEcoNetwork ? 'q_auto:good' : 'q_auto:best';
                     transform = `w_${avSize},h_${avSize},c_fill,g_auto,${avQ},f_auto`;
                 } else if (width && !isNaN(width)) {
@@ -1293,11 +1297,12 @@ const ProfileAvatar = ({ user, size = "normal", className, onClick, priority = f
         ? (user.username || user.fromUsername || user.author?.username || user.name) 
         : null;
 
-    // Crisper avatar source on PC (desktop phone-mirror renders at 1:1 so a
-    // larger source is needed for sharpness); mobile keeps its smaller request.
+    // Small PC-only boost (the phone-mirror column renders 1:1, so no upscale is
+    // needed). Kept close to 1 so a small original is never upscaled into a
+    // blurry / pixelated circle — c_fill would otherwise blow it up.
     const isDesktopPx = typeof window !== 'undefined' && window.innerWidth >= 1024;
     const baseAvatarPx = size === 'large' ? 160 : (size === 'medium' ? 64 : 44);
-    const targetAvatarPx = isDesktopPx ? Math.round(baseAvatarPx * 1.75) : baseAvatarPx;
+    const targetAvatarPx = isDesktopPx ? Math.round(baseAvatarPx * 1.15) : baseAvatarPx;
     const optimizedUrl = resolveMediaUrl(rawUrl, targetAvatarPx, !String(rawUrl || '').includes('/video/upload/'), false, false, cacheKey);
     const flatMediaUrl = useRawFallback ? rawUrl : (optimizedUrl || rawUrl);
     const isVideo = rawUrl && (String(rawUrl).match(/\.(mp4|mov|webm)($|\?)/i) || String(rawUrl).includes('/video/upload/')) && flatMediaUrl;
@@ -10899,7 +10904,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     }} 
                     aria-label="Back"
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
-                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] w-[42px] h-[42px] bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none"
+                    className="profile-float-btn profile-float-btn-back fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] left-4 z-[60] w-[42px] h-[42px] bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none"
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="w-5 h-5"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
                 </button>
@@ -10913,7 +10918,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     }}
                     aria-label="Share profile"
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
-                    className="fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] w-[42px] h-[42px] p-0 bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none box-border aspect-square shrink-0"
+                    className="profile-float-btn profile-float-btn-share fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] w-[42px] h-[42px] p-0 bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none box-border aspect-square shrink-0"
                 >
                     <Icons.Share className="w-[18px] h-[18px] text-[#d4af37]" />
                 </button>

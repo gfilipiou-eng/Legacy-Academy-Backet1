@@ -36,15 +36,19 @@ const BottomNavbar = memo(({
         }, 210);
     };
 
-    const triggerTabPress = (tabKey, shouldCollapse = true) => {
+    // collapseMode: 'collapse' | 'expand' | 'keep'. Switching tabs must NOT
+    // resize or move the dock — collapsing it on every tap read as a broken
+    // "slide" while navigating — so tabs use 'keep' and the tap only shows a
+    // crisp opacity feedback.
+    const triggerTabPress = (tabKey, collapseMode = 'collapse') => {
         setPressedTab(tabKey);
         if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
         pressTimerRef.current = setTimeout(() => {
             setPressedTab((curr) => (curr === tabKey ? null : curr));
         }, 180);
-        if (shouldCollapse) {
+        if (collapseMode === 'collapse') {
             scheduleCollapseAfterTap();
-        } else {
+        } else if (collapseMode === 'expand') {
             if (collapseTimerRef.current) clearTimeout(collapseTimerRef.current);
             setIsCollapsed(false);
         }
@@ -235,7 +239,10 @@ const BottomNavbar = memo(({
 
         const el = navRef.current;
         const blockWheel = (e) => e.preventDefault();
-        if (el) {
+        // Only swallow wheel events on real touch devices. On PC (phone-mirror =
+        // forceVisible) blocking the wheel makes the page feel frozen whenever the
+        // cursor happens to sit over the dock, so leave the wheel alone there.
+        if (el && !forceVisible) {
             el.addEventListener('wheel', blockWheel, { passive: false });
         }
 
@@ -294,7 +301,7 @@ const BottomNavbar = memo(({
             {/* X-STYLE FLOATING GLASS BOTTOM BAR — shrinks smoothly on tap/scroll */}
             <div
                 data-bottom-bar=""
-                className={`bottom-nav-glass threads-bottom-bar pointer-events-auto relative flex w-full items-stretch overflow-hidden select-none rounded-full p-1 transition-[width,max-width,height,transform,background-color,border-color,box-shadow] duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`bottom-nav-glass threads-bottom-bar pointer-events-auto relative flex w-full items-stretch overflow-hidden select-none rounded-full p-1 transition-[width,max-width,height] duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isCollapsed ? 'threads-nav-compact' : ''
                 } ${pressedTab ? 'is-dock-pressed' : ''}`}
             >
@@ -302,10 +309,10 @@ const BottomNavbar = memo(({
                 {activeIndex >= 0 && (
                     <span aria-hidden="true" className="pointer-events-none absolute inset-1 z-0">
                         <span
-                            className="threads-nav-active-lens block h-full rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            className="threads-nav-active-lens block h-full rounded-full transition-transform duration-[360ms] ease-[cubic-bezier(0.34,1.32,0.5,1)]"
                             style={{
                                 width: '20%',
-                                transform: `translateX(${activeIndex * 100}%)`,
+                                transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
                             }}
                         />
                     </span>
@@ -316,7 +323,7 @@ const BottomNavbar = memo(({
                     <button
                         type="button"
                         tabIndex={0}
-                        onClick={() => { triggerTabPress('home', true); playCyberSFX('menu'); onTabChange('home'); }}
+                        onClick={() => { triggerTabPress('home', 'keep'); playCyberSFX('menu'); onTabChange('home'); }}
                         aria-label="Home"
                         aria-current={activeTab === 'home' ? 'page' : undefined}
                         className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
@@ -338,7 +345,7 @@ const BottomNavbar = memo(({
                     <button
                         type="button"
                         tabIndex={0}
-                        onClick={() => { triggerTabPress('search', true); playCyberSFX('menu'); onTabChange('search'); }}
+                        onClick={() => { triggerTabPress('search', 'keep'); playCyberSFX('menu'); onTabChange('search'); }}
                         aria-label="Explore"
                         aria-current={activeTab === 'search' ? 'page' : undefined}
                         className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
@@ -362,7 +369,7 @@ const BottomNavbar = memo(({
                     <button
                         type="button"
                         tabIndex={0}
-                        onClick={() => { triggerTabPress('create', false); playCyberSFX('cyber_open'); onCreate(); }}
+                        onClick={() => { triggerTabPress('create', 'expand'); playCyberSFX('cyber_open'); onCreate(); }}
                         aria-label="Create post"
                         className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
                     >
@@ -377,7 +384,7 @@ const BottomNavbar = memo(({
                     <button
                         type="button"
                         tabIndex={0}
-                        onClick={() => { triggerTabPress('alerts', true); playCyberSFX('menu'); onTabChange('alerts'); }}
+                        onClick={() => { triggerTabPress('alerts', 'keep'); playCyberSFX('menu'); onTabChange('alerts'); }}
                         aria-label="Notifications"
                         aria-current={activeTab === 'alerts' ? 'page' : undefined}
                         className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
@@ -410,7 +417,7 @@ const BottomNavbar = memo(({
                     <button
                         type="button"
                         tabIndex={0}
-                        onClick={() => { triggerTabPress('profile', true); playCyberSFX('menu'); onProfile(); }}
+                        onClick={() => { triggerTabPress('profile', 'keep'); playCyberSFX('menu'); onProfile(); }}
                         aria-label="Profile"
                         aria-current={isProfileActive ? 'page' : undefined}
                         className="threads-nav-btn flex size-full items-center justify-center rounded-full group cursor-pointer"
