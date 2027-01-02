@@ -9429,20 +9429,20 @@ const ProfileModal = ({
 
                                 return (
                                     <div className="w-full mb-6 space-y-3 px-2">
-                                        <div className="flex items-center justify-between px-1">
-                                            <div className="flex items-center gap-2 flex-wrap">
-                                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--app-secondary,#71767b)] flex items-center gap-1.5">
-                                                    <Icons.Globe className="w-3.5 h-3.5 text-red-500" />
-                                                    {t('WEBSITES_AND_LINKS', 'Websites & Spaces')}
+                                        <div className="flex items-center justify-between gap-2 flex-wrap px-1">
+                                            <div className="flex items-center gap-2 min-w-0 flex-1 flex-wrap">
+                                                <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[var(--app-secondary,#71767b)] inline-flex items-center gap-1.5 min-w-0 max-w-full">
+                                                    <Icons.Globe className="w-3.5 h-3.5 text-[#c1121f] shrink-0" />
+                                                    <span className="truncate">{t('WEBSITES_AND_LINKS', 'Websites & Links')}</span>
                                                 </span>
                                                 {isHiddenBySetting && (
-                                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600/10 text-red-400 border border-red-600/30">
+                                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600/10 text-red-400 border border-red-600/30 whitespace-nowrap shrink-0">
                                                         {t('HIDDEN_FROM_PUBLIC', 'Hidden from public')}
                                                     </span>
                                                 )}
                                             </div>
                                             {isMe && (
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-2 shrink-0">
                                                     <button
                                                         type="button"
                                                         onClick={async () => {
@@ -9460,17 +9460,17 @@ const ProfileModal = ({
                                                                 console.error("Toggle hide websites error:", e);
                                                             }
                                                         }}
-                                                        className="text-[10px] font-bold text-[var(--app-secondary)] hover:text-[var(--app-text)] flex items-center gap-1 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-[var(--app-hover)] transition-colors"
+                                                        className="text-[10.5px] font-bold text-[var(--app-secondary)] hover:text-[var(--app-text)] inline-flex items-center gap-1 cursor-pointer select-none px-2 py-1 rounded-lg hover:bg-[var(--app-hover)] transition-colors whitespace-nowrap shrink-0"
                                                         title={isHiddenBySetting ? "Make websites visible to public" : "Hide all websites from public"}
                                                     >
                                                         {isHiddenBySetting ? (
                                                             <>
-                                                                <Icons.EyeOff className="w-3.5 h-3.5 text-red-400" />
+                                                                <Icons.EyeOff className="w-3.5 h-3.5 text-red-400 shrink-0" />
                                                                 <span className="text-red-400">{t('UNHIDE', 'Unhide')}</span>
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <Icons.Eye className="w-3.5 h-3.5" />
+                                                                <Icons.Eye className="w-3.5 h-3.5 shrink-0" />
                                                                 <span>{t('HIDE_ALL', 'Hide')}</span>
                                                             </>
                                                         )}
@@ -9482,10 +9482,10 @@ const ProfileModal = ({
                                                                 onClose();
                                                                 onOpenWebsiteBuilder();
                                                             }}
-                                                            className="text-[10px] font-bold text-[#c1121f] hover:underline flex items-center gap-1 cursor-pointer select-none"
+                                                            className="text-[10.5px] font-bold text-[#c1121f] hover:underline inline-flex items-center gap-1 cursor-pointer select-none whitespace-nowrap shrink-0"
                                                         >
-                                                            <Icons.Plus className="w-3 h-3" />
-                                                            {t('MANAGE', 'Manage')}
+                                                            <Icons.Plus className="w-3 h-3 shrink-0" />
+                                                            <span>{t('MANAGE', 'Manage')}</span>
                                                         </button>
                                                     )}
                                                 </div>
@@ -9510,16 +9510,16 @@ const ProfileModal = ({
                                                                 <Icons.Globe className="w-[18px] h-[18px]" />
                                                             </div>
                                                             <div className="min-w-0 flex-1">
-                                                                <div className="flex items-center gap-2">
-                                                                    <h4 className="hype-link-title text-[14px] sm:text-[14.5px] font-bold text-[var(--app-text,#ffffff)] transition-colors truncate leading-tight">
+                                                                <div className="flex items-center gap-2 min-w-0">
+                                                                    <h4 className="hype-link-title text-[14px] sm:text-[14.5px] font-bold text-[var(--app-text,#ffffff)] transition-colors truncate leading-tight min-w-0">
                                                                         {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
                                                                     </h4>
                                                                     {site.isDraft ? (
-                                                                        <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/5 border border-white/[0.12] text-[var(--app-secondary)]">
+                                                                        <span className="shrink-0 whitespace-nowrap text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/5 border border-white/[0.12] text-[var(--app-secondary)]">
                                                                             {t('DRAFT', 'Draft')}
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+                                                                        <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
                                                                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
                                                                             {t('LIVE', 'Live')}
                                                                         </span>
@@ -9603,7 +9603,7 @@ const ProfileModal = ({
                                             {renderIcon(isActive)}
                                             <span
                                                 className={`w-full max-w-full truncate text-center leading-none whitespace-nowrap ${
-                                                    isLongTabLabel ? 'text-[8.5px] sm:text-[9.5px] tracking-tight' : 'text-[9px] sm:text-[10px] tracking-[0.02em]'
+                                                    tabLabel.length >= 12 ? 'text-[7.5px] sm:text-[9px] tracking-tighter' : (isLongTabLabel ? 'text-[8.5px] sm:text-[9.5px] tracking-tight' : 'text-[9px] sm:text-[10px] tracking-[0.02em]')
                                                 } ${isActive ? 'font-bold' : 'font-medium'}`}
                                             >
                                                 {tabLabel}
@@ -11016,13 +11016,15 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
 
                     return (
                         <div className="w-full mt-6 space-y-3">
-                            <div className="flex items-center gap-2 px-1">
-                                <Icons.Globe className="w-4 h-4 text-[#c1121f]" />
-                                <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[var(--app-secondary,#71767b)]">
-                                    {t('OFFICIAL_SPACES', 'Official Websites & Links')}
-                                </span>
+                            <div className="flex items-center justify-between gap-2 flex-wrap px-1">
+                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                    <Icons.Globe className="w-4 h-4 text-[#c1121f] shrink-0" />
+                                    <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[var(--app-secondary,#71767b)] truncate">
+                                        {t('OFFICIAL_SPACES', 'Official Websites')}
+                                    </span>
+                                </div>
                                 {isHiddenBySetting && (
-                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600/10 text-red-400 border border-red-600/30">
+                                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600/10 text-red-400 border border-red-600/30 whitespace-nowrap shrink-0">
                                         {t('HIDDEN_FROM_PUBLIC', 'Hidden from public')}
                                     </span>
                                 )}
@@ -11043,11 +11045,11 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                     <Icons.Globe className="w-5 h-5" />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="flex items-center gap-2">
-                                                        <h4 className="hype-link-title text-[15px] font-bold text-[var(--app-text)] transition-colors truncate leading-tight tracking-[-0.01em]">
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <h4 className="hype-link-title text-[15px] font-bold text-[var(--app-text)] transition-colors truncate leading-tight tracking-[-0.01em] min-w-0">
                                                             {site.businessName || t('UNTITLED_SITE', 'Personal Website')}
                                                         </h4>
-                                                        <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+                                                        <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
                                                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
                                                             {t('LIVE', 'Live')}
                                                         </span>
@@ -11120,10 +11122,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 </span>
                             </div>
                             <h3 className="text-[15px] font-bold tracking-[-0.01em] text-[var(--app-text)] truncate leading-tight mt-0.5">
-                                {(() => {
-                                    const raw = t('JOIN_ELITE', 'Unlock Platform Access');
-                                    return raw === raw.toUpperCase() ? raw.charAt(0) + raw.slice(1).toLowerCase() : raw;
-                                })()}
+                                {t('JOIN_ELITE', 'Unlock Platform Access')}
                             </h3>
                         </div>
                     </div>
@@ -11169,7 +11168,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 {renderIcon()}
                                 <span
                                     className={`w-full max-w-full truncate text-center leading-none whitespace-nowrap ${
-                                        isLongTabLabel ? 'text-[8.5px] sm:text-[9.5px] tracking-tight' : 'text-[9px] sm:text-[10px] tracking-[0.02em]'
+                                        tabLabel.length >= 12 ? 'text-[7.5px] sm:text-[9px] tracking-tighter' : (isLongTabLabel ? 'text-[8.5px] sm:text-[9.5px] tracking-tight' : 'text-[9px] sm:text-[10px] tracking-[0.02em]')
                                     } ${isActive ? 'font-bold' : 'font-medium'}`}
                                 >
                                     {tabLabel}
