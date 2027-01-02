@@ -14840,12 +14840,19 @@ const App = () => {
                                             loading="eager"
                                         />
                                     </div>
-                                    <div className="auth-subtitle-row mt-3 flex items-center justify-center gap-2.5 w-full">
-                                        <span className="h-[1px] w-6 bg-[#a8894c]/40" />
-                                        <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#bfa46e]/90">
-                                            {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Reset access' : 'New password'}
-                                        </span>
-                                        <span className="h-[1px] w-6 bg-[#a8894c]/40" />
+                                    <div className="auth-subtitle-row mt-3 flex flex-col items-center justify-center gap-1.5 w-full text-center">
+                                        <div className="flex items-center justify-center gap-2.5 w-full">
+                                            <span className="h-[1px] w-6 bg-[#a8894c]/40" />
+                                            <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#d4ba84]">
+                                                {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Reset access' : 'New password'}
+                                            </span>
+                                            <span className="h-[1px] w-6 bg-[#a8894c]/40" />
+                                        </div>
+                                        {authMode === 'register' && (
+                                            <span className="text-[11px] font-medium tracking-[0.04em] text-white/65">
+                                                We are not a network — a private space built for creators &amp; members.
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
 
@@ -15015,11 +15022,11 @@ const App = () => {
                                                     </span>
                                                 </button>
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="text-[13px] font-semibold text-white leading-tight truncate">
-                                                        {registerPreview ? 'Photo selected' : 'Profile photo'}
+                                                    <div className="text-[13px] font-semibold text-[#f3ead6] leading-tight truncate">
+                                                        {registerPreview ? 'Portrait ready' : 'Profile portrait'}
                                                     </div>
-                                                    <div className="text-[11px] text-white/45 mt-0.5 leading-snug">
-                                                        {registerPreview ? 'Tap circle to replace' : 'Optional · JPG, PNG or WebP'}
+                                                    <div className="text-[11px] text-white/55 mt-0.5 leading-snug">
+                                                        {registerPreview ? 'Tap the circle to choose another' : 'Optional · JPG, PNG or WebP'}
                                                     </div>
                                                 </div>
                                                 {registerPreview ? (
@@ -15041,9 +15048,9 @@ const App = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => registerFileRef.current?.click()}
-                                                        className="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] text-[#d1b987] text-[11px] font-semibold cursor-pointer transition-colors"
+                                                        className="shrink-0 px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.14] text-[#d8c190] text-[11px] font-semibold tracking-wide cursor-pointer transition-colors"
                                                     >
-                                                        Upload
+                                                        Choose photo
                                                     </button>
                                                 )}
                                                 <input
@@ -15071,14 +15078,14 @@ const App = () => {
                                             <div className="space-y-2.5">
                                                 <div>
                                                     <div className="flex items-center justify-between px-1 mb-1">
-                                                        <label htmlFor="r-username" className="text-[11px] font-semibold text-white/55">Username</label>
-                                                        <span className="text-[10.5px] font-mono text-white/35 tabular-nums">{(formData.username || '').length}/19</span>
+                                                        <label htmlFor="r-username" className="text-[11px] font-semibold tracking-wide text-[#d4ba84]/85">Member handle</label>
+                                                        <span className="text-[10.5px] font-mono text-white/40 tabular-nums">{(formData.username || '').length}/19</span>
                                                     </div>
                                                     <div className="relative group">
                                                         <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9c101c]/85 group-focus-within:text-[#a8121f] font-mono text-[14px] pointer-events-none transition-colors">@</span>
                                                         <input
                                                             type="text"
-                                                            placeholder="yourhandle"
+                                                            placeholder="yourname"
                                                             id="r-username"
                                                             name="r-username"
                                                             aria-label="Username"
@@ -15097,7 +15104,7 @@ const App = () => {
                                                 </div>
 
                                                 <div>
-                                                    <label htmlFor="r-email" className="text-[11px] font-semibold text-white/55 px-1 mb-1 block">Email</label>
+                                                    <label htmlFor="r-email" className="text-[11px] font-semibold tracking-wide text-[#d4ba84]/85 px-1 mb-1 block">Email address</label>
                                                     <div className="relative group">
                                                         <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9c101c]/85 group-focus-within:text-[#a8121f] transition-colors duration-150 pointer-events-none" />
                                                         <input
@@ -15108,7 +15115,7 @@ const App = () => {
                                                             autoCorrect="off"
                                                             spellCheck={false}
                                                             enterKeyHint="next"
-                                                            placeholder="you@example.com"
+                                                            placeholder="you@domain.com"
                                                             id="r-email"
                                                             name="r-email"
                                                             aria-label="Email address"
@@ -15121,14 +15128,14 @@ const App = () => {
                                                 </div>
 
                                                 <div>
-                                                    <label htmlFor="r-password" className="text-[11px] font-semibold text-white/55 px-1 mb-1 block">Password</label>
+                                                    <label htmlFor="r-password" className="text-[11px] font-semibold tracking-wide text-[#d4ba84]/85 px-1 mb-1 block">Private password</label>
                                                     <div className="relative group">
                                                         <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9c101c]/85 group-focus-within:text-[#a8121f] transition-colors duration-150 pointer-events-none" />
                                                         <input
                                                             type={showPassword ? "text" : "password"}
                                                             autoComplete="new-password"
                                                             enterKeyHint="next"
-                                                            placeholder="Create a password"
+                                                            placeholder="Choose a strong password"
                                                             id="r-password"
                                                             name="r-password"
                                                             aria-label="Password"
@@ -15144,13 +15151,13 @@ const App = () => {
 
                                                 <div>
                                                     <div className="flex items-center justify-between px-1 mb-1">
-                                                        <label htmlFor="r-bio" className="text-[11px] font-semibold text-white/55">
-                                                            Bio <span className="text-white/30 font-normal">· optional</span>
+                                                        <label htmlFor="r-bio" className="text-[11px] font-semibold tracking-wide text-[#d4ba84]/85">
+                                                            About you <span className="text-white/35 font-normal">· optional</span>
                                                         </label>
-                                                        <span className="text-[10.5px] font-mono text-white/35 tabular-nums">{(formData.bio || '').length}/500</span>
+                                                        <span className="text-[10.5px] font-mono text-white/40 tabular-nums">{(formData.bio || '').length}/500</span>
                                                     </div>
                                                     <textarea
-                                                        placeholder="A short line about yourself"
+                                                        placeholder="A brief note on who you are and what you build"
                                                         id="r-bio"
                                                         name="r-bio"
                                                         aria-label="Bio"
@@ -15165,7 +15172,7 @@ const App = () => {
 
                                             {/* Language Selector */}
                                             <div className="space-y-1.5">
-                                                <label className="text-[11px] font-semibold text-white/55 px-1 block">Language</label>
+                                                <label className="text-[11px] font-semibold tracking-wide text-[#d4ba84]/85 px-1 block">Preferred language</label>
                                                 <div className="grid grid-cols-4 gap-1.5">
                                                     {[
                                                         { code: 'en', label: 'EN', full: 'English' },
@@ -15224,10 +15231,10 @@ const App = () => {
                                             </button>
 
                                             <div className="pt-2.5 border-t border-white/[0.08] text-center">
-                                                <span className="text-[12px] text-white/45">Already have an account? </span>
+                                                <span className="text-[12px] text-white/55">Already a member? </span>
                                                 <button
                                                     type="button"
-                                                    className="auth-text-link text-[12px] text-[#bfa46e] hover:text-[#d1b987] cursor-pointer font-semibold transition-colors bg-transparent border-none outline-none"
+                                                    className="auth-text-link text-[12px] text-[#d4ba84] hover:text-[#e6cf9e] cursor-pointer font-semibold transition-colors bg-transparent border-none outline-none"
                                                     onClick={() => handleAuthModeChange('login')}
                                                 >
                                                     Sign in
@@ -15375,16 +15382,16 @@ const App = () => {
 
                             {/* Taglines */}
                             <div className="mt-4 flex flex-col items-center gap-1.5 max-w-[360px]">
-                                <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-white/80">
-                                    The Premium Social & Wealth Network
+                                <div className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#e8dcc4]">
+                                    We Are Not a Network · Private Platform
                                 </div>
-                                <div className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white/50">
-                                    Global Elite Community
+                                <div className="text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.24em] text-white/55">
+                                    Independent Members Circle
                                 </div>
-                                <div className="mt-1 text-[10px] font-mono tracking-[0.26em] uppercase text-white/35">
+                                <div className="mt-1 text-[10px] font-mono tracking-[0.26em] uppercase text-white/40">
                                     LEGACY © 2026 • ALL RIGHTS RESERVED
                                 </div>
-                                <div className="mt-1.5 text-[9.5px] font-medium uppercase tracking-[0.28em] text-white/35">
+                                <div className="mt-1 text-[9.5px] font-medium uppercase tracking-[0.28em] text-[#bfa46e]/65">
                                     An Electronic Company
                                 </div>
                             </div>
@@ -15420,23 +15427,28 @@ const App = () => {
                                     <Icons.Lock className="w-5 h-5 sm:w-6 sm:h-6 text-[#a8121f]" />
                                 </div>
                                 
-                                <h2 className="text-base sm:text-[22px] font-bold text-white uppercase tracking-[0.18em] mb-1 shrink-0">Exclusive Network</h2>
-                                <div className="text-[9px] sm:text-[11px] text-[#bfa46e] uppercase tracking-[0.25em] font-semibold mb-4 sm:mb-5 shrink-0">Legacy Membership</div>
+                                <h2 className="text-[18px] sm:text-[22px] font-bold text-[#f7f2e7] uppercase tracking-[0.16em] mb-1.5 shrink-0">Private Circle</h2>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-[#a8894c]/30 text-[10px] sm:text-[11px] text-[#d4ba84] uppercase tracking-[0.2em] font-semibold mb-3 shrink-0">
+                                    We Are Not a Network
+                                </div>
+                                <p className="text-[11.5px] sm:text-[12.5px] text-white/65 leading-relaxed max-w-[310px] mb-4 shrink-0">
+                                    An independent members platform built for real privacy, builders, and high-signal exchange — not a public social network.
+                                </p>
                                 
                                 {/* Features List */}
                                 <div className="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-5 mb-4 sm:mb-5 text-left space-y-3 relative overflow-hidden shrink-0">
                                     {[
-                                        { title: "Private Members Network", desc: "An elite social ecosystem designed strictly for verified individuals." },
-                                        { title: "Strategic Insights", desc: "Curated knowledge and high-value strategies reserved for the inner circle." },
-                                        { title: "Daily Missions & Rankings", desc: "Complete strategic missions to build your streak and rank up." },
-                                        { title: "Website Builder", desc: "Entrepreneurs can launch their own high-end custom websites." },
-                                        { title: "Encrypted P2P Comms", desc: "Secure chat, verified badge, and elite inner circle access." }
+                                        { title: "Not a Social Network", desc: "Zero algorithms or noise — an independent private space curated strictly for verified members." },
+                                        { title: "Strategic Intelligence", desc: "Curated knowledge, sharp perspectives, and practical frameworks shared privately inside." },
+                                        { title: "Daily Missions & Ranks", desc: "Structured daily disciplines that sharpen consistency and track your standing." },
+                                        { title: "Custom Website Studio", desc: "Design and publish refined brand websites and storefronts directly from your account." },
+                                        { title: "Encrypted Direct Comms", desc: "Private messaging, verified member identity, and direct connection with peers." }
                                     ].map((feature, i) => (
                                         <div key={i} className="flex items-start gap-3 relative z-10">
-                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-4 h-4 text-[#9c101c]" strokeWidth={2.5} /></div>
+                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-4 h-4 text-[#a8121f]" strokeWidth={2.5} /></div>
                                             <div>
-                                                <div className="text-[11px] sm:text-[12px] text-white font-bold tracking-wider uppercase">{feature.title}</div>
-                                                <div className="text-[10px] sm:text-[11px] text-white/50 leading-relaxed mt-0.5 font-medium">{feature.desc}</div>
+                                                <div className="text-[11.5px] sm:text-[12px] text-[#f5eedc] font-bold tracking-[0.08em] uppercase">{feature.title}</div>
+                                                <div className="text-[11px] sm:text-[11.5px] text-white/60 leading-relaxed mt-0.5 font-normal">{feature.desc}</div>
                                             </div>
                                         </div>
                                     ))}
@@ -15444,10 +15456,11 @@ const App = () => {
                                 
                                 {/* Price Card */}
                                 <div className="w-full border border-[#9c101c]/25 bg-white/[0.03] rounded-2xl p-3.5 sm:p-4 mb-4 sm:mb-5 shrink-0">
-                                    <div className="text-xl sm:text-3xl font-bold text-[#bfa46e] flex items-center justify-center gap-2">
+                                    <div className="text-xl sm:text-3xl font-bold text-[#d4ba84] flex items-baseline justify-center gap-1.5">
                                         49€ 
-                                        <span className="text-[10px] sm:text-[11px] text-white/50 uppercase tracking-widest mt-1">/ MONTH</span>
+                                        <span className="text-[10px] sm:text-[11px] text-white/55 uppercase tracking-[0.2em] font-semibold">/ month</span>
                                     </div>
+                                    <div className="text-[10.5px] text-white/45 mt-1">Legacy Membership · Full Access</div>
                                 </div>
                                 
                                 {/* CTA Button */}
@@ -15455,8 +15468,8 @@ const App = () => {
                                     <span>Unlock Access</span>
                                 </button>
                                 
-                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#bfa46e]/80 uppercase tracking-[0.2em] font-semibold hover:text-[#d1b987] transition-colors pb-1 shrink-0 cursor-pointer">
-                                    Return to Login
+                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#d4ba84]/85 uppercase tracking-[0.2em] font-semibold hover:text-[#e6cf9e] transition-colors pb-1 shrink-0 cursor-pointer">
+                                    Back to Sign In
                                 </button>
                             </div>
                         </div>
