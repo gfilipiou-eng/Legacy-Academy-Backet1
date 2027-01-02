@@ -193,16 +193,9 @@ const HashtagHubModal = ({
                             <Icons.Back className="w-[19px] h-[19px]" />
                         </button>
                         <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <h2 className="text-[16px] sm:text-[17px] font-extrabold tracking-tight leading-tight truncate text-[var(--app-text)]">
-                                    {displayTag}
-                                </h2>
-                                {trendingRank && trendingRank <= 5 && (
-                                    <span className="px-2 py-0.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)] text-[10px] font-semibold shrink-0">
-                                        #{trendingRank} {t('TRENDING', 'Trending')}
-                                    </span>
-                                )}
-                            </div>
+                            <h2 className="text-[16px] sm:text-[17px] font-extrabold tracking-tight leading-[1.3] truncate text-[var(--app-text)]">
+                                {displayTag}
+                            </h2>
                             <p className="text-[11.5px] text-[var(--app-secondary)] tabular-nums leading-tight truncate">
                                 {totalPostsCount} {t('POSTS_LABEL', 'posts')}
                             </p>
@@ -229,27 +222,27 @@ const HashtagHubModal = ({
                 style={{ WebkitOverflowScrolling: 'touch', paddingBottom: 'max(2rem, env(safe-area-inset-bottom, 0px))' }}
             >
                 <div className="max-w-[600px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full">
-                    {/* Bluesky-style Topic Feed Header */}
-                    <div className="px-4 py-3.5 border-b border-[var(--app-border)] space-y-3">
-                        <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                    {/* Topic Feed Header — full-width title so long #tags never clip or split mid-word */}
+                    <div className="px-4 py-3.5 border-b border-[var(--app-border)] space-y-2.5">
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                 {/* Topic Feed Avatar Square (Monochrome OLED) */}
-                                <div className="w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-[14px] bg-white/[0.06] border border-[var(--app-border)] text-[var(--app-text,#eff3f4)] flex items-center justify-center shrink-0">
-                                    <Icons.Hash className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.2]" />
+                                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[12px] bg-white/[0.06] border border-[var(--app-border)] text-[var(--app-text,#eff3f4)] flex items-center justify-center shrink-0">
+                                    <Icons.Hash className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
                                 </div>
 
                                 <div className="min-w-0 flex-1">
-                                    <div className="flex items-baseline gap-2 flex-wrap">
-                                        <h1 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight leading-tight text-[var(--app-text)] break-words [overflow-wrap:anywhere]">
-                                            {displayTag}
-                                        </h1>
-                                    </div>
-                                    <div className="flex items-center gap-1.5 mt-0.5 text-[12px] text-[var(--app-secondary)] tabular-nums">
-                                        <span className="truncate">
+                                    <div className="flex items-center gap-1.5 flex-wrap text-[12px] text-[var(--app-secondary)] tabular-nums leading-snug">
+                                        <span className="font-semibold text-[var(--app-text)]/85">
                                             {t('TOPIC_FEED', 'Topic feed')}
                                         </span>
+                                        {trendingRank && trendingRank <= 5 && (
+                                            <span className="px-1.5 py-0.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)] text-[10px] font-semibold">
+                                                #{trendingRank} {t('TRENDING', 'Trending')}
+                                            </span>
+                                        )}
                                         {recent24hCount > 0 && (
-                                            <span className="inline-flex items-center gap-1 text-[var(--app-text)]/80 font-semibold whitespace-nowrap shrink-0">
+                                            <span className="inline-flex items-center gap-1 text-[var(--app-text)]/75 font-medium whitespace-nowrap">
                                                 <span>·</span>
                                                 <span>{recent24hCount} {t('IN_24H', 'in 24h')}</span>
                                             </span>
@@ -264,7 +257,7 @@ const HashtagHubModal = ({
                                     playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                     onToggleFollowHashtag?.(displayTag);
                                 }}
-                                className={`mt-1 px-4 py-1.5 rounded-full font-bold text-[12.5px] transition-colors cursor-pointer shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 shadow-none ${
+                                className={`px-4 py-1.5 rounded-full font-bold text-[12.5px] transition-colors cursor-pointer shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 shadow-none ${
                                     isFollowed
                                         ? 'bg-transparent border border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-white/40'
                                         : 'bg-[var(--app-text,#eff3f4)] border border-transparent text-[var(--app-bg,#000000)] sm:hover:opacity-90'
@@ -278,6 +271,10 @@ const HashtagHubModal = ({
                                 <span>{isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}</span>
                             </button>
                         </div>
+
+                        <h1 className="text-[20px] sm:text-[23px] font-extrabold tracking-tight leading-[1.28] text-[var(--app-text)] break-words">
+                            {displayTag}
+                        </h1>
 
                         {/* Unbreakable Bluesky 4-stat summary strip */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5 pt-2.5 border-t border-[var(--app-border)]/70">

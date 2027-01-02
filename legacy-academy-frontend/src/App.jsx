@@ -16076,7 +16076,7 @@ const App = () => {
                                                                                 {item.rank}
                                                                             </span>
                                                                             <div className="min-w-0 flex-1">
-                                                                                <div className="text-[13px] sm:text-[13.5px] font-semibold sm:font-bold text-[var(--app-text)] leading-[1.3] pb-[1px] truncate">
+                                                                                <div className="text-[13px] sm:text-[13.5px] font-semibold sm:font-bold text-[var(--app-text)] leading-[1.35] break-words">
                                                                                     {item.label}
                                                                                 </div>
                                                                                 <div className="mt-0.5 text-[11px] sm:text-[11.5px] text-[var(--app-secondary)] tabular-nums truncate">
@@ -16457,7 +16457,7 @@ const App = () => {
                                                     </span>
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex items-center gap-1.5 min-w-0">
-                                                            <span className="text-[13.5px] font-bold text-[var(--app-text)] leading-tight truncate">{item.label}</span>
+                                                            <span className="text-[13.5px] font-bold text-[var(--app-text)] leading-[1.35] break-words min-w-0">{item.label}</span>
                                                             {isHot && (
                                                                 <Icons.TrendingUp className="w-3.5 h-3.5 shrink-0 text-[var(--gold-primary,#c1121f)]" />
                                                             )}
