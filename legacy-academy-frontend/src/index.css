@@ -15,14 +15,69 @@ button:focus, a:focus, div:focus, input:focus, textarea:focus, select:focus {
   -webkit-tap-highlight-color: transparent !important;
 }
 
+/* Consistent, on-brand keyboard focus ring — only for keyboard users, so taps
+   and clicks keep the clean look. Scoped to interactive elements only. */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgba(212, 175, 55, 0.72);
+  outline-offset: 2px;
+}
+
+/* Smoother, "cared-for" interactive feedback across every link & button.
+   Components that define their own transition (Tailwind utilities, .threads-*,
+   .action-btn-*, profile buttons …) keep it — those selectors are more specific. */
+a, button {
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    opacity 140ms ease;
+}
+
+/* Native form controls adopt the brand accent (checkboxes, radios, sliders) */
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: var(--gold-primary, #d4af37);
+}
+
+/* Placeholders stay legible but quiet — consistent on every field */
+input::placeholder,
+textarea::placeholder {
+  color: var(--app-secondary, #71767b);
+  opacity: 0.9;
+}
+
+/* Respect the OS "reduce motion" setting — smart, caring default that keeps
+   the app usable without the decorative movement. Framer-motion respects this
+   too; here we tame any remaining CSS animation/transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Selection tinted to the brand accent (was Twitter blue) — reads as premium
+   and intentional on the OLED-black theme. */
 ::selection {
-  background-color: rgba(29, 155, 240, 0.25);
-  color: inherit;
+  background-color: rgba(212, 175, 55, 0.30);
+  color: #ffffff;
 }
 
 ::-moz-selection {
-  background-color: rgba(29, 155, 240, 0.25);
-  color: inherit;
+  background-color: rgba(212, 175, 55, 0.30);
+  color: #ffffff;
 }
 
 
@@ -1390,47 +1445,36 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
   }
 }
 
-/* 2030 Futuristic Scrollbar */
+/* 2030 premium scrollbar — thin, rounded, brand-gold, subtle until hovered */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
 
-/* Vertical Scrollbar specific styles */
-::-webkit-scrollbar:vertical {
-  width: 4px;
-}
-::-webkit-scrollbar-track:vertical {
-  background: #000000;
-  border-left: 1px solid rgba(255, 255, 255, 0.05);
-}
-::-webkit-scrollbar-thumb:vertical {
-  background: #d4af37;
-  border-radius: 0;
-  transition: all 0.3s;
-}
-
-/* Horizontal Scrollbar specific styles */
-::-webkit-scrollbar:horizontal {
-  height: 4px;
-}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track:vertical,
 ::-webkit-scrollbar-track:horizontal {
-  background: #000000;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: transparent;
+  border: none;
 }
+
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:vertical,
 ::-webkit-scrollbar-thumb:horizontal {
-  background: #d4af37;
-  border-radius: 0;
-  transition: all 0.3s;
+  background: rgba(212, 175, 55, 0.42);
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 0.25s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #e0c158;
-  box-shadow: none;
+  background: rgba(212, 175, 55, 0.85);
+  background-clip: padding-box;
 }
 * {
   scrollbar-width: thin; /* Firefox */
-  scrollbar-color: #d4af37 #000000;
+  scrollbar-color: rgba(212, 175, 55, 0.42) transparent;
   -ms-overflow-style: auto; /* IE/Edge */
 }
 
