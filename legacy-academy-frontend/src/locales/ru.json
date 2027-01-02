@@ -1071,5 +1071,6 @@
   "wb_websiteUnavailable": "Сайт недоступен",
   "wb_websiteUnavailableDesc": "Конфигурация сайта не найдена. Проверьте правильность ссылки.",
   "wb_underConstruction": "В разработке",
-  "wb_underConstructionDesc": "Этот сайт отмечен как черновик и виден только его создателю."
+  "wb_underConstructionDesc": "Этот сайт отмечен как черновик и виден только его создателю.",
+  "TOPIC_FEED": "Лента темы"
 }

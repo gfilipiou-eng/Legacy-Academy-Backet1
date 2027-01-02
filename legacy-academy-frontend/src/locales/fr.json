@@ -1071,5 +1071,6 @@
   "wb_websiteUnavailable": "Site indisponible",
   "wb_websiteUnavailableDesc": "Cette configuration de site est introuvable. Vérifiez le lien.",
   "wb_underConstruction": "En construction",
-  "wb_underConstructionDesc": "Ce site est actuellement en brouillon et visible uniquement par son créateur."
+  "wb_underConstructionDesc": "Ce site est actuellement en brouillon et visible uniquement par son créateur.",
+  "TOPIC_FEED": "Fil du sujet"
 }

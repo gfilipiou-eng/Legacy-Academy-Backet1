@@ -1071,5 +1071,6 @@
   "wb_websiteUnavailable": "Website nicht verfügbar",
   "wb_websiteUnavailableDesc": "Diese Website-Konfiguration wurde nicht gefunden. Bitte prüfe den Link.",
   "wb_underConstruction": "Im Aufbau",
-  "wb_underConstructionDesc": "Diese Website ist derzeit als Entwurf markiert und nur für den Ersteller sichtbar."
+  "wb_underConstructionDesc": "Diese Website ist derzeit als Entwurf markiert und nur für den Ersteller sichtbar.",
+  "TOPIC_FEED": "Themen-Feed"
 }

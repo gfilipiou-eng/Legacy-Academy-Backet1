@@ -1071,5 +1071,6 @@
   "wb_websiteUnavailable": "Site indisponibil",
   "wb_websiteUnavailableDesc": "Această configurație nu a fost găsită. Verifică linkul.",
   "wb_underConstruction": "În construcție",
-  "wb_underConstructionDesc": "Acest site este marcat ca ciornă și este vizibil doar creatorului."
+  "wb_underConstructionDesc": "Acest site este marcat ca ciornă și este vizibil doar creatorului.",
+  "TOPIC_FEED": "Flux subiect"
 }

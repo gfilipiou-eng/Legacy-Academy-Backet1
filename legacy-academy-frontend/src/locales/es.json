@@ -1071,5 +1071,6 @@
   "wb_websiteUnavailable": "Sitio no disponible",
   "wb_websiteUnavailableDesc": "No se encontró esta configuración de sitio. Verifica el enlace.",
   "wb_underConstruction": "En construcción",
-  "wb_underConstructionDesc": "Este sitio está marcado como borrador y solo es visible para su creador."
+  "wb_underConstructionDesc": "Este sitio está marcado como borrador y solo es visible para su creador.",
+  "TOPIC_FEED": "Feed del tema"
 }

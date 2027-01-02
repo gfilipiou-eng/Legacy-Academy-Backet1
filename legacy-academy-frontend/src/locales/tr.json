@@ -1071,5 +1071,6 @@
   "wb_websiteUnavailable": "Web Sitesi Kullanılamıyor",
   "wb_websiteUnavailableDesc": "Bu web sitesi yapılandırması bulunamadı. Bağlantıyı kontrol edin.",
   "wb_underConstruction": "Yapım Aşamasında",
-  "wb_underConstructionDesc": "Bu web sitesi şu anda taslak olarak işaretlenmiş ve yalnızca oluşturucusuna görünür."
+  "wb_underConstructionDesc": "Bu web sitesi şu anda taslak olarak işaretlenmiş ve yalnızca oluşturucusuna görünür.",
+  "TOPIC_FEED": "Konu akışı"
 }
