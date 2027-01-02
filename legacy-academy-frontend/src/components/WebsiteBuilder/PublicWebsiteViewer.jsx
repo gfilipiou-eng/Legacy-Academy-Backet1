@@ -146,7 +146,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                 '--wb-heading-tracking': config.headingTracking || (headingIsScript ? '0em' : 'normal'),
                 '--wb-heading-weight': effectiveHeadingWeight,
                 backgroundColor: activeTheme.bg,
-                color: isLightPalette(resolvedPalette) ? '#000' : '#fff',
+                color: activeTheme.text || (isLightPalette(resolvedPalette) ? '#000' : '#fff'),
                 '--builder-primary': activeTheme?.primary || '#C1121F'
             }}
         >

@@ -1761,7 +1761,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             '--wb-heading-tracking': config.headingTracking || (isScriptFont(config?.font) ? '0em' : 'normal'),
                             '--wb-heading-weight': isSingleWeightFont(config?.font) ? '400' : (config.headingWeight || (isScriptOrSingleWeightFont(config?.font) ? '400' : '')),
                             backgroundColor: activeTheme.bg,
-                            color: isLightPalette(resolvedPalette) ? '#000' : '#fff',
+                            color: activeTheme.text || (isLightPalette(resolvedPalette) ? '#000' : '#fff'),
                             minHeight: 'calc(100vh - 140px)'
                         }}
                     >

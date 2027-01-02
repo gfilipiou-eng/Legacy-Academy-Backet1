@@ -374,7 +374,7 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
     return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-32 pb-14 md:pt-40 md:pb-28 relative overflow-hidden" style={{ fontFamily: titleFont }}>
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto mb-20 md:mb-28 relative z-10">
-            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-[0.08em] mb-8 leading-[1.04] break-words w-full" style={{ color: isLight ? '#0f172a' : '#ffffff' }}>
+            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-[0.08em] mb-8 leading-[1.04] break-words w-full" style={{ color: isLight ? '#0f172a' : (activeTheme.text || '#ffffff') }}>
                 {config.slogan || ''}
             </h1>
             <div className="w-16 md:w-20 h-[1px] mb-8" style={{ backgroundColor: ACCENT }} />
@@ -390,7 +390,7 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                             ? 'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(248,250,252,0.88) 100%)'
                             : 'linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 100%)',
                         border: `1px solid ${ACCENT_EDGE}`,
-                        color: isLight ? '#0f172a' : '#ffffff'
+                        color: isLight ? '#0f172a' : (activeTheme.text || '#ffffff')
                     }}
                 >
                     <span className="relative z-10 tracking-[0.22em]">{config.ctaText}</span>
@@ -1057,7 +1057,7 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
 export const CorporateTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = isLightPalette(resolvedPalette);
     return (
-    <div className="w-full rounded-[32px] overflow-hidden my-2 md:my-5 relative shadow-2xl" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#0f172a' : '#fff' }}>
+    <div className="w-full rounded-[32px] overflow-hidden my-2 md:my-5 relative shadow-2xl" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#0f172a' : (activeTheme.text || '#fff') }}>
         {/* Ambient inside */}
         <div className="w-full py-20 md:py-32 px-6 md:px-14 text-center flex flex-col items-center relative overflow-hidden" style={{ backgroundColor: isLight ? '#0f172a' : '#111827' }}>
             <div className="absolute top-10 left-1/4 w-[22rem] h-[22rem] rounded-full opacity-[0.18] blur-[120px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
@@ -1142,7 +1142,7 @@ export const CorporateTemplate = ({ config, activeTheme, setZoomImage, resolvedP
 // ==========================================
 export const CreativeTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = isLightPalette(resolvedPalette);
-    const textColor = isLight ? '#000' : '#fff';
+    const textColor = isLight ? '#000' : (activeTheme.text || '#fff');
     return (
     <div className="w-full min-h-[100dvh] relative overflow-hidden" style={{ backgroundColor: activeTheme.bg, color: textColor }}>
         <div className="flex flex-col md:flex-row min-h-[70vh] md:min-h-[82vh]">
@@ -1241,7 +1241,7 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
     const isLight = isLightPalette(resolvedPalette);
     const transparentCover = isTransparentAsset(config.coverImage);
     return (
-    <div className="w-full uppercase relative overflow-hidden" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#000' : '#fff' }}>
+    <div className="w-full uppercase relative overflow-hidden" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#000' : (activeTheme.text || '#fff') }}>
         <div className="relative min-h-[72vh] md:min-h-[100dvh] flex flex-col justify-center items-center text-center px-4 sm:px-6 py-28 overflow-hidden">
             {config.coverImage && <img src={config.coverImage} className={`absolute inset-0 w-full h-full opacity-75 ${transparentCover ? 'object-contain' : 'object-cover'}`} alt="Fitness Hero" decoding="async" />}
             <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.45) 100%), linear-gradient(0deg, ${activeTheme.bg} 0%, rgba(0,0,0,0.05) 60%)` }}></div>
@@ -1331,7 +1331,7 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
 // ==========================================
 export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = isLightPalette(resolvedPalette);
-    const textColor = isLight ? '#0a0a0a' : '#ffffff';
+    const textColor = isLight ? '#0a0a0a' : (activeTheme.text || '#ffffff');
     return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-28 pb-16 md:pt-36 md:pb-28 relative overflow-hidden" style={{ color: textColor }}>
         {/* Background orbs */}
@@ -1452,7 +1452,7 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
     const isLight = isLightPalette(resolvedPalette);
     const soft = isLight ? '#0f172a' : '#ffffff';
     return (
-    <div className="w-full rounded-[32px] overflow-hidden my-2 md:my-5 relative shadow-2xl" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#0f172a' : '#fff' }}>
+    <div className="w-full rounded-[32px] overflow-hidden my-2 md:my-5 relative shadow-2xl" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#0f172a' : (activeTheme.text || '#fff') }}>
         <div className="relative min-h-[60vh] sm:min-h-[78vh] flex items-center justify-center overflow-hidden">
             <div className="absolute -top-20 -left-20 w-[30rem] h-[30rem] rounded-full opacity-[0.22] blur-[140px] pointer-events-none z-20" style={{ backgroundColor: activeTheme.primary }} />
             {config.coverImage && (
@@ -1565,7 +1565,7 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
 // ==========================================
 export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = isLightPalette(resolvedPalette);
-    const textColor = isLight ? '#0a0a0a' : '#ffffff';
+    const textColor = isLight ? '#0a0a0a' : (activeTheme.text || '#ffffff');
     const transparentCover = isTransparentAsset(config.coverImage);
     return (
     <div className="w-full font-sans overflow-hidden relative" style={{ backgroundColor: activeTheme.bg, color: textColor }}>
@@ -1676,7 +1676,7 @@ export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 // ==========================================
 export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = isLightPalette(resolvedPalette);
-    const textColor = isLight ? '#0a0a0a' : '#ffffff';
+    const textColor = isLight ? '#0a0a0a' : (activeTheme.text || '#ffffff');
     return (
     <div className="w-full font-sans overflow-hidden relative" style={{ backgroundColor: activeTheme.bg, color: textColor }}>
         <div className="relative min-h-[78vh] md:min-h-[100dvh] flex items-center justify-center py-24 px-4 sm:px-6 overflow-hidden">
@@ -1830,7 +1830,7 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
 // ==========================================
 export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = isLightPalette(resolvedPalette);
-    const textColor = isLight ? '#0a0a0a' : '#f8fafc';
+    const textColor = isLight ? '#0a0a0a' : (activeTheme.text || '#f8fafc');
     const ctaInk = getContrastInk(activeTheme.primary);
     const displayFont = getTemplateFont(config, "'Syne', 'Oswald', sans-serif");
     return (
