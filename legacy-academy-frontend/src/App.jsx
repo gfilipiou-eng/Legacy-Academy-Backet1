@@ -15369,6 +15369,9 @@ const App = () => {
                                 <div className="mt-1 text-[10px] font-mono tracking-[0.26em] uppercase text-white/35">
                                     LEGACY © 2026 • ALL RIGHTS RESERVED
                                 </div>
+                                <div className="mt-1.5 text-[9.5px] font-medium uppercase tracking-[0.28em] text-white/35">
+                                    An Electronic Company
+                                </div>
                             </div>
                         </div>
                     </div>
