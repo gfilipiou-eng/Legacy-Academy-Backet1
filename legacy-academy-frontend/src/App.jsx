@@ -16460,11 +16460,11 @@ const App = () => {
                                                                 <Icons.TrendingUp className="w-3.5 h-3.5 shrink-0 text-[var(--gold-primary,#c1121f)]" />
                                                             )}
                                                         </div>
-                                                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--app-secondary)] tabular-nums truncate">
-                                                            <span className="font-semibold text-[var(--app-text)]/85">{item.count}</span>
+                                                        <div className="mt-0.5 text-[11px] text-[var(--app-secondary)] tabular-nums whitespace-nowrap truncate">
+                                                            <strong className="font-semibold text-[var(--app-text)]/85">{item.count}</strong>{' '}
                                                             <span>{t('POSTS_LABEL', 'posts')}</span>
-                                                            <span className="opacity-40">·</span>
-                                                            <span className="font-semibold text-[var(--app-text)]/85">{followerCount}</span>
+                                                            <span className="mx-1 opacity-40">·</span>
+                                                            <strong className="font-semibold text-[var(--app-text)]/85">{followerCount}</strong>{' '}
                                                             <span>{t('FOLLOWERS_LABEL', 'followers')}</span>
                                                         </div>
                                                     </div>

@@ -64,6 +64,8 @@ const HashtagHubModal = ({
         totalEngagement,
         recent24hCount,
         totalPostsCount,
+        voicesCount,
+        followersCount,
         displayTag,
         trendingRank,
     } = useMemo(() => {
@@ -75,6 +77,9 @@ const HashtagHubModal = ({
                 contributors: [],
                 totalEngagement: 0,
                 recent24hCount: 0,
+                totalPostsCount: 0,
+                voicesCount: 0,
+                followersCount: 0,
                 displayTag: '',
                 trendingRank: null,
             };
@@ -141,6 +146,7 @@ const HashtagHubModal = ({
 
         const trendInfo = trendingStats?.find((item) => item.key === tagKey);
         const hasAllLoaded = !trendInfo || filtered.length >= Number(trendInfo?.count || 0);
+        const rawFollowCount = followCounts?.[tagKey] ?? followCounts?.[tagKey.slice(1)] ?? trendInfo?.followers ?? 0;
 
         return {
             matchingPosts: filtered,
@@ -150,10 +156,12 @@ const HashtagHubModal = ({
             totalEngagement: hasAllLoaded ? engagementSum : Number(trendInfo?.engagement ?? engagementSum),
             recent24hCount: hasAllLoaded ? last24h : Number(trendInfo?.recent24h ?? last24h),
             totalPostsCount: hasAllLoaded ? filtered.length : Number(trendInfo?.count ?? filtered.length),
+            voicesCount: hasAllLoaded ? contribList.length : Math.max(contribList.length, Number(trendInfo?.authorCount || 0)),
+            followersCount: Math.max(0, Number(rawFollowCount) || 0),
             displayTag: bestCasing,
             trendingRank: trendInfo?.rank || null,
         };
-    }, [posts, users, tag, tagKey, trendingStats]);
+    }, [posts, users, tag, tagKey, trendingStats, followCounts]);
 
     const sortedPosts = useMemo(() => {
         if (activeSubTab === 'latest') {
@@ -224,35 +232,16 @@ const HashtagHubModal = ({
                     {/* Compact X-style Topic Header */}
                     <div className="px-4 py-3 border-b border-[var(--app-border)] space-y-2.5">
                         <div className="flex items-center justify-between gap-3">
-                            <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                    <h1 className="text-[19px] sm:text-[21px] font-extrabold tracking-tight leading-tight text-[var(--app-text)] break-words [overflow-wrap:anywhere]">
-                                        {displayTag}
-                                    </h1>
-                                    {recent24hCount > 0 && (
-                                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--app-secondary)]">
-                                            <span>·</span>
-                                            <span>{recent24hCount} {t('IN_24H', 'in 24h')}</span>
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[12px] text-[var(--app-secondary)] tabular-nums">
-                                    <span>
-                                        <strong className="font-bold text-[var(--app-text)]">{totalPostsCount}</strong> {t('POSTS_LABEL', 'posts')}
+                            <div className="min-w-0 flex-1 flex items-baseline gap-2 flex-wrap">
+                                <h1 className="text-[19px] sm:text-[21px] font-extrabold tracking-tight leading-tight text-[var(--app-text)] break-words [overflow-wrap:anywhere]">
+                                    {displayTag}
+                                </h1>
+                                {recent24hCount > 0 && (
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--app-secondary)] whitespace-nowrap shrink-0 tabular-nums">
+                                        <span>·</span>
+                                        <span>{recent24hCount} {t('IN_24H', 'in 24h')}</span>
                                     </span>
-                                    <span className="opacity-45">·</span>
-                                    <span>
-                                        <strong className="font-bold text-[var(--app-text)]">{Number(followCounts[tagKey] || 0)}</strong> {t('FOLLOWERS_LABEL', 'followers')}
-                                    </span>
-                                    <span className="opacity-45">·</span>
-                                    <span>
-                                        <strong className="font-bold text-[var(--app-text)]">{contributors.length}</strong> {t('VOICES_LABEL', 'voices')}
-                                    </span>
-                                    <span className="opacity-45">·</span>
-                                    <span>
-                                        <strong className="font-bold text-[var(--app-text)]">{totalEngagement}</strong> {t('ENGAGEMENT_LABEL', 'interactions')}
-                                    </span>
-                                </div>
+                                )}
                             </div>
 
                             <button
@@ -261,7 +250,7 @@ const HashtagHubModal = ({
                                     playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                     onToggleFollowHashtag?.(displayTag);
                                 }}
-                                className={`px-4 py-1.5 rounded-full font-bold text-[12px] transition-colors cursor-pointer shrink-0 border shadow-none ${
+                                className={`px-4 py-1.5 rounded-full font-bold text-[12px] transition-colors cursor-pointer shrink-0 whitespace-nowrap border shadow-none ${
                                     isFollowed
                                         ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-white/40'
                                         : 'bg-[var(--app-text,#eff3f4)] border-transparent text-[var(--app-bg,#000000)] sm:hover:opacity-90'
@@ -269,6 +258,25 @@ const HashtagHubModal = ({
                             >
                                 {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
                             </button>
+                        </div>
+
+                        {/* Full-width 4-stat strip — never wraps mid-item or leaves orphan dots */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5 pt-2 border-t border-[var(--app-border)]/70">
+                            {[
+                                { value: totalPostsCount, label: t('POSTS_LABEL', 'posts') },
+                                { value: followersCount, label: t('FOLLOWERS_LABEL', 'followers') },
+                                { value: voicesCount, label: t('VOICES_LABEL', 'voices') },
+                                { value: totalEngagement, label: t('ENGAGEMENT_LABEL', 'interactions') },
+                            ].map((stat, idx) => (
+                                <div key={idx} className="flex items-baseline gap-1.5 min-w-0 whitespace-nowrap">
+                                    <strong className="font-bold text-[12.5px] text-[var(--app-text)] tabular-nums shrink-0">
+                                        {stat.value}
+                                    </strong>
+                                    <span className="text-[11.5px] text-[var(--app-secondary)] truncate">
+                                        {stat.label}
+                                    </span>
+                                </div>
+                            ))}
                         </div>
 
                         {/* Compact Active Voices + Related Tags */}
