@@ -198,7 +198,7 @@ const HashtagHubModal = ({
                                     {displayTag}
                                 </h2>
                                 {trendingRank && trendingRank <= 5 && (
-                                    <span className="px-2 py-0.5 rounded-full bg-[#1185fe]/15 border border-[#1185fe]/30 text-[#4da6ff] text-[10px] font-bold shrink-0">
+                                    <span className="px-2 py-0.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)] text-[10px] font-semibold shrink-0">
                                         #{trendingRank} {t('TRENDING', 'Trending')}
                                     </span>
                                 )}
@@ -215,7 +215,7 @@ const HashtagHubModal = ({
                             playCyberSFX('cyber_open');
                             onComposeWithHashtag?.(displayTag);
                         }}
-                        className="px-3.5 py-1.5 rounded-full bg-[#1185fe] sm:hover:bg-[#0074e8] active:scale-[0.98] text-white font-bold text-[12.5px] inline-flex items-center gap-1.5 shrink-0 transition-all shadow-none cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-[var(--app-text,#eff3f4)] sm:hover:opacity-90 active:scale-[0.98] text-[var(--app-bg,#000000)] font-bold text-[12.5px] inline-flex items-center gap-1.5 shrink-0 transition-all shadow-none cursor-pointer"
                     >
                         <Icons.Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>{t('POST_WITH_TAG', 'Post')}</span>
@@ -233,9 +233,9 @@ const HashtagHubModal = ({
                     <div className="px-4 py-3.5 border-b border-[var(--app-border)] space-y-3">
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0 flex-1">
-                                {/* Bluesky Feed Avatar Square */}
-                                <div className="w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-[14px] bg-[#1185fe] text-white flex items-center justify-center shrink-0">
-                                    <Icons.Hash className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.4]" />
+                                {/* Topic Feed Avatar Square (Monochrome OLED) */}
+                                <div className="w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-[14px] bg-white/[0.06] border border-[var(--app-border)] text-[var(--app-text,#eff3f4)] flex items-center justify-center shrink-0">
+                                    <Icons.Hash className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.2]" />
                                 </div>
 
                                 <div className="min-w-0 flex-1">
@@ -249,7 +249,7 @@ const HashtagHubModal = ({
                                             {t('TOPIC_FEED', 'Topic feed')}
                                         </span>
                                         {recent24hCount > 0 && (
-                                            <span className="inline-flex items-center gap-1 text-[#4da6ff] font-semibold whitespace-nowrap shrink-0">
+                                            <span className="inline-flex items-center gap-1 text-[var(--app-text)]/80 font-semibold whitespace-nowrap shrink-0">
                                                 <span>·</span>
                                                 <span>{recent24hCount} {t('IN_24H', 'in 24h')}</span>
                                             </span>
@@ -266,8 +266,8 @@ const HashtagHubModal = ({
                                 }}
                                 className={`mt-1 px-4 py-1.5 rounded-full font-bold text-[12.5px] transition-colors cursor-pointer shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 shadow-none ${
                                     isFollowed
-                                        ? 'bg-white/[0.09] border border-white/[0.14] text-[var(--app-text)] sm:hover:bg-white/[0.14]'
-                                        : 'bg-[#1185fe] border border-transparent text-white sm:hover:bg-[#0074e8]'
+                                        ? 'bg-transparent border border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-white/40'
+                                        : 'bg-[var(--app-text,#eff3f4)] border border-transparent text-[var(--app-bg,#000000)] sm:hover:opacity-90'
                                 }`}
                             >
                                 {isFollowed ? (
@@ -332,7 +332,7 @@ const HashtagHubModal = ({
                                         <button
                                             type="button"
                                             onClick={() => setActiveSubTab('people')}
-                                            className="text-[12px] font-semibold text-[#4da6ff] hover:underline shrink-0 cursor-pointer"
+                                            className="text-[12px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] shrink-0 cursor-pointer"
                                         >
                                             {t('PEOPLE_TAB', 'People')} ›
                                         </button>
@@ -349,7 +349,7 @@ const HashtagHubModal = ({
                                                     playCyberSFX('menu');
                                                     onSelectHashtag?.(rel.label);
                                                 }}
-                                                className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-[var(--app-border)] text-[12px] font-semibold text-[#4da6ff] sm:hover:bg-[#1185fe]/15 sm:hover:border-[#1185fe]/40 transition-colors shrink-0 cursor-pointer flex items-center gap-1"
+                                                className="px-2.5 py-1 rounded-full bg-white/[0.05] border border-[var(--app-border)] text-[12px] font-medium text-[var(--app-text)]/90 sm:hover:bg-[var(--app-hover)] sm:hover:border-white/30 transition-colors shrink-0 cursor-pointer flex items-center gap-1"
                                             >
                                                 <span>{rel.label}</span>
                                                 <span className="text-[10.5px] text-[var(--app-secondary)] tabular-nums">{rel.count}</span>
@@ -361,7 +361,7 @@ const HashtagHubModal = ({
                         )}
                     </div>
 
-                    {/* Bluesky 4-Way Sub-Tabs with #1185fe active underline */}
+                    {/* 4-Way Sub-Tabs with clean monochrome active underline */}
                     <div className="grid grid-cols-4 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 backdrop-blur-md sticky top-0 z-20">
                         {[
                             { id: 'top', label: t('SORT_TOP', 'Top') },
@@ -384,7 +384,7 @@ const HashtagHubModal = ({
                                 >
                                     {tab.label}
                                     {active && (
-                                        <span className="absolute bottom-0 left-3 right-3 h-[3px] bg-[#1185fe] rounded-t-full" />
+                                        <span className="absolute bottom-0 left-3 right-3 h-[3px] bg-[var(--app-text,#eff3f4)] rounded-t-full" />
                                     )}
                                 </button>
                             );
@@ -495,7 +495,7 @@ const HashtagHubModal = ({
                             <button
                                 type="button"
                                 onClick={() => onComposeWithHashtag?.(displayTag)}
-                                className="px-5 py-2 rounded-full bg-[#1185fe] sm:hover:bg-[#0074e8] text-white text-[13px] font-bold shadow-none cursor-pointer"
+                                className="px-5 py-2 rounded-full bg-[var(--app-text,#eff3f4)] sm:hover:opacity-90 text-[var(--app-bg,#000000)] text-[13px] font-bold shadow-none cursor-pointer"
                             >
                                 {t('BE_FIRST_TO_POST_TAG', 'Start the conversation')} {displayTag}
                             </button>
