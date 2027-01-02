@@ -634,7 +634,7 @@ const parseText = (text, onHashtagClick, onMentionClick) => {
                             e.stopPropagation(); 
                             if (onMentionClick) onMentionClick(subPart.slice(1));
                         }} 
-                        className="text-[#c1121f] hover:underline cursor-pointer font-normal"
+                        className="text-[#1D9BF0] sm:hover:underline cursor-pointer font-normal"
                     >
                         {subPart}
                     </span>
