@@ -8953,8 +8953,8 @@ const ProfileModal = ({
                                     </div>
                                 </div>
 
-                                {/* Overlapping Avatar Picker */}
-                                <div className="px-4 sm:px-6 -mt-12 relative z-10 flex items-end justify-between gap-3">
+                                {/* Overlapping Avatar Picker — Camera + X side by side */}
+                                <div className="px-4 sm:px-6 -mt-12 relative z-10 flex items-end gap-2">
                                     <div className="relative group shrink-0">
                                         <div className="w-[96px] h-[96px] sm:w-[110px] sm:h-[110px] rounded-full p-[2px] bg-white/20 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
                                             <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 ring-[3px] ring-black relative">
@@ -8979,55 +8979,53 @@ const ProfileModal = ({
                                         </label>
                                     </div>
 
-                                    <div className="flex items-center gap-2 pb-1">
-                                        {displayUser?.profilePic && (
-                                            <button
-                                                onClick={async (e) => {
-                                                    e.preventDefault();
-                                                    setProfileUploading(true);
-                                                    const optimisticCleared = { ...displayUser, profilePic: "" };
-                                                    optimisticProfileEditRef.current = { user: optimisticCleared, until: Date.now() + 6000 };
-                                                    setUserData(prev => ({ ...(prev || {}), profilePic: "" }));
-                                                    if (onUpdateUser && displayUser?._id) onUpdateUser(optimisticCleared);
-                                                    if (setImgKey) setImgKey(Date.now());
+                                    {displayUser?.profilePic && (
+                                        <button
+                                            onClick={async (e) => {
+                                                e.preventDefault();
+                                                setProfileUploading(true);
+                                                const optimisticCleared = { ...displayUser, profilePic: "" };
+                                                optimisticProfileEditRef.current = { user: optimisticCleared, until: Date.now() + 6000 };
+                                                setUserData(prev => ({ ...(prev || {}), profilePic: "" }));
+                                                if (onUpdateUser && displayUser?._id) onUpdateUser(optimisticCleared);
+                                                if (setImgKey) setImgKey(Date.now());
+                                                try {
+                                                    let updatedUser = null;
                                                     try {
-                                                        let updatedUser = null;
-                                                        try {
-                                                            const delRes = await axios.delete('/users/profile-pic');
-                                                            updatedUser = delRes?.data || null;
-                                                        } catch {
-                                                            const res = await axios.put(`/users/${displayUser?._id}`, { profilePic: "" });
-                                                            updatedUser = res?.data || null;
-                                                        }
-                                                        const finalUser = { ...optimisticCleared, ...(updatedUser || {}), profilePic: "" };
-                                                        optimisticProfileEditRef.current = { user: finalUser, until: Date.now() + 6000 };
-                                                        setUserData(finalUser);
-                                                        if (isSameId(currentUser?._id, displayUser?._id)) {
-                                                            localStorage.setItem('user', JSON.stringify(finalUser));
-                                                        }
-                                                        if (onUpdateUser) onUpdateUser(finalUser);
-                                                        if (setImgKey) setImgKey(Date.now());
-                                                        if (addToast) addToast(t('PROFILE_PIC_REMOVED', 'Profile picture removed'), 'success');
-                                                    } catch (err) {
-                                                        console.error(err);
-                                                        optimisticProfileEditRef.current = null;
-                                                        setUserData(displayUser);
-                                                        if (onUpdateUser) onUpdateUser(displayUser);
-                                                        alert(t('FAILED_REMOVE_PROFILE_PIC', 'Failed to remove profile picture.'));
-                                                    } finally {
-                                                        setProfileUploading(false);
+                                                        const delRes = await axios.delete('/users/profile-pic');
+                                                        updatedUser = delRes?.data || null;
+                                                    } catch {
+                                                        const res = await axios.put(`/users/${displayUser?._id}`, { profilePic: "" });
+                                                        updatedUser = res?.data || null;
                                                     }
-                                                }}
-                                                disabled={profileUploading}
-                                                type="button"
-                                                aria-label={t('REMOVE_AVATAR', 'Remove avatar')}
-                                                className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-white/75 hover:text-white border border-white/[0.11] transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
-                                                title={t('REMOVE_AVATAR', 'Remove avatar')}
-                                            >
-                                                <Icons.X className="w-4 h-4 shrink-0" />
-                                            </button>
-                                        )}
-                                    </div>
+                                                    const finalUser = { ...optimisticCleared, ...(updatedUser || {}), profilePic: "" };
+                                                    optimisticProfileEditRef.current = { user: finalUser, until: Date.now() + 6000 };
+                                                    setUserData(finalUser);
+                                                    if (isSameId(currentUser?._id, displayUser?._id)) {
+                                                        localStorage.setItem('user', JSON.stringify(finalUser));
+                                                    }
+                                                    if (onUpdateUser) onUpdateUser(finalUser);
+                                                    if (setImgKey) setImgKey(Date.now());
+                                                    if (addToast) addToast(t('PROFILE_PIC_REMOVED', 'Profile picture removed'), 'success');
+                                                } catch (err) {
+                                                    console.error(err);
+                                                    optimisticProfileEditRef.current = null;
+                                                    setUserData(displayUser);
+                                                    if (onUpdateUser) onUpdateUser(displayUser);
+                                                    alert(t('FAILED_REMOVE_PROFILE_PIC', 'Failed to remove profile picture.'));
+                                                } finally {
+                                                    setProfileUploading(false);
+                                                }
+                                            }}
+                                            disabled={profileUploading}
+                                            type="button"
+                                            aria-label={t('REMOVE_AVATAR', 'Remove avatar')}
+                                            className="mb-0.5 -ml-0.5 w-9 h-9 rounded-full bg-black/80 hover:bg-neutral-900 text-white/85 hover:text-white border border-white/20 transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 shadow-none"
+                                            title={t('REMOVE_AVATAR', 'Remove avatar')}
+                                        >
+                                            <Icons.X className="w-4 h-4 shrink-0" />
+                                        </button>
+                                    )}
                                 </div>
                             </div>
 
@@ -9199,13 +9197,17 @@ const ProfileModal = ({
                                                         e.stopPropagation();
                                                         setProfileDescriptor(option.value);
                                                     }}
-                                                    className={`w-full text-left p-3 rounded-[14px] flex items-center gap-3 min-h-[56px] border transition-all duration-150 cursor-pointer active:scale-[0.985] ${
+                                                    className={`w-full text-left p-3 rounded-[14px] flex items-center gap-3 min-h-[56px] border transition-all duration-150 cursor-pointer active:scale-[0.985] shadow-none ${
                                                         isSelected
-                                                            ? 'bg-white/[0.1] border-white/35 text-white shadow-[0_6px_20px_rgba(0,0,0,0.3)]'
-                                                            : 'bg-black/30 border-white/[0.08] text-white/75 hover:bg-white/[0.06] hover:border-white/[0.18]'
+                                                            ? 'bg-[#a8894c]/15 border-[#a8894c]/55 text-white'
+                                                            : 'bg-black/30 border-white/[0.08] text-white/75 hover:bg-white/[0.06] hover:border-[#a8894c]/30'
                                                     }`}
                                                 >
-                                                    <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${option.accentClass} ${isSelected ? 'opacity-100' : 'opacity-75'}`}>
+                                                    <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+                                                        isSelected
+                                                            ? 'bg-[#a8894c]/20 border-[#a8894c]/50 text-[#d1b987]'
+                                                            : 'bg-[#a8894c]/10 border-[#a8894c]/25 text-[#bfa46e]'
+                                                    }`}>
                                                         <OptionIcon className="w-4 h-4" />
                                                     </div>
                                                     <div className="min-w-0 flex-1">
@@ -9213,7 +9215,7 @@ const ProfileModal = ({
                                                         <div className="text-[11px] leading-snug mt-0.5 text-white/50 truncate">{t(`DESC_${option.value.toUpperCase()}_SUB`, option.description)}</div>
                                                     </div>
                                                     {isSelected && (
-                                                        <div className="w-5 h-5 rounded-full bg-white text-black flex items-center justify-center shrink-0">
+                                                        <div className="w-5 h-5 rounded-full bg-[#bfa46e] text-[#090807] flex items-center justify-center shrink-0">
                                                             <Icons.Check className="w-3 h-3" strokeWidth={3} />
                                                         </div>
                                                     )}

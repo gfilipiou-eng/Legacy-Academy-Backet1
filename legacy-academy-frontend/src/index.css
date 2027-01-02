@@ -2898,44 +2898,19 @@ button:active,
 .founder-affiliation-badge::before {
   display: none;
 }
-.descriptor-entrepreneur {
-  color: #c1121f !important;
-  background-color: rgba(193, 18, 31, 0.1) !important;
-  border: 1px solid #c1121f !important;
+.descriptor-entrepreneur,
+.descriptor-creator,
+.descriptor-popular,
+.descriptor-pet-lover,
+.descriptor-community,
+.descriptor-visionary {
+  color: #bfa46e !important;
+  background-color: rgba(168, 137, 76, 0.12) !important;
+  border: 1px solid rgba(168, 137, 76, 0.35) !important;
   box-shadow: none !important;
   text-shadow: none !important;
   font-weight: 700 !important;
   transition: all 0.2s ease-in-out !important;
-}
-.descriptor-creator {
-  color: #38bdf8 !important;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.06) 100%) !important;
-  border-color: rgba(56, 189, 248, 0.35) !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-.descriptor-popular {
-  color: #c1121f !important;
-  background: linear-gradient(135deg, rgba(193, 18, 31, 0.16) 0%, rgba(193, 18, 31, 0.06) 100%) !important;
-  border-color: rgba(193, 18, 31, 0.35) !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-.descriptor-pet-lover {
-  color: #34d399 !important;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.06) 100%) !important;
-  border-color: rgba(16, 185, 129, 0.35) !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-.descriptor-community {
-  color: #a78bfa !important;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.16) 0%, rgba(139, 92, 246, 0.06) 100%) !important;
-  border-color: rgba(139, 92, 246, 0.35) !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-.descriptor-visionary {
-  color: #fbbf24 !important;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.06) 100%) !important;
-  border-color: rgba(245, 158, 11, 0.35) !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 /* === Post Card: zero active/touch effects === */
@@ -2952,31 +2927,16 @@ button:active,
 
 /* Micro-animations and Highlight on Hover */
 @media (hover: hover) {
-  .descriptor-entrepreneur:hover {
-  background-color: rgba(193, 18, 31, 0.2) !important;
-  border-color: #c1121f !important;
-  box-shadow: none !important;
-  transform: translateY(-2px) scale(1.02);
-}
-  .descriptor-creator:hover {
-    border-color: rgba(56, 189, 248, 0.5) !important;
-    transform: translateY(-1px) scale(1.02);
-  }
-  .descriptor-popular:hover {
-    border-color: rgba(236, 72, 153, 0.5) !important;
-    transform: translateY(-1px) scale(1.02);
-  }
-  .descriptor-pet-lover:hover {
-    border-color: rgba(16, 185, 129, 0.5) !important;
-    transform: translateY(-1px) scale(1.02);
-  }
-  .descriptor-community:hover {
-    border-color: rgba(139, 92, 246, 0.5) !important;
-    transform: translateY(-1px) scale(1.02);
-  }
+  .descriptor-entrepreneur:hover,
+  .descriptor-creator:hover,
+  .descriptor-popular:hover,
+  .descriptor-pet-lover:hover,
+  .descriptor-community:hover,
   .descriptor-visionary:hover {
-    border-color: rgba(245, 158, 11, 0.5) !important;
-    transform: translateY(-1px) scale(1.02);
+    background-color: rgba(168, 137, 76, 0.18) !important;
+    border-color: rgba(168, 137, 76, 0.55) !important;
+    box-shadow: none !important;
+    transform: translateY(-1px) scale(1.01);
   }
 }
 

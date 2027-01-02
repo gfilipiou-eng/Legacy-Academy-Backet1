@@ -134,9 +134,9 @@ const PlayerCardHeader = ({
                 </span>
 
                 {tagLabel && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/[0.12] bg-[#060607] text-[var(--app-text)]/90 text-[11px] font-semibold whitespace-nowrap shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#a8894c]/30 bg-[#a8894c]/10 text-[#d1b987] text-[11px] font-semibold whitespace-nowrap shrink-0">
                         {DescriptorIcon && (
-                            <DescriptorIcon className="w-3 h-3 shrink-0" style={{ color: cardAccent }} />
+                            <DescriptorIcon className="w-3 h-3 shrink-0 text-[#bfa46e]" />
                         )}
                         <span>{tagLabel}</span>
                     </span>
