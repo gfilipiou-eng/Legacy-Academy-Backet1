@@ -3680,7 +3680,7 @@ body.bg-light .orb-glass-btn {
 
 .hype-link-row--featured {
   background: #080706;
-  border-color: rgba(193, 18, 31, 0.34);
+  border-color: rgba(168, 137, 76, 0.36);
 }
 
 .hype-link-row--featured::before {
@@ -3691,7 +3691,7 @@ body.bg-light .orb-glass-btn {
   left: 16px;
   right: 16px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(193, 18, 31, 0.6), transparent);
+  background: linear-gradient(90deg, transparent, rgba(168, 137, 76, 0.7), transparent);
   pointer-events: none;
 }
 
@@ -3711,18 +3711,18 @@ a.hype-link-row:focus:not(:focus-visible) {
     transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease;
   }
   .hype-link-row:hover {
-    border-color: rgba(255, 255, 255, 0.22);
+    border-color: rgba(168, 137, 76, 0.35);
     background: #0c0c0e;
     transform: translateY(-1px);
   }
   .hype-link-row--featured:hover {
-    border-color: rgba(193, 18, 31, 0.55);
+    border-color: rgba(168, 137, 76, 0.58);
   }
   .hype-link-row:hover .hype-link-icon {
     transform: scale(1.05);
   }
   .hype-link-row:hover .hype-link-title {
-    color: #c1121f;
+    color: #d1b987;
   }
   .hype-link-row:hover .hype-link-arrow {
     background-color: #ffffff;
@@ -3777,7 +3777,7 @@ a.hype-link-row:focus:not(:focus-visible) {
   right: 20%;
   height: 2.5px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #c1121f, #9e0f1a);
+  background: linear-gradient(90deg, #d1b987, #bfa46e);
 }
 
 .hype-pill-btn-primary {
@@ -4574,7 +4574,7 @@ body.bg-light .hype-link-row {
 @media (hover: hover) and (pointer: fine) {
   body.bg-light .hype-link-row:hover {
     background: rgba(15, 20, 25, 0.06);
-    border-color: rgba(193, 18, 31, 0.5);
+    border-color: rgba(168, 137, 76, 0.55);
   }
   body.bg-light .hype-link-row:hover .hype-link-arrow {
     background-color: #0f1419;
@@ -4582,7 +4582,7 @@ body.bg-light .hype-link-row {
   }
 }
 body.bg-light .hype-membership-banner {
-  background: linear-gradient(135deg, rgba(193, 18, 31, 0.08) 0%, rgba(15, 20, 25, 0.03) 100%);
+  background: linear-gradient(135deg, rgba(168, 137, 76, 0.1) 0%, rgba(15, 20, 25, 0.03) 100%);
   border-color: rgba(15, 20, 25, 0.12);
 }
 body.bg-light .hype-cover-scrim {

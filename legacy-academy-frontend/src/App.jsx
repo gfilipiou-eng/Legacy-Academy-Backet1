@@ -8793,7 +8793,7 @@ const ProfileModal = ({
                                 if (onShareProfile) onShareProfile(displayUser);
                             }}
                             aria-label="Share profile"
-                            className="pointer-events-auto w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-[#c1121f] shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
+                            className="pointer-events-auto w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-[#a8894c]/35 hover:border-[#a8894c]/60 text-[#bfa46e] shadow-none active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>
                         </button>
@@ -9432,7 +9432,7 @@ const ProfileModal = ({
                                         <div className="flex items-center justify-between gap-2 flex-wrap px-1">
                                             <div className="flex items-center gap-2 min-w-0 flex-1 flex-wrap">
                                                 <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[var(--app-secondary,#71767b)] inline-flex items-center gap-1.5 min-w-0 max-w-full">
-                                                    <Icons.Globe className="w-3.5 h-3.5 text-[#c1121f] shrink-0" />
+                                                    <Icons.Globe className="w-3.5 h-3.5 text-[#bfa46e] shrink-0" />
                                                     <span className="truncate">{t('WEBSITES_AND_LINKS', 'Websites & Links')}</span>
                                                 </span>
                                                 {isHiddenBySetting && (
@@ -9482,7 +9482,7 @@ const ProfileModal = ({
                                                                 onClose();
                                                                 onOpenWebsiteBuilder();
                                                             }}
-                                                            className="text-[10.5px] font-bold text-[#c1121f] hover:underline inline-flex items-center gap-1 cursor-pointer select-none whitespace-nowrap shrink-0"
+                                                            className="text-[10.5px] font-bold text-[#bfa46e] hover:text-[#d1b987] hover:underline inline-flex items-center gap-1 cursor-pointer select-none whitespace-nowrap shrink-0"
                                                         >
                                                             <Icons.Plus className="w-3 h-3 shrink-0" />
                                                             <span>{t('MANAGE', 'Manage')}</span>
@@ -9506,7 +9506,7 @@ const ProfileModal = ({
                                                         className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer`}
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                            <div className={`hype-link-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-[#c1121f]/[0.18] border-[#c1121f]/40 text-[#c1121f]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
+                                                            <div className={`hype-link-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-[#a8894c]/15 border-[#a8894c]/35 text-[#bfa46e]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
                                                                 <Icons.Globe className="w-[18px] h-[18px]" />
                                                             </div>
                                                             <div className="min-w-0 flex-1">
@@ -9546,7 +9546,7 @@ const ProfileModal = ({
                                                     className="cyber-link-card hype-link-row flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer"
                                                 >
                                                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                        <div className="hype-link-icon w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.12] flex items-center justify-center text-[#c1121f] shrink-0 transition-transform duration-200">
+                                                        <div className="hype-link-icon w-10 h-10 rounded-xl bg-[#a8894c]/12 border border-[#a8894c]/30 flex items-center justify-center text-[#bfa46e] shrink-0 transition-transform duration-200">
                                                             <Icons.Link className="w-[18px] h-[18px]" />
                                                         </div>
                                                         <div className="min-w-0 flex-1">
@@ -10918,9 +10918,9 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     }}
                     aria-label="Share profile"
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
-                    className="profile-float-btn profile-float-btn-share fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] w-[42px] h-[42px] p-0 bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none box-border aspect-square shrink-0"
+                    className="profile-float-btn profile-float-btn-share fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] w-[42px] h-[42px] p-0 bg-black/75 hover:bg-black/90 border border-[#a8894c]/35 hover:border-[#a8894c]/60 rounded-full text-[#bfa46e] shadow-none transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none box-border aspect-square shrink-0"
                 >
-                    <Icons.Share className="w-[18px] h-[18px] text-[#c1121f]" />
+                    <Icons.Share className="w-[18px] h-[18px] text-[#bfa46e]" />
                 </button>
 
                 {/* CLEAN EDITORIAL HERO FOR LINKPROFILE */}
@@ -11018,7 +11018,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                         <div className="w-full mt-6 space-y-3">
                             <div className="flex items-center justify-between gap-2 flex-wrap px-1">
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                                    <Icons.Globe className="w-4 h-4 text-[#c1121f] shrink-0" />
+                                    <Icons.Globe className="w-4 h-4 text-[#bfa46e] shrink-0" />
                                     <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[var(--app-secondary,#71767b)] truncate">
                                         {t('OFFICIAL_SPACES', 'Official Websites')}
                                     </span>
@@ -11041,7 +11041,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                             className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer`}
                                         >
                                             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                                <div className={`hype-link-icon w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-[#c1121f]/[0.18] border-[#c1121f]/40 text-[#c1121f]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
+                                                <div className={`hype-link-icon w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-[#a8894c]/15 border-[#a8894c]/35 text-[#bfa46e]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
                                                     <Icons.Globe className="w-5 h-5" />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
@@ -11059,7 +11059,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="hype-link-arrow w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-[var(--app-secondary)] transition-all duration-150 shrink-0">
+                                            <div className="hype-link-arrow w-9 h-9 rounded-full bg-[#a8894c]/15 border border-[#a8894c]/35 flex items-center justify-center text-[#bfa46e] transition-all duration-150 shrink-0">
                                                 <Icons.ArrowRight className="hype-link-arrow-svg w-4 h-4 transition-transform duration-150" />
                                             </div>
                                         </a>
@@ -11075,7 +11075,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         className="cyber-link-card hype-link-row flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer"
                                     >
                                         <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                            <div className="hype-link-icon w-11 h-11 rounded-2xl border border-white/[0.12] bg-white/[0.06] flex items-center justify-center text-[#c1121f] shrink-0 transition-transform duration-200">
+                                            <div className="hype-link-icon w-11 h-11 rounded-2xl border border-[#a8894c]/30 bg-[#a8894c]/12 flex items-center justify-center text-[#bfa46e] shrink-0 transition-transform duration-200">
                                                 <Icons.Link className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -11229,21 +11229,24 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     className="fixed inset-0 z-[8000] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
                     onClick={(e) => { if (e.target === e.currentTarget) setShareSheetOpen(false); }}
                 >
-                    <div className="relative w-full sm:max-w-[400px] bg-black border border-white/[0.12] rounded-t-[28px] sm:rounded-[28px] overflow-hidden shadow-2xl">
-                        <div className="h-[3px] w-full bg-gradient-to-r from-[#d4af37] via-[#e0c158] to-transparent" />
+                    <div
+                        className="relative w-full sm:max-w-[400px] border border-[#a8894c]/30 rounded-t-[28px] sm:rounded-[28px] overflow-hidden backdrop-blur-2xl shadow-none"
+                        style={{ background: 'linear-gradient(165deg, rgba(18,16,12,0.96) 0%, rgba(9,8,7,0.98) 55%, rgba(4,4,4,1) 100%)' }}
+                    >
+                        <div className="h-[2px] w-full bg-gradient-to-r from-[#a8894c] via-[#bfa46e] to-transparent" />
                         <div className="p-5 sm:p-6">
                             {/* Header */}
                             <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">{t('SHARE_PROFILE', 'Share Profile')}</p>
-                                    <h3 className="text-white font-bold text-[17px] leading-tight truncate mt-1">@{shareUsername}</h3>
-                                    <p className="text-[11.5px] text-white/50 mt-1">{t('SCAN_TO_OPEN', 'Scan the code to open this profile')}</p>
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#bfa46e]">{t('SHARE_PROFILE', 'Share Profile')}</p>
+                                    <h3 className="text-[#e8dcc4] font-bold text-[17px] leading-tight truncate mt-1">@{shareUsername}</h3>
+                                    <p className="text-[11.5px] text-white/55 mt-1">{t('SCAN_TO_OPEN', 'Scan the code to open this profile')}</p>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => { playCyberSFX('cyber_close'); setShareSheetOpen(false); }}
                                     aria-label="Close"
-                                    className="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-white/70 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                                    className="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] border border-[#a8894c]/25 flex items-center justify-center text-[#bfa46e] hover:bg-white/10 hover:text-[#d1b987] transition-colors cursor-pointer"
                                 >
                                     <Icons.X className="w-4 h-4" />
                                 </button>
@@ -11288,10 +11291,10 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     } catch {}
                                 }}
                                 style={{ WebkitTapHighlightColor: 'transparent' }}
-                                className="mt-5 w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-2xl px-4 py-3 transition-colors cursor-pointer"
+                                className="mt-5 w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-[#a8894c]/25 rounded-2xl px-4 py-3 transition-colors cursor-pointer shadow-none"
                             >
-                                <span className="truncate text-[12.5px] text-white/70 text-left">{publicProfileUrl.replace(/^https?:\/\//, '')}</span>
-                                <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${copiedLink ? 'text-emerald-400' : 'text-[#d4af37]'}`}>
+                                <span className="truncate text-[12.5px] text-white/75 text-left">{publicProfileUrl.replace(/^https?:\/\//, '')}</span>
+                                <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${copiedLink ? 'text-emerald-400' : 'text-[#bfa46e]'}`}>
                                     {copiedLink ? <Icons.Check className="w-3.5 h-3.5" /> : <Icons.Copy className="w-3.5 h-3.5" />}
                                     {copiedLink ? t('COPIED', 'Copied') : t('COPY', 'Copy')}
                                 </span>
@@ -11316,8 +11319,11 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         setTimeout(() => setCopiedLink(false), 1800);
                                     } catch {}
                                 }}
-                                style={{ WebkitTapHighlightColor: 'transparent' }}
-                                className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-[#0a0805] bg-gradient-to-r from-[#d4af37] via-[#e5c76b] to-[#c9a227] hover:brightness-105 active:scale-[0.99] shadow-none transition-all cursor-pointer"
+                                style={{
+                                    WebkitTapHighlightColor: 'transparent',
+                                    background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)',
+                                }}
+                                className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-[#090807] border border-[#e6d5b2]/45 hover:brightness-105 active:scale-[0.99] shadow-none transition-all cursor-pointer"
                             >
                                 <Icons.Share className="w-4 h-4" />
                                 {t('SHARE_PROFILE', 'Share Profile')}
@@ -16960,10 +16966,11 @@ const App = () => {
                                     }
                                     setShareModalPost(null);
                                 }}
-                                className="flex-1 bg-[#c1121f] text-black font-black py-3 rounded-[14px] flex items-center justify-center gap-2 hover:bg-[#e0c158]"
+                                style={{ background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)' }}
+                                className="flex-1 text-[#090807] border border-[#e6d5b2]/45 font-bold py-3 rounded-[14px] flex items-center justify-center gap-2 hover:brightness-105 shadow-none transition-all cursor-pointer"
                             >
                                 <Icons.Share className="w-5 h-5" />
-                                SHARE LINK
+                                {t('SHARE_LINK', 'SHARE LINK')}
                             </button>
                         </div>
                     </div>
@@ -16997,21 +17004,24 @@ const App = () => {
                         className="fixed inset-0 z-[8000] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
                         onClick={(e) => { if (e.target === e.currentTarget) setShareModalProfile(null); }}
                     >
-                        <div className="relative w-full sm:max-w-[400px] bg-black border border-white/[0.12] rounded-t-[28px] sm:rounded-[28px] overflow-hidden shadow-2xl">
-                            <div className="h-[3px] w-full bg-gradient-to-r from-[#d4af37] via-[#e0c158] to-transparent" />
+                        <div
+                            className="relative w-full sm:max-w-[400px] border border-[#a8894c]/30 rounded-t-[28px] sm:rounded-[28px] overflow-hidden backdrop-blur-2xl shadow-none"
+                            style={{ background: 'linear-gradient(165deg, rgba(18,16,12,0.96) 0%, rgba(9,8,7,0.98) 55%, rgba(4,4,4,1) 100%)' }}
+                        >
+                            <div className="h-[2px] w-full bg-gradient-to-r from-[#a8894c] via-[#bfa46e] to-transparent" />
                             <div className="p-5 sm:p-6">
                                 {/* Header */}
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">{t('SHARE_PROFILE', 'Share Profile')}</p>
-                                        <h3 className="text-white font-bold text-[17px] leading-tight truncate mt-1">@{shareModalProfile.username}</h3>
-                                        <p className="text-[11.5px] text-white/50 mt-1">{t('SCAN_TO_OPEN', 'Scan the code to open this profile')}</p>
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#bfa46e]">{t('SHARE_PROFILE', 'Share Profile')}</p>
+                                        <h3 className="text-[#e8dcc4] font-bold text-[17px] leading-tight truncate mt-1">@{shareModalProfile.username}</h3>
+                                        <p className="text-[11.5px] text-white/55 mt-1">{t('SCAN_TO_OPEN', 'Scan the code to open this profile')}</p>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={() => { playCyberSFX('cyber_close'); setShareModalProfile(null); }}
                                         aria-label="Close"
-                                        className="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center text-white/70 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                                        className="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] border border-[#a8894c]/25 flex items-center justify-center text-[#bfa46e] hover:bg-white/10 hover:text-[#d1b987] transition-colors cursor-pointer"
                                     >
                                         <Icons.X className="w-4 h-4" />
                                     </button>
@@ -17056,10 +17066,10 @@ const App = () => {
                                         } catch {}
                                     }}
                                     style={{ WebkitTapHighlightColor: 'transparent' }}
-                                    className="mt-5 w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-2xl px-4 py-3 transition-colors cursor-pointer"
+                                    className="mt-5 w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-[#a8894c]/25 rounded-2xl px-4 py-3 transition-colors cursor-pointer shadow-none"
                                 >
-                                    <span className="truncate text-[12.5px] text-white/70 text-left">{profileShareUrl.replace(/^https?:\/\//, '')}</span>
-                                    <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${shareModalCopied ? 'text-emerald-400' : 'text-[#d4af37]'}`}>
+                                    <span className="truncate text-[12.5px] text-white/75 text-left">{profileShareUrl.replace(/^https?:\/\//, '')}</span>
+                                    <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${shareModalCopied ? 'text-emerald-400' : 'text-[#bfa46e]'}`}>
                                         {shareModalCopied ? <Icons.Check className="w-3.5 h-3.5" /> : <Icons.Copy className="w-3.5 h-3.5" />}
                                         {shareModalCopied ? t('COPIED', 'Copied') : t('COPY', 'Copy')}
                                     </span>
@@ -17084,8 +17094,11 @@ const App = () => {
                                             setTimeout(() => setShareModalCopied(false), 1800);
                                         } catch {}
                                     }}
-                                    style={{ WebkitTapHighlightColor: 'transparent' }}
-                                    className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-[#0a0805] bg-gradient-to-r from-[#d4af37] via-[#e5c76b] to-[#c9a227] hover:brightness-105 active:scale-[0.99] shadow-none transition-all cursor-pointer"
+                                    style={{
+                                        WebkitTapHighlightColor: 'transparent',
+                                        background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)',
+                                    }}
+                                    className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-[#090807] border border-[#e6d5b2]/45 hover:brightness-105 active:scale-[0.99] shadow-none transition-all cursor-pointer"
                                 >
                                     <Icons.Share className="w-4 h-4" />
                                     {t('SHARE_PROFILE', 'Share Profile')}

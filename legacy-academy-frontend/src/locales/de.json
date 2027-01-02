@@ -1139,5 +1139,6 @@
   "PAYWALL_F4_DESC": "Schließe Missionen ab für höhere Ränge und private Gruppensessions.",
   "PAYWALL_F5_TITLE": "Verschlüsselter Direkt-Chat",
   "PAYWALL_F5_DESC": "Schnelle private Nachrichten mit Sprachnotizen und Medien.",
-  "PAYWALL_BACK_SIGN_IN": "Zurück zur Anmeldung"
+  "PAYWALL_BACK_SIGN_IN": "Zurück zur Anmeldung",
+  "SHARE_LINK": "Link teilen"
 }

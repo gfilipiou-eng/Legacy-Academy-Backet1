@@ -1139,5 +1139,6 @@
   "PAYWALL_F4_DESC": "Completa misiones para subir de rango y colabora en sesiones privadas.",
   "PAYWALL_F5_TITLE": "Chat Directo Cifrado",
   "PAYWALL_F5_DESC": "Mensajería privada rápida con notas de voz y archivos.",
-  "PAYWALL_BACK_SIGN_IN": "Volver a Iniciar Sesión"
+  "PAYWALL_BACK_SIGN_IN": "Volver a Iniciar Sesión",
+  "SHARE_LINK": "Compartir enlace"
 }

@@ -1139,5 +1139,6 @@
   "PAYWALL_F4_DESC": "Complete missions to rank up and collaborate in private group sessions.",
   "PAYWALL_F5_TITLE": "Encrypted Direct Chat",
   "PAYWALL_F5_DESC": "Fast private messaging with voice notes and media sharing.",
-  "PAYWALL_BACK_SIGN_IN": "Back to Sign In"
+  "PAYWALL_BACK_SIGN_IN": "Back to Sign In",
+  "SHARE_LINK": "Share Link"
 }

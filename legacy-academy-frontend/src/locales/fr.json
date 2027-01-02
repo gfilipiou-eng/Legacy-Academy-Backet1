@@ -1139,5 +1139,6 @@
   "PAYWALL_F4_DESC": "Accomplissez des missions et collaborez en groupes privés.",
   "PAYWALL_F5_TITLE": "Messagerie Directe Chiffrée",
   "PAYWALL_F5_DESC": "Messages privés rapides avec vocaux et médias.",
-  "PAYWALL_BACK_SIGN_IN": "Retour à la connexion"
+  "PAYWALL_BACK_SIGN_IN": "Retour à la connexion",
+  "SHARE_LINK": "Partager le lien"
 }

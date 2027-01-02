@@ -121,12 +121,12 @@ const PlayerCardHeader = ({
                 <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold whitespace-nowrap shrink-0 ${
                         isFounder
-                            ? 'bg-[#0f0d05] border-[#c1121f]/35 text-[#c1121f]'
+                            ? 'bg-[#a8894c]/12 border-[#a8894c]/35 text-[#bfa46e]'
                             : 'bg-[#060607] border-white/[0.12] text-[var(--app-text)]/90'
                     }`}
                 >
                     {isFounder ? (
-                        <Icons.Gem className="w-3 h-3 text-[#c1121f] shrink-0" />
+                        <Icons.Gem className="w-3 h-3 text-[#bfa46e] shrink-0" />
                     ) : (
                         <Icons.User className="w-3 h-3 text-[var(--app-secondary)] shrink-0" />
                     )}
