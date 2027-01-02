@@ -14918,10 +14918,10 @@ const App = () => {
                                                 </div>
                                             )}
 
-                                            <button type="submit" disabled={authLoading} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-[#9c101c] hover:bg-[#9e1522] active:scale-[0.99] text-[#0a0805] border border-[#8f0f1a]/65 shadow-none transition-colors duration-150 cursor-pointer">
+                                            <button type="submit" disabled={authLoading} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-black hover:bg-neutral-900 active:scale-[0.99] text-white border border-white/20 hover:border-white/35 shadow-none transition-colors duration-150 cursor-pointer">
 
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-[#0a0805]">
+                                                    <div className="w-5 h-5 text-white">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span className="relative">SIGN IN</span>}
