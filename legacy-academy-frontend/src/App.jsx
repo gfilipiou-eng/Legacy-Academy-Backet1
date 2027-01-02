@@ -11095,18 +11095,18 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     );
                 })()}
 
-                {/* MEMBERSHIP INVITATION BANNER */}
+                {/* MEMBERSHIP INVITATION BANNER — Champagne Bronze Matching Login */}
                 <div className="hype-membership-banner w-full mt-5 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5">
                     <div className="flex items-center gap-3.5 min-w-0 flex-1 w-full">
-                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#D4AF37]/25 to-[#F3E5AB]/15 border border-[#D4AF37]/45 flex items-center justify-center text-[#E5C158] shrink-0">
+                        <div className="w-11 h-11 rounded-2xl bg-[#a8894c]/12 border border-[#a8894c]/35 flex items-center justify-center text-[#bfa46e] shrink-0">
                             <Icons.Crown className="w-5 h-5" />
                         </div>
                         <div className="space-y-0.5 min-w-0 flex-1 text-left">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#E5C158]">
+                                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#bfa46e]">
                                     {t('MEMBERSHIP', 'Membership')}
                                 </span>
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 text-[#F3E5AB] tabular-nums">
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#a8894c]/15 border border-[#a8894c]/30 text-[#d1b987] tabular-nums">
                                     49€ / {t('MONTH', 'month')}
                                 </span>
                             </div>
@@ -11127,9 +11127,9 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                         }}
                         style={{
                             WebkitTapHighlightColor: 'transparent',
-                            background: 'linear-gradient(135deg, #F3E5AB 0%, #D4AF37 52%, #B8860B 100%)',
+                            background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)',
                         }}
-                        className="w-full sm:w-auto px-5 py-2.5 rounded-full font-bold text-[13px] tracking-[-0.01em] text-[#0a0805] border border-[#F3E5AB]/55 hover:brightness-105 active:scale-[0.98] shadow-none flex items-center justify-center gap-2 cursor-pointer shrink-0 touch-manipulation select-none transition-all"
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-full font-bold text-[13px] tracking-[-0.01em] text-[#090807] border border-[#e6d5b2]/45 hover:brightness-105 active:scale-[0.98] shadow-none flex items-center justify-center gap-2 cursor-pointer shrink-0 touch-manipulation select-none transition-all"
                     >
                         {t('UNLOCK_ACCESS', 'Unlock access')}
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
@@ -14989,8 +14989,8 @@ const App = () => {
                                         };
                                         return (
                                         <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
-                                            {/* Compact Profile Photo Bar — Full Gold */}
-                                            <div className="flex items-center gap-3.5 p-3 rounded-[14px] bg-black/45 border border-[#D4AF37]/25">
+                                            {/* Compact Profile Photo Bar — Champagne Bronze Matching Login */}
+                                            <div className="flex items-center gap-3.5 p-3 rounded-[14px] bg-white/[0.04] border border-[#a8894c]/25">
                                                 <button
                                                     type="button"
                                                     onClick={() => registerFileRef.current?.click()}
@@ -15001,27 +15001,27 @@ const App = () => {
                                                         className="w-[62px] h-[62px] rounded-full p-[2px]"
                                                         style={{
                                                             background: registerPreview
-                                                                ? 'linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #8C6D1F 100%)'
-                                                                : 'linear-gradient(135deg, rgba(212,175,55,0.6), rgba(243,229,171,0.18))',
+                                                                ? 'linear-gradient(135deg, #d1b987 0%, #bfa46e 55%, #7c6232 100%)'
+                                                                : 'linear-gradient(135deg, rgba(168,137,76,0.55), rgba(255,255,255,0.12))',
                                                         }}
                                                     >
                                                         <div className="w-full h-full rounded-full bg-[#0d0c0a] overflow-hidden flex items-center justify-center ring-2 ring-[#090807]">
                                                             {registerPreview ? (
                                                                 <img src={registerPreview} alt="" className="w-full h-full object-cover" />
                                                             ) : (
-                                                                <Icons.User className="w-6 h-6 text-[#D4AF37]/60 group-hover:text-[#F3E5AB] transition-colors" />
+                                                                <Icons.User className="w-6 h-6 text-[#bfa46e]/65 group-hover:text-[#d1b987] transition-colors" />
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#D4AF37] text-[#0a0805] border-2 border-[#090807] flex items-center justify-center shadow-none">
+                                                    <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#bfa46e] text-[#090807] border-2 border-[#090807] flex items-center justify-center shadow-none">
                                                         <Icons.Camera className="w-3 h-3" />
                                                     </span>
                                                 </button>
                                                 <div className="min-w-0 flex-1">
-                                                    <div className="text-[13px] font-semibold text-[#F3E5AB] leading-tight truncate">
+                                                    <div className="text-[13px] font-semibold text-[#e8dcc4] leading-tight truncate">
                                                         {registerPreview ? t('AUTH_PORTRAIT_READY', 'Portrait ready') : t('AUTH_PROFILE_PORTRAIT', 'Profile portrait')}
                                                     </div>
-                                                    <div className="text-[11px] text-white/55 mt-0.5 leading-snug">
+                                                    <div className="text-[11px] text-white/50 mt-0.5 leading-snug">
                                                         {registerPreview ? t('AUTH_TAP_REPLACE_PHOTO', 'Tap circle to replace') : t('AUTH_PHOTO_FORMATS', 'Optional · JPG, PNG or WebP')}
                                                     </div>
                                                 </div>
@@ -15036,7 +15036,7 @@ const App = () => {
                                                             if (registerFileRef.current) registerFileRef.current.value = '';
                                                         }}
                                                         aria-label={t('AUTH_REMOVE_PHOTO', 'Remove photo')}
-                                                        className="w-8 h-8 shrink-0 rounded-full bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 border border-[#D4AF37]/30 text-[#F3E5AB] flex items-center justify-center cursor-pointer transition-colors"
+                                                        className="w-8 h-8 shrink-0 rounded-full bg-[#a8894c]/12 hover:bg-[#a8894c]/22 border border-[#a8894c]/30 text-[#d1b987] flex items-center justify-center cursor-pointer transition-colors"
                                                     >
                                                         <Icons.X className="w-3.5 h-3.5" />
                                                     </button>
@@ -15044,7 +15044,7 @@ const App = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => registerFileRef.current?.click()}
-                                                        className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#D4AF37]/12 hover:bg-[#D4AF37]/22 border border-[#D4AF37]/40 text-[#F3E5AB] text-[11px] font-semibold tracking-wide cursor-pointer transition-colors"
+                                                        className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#a8894c]/12 hover:bg-[#a8894c]/22 border border-[#a8894c]/35 text-[#d1b987] text-[11px] font-semibold tracking-wide cursor-pointer transition-colors"
                                                     >
                                                         {t('AUTH_CHOOSE_PHOTO', 'Choose photo')}
                                                     </button>
@@ -15070,15 +15070,15 @@ const App = () => {
                                                 />
                                             </div>
 
-                                            {/* Identity Fields — Full Gold */}
+                                            {/* Identity Fields — Champagne Bronze Matching Login */}
                                             <div className="space-y-2.5">
                                                 <div>
                                                     <div className="flex items-center justify-between px-1 mb-1">
-                                                        <label htmlFor="r-username" className="text-[11px] font-semibold tracking-wide text-[#E5C158]">{t('AUTH_MEMBER_HANDLE', 'Member handle')}</label>
-                                                        <span className="text-[10.5px] font-mono text-[#D4AF37]/60 tabular-nums">{(formData.username || '').length}/19</span>
+                                                        <label htmlFor="r-username" className="text-[11px] font-semibold tracking-wide text-[#bfa46e]">{t('AUTH_MEMBER_HANDLE', 'Member handle')}</label>
+                                                        <span className="text-[10.5px] font-mono text-[#a8894c]/70 tabular-nums">{(formData.username || '').length}/19</span>
                                                     </div>
                                                     <div className="relative group">
-                                                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D4AF37]/85 group-focus-within:text-[#F3E5AB] font-mono text-[14px] pointer-events-none transition-colors">@</span>
+                                                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] font-mono text-[14px] pointer-events-none transition-colors">@</span>
                                                         <input
                                                             type="text"
                                                             placeholder={t('AUTH_HANDLE_PH', 'yourname')}
@@ -15094,15 +15094,15 @@ const App = () => {
                                                             enterKeyHint="next"
                                                             onChange={(e) => { if (e.target.value.length <= 19) handleAuthInputChange(e); }}
                                                             onKeyDown={(e) => { if (e.key === 'Enter' && !formData.email) { e.preventDefault(); document.getElementById('r-email')?.focus(); } }}
-                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-[#D4AF37]/25 focus:border-[#D4AF37]/75 rounded-[12px] py-3 pl-8 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
+                                                            className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3 pl-8 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/35 transition-colors duration-150 shadow-none"
                                                         />
                                                     </div>
                                                 </div>
 
                                                 <div>
-                                                    <label htmlFor="r-email" className="text-[11px] font-semibold tracking-wide text-[#E5C158] px-1 mb-1 block">{t('AUTH_EMAIL_LABEL', 'Email address')}</label>
+                                                    <label htmlFor="r-email" className="text-[11px] font-semibold tracking-wide text-[#bfa46e] px-1 mb-1 block">{t('AUTH_EMAIL_LABEL', 'Email address')}</label>
                                                     <div className="relative group">
-                                                        <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D4AF37]/85 group-focus-within:text-[#F3E5AB] transition-colors duration-150 pointer-events-none" />
+                                                        <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
                                                         <input
                                                             type="email"
                                                             inputMode="email"
@@ -15118,15 +15118,15 @@ const App = () => {
                                                             value={formData.email}
                                                             onChange={handleAuthInputChange}
                                                             onKeyDown={(e) => { if (e.key === 'Enter' && !formData.password) { e.preventDefault(); document.getElementById('r-password')?.focus(); } }}
-                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-[#D4AF37]/25 focus:border-[#D4AF37]/75 rounded-[12px] py-3 pl-10 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
+                                                            className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3 pl-10 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/35 transition-colors duration-150 shadow-none"
                                                         />
                                                     </div>
                                                 </div>
 
                                                 <div>
-                                                    <label htmlFor="r-password" className="text-[11px] font-semibold tracking-wide text-[#E5C158] px-1 mb-1 block">{t('AUTH_PRIVATE_PASSWORD', 'Private password')}</label>
+                                                    <label htmlFor="r-password" className="text-[11px] font-semibold tracking-wide text-[#bfa46e] px-1 mb-1 block">{t('AUTH_PRIVATE_PASSWORD', 'Private password')}</label>
                                                     <div className="relative group">
-                                                        <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#D4AF37]/85 group-focus-within:text-[#F3E5AB] transition-colors duration-150 pointer-events-none" />
+                                                        <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
                                                         <input
                                                             type={showPassword ? "text" : "password"}
                                                             autoComplete="new-password"
@@ -15137,9 +15137,9 @@ const App = () => {
                                                             aria-label={t('AUTH_PRIVATE_PASSWORD', 'Private password')}
                                                             value={formData.password}
                                                             onChange={handleAuthInputChange}
-                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-[#D4AF37]/25 focus:border-[#D4AF37]/75 rounded-[12px] py-3 pl-10 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
+                                                            className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3 pl-10 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/35 transition-colors duration-150 shadow-none"
                                                         />
-                                                        <button type="button" tabIndex={-1} aria-label={showPassword ? t('AUTH_HIDE_PASSWORD', 'Hide password') : t('AUTH_SHOW_PASSWORD', 'Show password')} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-[#D4AF37]/60 hover:text-[#F3E5AB] transition-colors cursor-pointer">
+                                                        <button type="button" tabIndex={-1} aria-label={showPassword ? t('AUTH_HIDE_PASSWORD', 'Hide password') : t('AUTH_SHOW_PASSWORD', 'Show password')} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/50 hover:text-[#bfa46e] transition-colors cursor-pointer">
                                                             {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                         </button>
                                                     </div>
@@ -15147,10 +15147,10 @@ const App = () => {
 
                                                 <div>
                                                     <div className="flex items-center justify-between px-1 mb-1">
-                                                        <label htmlFor="r-bio" className="text-[11px] font-semibold tracking-wide text-[#E5C158]">
+                                                        <label htmlFor="r-bio" className="text-[11px] font-semibold tracking-wide text-[#bfa46e]">
                                                             {t('AUTH_ABOUT_YOU', 'About you')} <span className="text-white/40 font-normal">· {t('AUTH_OPTIONAL', 'optional')}</span>
                                                         </label>
-                                                        <span className="text-[10.5px] font-mono text-[#D4AF37]/60 tabular-nums">{(formData.bio || '').length}/500</span>
+                                                        <span className="text-[10.5px] font-mono text-[#a8894c]/70 tabular-nums">{(formData.bio || '').length}/500</span>
                                                     </div>
                                                     <textarea
                                                         placeholder={t('AUTH_BIO_PH', 'A brief note on who you are and what you build')}
@@ -15161,14 +15161,14 @@ const App = () => {
                                                         onChange={handleAuthInputChange}
                                                         maxLength={500}
                                                         rows={2}
-                                                        className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-[#D4AF37]/25 focus:border-[#D4AF37]/75 rounded-[12px] py-2.5 px-3.5 text-white text-[16px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/30 resize-none h-[64px] transition-colors duration-150 leading-[1.45] shadow-none"
+                                                        className="w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-2.5 px-3.5 text-white text-[16px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/35 resize-none h-[64px] transition-colors duration-150 leading-[1.45] shadow-none"
                                                     />
                                                 </div>
                                             </div>
 
-                                            {/* Language Selector — Full Gold */}
+                                            {/* Language Selector — Champagne Bronze Matching Login */}
                                             <div className="space-y-1.5">
-                                                <label className="text-[11px] font-semibold tracking-wide text-[#E5C158] px-1 block">{t('AUTH_PREFERRED_LANG', 'Preferred language')}</label>
+                                                <label className="text-[11px] font-semibold tracking-wide text-[#bfa46e] px-1 block">{t('AUTH_PREFERRED_LANG', 'Preferred language')}</label>
                                                 <div className="grid grid-cols-4 gap-1.5">
                                                     {[
                                                         { code: 'en', label: 'EN', full: 'English' },
@@ -15190,15 +15190,15 @@ const App = () => {
                                                                     setFormData(prev => ({ ...prev, language: lang.code }));
                                                                     applyAppLanguage(lang.code, { persist: true, markManual: true });
                                                                 }}
-                                                                style={active ? { background: 'linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #B8860B 100%)' } : undefined}
+                                                                style={active ? { background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)' } : undefined}
                                                                 className={`flex flex-col items-center justify-center py-2 px-1 rounded-[10px] border transition-colors duration-150 cursor-pointer active:scale-[0.97] shadow-none ${
                                                                     active
-                                                                        ? 'border-[#F3E5AB]/70 text-[#0a0805]'
-                                                                        : 'border-[#D4AF37]/20 bg-black/45 text-white/75 hover:bg-[#D4AF37]/10 hover:text-[#F3E5AB]'
+                                                                        ? 'border-[#e6d5b2]/50 text-[#090807]'
+                                                                        : 'border-[#a8894c]/22 bg-white/[0.04] text-white/75 hover:bg-[#a8894c]/12 hover:text-[#e8dcc4]'
                                                                 }`}
                                                             >
                                                                 <span className="text-[11.5px] font-bold tracking-[0.06em] leading-none">{lang.label}</span>
-                                                                <span className={`text-[10px] leading-tight mt-1 truncate max-w-full ${active ? 'font-semibold text-[#0a0805]/85' : 'font-normal text-white/45'}`}>{lang.full}</span>
+                                                                <span className={`text-[10px] leading-tight mt-1 truncate max-w-full ${active ? 'font-semibold text-[#090807]/80' : 'font-normal text-white/45'}`}>{lang.full}</span>
                                                             </button>
                                                         );
                                                     })}
@@ -15206,20 +15206,20 @@ const App = () => {
                                             </div>
 
                                             {authError && (
-                                                <div className="p-3 rounded-[10px] bg-[#D4AF37]/[0.08] border border-[#D4AF37]/40 flex items-center gap-2.5">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-[#E5C158] shrink-0" />
-                                                    <span className="text-[#F3E5AB] text-[11.5px] font-medium leading-snug">{authError}</span>
+                                                <div className="p-3 rounded-[10px] bg-[#a8894c]/[0.08] border border-[#a8894c]/30 flex items-center gap-2.5">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-[#bfa46e] shrink-0" />
+                                                    <span className="text-white/85 text-[11.5px] font-medium leading-snug">{authError}</span>
                                                 </div>
                                             )}
 
                                             <button
                                                 type="submit"
                                                 disabled={authLoading}
-                                                style={{ background: 'linear-gradient(135deg, #F3E5AB 0%, #D4AF37 52%, #B8860B 100%)' }}
-                                                className="w-full rounded-[12px] py-3.5 flex items-center justify-center gap-2.5 font-bold text-[13px] uppercase tracking-[0.18em] disabled:opacity-40 hover:brightness-105 border border-[#F3E5AB]/60 text-[#0a0805] shadow-none active:scale-[0.99] transition-all duration-150 cursor-pointer"
+                                                style={{ background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)' }}
+                                                className="w-full rounded-[12px] py-3.5 flex items-center justify-center gap-2.5 font-bold text-[13px] uppercase tracking-[0.18em] disabled:opacity-40 hover:brightness-105 border border-[#e6d5b2]/50 text-[#090807] shadow-none active:scale-[0.99] transition-all duration-150 cursor-pointer"
                                             >
                                                 {authLoading ? (
-                                                    <Icons.Loader className="w-5 h-5 text-[#0a0805] animate-spin" />
+                                                    <Icons.Loader className="w-5 h-5 text-[#090807] animate-spin" />
                                                 ) : (
                                                     <>
                                                         <span>{t('AUTH_CREATE_ACCOUNT', 'Create account')}</span>
@@ -15228,11 +15228,11 @@ const App = () => {
                                                 )}
                                             </button>
 
-                                            <div className="pt-2.5 border-t border-[#D4AF37]/15 text-center">
+                                            <div className="pt-2.5 border-t border-white/[0.08] text-center">
                                                 <span className="text-[12px] text-white/55">{t('AUTH_ALREADY_MEMBER', 'Already a member?')} </span>
                                                 <button
                                                     type="button"
-                                                    className="auth-text-link text-[12px] text-[#E5C158] hover:text-[#F3E5AB] cursor-pointer font-semibold transition-colors bg-transparent border-none outline-none"
+                                                    className="auth-text-link text-[12px] text-[#bfa46e] hover:text-[#d1b987] cursor-pointer font-semibold transition-colors bg-transparent border-none outline-none"
                                                     onClick={() => handleAuthModeChange('login')}
                                                 >
                                                     {t('AUTH_SIGN_IN', 'Sign in')}
@@ -15325,9 +15325,9 @@ const App = () => {
                                                 } catch (e) {
                                                     setAuthError(e.response?.data?.message || 'Failed to reset password. Link may be expired.');
                                                 } finally { setAuthLoading(false); }
-                                            }} style={{ background: 'linear-gradient(135deg, #F3E5AB 0%, #D4AF37 52%, #B8860B 100%)' }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 hover:brightness-105 border border-[#F3E5AB]/55 text-[#0a0805] shadow-none active:scale-[0.99] transition-all duration-150 cursor-pointer">
+                                            }} style={{ background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)' }} className="mt-2 w-full rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 hover:brightness-105 border border-[#e6d5b2]/50 text-[#090807] shadow-none active:scale-[0.99] transition-all duration-150 cursor-pointer">
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-[#0a0805]">
+                                                    <div className="w-5 h-5 text-[#090807]">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span>{t('AUTH_UPDATE_PASSWORD', 'UPDATE PASSWORD')}</span>}
@@ -15403,7 +15403,7 @@ const App = () => {
                     onClose={() => setShowIosInstallModal(false)}
                 />
 
-                {/* PAYWALL / CREATE ACCOUNT MODAL — FULL METALLIC GOLD */}
+                {/* PAYWALL / CREATE ACCOUNT MODAL — CHAMPAGNE BRONZE MATCHING LOGIN */}
                 {showPaywall && (
                     <div
                         className="fixed inset-0 z-[5000] flex items-center justify-center px-3 sm:px-4 bg-black/85 backdrop-blur-xl overflow-y-auto overscroll-contain"
@@ -15413,25 +15413,26 @@ const App = () => {
                         }}
                     >
                         <div
-                            className="relative my-auto bg-[#080705] border border-[#D4AF37]/40 rounded-[22px] max-w-[400px] w-full overflow-y-auto no-scrollbar shadow-none"
+                            className="relative my-auto border border-[#a8894c]/30 rounded-[24px] max-w-[400px] w-full overflow-y-auto no-scrollbar backdrop-blur-2xl shadow-none"
                             style={{
                                 maxHeight: 'calc(100dvh - max(32px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 24px)))',
+                                background: 'linear-gradient(165deg, rgba(18,16,12,0.92) 0%, rgba(9,8,7,0.96) 50%, rgba(4,4,4,0.98) 100%)',
                                 boxShadow: 'none',
                             }}
                         >
                             <div className="relative p-4 sm:p-6 text-center flex flex-col items-center">
-                                {/* Gold Icon */}
-                                <div className="w-9 h-9 sm:w-12 sm:h-12 bg-[#D4AF37]/12 rounded-xl flex items-center justify-center mb-2 sm:mb-3 border border-[#D4AF37]/45 shrink-0">
-                                    <Icons.Lock className="w-4 h-4 sm:w-5 sm:h-5 text-[#E5C158]" />
+                                {/* Champagne Icon */}
+                                <div className="w-9 h-9 sm:w-12 sm:h-12 bg-[#a8894c]/12 rounded-xl flex items-center justify-center mb-2 sm:mb-3 border border-[#a8894c]/35 shrink-0">
+                                    <Icons.Lock className="w-4 h-4 sm:w-5 sm:h-5 text-[#bfa46e]" />
                                 </div>
                                 
-                                <h2 className="text-[16px] sm:text-[21px] font-bold text-[#F3E5AB] uppercase tracking-[0.16em] mb-0.5 shrink-0">{t('PAYWALL_TITLE', 'Private Platform')}</h2>
-                                <div className="text-[9.5px] sm:text-[11px] text-[#D4AF37] uppercase tracking-[0.2em] font-semibold mb-3 sm:mb-4 shrink-0">
+                                <h2 className="text-[16px] sm:text-[21px] font-bold text-[#e8dcc4] uppercase tracking-[0.16em] mb-0.5 shrink-0">{t('PAYWALL_TITLE', 'Private Platform')}</h2>
+                                <div className="text-[9.5px] sm:text-[11px] text-[#bfa46e] uppercase tracking-[0.2em] font-semibold mb-3 sm:mb-4 shrink-0">
                                     {t('PAYWALL_SUBTITLE', "Legacy Membership · What's Included")}
                                 </div>
                                 
                                 {/* Features List */}
-                                <div className="w-full bg-[#D4AF37]/[0.04] border border-[#D4AF37]/25 rounded-2xl p-3 sm:p-4 mb-3 sm:mb-4 text-left space-y-2 sm:space-y-2.5 relative overflow-hidden shrink-0">
+                                <div className="w-full bg-white/[0.03] border border-[#a8894c]/20 rounded-2xl p-3 sm:p-4 mb-3 sm:mb-4 text-left space-y-2 sm:space-y-2.5 relative overflow-hidden shrink-0">
                                     {[
                                         { title: t('PAYWALL_F1_TITLE', 'Private Social Platform'), desc: t('PAYWALL_F1_DESC', 'Share posts, stories, and discussions inside an exclusive member feed.') },
                                         { title: t('PAYWALL_F2_TITLE', 'Website Studio & Storefront'), desc: t('PAYWALL_F2_DESC', 'Build and publish custom brand websites with integrated checkout.') },
@@ -15440,33 +15441,33 @@ const App = () => {
                                         { title: t('PAYWALL_F5_TITLE', 'Encrypted Direct Chat'), desc: t('PAYWALL_F5_DESC', 'Fast private messaging with voice notes and media sharing.') }
                                     ].map((feature, i) => (
                                         <div key={i} className="flex items-start gap-2.5 relative z-10">
-                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-3.5 h-3.5 text-[#E5C158]" strokeWidth={2.5} /></div>
+                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-3.5 h-3.5 text-[#bfa46e]" strokeWidth={2.5} /></div>
                                             <div>
-                                                <div className="text-[11px] sm:text-[11.5px] text-[#F3E5AB] font-bold tracking-[0.06em] uppercase leading-tight">{feature.title}</div>
-                                                <div className="text-[10.5px] sm:text-[11px] text-white/65 leading-snug mt-0.5 font-normal">{feature.desc}</div>
+                                                <div className="text-[11px] sm:text-[11.5px] text-[#d1b987] font-bold tracking-[0.06em] uppercase leading-tight">{feature.title}</div>
+                                                <div className="text-[10.5px] sm:text-[11px] text-white/60 leading-snug mt-0.5 font-normal">{feature.desc}</div>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
                                 
-                                {/* Price Card — Gold */}
-                                <div className="w-full border border-[#D4AF37]/35 bg-[#D4AF37]/[0.05] rounded-2xl py-2.5 px-3 sm:p-3.5 mb-3 sm:mb-4 shrink-0">
-                                    <div className="text-xl sm:text-3xl font-bold text-[#F3E5AB] flex items-baseline justify-center gap-1.5">
+                                {/* Price Card — Champagne Bronze */}
+                                <div className="w-full border border-[#a8894c]/28 bg-[#a8894c]/[0.05] rounded-2xl py-2.5 px-3 sm:p-3.5 mb-3 sm:mb-4 shrink-0">
+                                    <div className="text-xl sm:text-3xl font-bold text-[#d1b987] flex items-baseline justify-center gap-1.5">
                                         49€ 
-                                        <span className="text-[10px] sm:text-[11px] text-[#D4AF37] uppercase tracking-[0.2em] font-semibold">/ {t('MONTH', 'month')}</span>
+                                        <span className="text-[10px] sm:text-[11px] text-[#bfa46e]/80 uppercase tracking-[0.2em] font-semibold">/ {t('MONTH', 'month')}</span>
                                     </div>
                                 </div>
                                 
-                                {/* CTA Button — Full Metallic Gold (No glow) */}
+                                {/* CTA Button — Brushed Champagne Gold (No glow) */}
                                 <button
                                     onClick={() => window.location.href = "https://buy.stripe.com/aFaaEX81B2Fs1gI36Y6Na07"}
-                                    style={{ background: 'linear-gradient(135deg, #F3E5AB 0%, #D4AF37 52%, #B8860B 100%)' }}
-                                    className="w-full rounded-2xl py-3 sm:py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] hover:brightness-105 border border-[#F3E5AB]/60 text-[#0a0805] shadow-none active:scale-[0.99] transition-all duration-150 cursor-pointer mb-2.5 sm:mb-3"
+                                    style={{ background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)' }}
+                                    className="w-full rounded-[12px] py-3 sm:py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] hover:brightness-105 border border-[#e6d5b2]/50 text-[#090807] shadow-none active:scale-[0.99] transition-all duration-150 cursor-pointer mb-2.5 sm:mb-3"
                                 >
                                     <span>{t('UNLOCK_ACCESS', 'Unlock Access')}</span>
                                 </button>
                                 
-                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#E5C158]/85 uppercase tracking-[0.2em] font-semibold hover:text-[#F3E5AB] transition-colors shrink-0 cursor-pointer">
+                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#bfa46e] uppercase tracking-[0.2em] font-semibold hover:text-[#d1b987] transition-colors shrink-0 cursor-pointer">
                                     {t('PAYWALL_BACK_SIGN_IN', 'Back to Sign In')}
                                 </button>
                             </div>

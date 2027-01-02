@@ -3748,7 +3748,7 @@ a.hype-link-row:focus:not(:focus-visible) {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent 8%, rgba(212, 175, 55, 0.78) 50%, transparent 92%);
+  background: linear-gradient(90deg, transparent 8%, rgba(168, 137, 76, 0.72) 50%, transparent 92%);
   pointer-events: none;
 }
 
