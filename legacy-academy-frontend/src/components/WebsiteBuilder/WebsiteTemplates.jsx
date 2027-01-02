@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import * as Icons from 'lucide-react';
+import i18n from '../../i18n';
 import { getContrastInk, getTemplateFont, isLightPalette } from './themePresets';
+
+const wt = (key, defaultValue) => i18n.t(key, defaultValue);
+const isTransparentAsset = (src) => typeof src === 'string' && /^data:image\/(png|webp|svg\+xml|gif)|\.png(\?|$)|\.webp(\?|$)|\.svg(\?|$)/i.test(src);
 
 const scrollToWebsiteTarget = (anchorId, originEl) => {
     const cleanId = (anchorId || '').replace(/^#/, '').trim();
@@ -81,18 +85,25 @@ const renderFeatures = (features, activeTheme, setZoomImage, resolvedPalette) =>
                             {feat.badge}
                         </div>
                     )}
-                    {feat.image && (
+                    {feat.image && (() => {
+                        const transparentFeat = isTransparentAsset(feat.image);
+                        return (
                         <div 
-                            className="-mx-6 md:-mx-7 -mt-6 md:-mt-7 mb-3 h-52 sm:h-60 flex justify-center items-center overflow-hidden cursor-pointer relative group/img" 
+                            className={`-mx-6 md:-mx-7 -mt-6 md:-mt-7 mb-3 h-52 sm:h-60 flex justify-center items-center overflow-hidden cursor-pointer relative group/img ${transparentFeat ? (isLight ? 'bg-black/[0.04] p-4' : 'bg-white/[0.05] p-4') : ''}`}
                             onClick={() => setZoomImage && setZoomImage(feat.image)}
                         >
-                            <div className="absolute inset-0 z-10 transition-opacity duration-500 group-hover/img:opacity-100 opacity-80"
-                                style={{ backgroundImage: `linear-gradient(to top, ${activeTheme.card} 0%, transparent 55%)` }}
-                            />
-                            <img src={feat.image} className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-30 scale-125 z-0" alt="ambient" />
-                            <img src={feat.image} alt={feat.title} className="relative z-10 w-full h-full object-cover transition-transform duration-1000 group-hover/img:scale-105" loading="lazy" decoding="async" />
+                            {!transparentFeat && (
+                                <div className="absolute inset-0 z-10 transition-opacity duration-500 group-hover/img:opacity-100 opacity-80"
+                                    style={{ backgroundImage: `linear-gradient(to top, ${activeTheme.card} 0%, transparent 55%)` }}
+                                />
+                            )}
+                            {!transparentFeat && (
+                                <img src={feat.image} className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-30 scale-125 z-0" alt="ambient" />
+                            )}
+                            <img src={feat.image} alt={feat.title} className={`relative z-10 w-full h-full transition-transform duration-1000 group-hover/img:scale-105 ${transparentFeat ? 'object-contain' : 'object-cover'}`} loading="lazy" decoding="async" />
                         </div>
-                    )}
+                        );
+                    })()}
                     <div className="relative z-10 flex flex-col gap-2.5">
                         <div className="flex items-center gap-2.5">
                             <span className="w-7 h-7 rounded-xl shrink-0 flex items-center justify-center text-[14px]"
@@ -114,7 +125,7 @@ const renderFeatures = (features, activeTheme, setZoomImage, resolvedPalette) =>
                                 color: ctaInk
                             }}
                         >
-                            <span>{feat.linkText || 'Learn More'}</span>
+                            <span>{feat.linkText || wt('wb_learnMore', 'Learn More')}</span>
                             <Icons.ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
                         </a>
                     )}
@@ -128,9 +139,11 @@ const renderFeatures = (features, activeTheme, setZoomImage, resolvedPalette) =>
 // 1. CLASSIC TEMPLATE
 // ==========================================
 export const ClassicTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
+    const transparentCover = isTransparentAsset(config.coverImage);
     return (
-    <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-24 pb-10 md:pt-32 md:pb-20">
+    <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-16 pb-10 md:pt-24 md:pb-20">
         <div className="flex-1 flex flex-col md:flex-row items-center justify-center py-10 md:py-24 gap-10 md:gap-16 relative">
             <div className="flex-1 flex flex-col items-start z-10 text-left relative">
                 <h1 className="text-4xl sm:text-6xl md:text-8xl font-black leading-[1.02] tracking-tight mb-7 break-words hyphens-auto w-full">
@@ -165,7 +178,9 @@ export const ClassicTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                         <div className="absolute inset-0 rounded-[2rem] opacity-60 border"
                             style={{ borderColor: `${activeTheme.primary}40`, transform: 'translate(14px, 14px)' }}
                         />
-                        <img src={config.coverImage} className="relative w-full h-full object-cover rounded-[2rem] border shadow-2xl transition-all duration-700 group-hover:scale-[1.015]" style={{ borderColor: 'rgba(255,255,255,0.1)' }} alt="Cover" decoding="async" />
+                        <div className={`relative w-full h-full rounded-[2rem] border shadow-2xl overflow-hidden flex items-center justify-center ${transparentCover ? (isLight ? 'bg-black/[0.04] p-5' : 'bg-white/[0.06] p-5') : ''}`} style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
+                            <img src={config.coverImage} className={`w-full h-full transition-all duration-700 group-hover:scale-[1.015] ${transparentCover ? 'object-contain' : 'object-cover'}`} alt="Cover" decoding="async" />
+                        </div>
                     </div>
                 </div>
             )}
@@ -190,11 +205,12 @@ export const ClassicTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
 // ==========================================
 // 2. E-COMMERCE / STORE TEMPLATE (Apparel, Sneakers, Products with Sizes)
 // ==========================================
-export const EcommerceTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+export const EcommerceTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette, t = (k, d) => d || k }) => {
     const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
+    const transparentCover = isTransparentAsset(config.coverImage);
     return (
-    <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-24 pb-8 md:pt-32 md:pb-14 relative overflow-hidden">
+    <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-14 pb-8 md:pt-20 md:pb-14 relative overflow-hidden">
         {/* Banner Hero */}
         <div className="relative w-full rounded-[2.5rem] overflow-hidden border shadow-2xl p-6 sm:p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-8 mb-14 md:mb-20 z-10"
             style={{
@@ -231,11 +247,11 @@ export const EcommerceTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                 )}
             </div>
             {config.coverImage && (
-                <div className="relative z-10 w-full md:w-[44%] max-w-md aspect-square rounded-3xl overflow-hidden shadow-2xl border group cursor-pointer"
+                <div className={`relative z-10 w-full md:w-[44%] max-w-md aspect-square rounded-3xl overflow-hidden shadow-2xl border group cursor-pointer flex items-center justify-center ${transparentCover ? (isLight ? 'bg-black/[0.04] p-5' : 'bg-white/[0.06] p-5') : ''}`}
                     onClick={() => setZoomImage && setZoomImage(config.coverImage)}
                     style={{ borderColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.12)' }}
                 >
-                    <img src={config.coverImage} className="relative z-10 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="Store Spotlight" decoding="async" />
+                    <img src={config.coverImage} className={`relative z-10 w-full h-full transition-transform duration-1000 group-hover:scale-105 ${transparentCover ? 'object-contain' : 'object-cover'}`} alt="Store Spotlight" decoding="async" />
                 </div>
             )}
         </div>
@@ -245,8 +261,8 @@ export const EcommerceTemplate = ({ config, activeTheme, setZoomImage, resolvedP
             <div id="services" className="pt-16 pb-10 md:pt-24 md:pb-16 relative z-10">
                 <div className="flex items-end justify-between mb-10 md:mb-14 pb-5 border-b" style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.07)' }}>
                     <div className="flex flex-col gap-2.5">
-                        <h3 className="text-[28px] sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-none">{config.featuresTitle || 'Collections'}</h3>
-                        <p className="text-xs sm:text-sm opacity-60 tracking-wide">Handpicked favorites & signature drops</p>
+                        <h3 className="text-[28px] sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-none">{config.featuresTitle || t('wb_collections', wt('wb_collections', 'Collections'))}</h3>
+                        <p className="text-xs sm:text-sm opacity-60 tracking-wide">{t('wb_collectionsSubtitle', wt('wb_collectionsSubtitle', 'Handpicked favorites & signature drops'))}</p>
                     </div>
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
@@ -650,7 +666,7 @@ export const RestaurantTemplate = ({ config, activeTheme, setZoomImage, resolved
             <div className="py-20 md:py-28 max-w-6xl mx-auto px-4 sm:px-6 text-center relative">
                 <div className="absolute top-20 left-1/4 w-[20rem] h-[20rem] rounded-full opacity-[0.07] blur-[130px] pointer-events-none" style={{ backgroundColor: warmGold }} />
                 <div className="flex flex-col items-center gap-4 mb-14 md:mb-20 relative z-10">
-                    <div className="text-[11px] uppercase tracking-[0.3em] font-black opacity-80" style={{ color: warmGold }}>Our Selection</div>
+                    <div className="text-[11px] uppercase tracking-[0.3em] font-black opacity-80" style={{ color: warmGold }}>{wt('wb_ourSelection', 'Our Selection')}</div>
                     <h3 className="text-3xl sm:text-5xl md:text-6xl tracking-widest uppercase w-full break-words hyphens-auto leading-[1.05]" style={{ fontFamily: getTemplateFont(config, '"Playfair Display", Georgia, serif') }}>{config.featuresTitle}</h3>
                     <div className="w-16 h-1" style={{ backgroundColor: warmGold }} />
                 </div>
@@ -1176,7 +1192,7 @@ export const CreativeTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
             <div className="py-20 md:py-32 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto relative">
                 <div className="flex items-end justify-between mb-14 md:mb-20 pb-5 border-b" style={{ borderColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)' }}>
                     <div className="flex flex-col gap-3">
-                        <div className="text-[11px] font-black uppercase tracking-[0.24em] opacity-60">Selected Works</div>
+                        <div className="text-[11px] font-black uppercase tracking-[0.24em] opacity-60">{wt('wb_selectedWorks', 'Selected Works')}</div>
                         <h3 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-none" style={{ color: textColor }}>{config.featuresTitle}</h3>
                     </div>
                     <span className="hidden sm:block text-[11px] font-black uppercase tracking-[0.22em] opacity-60">{String(config.features.length).padStart(2,'0')} Projects</span>
@@ -1223,10 +1239,11 @@ export const CreativeTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
 // ==========================================
 export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = isLightPalette(resolvedPalette);
+    const transparentCover = isTransparentAsset(config.coverImage);
     return (
     <div className="w-full uppercase relative overflow-hidden" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#000' : '#fff' }}>
         <div className="relative min-h-[72vh] md:min-h-[100dvh] flex flex-col justify-center items-center text-center px-4 sm:px-6 py-28 overflow-hidden">
-            {config.coverImage && <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-55" alt="Fitness Hero" decoding="async" />}
+            {config.coverImage && <img src={config.coverImage} className={`absolute inset-0 w-full h-full opacity-75 ${transparentCover ? 'object-contain' : 'object-cover'}`} alt="Fitness Hero" decoding="async" />}
             <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.45) 100%), linear-gradient(0deg, ${activeTheme.bg} 0%, rgba(0,0,0,0.05) 60%)` }}></div>
             <div className="absolute top-10 left-1/4 w-[22rem] h-[22rem] rounded-full opacity-[0.2] blur-[130px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
             <div className="relative z-10 max-w-5xl flex flex-col items-center">
@@ -1267,16 +1284,16 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
         </div>
         {config.coverImage && (
             <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20 mb-4">
-                <div className="rounded-[20px] overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9]" style={{ borderColor: `${activeTheme.primary}45` }}
+                <div className={`rounded-[20px] overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9] flex items-center justify-center ${transparentCover ? (isLight ? 'bg-black/[0.04] p-4' : 'bg-white/[0.06] p-4') : ''}`} style={{ borderColor: `${activeTheme.primary}45` }}
                     onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
-                    <img src={config.coverImage} className="w-full h-full object-cover" alt="Gym Showcase" decoding="async" />
+                    <img src={config.coverImage} className={`w-full h-full ${transparentCover ? 'object-contain' : 'object-cover'}`} alt="Gym Showcase" decoding="async" />
                 </div>
             </div>
         )}
         {config.features?.length > 0 && (
             <div className="py-20 md:py-32 px-4 sm:px-6 max-w-7xl mx-auto relative z-10">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
-                    <div className="text-[11px] font-black uppercase tracking-[0.24em] mb-5 opacity-70">Training Programs</div>
+                    <div className="text-[11px] font-black uppercase tracking-[0.24em] mb-5 opacity-70">{wt('wb_trainingPrograms', 'Training Programs')}</div>
                     <h3 className="text-3xl sm:text-5xl md:text-6xl font-black italic tracking-tighter mb-5 text-center leading-[1.02]">{config.featuresTitle}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
@@ -1289,7 +1306,7 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                             }}
                             onClick={() => setZoomImage && setZoomImage(feat.image)}
                         >
-                            {feat.image && <img src={feat.image} className="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-25 transition-opacity duration-600" alt={feat.title} loading="lazy" decoding="async" />}
+                            {feat.image && <img src={feat.image} className={`absolute inset-0 w-full h-full opacity-75 group-hover:opacity-35 transition-opacity duration-600 ${isTransparentAsset(feat.image) ? 'object-contain p-4' : 'object-cover'}`} alt={feat.title} loading="lazy" decoding="async" />}
                             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent z-0"></div>
                             <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 px-3 py-1.5 rounded text-[10px] font-black uppercase tracking-[0.2em]"
                                 style={{ backgroundColor: activeTheme.primary, color: getContrastInk(activeTheme.primary) }}>
@@ -1374,7 +1391,7 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
             <div className="relative z-10">
                 <div className="flex items-end justify-between mb-12 md:mb-16 pb-5 border-b" style={{ borderColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)' }}>
                     <div className="flex flex-col gap-2">
-                        <div className="text-[11px] font-black uppercase tracking-[0.24em] opacity-60">Selected Work</div>
+                        <div className="text-[11px] font-black uppercase tracking-[0.24em] opacity-60">{wt('wb_selectedWork', 'Selected Work')}</div>
                         <h3 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-none" style={{ color: textColor }}>{config.featuresTitle}</h3>
                     </div>
                     <span className="hidden sm:block text-[11px] font-black uppercase tracking-[0.2em] opacity-60">{String(config.features.length).padStart(2,'0')} / ∞</span>
@@ -1549,13 +1566,14 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
 export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = isLightPalette(resolvedPalette);
     const textColor = isLight ? '#0a0a0a' : '#ffffff';
+    const transparentCover = isTransparentAsset(config.coverImage);
     return (
     <div className="w-full font-sans overflow-hidden relative" style={{ backgroundColor: activeTheme.bg, color: textColor }}>
         <div className="relative min-h-[72vh] md:min-h-[100dvh] flex items-center justify-center py-20 overflow-hidden">
             {config.coverImage && (
                 <>
-                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-50" alt="Game Hero" decoding="async" />
-                    <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, ${activeTheme.bg}cc 0%, ${activeTheme.bg}88 45%, transparent 70%, ${activeTheme.bg} 100%)` }}></div>
+                    <img src={config.coverImage} className={`absolute inset-0 w-full h-full opacity-75 ${transparentCover ? 'object-contain' : 'object-cover'}`} alt="Game Hero" decoding="async" />
+                    <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, ${activeTheme.bg}88 0%, ${activeTheme.bg}45 45%, transparent 70%, ${activeTheme.bg} 100%)` }}></div>
                 </>
             )}
             <div className="absolute inset-0 z-0 pointer-events-none opacity-80" style={{
@@ -1609,9 +1627,9 @@ export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
         </div>
         {config.coverImage && (
             <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-8 relative z-20 mb-4">
-                <div className="rounded-[24px] overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9]" style={{ borderColor: `${activeTheme.primary}55` }}
+                <div className={`rounded-[24px] overflow-hidden border shadow-2xl cursor-pointer aspect-[16/9] flex items-center justify-center ${transparentCover ? (isLight ? 'bg-black/[0.04] p-4' : 'bg-white/[0.06] p-4') : ''}`} style={{ borderColor: `${activeTheme.primary}55` }}
                     onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
-                    <img src={config.coverImage} className="w-full h-full object-cover" alt="Arena Showcase" decoding="async" />
+                    <img src={config.coverImage} className={`w-full h-full ${transparentCover ? 'object-contain' : 'object-cover'}`} alt="Arena Showcase" decoding="async" />
                 </div>
             </div>
         )}
@@ -1619,7 +1637,7 @@ export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
             <div className="py-20 md:py-32 px-4 sm:px-6 max-w-7xl mx-auto relative">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-2xl max-h-2xl opacity-20 blur-[120px] rounded-full pointer-events-none" style={{ backgroundColor: activeTheme.primary }}></div>
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20 relative z-10">
-                    <div className="text-[11px] font-black uppercase tracking-[0.24em] mb-5 opacity-70">Latest Drops</div>
+                    <div className="text-[11px] font-black uppercase tracking-[0.24em] mb-5 opacity-70">{wt('wb_latestDrops', 'Latest Drops')}</div>
                     <h3 className="text-3xl sm:text-5xl md:text-6xl font-black uppercase italic tracking-tighter mb-5 text-center leading-[1.03]">{config.featuresTitle}</h3>
                     <div className="w-14 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
@@ -1664,8 +1682,8 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
         <div className="relative min-h-[78vh] md:min-h-[100dvh] flex items-center justify-center py-24 px-4 sm:px-6 overflow-hidden">
             {config.coverImage && (
                 <>
-                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-45" alt="" decoding="async" />
-                    <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, ${activeTheme.bg}d8 0%, ${activeTheme.bg}90 50%, ${activeTheme.bg} 100%)` }}></div>
+                    <img src={config.coverImage} className={`absolute inset-0 w-full h-full opacity-75 ${isTransparentAsset(config.coverImage) ? 'object-contain' : 'object-cover'}`} alt="" decoding="async" />
+                    <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(180deg, ${activeTheme.bg}99 0%, ${activeTheme.bg}55 50%, ${activeTheme.bg} 100%)` }}></div>
                 </>
             )}
             <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at top, ${activeTheme.primary}2a 0%, transparent 60%)` }} />
@@ -1821,8 +1839,8 @@ export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
         <div className="relative min-h-[78vh] md:min-h-[92vh] flex items-center justify-center pt-28 pb-20 px-4 sm:px-8 overflow-hidden">
             {config.coverImage && (
                 <>
-                    <img src={config.coverImage} className="absolute inset-0 w-full h-full object-cover opacity-45" alt="" decoding="async" />
-                    <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${activeTheme.bg}cc 0%, ${activeTheme.bg}77 45%, ${activeTheme.bg} 100%)` }} />
+                    <img src={config.coverImage} className={`absolute inset-0 w-full h-full opacity-75 ${isTransparentAsset(config.coverImage) ? 'object-contain' : 'object-cover'}`} alt="" decoding="async" />
+                    <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${activeTheme.bg}99 0%, ${activeTheme.bg}50 45%, ${activeTheme.bg} 100%)` }} />
                 </>
             )}
             <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[560px] rounded-full opacity-20 blur-[140px] pointer-events-none" style={{ backgroundColor: activeTheme.primary }} />
@@ -1929,8 +1947,9 @@ export const StreetwearTemplate = ({ config, activeTheme, setZoomImage, resolved
     const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     const displayFont = getTemplateFont(config, "'Oswald', 'Syne', sans-serif");
+    const transparentCover = isTransparentAsset(config.coverImage);
     return (
-    <div className="w-full relative overflow-hidden pt-20">
+    <div className="w-full relative overflow-hidden pt-4 md:pt-6">
         {/* Drop Ticker Strip */}
         <div className="w-full py-2.5 px-4 border-y flex items-center justify-center gap-6 overflow-hidden text-[11px] font-black tracking-[0.28em]"
             style={{ backgroundColor: activeTheme.primary, color: ctaInk, borderColor: activeTheme.primary }}>
@@ -1963,8 +1982,8 @@ export const StreetwearTemplate = ({ config, activeTheme, setZoomImage, resolved
             </div>
             {config.coverImage && (
                 <div className="lg:col-span-5 relative cursor-pointer group" onClick={() => setZoomImage && setZoomImage(config.coverImage)}>
-                    <div className="aspect-[4/5] w-full overflow-hidden border-2 relative shadow-2xl" style={{ borderColor: activeTheme.primary }}>
-                        <img src={config.coverImage} alt="Lookbook" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                    <div className={`aspect-[4/5] w-full overflow-hidden border-2 relative shadow-2xl flex items-center justify-center ${transparentCover ? (isLight ? 'bg-black/[0.04] p-5' : 'bg-white/[0.06] p-5') : ''}`} style={{ borderColor: activeTheme.primary }}>
+                        <img src={config.coverImage} alt="Lookbook" className={`w-full h-full group-hover:scale-105 transition-transform duration-700 ${transparentCover ? 'object-contain' : 'object-cover'}`} />
                         <div className="absolute bottom-3 left-3 px-3 py-1 text-[10px] font-black uppercase tracking-widest"
                             style={{ backgroundColor: activeTheme.bg, color: activeTheme.primary }}>
                             LOOK 01
@@ -2176,14 +2195,14 @@ export const NightlifeTemplate = ({ config, activeTheme, setZoomImage, resolvedP
         <div className="relative min-h-[75vh] flex flex-col items-center justify-center text-center px-4 sm:px-8 pt-28 pb-16">
             {config.coverImage && (
                 <>
-                    <img src={config.coverImage} alt="Event" className="absolute inset-0 w-full h-full object-cover opacity-50" />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/35 to-[var(--bg)]" style={{ '--bg': activeTheme.bg }} />
+                    <img src={config.coverImage} alt="Event" className={`absolute inset-0 w-full h-full opacity-75 ${isTransparentAsset(config.coverImage) ? 'object-contain' : 'object-cover'}`} />
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-[var(--bg)]" style={{ '--bg': activeTheme.bg }} />
                 </>
             )}
             <div className="relative z-10 max-w-4xl" style={{ color: config.coverImage ? '#ffffff' : undefined }}>
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.28em] mb-6 border"
                     style={{ borderColor: `${activeTheme.primary}60`, color: activeTheme.primary, backgroundColor: `${activeTheme.primary}18` }}>
-                    <Icons.Sparkles className="w-3.5 h-3.5" /> VIP ACCESS
+                    <Icons.Sparkles className="w-3.5 h-3.5" /> {wt('wb_vipAccess', 'VIP ACCESS')}
                 </div>
                 <h1 className="text-5xl sm:text-7xl md:text-[110px] font-black leading-[0.94] tracking-wider mb-6" style={{ fontFamily: displayFont }}>
                     {config.slogan || ''}
@@ -2297,7 +2316,7 @@ export const PhotographyTemplate = ({ config, activeTheme, setZoomImage, resolve
         {config.features?.length > 0 && (
             <div id="showcase" className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-20 pb-16 md:pt-28 md:pb-24">
                 <div className="flex items-end justify-between mb-12 md:mb-16">
-                    <h3 className="text-3xl sm:text-5xl font-black tracking-tight break-words">{config.featuresTitle || 'Selected Work'}</h3>
+                    <h3 className="text-3xl sm:text-5xl font-black tracking-tight break-words">{config.featuresTitle || wt('wb_selectedWork', 'Selected Work')}</h3>
                     <div className="w-20 h-1 rounded-full mb-3 shrink-0" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
@@ -2391,12 +2410,14 @@ export const FashionTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                 </div>
                 {products ? (
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
-                        {products.map((p, i) => (
+                        {products.map((p, i) => {
+                            const transparentProd = isTransparentAsset(p.image);
+                            return (
                             <div key={p.id || i} className="flex flex-col group">
-                                <div className="relative aspect-[3/4] rounded-[18px] overflow-hidden mb-4 cursor-pointer border"
+                                <div className={`relative aspect-[3/4] rounded-[18px] overflow-hidden mb-4 cursor-pointer border flex items-center justify-center ${transparentProd ? 'p-3' : ''}`}
                                     onClick={() => setZoomImage && setZoomImage(p.image)}
-                                    style={{ backgroundColor: activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
-                                    {p.image && <img src={p.image} alt={p.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+                                    style={{ backgroundColor: transparentProd ? (isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.06)') : activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+                                    {p.image && <img src={p.image} alt={p.name} className={`w-full h-full transition-transform duration-700 group-hover:scale-105 ${transparentProd ? 'object-contain' : 'object-cover'}`} />}
                                     {p.badge && (
                                         <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest"
                                             style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>{p.badge}</span>
@@ -2405,7 +2426,8 @@ export const FashionTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                                 <h4 className="text-[15px] font-black tracking-tight break-words">{p.name}</h4>
                                 {p.price && <span className="text-[13px] opacity-70 mt-1">{p.price}</span>}
                             </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 ) : (
                     renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)
@@ -2454,7 +2476,7 @@ export const EducationTemplate = ({ config, activeTheme, setZoomImage, resolvedP
         {config.features?.length > 0 && (
             <div id="services" className="py-10 md:py-16">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
-                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Course Modules'}</h3>
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || wt('wb_courseModules', 'Course Modules')}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
@@ -2502,7 +2524,7 @@ export const CafeTemplate = ({ config, activeTheme, setZoomImage, resolvedPalett
         {config.features?.length > 0 && (
             <div id="services" className="py-10 md:py-16">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
-                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Our Menu'}</h3>
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || wt('wb_ourMenu', 'Our Menu')}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
@@ -2540,7 +2562,7 @@ export const PodcastTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
         </div>
         {config.features?.length > 0 && (
             <div id="services" className="py-4 md:py-10">
-                <h3 className="text-2xl sm:text-4xl font-black tracking-tight mb-10 break-words">{config.featuresTitle || 'Latest Episodes'}</h3>
+                <h3 className="text-2xl sm:text-4xl font-black tracking-tight mb-10 break-words">{config.featuresTitle || wt('wb_latestEpisodes', 'Latest Episodes')}</h3>
                 <div className="flex flex-col gap-4">
                     {config.features.map((feat, i) => (
                         <div key={i} className="flex items-center gap-5 p-5 md:p-6 rounded-[20px] border transition-all duration-500 hover:-translate-y-0.5"
@@ -2616,7 +2638,7 @@ export const LawFirmTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
         {config.features?.length > 0 && (
             <div id="services" className="py-10 md:py-16">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
-                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Practice Areas'}</h3>
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || wt('wb_practiceAreas', 'Practice Areas')}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
@@ -2660,7 +2682,7 @@ export const WeddingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
         {config.features?.length > 0 && (
             <div id="services" className="py-10 md:py-16">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
-                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Our Journey'}</h3>
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || wt('wb_ourJourney', 'Our Journey')}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
@@ -2709,7 +2731,7 @@ export const BeautyTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
         {config.features?.length > 0 && (
             <div id="services" className="py-10 md:py-16">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
-                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Treatments & Rituals'}</h3>
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || wt('wb_treatmentsRituals', 'Treatments & Rituals')}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
@@ -2767,7 +2789,7 @@ export const CharityTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
         {config.features?.length > 0 && (
             <div id="services" className="py-10 md:py-16">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
-                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Our Programs'}</h3>
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || wt('wb_ourPrograms', 'Our Programs')}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
@@ -2813,7 +2835,7 @@ export const StartupTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
         {config.features?.length > 0 && (
             <div id="services" className="py-10 md:py-16">
                 <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
-                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Why Us'}</h3>
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || wt('wb_whyUs', 'Why Us')}</h3>
                     <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
@@ -2862,7 +2884,7 @@ export const ArchitectTemplate = ({ config, activeTheme, setZoomImage, resolvedP
         {config.features?.length > 0 && (
             <div id="showcase" className="py-10 md:py-16">
                 <div className="flex items-center gap-4 mb-10 md:mb-14">
-                    <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-[0.12em] break-words">{config.featuresTitle || 'Projects'}</h3>
+                    <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-[0.12em] break-words">{config.featuresTitle || wt('wb_projects', 'Projects')}</h3>
                     <div className="flex-1 h-px" style={{ backgroundColor: isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)' }} />
                 </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}

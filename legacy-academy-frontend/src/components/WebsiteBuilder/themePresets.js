@@ -196,14 +196,20 @@ export const TYPOGRAPHY_PAIRINGS = [
 ];
 
 const loadedFontIds = new Set();
-let catalogLoaded = false;
+const loadedCategoryBatches = new Set();
+const pendingFontLoads = new Map();
 
 // font-family name -> 'ok' | 'fail' | 'pending'
 const familyState = new Map();
 
 const fontSlug = (name) => String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const fontFamilyParam = (name) => encodeURIComponent(String(name).trim()).replace(/%20/g, '+');
-const findFontMeta = (name) => TYPOGRAPHY_OPTIONS.find((f) => f.name.toLowerCase() === String(name).trim().toLowerCase());
+export const findFontMeta = (name) => TYPOGRAPHY_OPTIONS.find((f) => f.name.toLowerCase() === String(name || '').trim().toLowerCase());
+export const isScriptOrSingleWeightFont = (name) => {
+    const meta = findFontMeta(name);
+    if (!meta) return false;
+    return meta.category === 'script' || String(meta.weights || '') === '400';
+};
 
 const buildGoogleFontHref = (entries) => {
     const families = entries
@@ -217,19 +223,17 @@ const buildGoogleFontHref = (entries) => {
 
 /**
  * Guarantees a Google font is requested, downloaded and decoded — returning a
- * promise that resolves once it is usable. Bulletproof for ALL fonts, including
- * every signature/script face:
- *  - If the `:wght@…` request ever 400s (a weight Google does not expose for a
- *    static face), it automatically retries with the always-valid plain family.
- *  - A failed link is retried instead of being permanently cached as broken
- *    (the old guard meant a single transient failure "stuck" forever).
- *  - We resolve only after `document.fonts.load()` settles so the caller can
- *    repaint with the real face instead of the fallback.
+ * promise that resolves once it is usable. Deduplicates concurrent calls and
+ * only requests the weights that the font actually exposes (crucial for
+ * signature/script fonts which are 400-only and stall if asked for 700).
  */
 export const ensureGoogleFontLoaded = (fontName) => {
     if (typeof document === 'undefined' || !fontName) return Promise.resolve(false);
     const clean = String(fontName).trim();
     if (!clean) return Promise.resolve(false);
+    if (familyState.get(clean) === 'ok') return Promise.resolve(true);
+    if (pendingFontLoads.has(clean)) return pendingFontLoads.get(clean);
+
     const meta = findFontMeta(clean);
     const id = `wb-font-${fontSlug(clean)}`;
 
@@ -240,9 +244,6 @@ export const ensureGoogleFontLoaded = (fontName) => {
         link.rel = 'stylesheet';
         link.dataset.wbFont = clean;
         link.href = buildGoogleFontHref([meta || { name: clean }]);
-        // If the weighted request fails (Google returns 400 for an unsupported
-        // weight axis), fall back to the plain family request, which is always
-        // valid — this is what made some script/signature fonts refuse to load.
         link.addEventListener('error', () => {
             const plain = `https://fonts.googleapis.com/css2?family=${fontFamilyParam(clean)}&display=swap`;
             if (link.dataset.fallback !== '1' && link.getAttribute('href') !== plain) {
@@ -259,34 +260,50 @@ export const ensureGoogleFontLoaded = (fontName) => {
 
     loadedFontIds.add(clean);
 
-    const weights = String(meta?.weights || '400;700').split(';').map((w) => w.trim()).filter(Boolean);
-    const tries = Array.from(new Set([ ...weights, '400', '700' ]));
     if (!(document.fonts && document.fonts.load)) {
         return Promise.resolve(true);
     }
-    const loads = tries.map((w) => {
-        try { return document.fonts.load(`${w} 16px "${clean}"`).catch(() => []); }
-        catch (_) { return Promise.resolve([]); }
-    });
-    return Promise.all(loads)
+
+    const rawWeights = String(meta?.weights || '400').split(';').map((w) => w.trim()).filter(Boolean);
+    const primaryWeight = rawWeights[0] || '400';
+
+    const job = Promise.race([
+        document.fonts.load(`${primaryWeight} 16px "${clean}"`).catch(() => []),
+        new Promise((resolve) => setTimeout(() => resolve([]), 2500))
+    ])
         .then((results) => {
-            const ok = results.some((list) => Array.isArray(list) && list.length > 0);
+            const ok = Array.isArray(results) && results.length > 0;
             familyState.set(clean, ok ? 'ok' : (familyState.get(clean) || 'pending'));
+            pendingFontLoads.delete(clean);
             return ok;
         })
-        .catch(() => false);
+        .catch(() => {
+            pendingFontLoads.delete(clean);
+            return false;
+        });
+
+    pendingFontLoads.set(clean, job);
+    return job;
 };
 
-export const ensureTypographyCatalogLoaded = () => {
-    if (typeof document === 'undefined' || catalogLoaded) return;
-    catalogLoaded = true;
-    const chunks = [];
+export const ensureTypographyCategoryLoaded = (category = 'all') => {
+    if (typeof document === 'undefined') return Promise.resolve();
+    const catKey = category || 'all';
+    if (loadedCategoryBatches.has(catKey)) return Promise.resolve();
+    loadedCategoryBatches.add(catKey);
+
+    const subset = catKey === 'all'
+        ? TYPOGRAPHY_OPTIONS
+        : TYPOGRAPHY_OPTIONS.filter((f) => (catKey === 'greek' ? Boolean(f.greek) : f.category === catKey));
+
     const chunkSize = 18;
-    for (let i = 0; i < TYPOGRAPHY_OPTIONS.length; i += chunkSize) {
-        chunks.push(TYPOGRAPHY_OPTIONS.slice(i, i + chunkSize));
+    const chunks = [];
+    for (let i = 0; i < subset.length; i += chunkSize) {
+        chunks.push(subset.slice(i, i + chunkSize));
     }
+
     chunks.forEach((group, idx) => {
-        const id = `wb-font-catalog-${idx}`;
+        const id = `wb-font-cat-${catKey}-${idx}`;
         if (document.getElementById(id)) return;
         const link = document.createElement('link');
         link.id = id;
@@ -294,7 +311,15 @@ export const ensureTypographyCatalogLoaded = () => {
         link.href = buildGoogleFontHref(group);
         document.head.appendChild(link);
     });
-    TYPOGRAPHY_OPTIONS.forEach((f) => loadedFontIds.add(f.name));
+    subset.forEach((f) => loadedFontIds.add(f.name));
+    return Promise.resolve();
+};
+
+export const ensureTypographyCatalogLoaded = () => {
+    // Load signature/script + greek + pairings first in small non-blocking batches
+    // instead of firing 100 individual font requests on mount.
+    ensureTypographyCategoryLoaded('script');
+    ensureTypographyCategoryLoaded('greek');
 };
 
 export const TEMPLATE_CATEGORIES = [

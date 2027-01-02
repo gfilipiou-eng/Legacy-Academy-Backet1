@@ -254,9 +254,9 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
                                 <Icons.AlertTriangle className="w-8 h-8 text-red-500" />
                             </div>
 
-                            <h3 className="text-xl font-black text-[var(--app-text)] uppercase tracking-widest mb-2">Delete Website?</h3>
+                            <h3 className="text-xl font-black text-[var(--app-text)] uppercase tracking-widest mb-2">{t('wb_deleteWebsiteTitle', 'Delete Website?')}</h3>
                             <p className="text-sm text-[var(--app-secondary)] font-bold mb-8">
-                                This action is permanent and cannot be undone. Are you absolutely sure?
+                                {t('wb_deleteWebsiteDesc', 'This action is permanent and cannot be undone. Are you absolutely sure?')}
                             </p>
 
                             <div className="flex w-full gap-3">
@@ -265,14 +265,14 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
                                     onClick={() => setWebsiteToDelete(null)}
                                     className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-black text-[11px] uppercase tracking-wider transition-all"
                                 >
-                                    Cancel
+                                    {t('CANCEL', 'Cancel')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={confirmDelete}
                                     className="flex-1 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-black text-[11px] uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(239,68,68,0.4)]"
                                 >
-                                    Destroy
+                                    {t('wb_destroy', 'Delete')}
                                 </button>
                             </div>
                         </motion.div>

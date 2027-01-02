@@ -10068,10 +10068,10 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
                                             key={item.key}
                                             type="button"
                                             onClick={() => handlePickHashtag(item.label)}
-                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1D9BF0]/12 border border-[#1D9BF0]/35 text-[#1D9BF0] text-[12px] font-medium shrink-0 cursor-pointer sm:hover:bg-[#1D9BF0]/20"
+                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.12] text-white/90 text-[12px] font-medium shrink-0 cursor-pointer sm:hover:bg-white/[0.12]"
                                         >
                                             <span>{item.label}</span>
-                                            <span className="text-[10px] text-white/50 tabular-nums">{item.count}</span>
+                                            <span className="text-[10px] text-white/45 tabular-nums">{item.count}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -10092,7 +10092,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
                                     <button
                                         type="button"
                                         onClick={() => setShowTagPicker(v => !v)}
-                                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 ${showTagPicker ? 'bg-[#1D9BF0]/15 border-[#1D9BF0]/45 text-[#1D9BF0]' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/80'}`}
+                                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 ${showTagPicker ? 'bg-white text-black border-white' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/80'}`}
                                     >
                                         <Icons.Hash className="w-3.5 h-3.5" />
                                         <span>{t('HASHTAGS', 'Hashtags')}</span>
@@ -10137,7 +10137,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
                                 <button
                                     type="button"
                                     onClick={() => setShowTagPicker(v => !v)}
-                                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${showTagPicker ? 'bg-[#1D9BF0]/20 border-[#1D9BF0]/50 text-[#1D9BF0]' : 'bg-white/[0.08] border-white/[0.1] text-white/85'}`}
+                                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${showTagPicker ? 'bg-white text-black border-white' : 'bg-white/[0.08] border-white/[0.1] text-white/85'}`}
                                 >
                                     <Icons.Hash className="w-3.5 h-3.5" />
                                     <span>{t('HASHTAGS', 'Tags')}</span>
@@ -14694,7 +14694,7 @@ const App = () => {
 
         if (!publicUser || !publicUser.settings) {
             return <div className="min-h-screen w-full bg-[#09090b] flex items-center justify-center text-white font-bold">
-                Website not found.
+                {t('wb_websiteNotFound', 'Website not found.')}
             </div>;
         }
         
@@ -14712,16 +14712,16 @@ const App = () => {
         if (!siteConfig) {
             return <div className="min-h-screen w-full bg-[#09090b] flex flex-col items-center justify-center text-center gap-4 p-6">
                 <Icons.Globe className="w-16 h-16 text-white/10" />
-                <h2 className="text-xl font-black text-white uppercase tracking-widest">Website Unavailable</h2>
-                <p className="text-sm text-gray-500 max-w-sm leading-relaxed">This website configuration was not found. Please ensure the link is correct.</p>
+                <h2 className="text-xl font-black text-white uppercase tracking-widest">{t('wb_websiteUnavailable', 'Website Unavailable')}</h2>
+                <p className="text-sm text-gray-500 max-w-sm leading-relaxed">{t('wb_websiteUnavailableDesc', 'This website configuration was not found. Please ensure the link is correct.')}</p>
             </div>;
         }
 
         if (siteConfig.isDraft && !isOwner) {
             return <div className="min-h-screen w-full bg-[#09090b] flex flex-col items-center justify-center text-center gap-4 p-6">
                 <Icons.Globe className="w-16 h-16 text-white/10" />
-                <h2 className="text-xl font-black text-white uppercase tracking-widest">Under Construction</h2>
-                <p className="text-sm text-gray-500 max-w-sm leading-relaxed">This website is currently marked as a draft and is only visible to its creator.</p>
+                <h2 className="text-xl font-black text-white uppercase tracking-widest">{t('wb_underConstruction', 'Under Construction')}</h2>
+                <p className="text-sm text-gray-500 max-w-sm leading-relaxed">{t('wb_underConstructionDesc', 'This website is currently marked as a draft and is only visible to its creator.')}</p>
             </div>;
         }
 
@@ -14918,7 +14918,14 @@ const App = () => {
                                                 </div>
                                             )}
 
-                                            <button type="submit" disabled={authLoading} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-black hover:bg-neutral-900 active:scale-[0.99] text-white border border-white/20 hover:border-white/35 shadow-none transition-colors duration-150 cursor-pointer">
+                                            <button
+                                                type="submit"
+                                                disabled={authLoading}
+                                                style={{
+                                                    background: 'linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.08) 52%, rgba(255,255,255,0.13) 100%)',
+                                                }}
+                                                className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 backdrop-blur-2xl hover:brightness-110 active:scale-[0.99] text-white border border-white/25 hover:border-white/40 shadow-none transition-all duration-150 cursor-pointer"
+                                            >
 
                                                 {authLoading ? (
                                                     <div className="w-5 h-5 text-white">
@@ -15244,7 +15251,10 @@ const App = () => {
                                                 </div>
                                             )}
 
-                                            <button type="button" disabled={authLoading} onClick={async () => {
+                                            <button
+                                                type="button"
+                                                disabled={authLoading}
+                                                onClick={async () => {
                                                 if (!formData.email) {
                                                     setAuthError('Email is required.');
                                                     return;
@@ -15262,9 +15272,14 @@ const App = () => {
                                                 } catch (e) {
                                                     setAuthError(e.response?.data?.message || 'Failed to send reset link.');
                                                 } finally { setAuthLoading(false); }
-                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-[#9c101c] hover:bg-[#9e1522] border border-[#8f0f1a]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer">
+                                            }}
+                                                style={{
+                                                    background: 'linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.08) 52%, rgba(255,255,255,0.13) 100%)',
+                                                }}
+                                                className="mt-2 w-full rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 backdrop-blur-2xl hover:brightness-110 border border-white/25 hover:border-white/40 text-white shadow-none active:scale-[0.99] transition-all duration-150 cursor-pointer"
+                                            >
                                                 {authLoading ? (
-                                                    <div className="w-5 h-5 text-[#0a0805]">
+                                                    <div className="w-5 h-5 text-white">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span>SEND RESET LINK</span>}

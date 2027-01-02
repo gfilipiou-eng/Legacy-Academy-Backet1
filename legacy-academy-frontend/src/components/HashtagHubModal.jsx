@@ -164,16 +164,14 @@ const HashtagHubModal = ({
 
     if (!tag || typeof document === 'undefined') return null;
 
-    const cleanTagName = displayTag.replace(/^#/, '');
-
     return createPortal(
         <div
             className="fixed inset-0 z-[2400] bg-[var(--app-bg,#000000)] text-[var(--app-text,#ffffff)] flex flex-col overflow-hidden"
             style={{ WebkitTapHighlightColor: 'transparent' }}
         >
-            {/* Top Navigation Header */}
+            {/* Top Navigation Header — compact X-style bar */}
             <header className="shrink-0 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 backdrop-blur-xl pt-[env(safe-area-inset-top,0px)]">
-                <div className="max-w-[620px] mx-auto px-3 sm:px-4 min-h-[56px] py-1.5 flex items-center justify-between gap-2.5">
+                <div className="max-w-[600px] mx-auto px-3 sm:px-4 h-[52px] flex items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <button
                             type="button"
@@ -182,22 +180,22 @@ const HashtagHubModal = ({
                                 onClose();
                             }}
                             aria-label={t('BACK_TO_HQ', 'Back')}
-                            className="w-9 h-9 -ml-1 rounded-full flex items-center justify-center text-[var(--app-text)] sm:hover:bg-[var(--app-hover)] active:scale-95 transition-all cursor-pointer shrink-0"
+                            className="w-8 h-8 -ml-1 rounded-full flex items-center justify-center text-[var(--app-text)] sm:hover:bg-[var(--app-hover)] active:scale-95 transition-all cursor-pointer shrink-0"
                         >
-                            <Icons.Back className="w-5 h-5" />
+                            <Icons.Back className="w-[18px] h-[18px]" />
                         </button>
                         <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                                <h2 className="text-[15.5px] sm:text-[17px] font-bold tracking-tight leading-tight break-words [overflow-wrap:anywhere] text-[var(--app-text)]">
-                                    <span className="text-[#1D9BF0]">#</span>{cleanTagName}
+                            <div className="flex items-center gap-2 min-w-0">
+                                <h2 className="text-[16px] sm:text-[17px] font-bold tracking-tight leading-tight truncate text-[var(--app-text)]">
+                                    {displayTag}
                                 </h2>
                                 {trendingRank && trendingRank <= 5 && (
-                                    <span className="px-2 py-0.5 rounded-full bg-[#1D9BF0]/12 border border-[#1D9BF0]/30 text-[#1D9BF0] text-[10px] font-bold shrink-0">
+                                    <span className="px-2 py-0.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)] text-[10px] font-semibold shrink-0">
                                         #{trendingRank} {t('TRENDING', 'Trending')}
                                     </span>
                                 )}
                             </div>
-                            <p className="text-[11px] text-[var(--app-secondary)] tabular-nums leading-tight mt-0.5">
+                            <p className="text-[11px] text-[var(--app-secondary)] tabular-nums leading-tight">
                                 {totalPostsCount} {t('POSTS_LABEL', 'posts')}
                             </p>
                         </div>
@@ -209,9 +207,9 @@ const HashtagHubModal = ({
                             playCyberSFX('cyber_open');
                             onComposeWithHashtag?.(displayTag);
                         }}
-                        className="px-4 py-1.5 rounded-full bg-[#1D9BF0] sm:hover:bg-[#1a8cd8] active:scale-[0.98] text-white font-bold text-[12.5px] inline-flex items-center gap-1.5 shrink-0 transition-all shadow-none cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-[var(--app-text,#eff3f4)] sm:hover:opacity-90 active:scale-[0.98] text-[var(--app-bg,#000000)] font-bold text-[12px] inline-flex items-center gap-1 shrink-0 transition-all shadow-none cursor-pointer"
                     >
-                        <Icons.Plus className="w-3.5 h-3.5 stroke-[2.6]" />
+                        <Icons.Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>{t('POST_WITH_TAG', 'Post')}</span>
                     </button>
                 </div>
@@ -222,29 +220,38 @@ const HashtagHubModal = ({
                 className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar"
                 style={{ WebkitOverflowScrolling: 'touch', paddingBottom: 'max(2rem, env(safe-area-inset-bottom, 0px))' }}
             >
-                <div className="max-w-[620px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full">
-                    {/* Topic Hero Header */}
-                    <div className="px-3.5 sm:px-5 pt-4 pb-4 border-b border-[var(--app-border)] bg-gradient-to-b from-[#1D9BF0]/[0.07] via-[#1D9BF0]/[0.015] to-transparent space-y-3.5">
-                        <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-2xl bg-[#1D9BF0]/12 border border-[#1D9BF0]/30 flex items-center justify-center text-[#1D9BF0] shrink-0">
-                                    <Icons.Hash className="w-6 h-6" strokeWidth={2.4} />
+                <div className="max-w-[600px] mx-auto w-full sm:border-x sm:border-[var(--app-border)] min-h-full">
+                    {/* Compact X-style Topic Header */}
+                    <div className="px-4 py-3 border-b border-[var(--app-border)] space-y-2.5">
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <h1 className="text-[19px] sm:text-[21px] font-extrabold tracking-tight leading-tight text-[var(--app-text)] break-words [overflow-wrap:anywhere]">
+                                        {displayTag}
+                                    </h1>
+                                    {recent24hCount > 0 && (
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--app-secondary)]">
+                                            <span>·</span>
+                                            <span>{recent24hCount} {t('IN_24H', 'in 24h')}</span>
+                                        </span>
+                                    )}
                                 </div>
-                                <div className="min-w-0">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <h1 className="text-[19px] sm:text-[22px] font-extrabold tracking-tight leading-tight text-[var(--app-text)] break-words [overflow-wrap:anywhere]">
-                                            <span className="text-[#1D9BF0]">#</span>{cleanTagName}
-                                        </h1>
-                                        {recent24hCount > 0 && (
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1D9BF0]/12 border border-[#1D9BF0]/25 text-[#1D9BF0] text-[10.5px] font-semibold">
-                                                <Icons.TrendingUp className="w-3 h-3" />
-                                                {recent24hCount} {t('IN_24H', 'in 24h')}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="text-[12px] text-[var(--app-secondary)] mt-0.5">
-                                        {trendingRank ? `#${trendingRank} ${t('TRENDING', 'Trending')}` : t('TOPIC_HUB', 'Topic channel')}
-                                    </p>
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[12px] text-[var(--app-secondary)] tabular-nums">
+                                    <span>
+                                        <strong className="font-bold text-[var(--app-text)]">{totalPostsCount}</strong> {t('POSTS_LABEL', 'posts')}
+                                    </span>
+                                    <span className="opacity-45">·</span>
+                                    <span>
+                                        <strong className="font-bold text-[var(--app-text)]">{Number(followCounts[tagKey] || 0)}</strong> {t('FOLLOWERS_LABEL', 'followers')}
+                                    </span>
+                                    <span className="opacity-45">·</span>
+                                    <span>
+                                        <strong className="font-bold text-[var(--app-text)]">{contributors.length}</strong> {t('VOICES_LABEL', 'voices')}
+                                    </span>
+                                    <span className="opacity-45">·</span>
+                                    <span>
+                                        <strong className="font-bold text-[var(--app-text)]">{totalEngagement}</strong> {t('ENGAGEMENT_LABEL', 'interactions')}
+                                    </span>
                                 </div>
                             </div>
 
@@ -254,102 +261,81 @@ const HashtagHubModal = ({
                                     playCyberSFX(isFollowed ? 'cyber_toggle_off' : 'cyber_toggle_on');
                                     onToggleFollowHashtag?.(displayTag);
                                 }}
-                                className={`px-4 py-1.5 rounded-full font-bold text-[12px] sm:text-[12.5px] transition-all active:scale-[0.98] cursor-pointer shrink-0 border shadow-none ${
+                                className={`px-4 py-1.5 rounded-full font-bold text-[12px] transition-colors cursor-pointer shrink-0 border shadow-none ${
                                     isFollowed
-                                        ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-[#1D9BF0]/50 sm:hover:text-[#1D9BF0]'
-                                        : 'bg-[#1D9BF0] border-transparent text-white sm:hover:bg-[#1a8cd8]'
+                                        ? 'bg-transparent border-[var(--app-border)] text-[var(--app-text)] sm:hover:border-white/40'
+                                        : 'bg-[var(--app-text,#eff3f4)] border-transparent text-[var(--app-bg,#000000)] sm:hover:opacity-90'
                                 }`}
                             >
                                 {isFollowed ? t('FOLLOWING_TAG', 'Following') : t('FOLLOW_TAG', 'Follow')}
                             </button>
                         </div>
 
-                        {/* Clean 4-Column Stats Bar */}
-                        <div className="grid grid-cols-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-card-bg,rgba(255,255,255,0.02))] divide-x divide-[var(--app-border)] overflow-hidden">
-                            {[
-                                { value: totalPostsCount, label: t('POSTS_LABEL', 'posts') },
-                                { value: Number(followCounts[tagKey] || 0), label: t('FOLLOWERS_LABEL', 'followers') },
-                                { value: contributors.length, label: t('VOICES_LABEL', 'voices') },
-                                { value: totalEngagement, label: t('ENGAGEMENT_LABEL', 'interactions') },
-                            ].map((stat, idx) => (
-                                <div key={idx} className="px-2 py-2.5 flex flex-col items-center justify-center text-center min-w-0">
-                                    <span className="text-[14.5px] sm:text-[15.5px] font-bold text-[var(--app-text)] tabular-nums leading-none">
-                                        {stat.value}
-                                    </span>
-                                    <span className="text-[10.5px] text-[var(--app-secondary)] truncate max-w-full mt-1 leading-none">
-                                        {stat.label}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Top Contributors Avatar Stack */}
-                        {contributors.length > 0 && (
-                            <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)]">
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="flex -space-x-2 shrink-0">
-                                        {contributors.slice(0, 4).map((entry) => (
-                                            <div
-                                                key={entry.user?._id}
-                                                onClick={() => {
-                                                    onClose();
-                                                    onViewProfile?.(entry.user);
-                                                }}
-                                                className="w-7 h-7 rounded-full overflow-hidden border-2 border-[var(--app-bg,#000000)] bg-neutral-900 cursor-pointer"
-                                            >
-                                                {ProfileAvatar && <ProfileAvatar user={entry.user} />}
+                        {/* Compact Active Voices + Related Tags */}
+                        {(contributors.length > 0 || relatedTags.length > 0) && (
+                            <div className="flex flex-col gap-2 pt-0.5">
+                                {contributors.length > 0 && (
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <div className="flex -space-x-1.5 shrink-0">
+                                                {contributors.slice(0, 4).map((entry) => (
+                                                    <div
+                                                        key={entry.user?._id}
+                                                        onClick={() => {
+                                                            onClose();
+                                                            onViewProfile?.(entry.user);
+                                                        }}
+                                                        className="w-6 h-6 rounded-full overflow-hidden border border-[var(--app-bg,#000000)] bg-neutral-900 cursor-pointer"
+                                                    >
+                                                        {ProfileAvatar && <ProfileAvatar user={entry.user} />}
+                                                    </div>
+                                                ))}
                                             </div>
+                                            <span className="text-[11.5px] text-[var(--app-secondary)] truncate">
+                                                <span className="text-[var(--app-text)] font-medium">
+                                                    {contributors
+                                                        .slice(0, 2)
+                                                        .map((c) => c.user?.username)
+                                                        .filter(Boolean)
+                                                        .join(', ')}
+                                                </span>
+                                                {contributors.length > 2 ? ` +${contributors.length - 2}` : ''}
+                                            </span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setActiveSubTab('people')}
+                                            className="text-[11.5px] font-semibold text-[var(--app-secondary)] hover:text-[var(--app-text)] shrink-0 cursor-pointer"
+                                        >
+                                            {t('PEOPLE_TAB', 'People')} ›
+                                        </button>
+                                    </div>
+                                )}
+
+                                {relatedTags.length > 0 && (
+                                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                                        {relatedTags.map((rel) => (
+                                            <button
+                                                key={rel.key}
+                                                type="button"
+                                                onClick={() => {
+                                                    playCyberSFX('menu');
+                                                    onSelectHashtag?.(rel.label);
+                                                }}
+                                                className="px-2.5 py-0.5 rounded-full bg-transparent border border-[var(--app-border)] text-[11.5px] font-medium text-[var(--app-text)]/85 sm:hover:bg-[var(--app-hover)] sm:hover:border-white/30 transition-colors shrink-0 cursor-pointer flex items-center gap-1"
+                                            >
+                                                <span>{rel.label}</span>
+                                                <span className="text-[10px] text-[var(--app-secondary)] tabular-nums">{rel.count}</span>
+                                            </button>
                                         ))}
                                     </div>
-                                    <span className="text-[12px] text-[var(--app-secondary)] truncate">
-                                        {t('TOP_VOICES_IN_TOPIC', 'Active voices')}:{' '}
-                                        <span className="text-[var(--app-text)] font-semibold">
-                                            {contributors
-                                                .slice(0, 2)
-                                                .map((c) => c.user?.username)
-                                                .filter(Boolean)
-                                                .join(', ')}
-                                            {contributors.length > 2 ? ` +${contributors.length - 2}` : ''}
-                                        </span>
-                                    </span>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setActiveSubTab('people')}
-                                    className="text-[11px] font-bold text-[#1D9BF0] hover:underline shrink-0 cursor-pointer"
-                                >
-                                    {t('VIEW', 'View')}
-                                </button>
-                            </div>
-                        )}
-
-                        {/* Co-occurring Related Hashtags */}
-                        {relatedTags.length > 0 && (
-                            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-                                <span className="text-[11px] font-semibold text-[var(--app-secondary)] shrink-0 mr-1">
-                                    {t('RELATED_TAGS', 'Related')}:
-                                </span>
-                                {relatedTags.map((rel) => (
-                                    <button
-                                        key={rel.key}
-                                        type="button"
-                                        onClick={() => {
-                                            playCyberSFX('menu');
-                                            onSelectHashtag?.(rel.label);
-                                        }}
-                                        className="px-2.5 py-1 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-text)] sm:hover:border-[#1D9BF0]/45 sm:hover:bg-[#1D9BF0]/[0.08] transition-colors shrink-0 cursor-pointer flex items-center gap-1"
-                                    >
-                                        <span className="text-[#1D9BF0]">#</span>
-                                        <span>{rel.label.replace(/^#/, '')}</span>
-                                        <span className="text-[10.5px] text-[var(--app-secondary)] tabular-nums ml-0.5">{rel.count}</span>
-                                    </button>
-                                ))}
+                                )}
                             </div>
                         )}
                     </div>
 
                     {/* 4-Way Sub-Tabs: Top | Latest | Media | People */}
-                    <div className="grid grid-cols-4 border-b border-[var(--app-border)] bg-[var(--app-bg)]/95 backdrop-blur-md sticky top-0 z-20">
+                    <div className="grid grid-cols-4 border-b border-[var(--app-border)] bg-[var(--app-bg,#000000)]/95 backdrop-blur-md sticky top-0 z-20">
                         {[
                             { id: 'top', label: t('SORT_TOP', 'Top') },
                             { id: 'latest', label: t('NEWEST', 'Latest') },
@@ -365,13 +351,13 @@ const HashtagHubModal = ({
                                         playCyberSFX('menu');
                                         setActiveSubTab(tab.id);
                                     }}
-                                    className={`relative py-3 text-[12.5px] sm:text-[13.5px] font-bold transition-colors cursor-pointer truncate px-1 ${
+                                    className={`relative py-2.5 text-[12.5px] sm:text-[13px] font-bold transition-colors cursor-pointer truncate px-1 ${
                                         active ? 'text-[var(--app-text)]' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)]'
                                     }`}
                                 >
                                     {tab.label}
                                     {active && (
-                                        <span className="absolute bottom-0 left-1/4 right-1/4 h-[3px] bg-[#1D9BF0] rounded-full" />
+                                        <span className="absolute bottom-0 left-1/4 right-1/4 h-[2.5px] bg-[var(--app-text,#eff3f4)] rounded-full" />
                                     )}
                                 </button>
                             );
@@ -397,17 +383,17 @@ const HashtagHubModal = ({
                                                 onClose();
                                                 onViewProfile?.(cu);
                                             }}
-                                            className="w-full flex items-center gap-3 px-4 py-3 text-left sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
+                                            className="w-full flex items-center gap-3 px-4 py-2.5 text-left sm:hover:bg-[var(--app-hover)] transition-colors cursor-pointer"
                                         >
-                                            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black tabular-nums shrink-0 ${idx === 0 ? 'bg-[#1D9BF0] text-white' : idx < 3 ? 'bg-[#1D9BF0]/15 border border-[#1D9BF0]/35 text-[#1D9BF0]' : 'bg-[var(--app-hover)] border border-[var(--app-border)] text-[var(--app-secondary)]'}`}>
+                                            <span className={`w-5 text-center text-[12px] font-bold tabular-nums shrink-0 ${idx < 3 ? 'text-[var(--app-text)]' : 'text-[var(--app-secondary)]'}`}>
                                                 {idx + 1}
                                             </span>
-                                            <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 bg-neutral-900 ring-2 ring-[var(--app-border)]">
+                                            <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 bg-neutral-900 border border-[var(--app-border)]">
                                                 {ProfileAvatar && <ProfileAvatar user={cu} />}
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-1.5 min-w-0">
-                                                    <span className="font-bold text-[13.5px] sm:text-[14px] leading-[1.3] pb-[1px] text-[var(--app-text)] truncate">
+                                                    <span className="font-bold text-[13.5px] leading-tight text-[var(--app-text)] truncate">
                                                         {cu.username || 'Agent'}
                                                     </span>
                                                     {VerifiedBadge && (
@@ -419,18 +405,10 @@ const HashtagHubModal = ({
                                                         />
                                                     )}
                                                 </div>
-                                                <div className="flex items-center gap-2 min-w-0 mt-0.5">
-                                                    <span className="text-[11.5px] font-mono text-[var(--app-secondary)] truncate">@{handle}</span>
-                                                </div>
-                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] mt-0.5">
-                                                    <span className="inline-flex items-baseline gap-1">
-                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{entry.postsCount}</span>
-                                                        <span className="text-[var(--app-secondary)]">{t('POSTS_LABEL', 'posts')}</span>
-                                                    </span>
-                                                    <span className="inline-flex items-baseline gap-1">
-                                                        <span className="font-bold text-[var(--app-text)] tabular-nums">{entry.engagement}</span>
-                                                        <span className="text-[var(--app-secondary)]">{t('ENGAGEMENT_LABEL', 'interactions')}</span>
-                                                    </span>
+                                                <div className="flex items-center gap-2 min-w-0 mt-0.5 text-[11.5px] text-[var(--app-secondary)]">
+                                                    <span className="truncate">@{handle}</span>
+                                                    <span>·</span>
+                                                    <span className="tabular-nums shrink-0">{entry.postsCount} {t('POSTS_LABEL', 'posts')}</span>
                                                 </div>
                                             </div>
                                             <Icons.ChevronRight className="w-4 h-4 text-[var(--app-secondary)] shrink-0" />
@@ -445,7 +423,7 @@ const HashtagHubModal = ({
                                 {t('NO_MEDIA_IN_TOPIC', 'No photos or videos under this hashtag yet.')}
                             </div>
                         ) : (
-                            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-2">
+                            <div className="grid grid-cols-3 gap-1 p-1.5">
                                 {mediaPosts.map((p) => {
                                     const thumb = p.thumbnailUrl || p.image || p.videoUrl;
                                     const isVid = Boolean(p.videoUrl) || (p.image && /\.(mp4|mov|webm)$/i.test(p.image));
@@ -455,7 +433,7 @@ const HashtagHubModal = ({
                                             type="button"
                                             onClick={() => onOpenMedia?.(p)}
                                             style={{ WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
-                                            className="relative aspect-[4/5] rounded-2xl bg-neutral-950 overflow-hidden cursor-pointer group border border-white/10"
+                                            className="relative aspect-[4/5] rounded-xl bg-neutral-950 overflow-hidden cursor-pointer group border border-[var(--app-border)]"
                                         >
                                             {isVid && !p.thumbnailUrl && !p.image ? (
                                                 <video
@@ -477,7 +455,7 @@ const HashtagHubModal = ({
                                                     <Icons.Play className="w-3.5 h-3.5 ml-0.5 fill-current" />
                                                 </div>
                                             )}
-                                            <div className="absolute bottom-1.5 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-bold">
+                                            <div className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10.5px] font-bold">
                                                 <Icons.Heart className="w-3 h-3 fill-current text-[#c1121f]" />
                                                 <span className="tabular-nums">{p.likes?.length || 0}</span>
                                             </div>
@@ -494,7 +472,7 @@ const HashtagHubModal = ({
                             <button
                                 type="button"
                                 onClick={() => onComposeWithHashtag?.(displayTag)}
-                                className="px-4 py-2 rounded-full bg-[#1D9BF0] sm:hover:bg-[#1a8cd8] text-white text-[13px] font-bold shadow-none cursor-pointer"
+                                className="px-4 py-2 rounded-full bg-[var(--app-text,#eff3f4)] sm:hover:opacity-90 text-[var(--app-bg,#000000)] text-[13px] font-bold shadow-none cursor-pointer"
                             >
                                 {t('BE_FIRST_TO_POST_TAG', 'Start the conversation')} {displayTag}
                             </button>

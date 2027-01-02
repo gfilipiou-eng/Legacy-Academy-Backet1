@@ -4948,6 +4948,7 @@ html[data-keyboard-open="true"] .auth-footer {
 /* Website Builder & Public Website custom typography controls */
 .wb-typography-root {
   font-family: var(--wb-body-font, 'Inter', sans-serif);
+  font-synthesis-weight: none;
 }
 .wb-typography-root h1,
 .wb-typography-root h2,
@@ -4964,6 +4965,17 @@ html[data-keyboard-open="true"] .auth-footer {
 .wb-typography-root[style*="--wb-heading-weight: 9"] h1,
 .wb-typography-root[style*="--wb-heading-weight: 9"] h2 {
   font-weight: var(--wb-heading-weight);
+}
+
+/* When the in-flow website navbar is rendered (logo set), trim excessive top padding
+   that templates previously added for an absolute navbar so there is zero overlap and zero big gap. */
+.wb-template-stage.wb-has-navbar > div {
+  padding-top: 1.75rem !important;
+}
+@media (min-width: 768px) {
+  .wb-template-stage.wb-has-navbar > div {
+    padding-top: 2.5rem !important;
+  }
 }
 
 /* Solid pure-black dropdowns, comment action sheets & non-transparent buttons */

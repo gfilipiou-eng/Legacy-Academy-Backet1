@@ -2,9 +2,10 @@ import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { WebsiteTemplateRenderer } from './WebsiteTemplates';
-import { THEME_COLORS, getContrastInk, ensureGoogleFontLoaded, isLightPalette } from './themePresets';
+import { THEME_COLORS, getContrastInk, ensureGoogleFontLoaded, isLightPalette, isScriptOrSingleWeightFont } from './themePresets';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
 import { playCyberSFX } from '../../utils/sounds';
+import { useTranslation } from '../../translations';
 
 const XIcon = ({ className }) => (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -19,6 +20,7 @@ const TiktokIcon = ({ className }) => (
 );
 
 export const PublicWebsiteViewer = ({ config }) => {
+    const { t } = useTranslation();
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [selectedSize, setSelectedSize] = useState(null);
     const [zoomImage, setZoomImage] = useState(null);
@@ -30,7 +32,7 @@ export const PublicWebsiteViewer = ({ config }) => {
     const [fontsTick, setFontsTick] = useState(0);
     const { viewportBounds } = useVisualViewportBounds(!!selectedProduct || !!zoomImage);
 
-    if (!config) return <div className="min-h-screen bg-black flex items-center justify-center text-white">Website not found</div>;
+    if (!config) return <div className="min-h-screen bg-black flex items-center justify-center text-white">{t('wb_websiteNotFound', 'Website not found')}</div>;
 
     // Ensure palette is valid, fallback to gold if invalid
     const resolvedPalette = THEME_COLORS[config.palette] ? config.palette : 'gold';
@@ -125,6 +127,9 @@ export const PublicWebsiteViewer = ({ config }) => {
         }
     };
 
+    const effectiveHeadingWeight = config.headingWeight || (isScriptOrSingleWeightFont(config?.font) ? '400' : '');
+    const isTransparentImg = (src) => typeof src === 'string' && /^data:image\/(png|webp|svg\+xml|gif)|\.png(\?|$)|\.webp(\?|$)|\.svg(\?|$)/i.test(src);
+
     return (
         <div 
             data-website-builder="true"
@@ -135,53 +140,59 @@ export const PublicWebsiteViewer = ({ config }) => {
                 '--wb-heading-font': config.font ? `"${config.font}", sans-serif` : '"Inter", sans-serif',
                 '--wb-body-font': (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : '"Inter", sans-serif',
                 '--wb-heading-tracking': config.headingTracking || 'normal',
-                '--wb-heading-weight': config.headingWeight || '',
+                '--wb-heading-weight': effectiveHeadingWeight,
                 backgroundColor: activeTheme.bg,
                 color: isLightPalette(resolvedPalette) ? '#000' : '#fff',
                 '--builder-primary': activeTheme?.primary || '#C1121F'
             }}
         >
             <div className="w-full md:max-w-7xl md:mx-auto flex-1 flex flex-col relative">
-            {/* Global Navbar — Identical to Live Preview. Hidden entirely when no logo is set. */}
+            {/* Global Navbar — in-flow so it never collides with or breaks template headers; hidden when no logo is set. */}
             {config.logo && (
-            <nav className={`absolute top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 md:px-12 py-4 sm:py-5 md:py-6 flex items-center justify-between ${isLightPalette(resolvedPalette) ? 'border-b border-black/5' : 'border-b border-white/5'}`}>
-                <div className="flex items-center gap-3 min-w-0">
-                    <img src={config.logo} alt="Logo" className="h-20 sm:h-28 w-auto object-contain shrink-0" />
+            <nav
+                className={`relative z-40 w-full shrink-0 px-4 sm:px-6 md:px-12 py-3 sm:py-4 flex items-center justify-between gap-4 ${isLightPalette(resolvedPalette) ? 'border-b border-black/10' : 'border-b border-white/10'}`}
+                style={{ backgroundColor: activeTheme.bg }}
+            >
+                <div className="flex items-center gap-3 shrink-0 min-w-0">
+                    <img src={config.logo} alt="Logo" className="h-24 sm:h-32 md:h-36 w-auto max-w-[260px] sm:max-w-[380px] object-contain shrink-0" />
                 </div>
-                <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-75">
+                <div className="flex items-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold opacity-80 min-w-0">
                     {config.hasStore && normalizedProducts?.length > 0 && (
-                        <a href="#shop" className="hover:opacity-100 transition-opacity flex items-center gap-1.5 font-black uppercase text-[11px] tracking-wider" style={{ color: activeTheme.primary }}>
+                        <a href="#shop" className="hover:opacity-100 transition-opacity flex items-center gap-1.5 font-black uppercase text-[11px] tracking-wider shrink-0" style={{ color: activeTheme.primary }}>
                             <Icons.ShoppingBag className="w-3.5 h-3.5" />
-                            <span>Store</span>
+                            <span>{t('wb_storeNav', 'Store')}</span>
                         </a>
                     )}
                     <div className="hidden md:flex gap-6 sm:gap-8">
-                        {config.navLink1 !== '' && <a href="#services" className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink1 ?? 'Υπηρεσίες'}</a>}
-                        {config.navLink2 !== '' && <a href="#about" className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink2 ?? 'Σχετικά'}</a>}
-                        {config.navLink3 !== '' && <a href="#contact" className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink3 ?? 'Επικοινωνία'}</a>}
+                        {config.navLink1 !== '' && <a href="#services" className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink1 || t('wb_defaultNavServices', 'Services')}</a>}
+                        {config.navLink2 !== '' && <a href="#about" className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink2 || t('wb_defaultNavAbout', 'About')}</a>}
+                        {config.navLink3 !== '' && <a href="#contact" className="hover:opacity-100 transition-opacity whitespace-nowrap">{config.navLink3 || t('wb_defaultNavContact', 'Contact')}</a>}
                     </div>
                 </div>
             </nav>
             )}
 
             {/* Render Template Body based on config.template */}
-            <WebsiteTemplateRenderer config={normalizedConfig} activeTheme={activeTheme} setZoomImage={setZoomImage} resolvedPalette={resolvedPalette} />
+            <div className={`wb-template-stage w-full ${config.logo ? 'wb-has-navbar' : ''}`}>
+                <WebsiteTemplateRenderer config={normalizedConfig} activeTheme={activeTheme} setZoomImage={setZoomImage} resolvedPalette={resolvedPalette} t={t} />
+            </div>
 
             {/* Shop Section is globally available below any template if products exist */}
             {config.hasStore && normalizedProducts && normalizedProducts.length > 0 && (
                 <div id="shop" className={`w-full px-4 sm:px-6 md:px-12 py-16 sm:py-24 border-t ${isLightPalette(resolvedPalette) ? 'border-black/5' : 'border-white/5'}`}>
                     <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
                         <span className={`px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-3 inline-block border ${isLightPalette(resolvedPalette) ? 'bg-black/5 border-black/10' : 'bg-white/10 border-white/15'}`} style={{ color: activeTheme.primary }}>
-                            ★ Official Catalog ★
+                            ★ {t('wb_officialCatalog', 'Official Catalog')} ★
                         </span>
-                        <h3 className="break-words hyphens-auto text-3xl sm:text-5xl font-black tracking-tight mb-3">Our Products</h3>
-                        <p className="break-words hyphens-auto opacity-70 text-sm sm:text-base">Premium selection available with instant online checkout.</p>
+                        <h3 className="break-words hyphens-auto text-3xl sm:text-5xl font-black tracking-tight mb-3">{t('wb_ourProducts', 'Our Products')}</h3>
+                        <p className="break-words hyphens-auto opacity-70 text-sm sm:text-base">{t('wb_ourProductsLiveDesc', 'Premium selection available with instant online checkout.')}</p>
                     </div>
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8 max-w-7xl mx-auto">
                         {normalizedProducts.map(product => {
                             const sizes = product.sizes || [];
                             const hasStripe = !!(product.stripeLink || product.buyLink);
+                            const transparentProd = isTransparentImg(product.image);
 
                             return (
                                 <div 
@@ -190,11 +201,11 @@ export const PublicWebsiteViewer = ({ config }) => {
                                     style={{ backgroundColor: activeTheme.card }}
                                 >
                                     <div 
-                                        className={`w-full aspect-square overflow-hidden relative cursor-pointer ${isLightPalette(resolvedPalette) ? 'bg-black/5' : 'bg-black/40'}`}
+                                        className={`w-full aspect-square overflow-hidden relative cursor-pointer flex items-center justify-center ${transparentProd ? (isLightPalette(resolvedPalette) ? 'bg-black/[0.04] p-4' : 'bg-white/[0.06] p-4') : (isLightPalette(resolvedPalette) ? 'bg-black/5' : 'bg-black/40')}`}
                                         onClick={() => product.image && setZoomImage(product.image)}
                                     >
                                         {product.image ? (
-                                            <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108" />
+                                            <img src={product.image} alt={product.name} className={`w-full h-full transition-transform duration-700 group-hover:scale-105 ${transparentProd ? 'object-contain' : 'object-cover'}`} />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center">
                                                 <Icons.ShoppingBag className={`w-12 h-12 ${isLightPalette(resolvedPalette) ? 'opacity-10' : 'opacity-20'}`} />
@@ -218,7 +229,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                         {/* Available Sizes Pill Tags */}
                                         {sizes.length > 0 && (
                                             <div className="mb-3 sm:mb-4">
-                                                <div className={`text-[10px] uppercase tracking-wider font-bold mb-1.5 ${isLightPalette(resolvedPalette) ? 'text-black/40' : 'text-white/40'}`}>Sizes:</div>
+                                                <div className={`text-[10px] uppercase tracking-wider font-bold mb-1.5 ${isLightPalette(resolvedPalette) ? 'text-black/40' : 'text-white/40'}`}>{t('wb_sizesLabel', 'Sizes')}:</div>
                                                 <div className="flex flex-wrap gap-1.5">
                                                     {sizes.map((s, idx) => (
                                                         <span key={idx} className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${isLightPalette(resolvedPalette) ? 'bg-black/5 border border-black/10 text-black/80' : 'bg-white/5 border border-white/10 text-white/80'}`}>
@@ -241,7 +252,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                 }}
                                             >
                                                 <Icons.ShoppingBag className="w-3.5 h-3.5" />
-                                                <span>{hasStripe ? 'Buy (Stripe)' : 'Order Now'}</span>
+                                                <span>{hasStripe ? t('wb_buyStripe', 'Buy (Stripe)') : t('wb_orderNow', 'Order Now')}</span>
                                             </button>
                                         </div>
                                     </div>
@@ -255,7 +266,7 @@ export const PublicWebsiteViewer = ({ config }) => {
             {/* About and Contact Sections */}
             {config.aboutText && (
                 <div id="about" className={`w-full px-4 sm:px-6 md:px-12 py-16 ${isLightPalette(resolvedPalette) ? 'bg-white' : 'bg-transparent'}`}>
-                    {config.navLink2 !== '' && <h3 className="text-3xl sm:text-4xl font-black mb-6 text-center tracking-tight">{config.navLink2 ?? 'Σχετικά'}</h3>}
+                    {config.navLink2 !== '' && <h3 className="text-3xl sm:text-4xl font-black mb-6 text-center tracking-tight">{config.navLink2 || t('wb_defaultNavAbout', 'About')}</h3>}
                     <p className="text-center max-w-2xl mx-auto opacity-75 leading-relaxed text-base sm:text-lg break-words hyphens-auto">
                         {config.aboutText}
                     </p>
@@ -264,7 +275,7 @@ export const PublicWebsiteViewer = ({ config }) => {
 
             {(config.contactEmail || config.contactPhone) && (
                 <div id="contact" className={`w-full px-4 sm:px-6 md:px-12 py-16 ${isLightPalette(resolvedPalette) ? 'bg-black/5' : 'bg-white/[0.02]'}`}>
-                    {config.navLink3 !== '' && <h3 className="text-3xl sm:text-4xl font-black mb-10 text-center tracking-tight">{config.navLink3 ?? 'Επικοινωνία'}</h3>}
+                    {config.navLink3 !== '' && <h3 className="text-3xl sm:text-4xl font-black mb-10 text-center tracking-tight">{config.navLink3 || t('wb_defaultNavContact', 'Contact')}</h3>}
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 max-w-2xl mx-auto">
                         {config.contactEmail && (
                             <a href={`mailto:${config.contactEmail}`} className={`w-full sm:w-auto flex items-center gap-3 p-4 rounded-2xl transition-colors ${isLightPalette(resolvedPalette) ? 'border border-black/10 hover:border-black/25 hover:bg-black/5' : 'border border-white/10 hover:border-white/25 hover:bg-white/5'}`} style={{ backgroundColor: activeTheme.card }}>
@@ -285,7 +296,7 @@ export const PublicWebsiteViewer = ({ config }) => {
             {/* Footer with TikTok and all social icons */}
             <footer className={`w-full px-4 sm:px-6 md:px-12 py-10 sm:py-12 flex flex-col md:flex-row items-center justify-between gap-6 ${isLightPalette(resolvedPalette) ? 'border-t border-black/5' : 'border-t border-white/10'}`}>
                 <div className="text-xs sm:text-sm font-bold opacity-60 text-center md:text-left">
-                    © {new Date().getFullYear()} {config.businessName}. All rights reserved.
+                    © {new Date().getFullYear()} {config.businessName}. {t('wb_allRightsReserved', 'All rights reserved.')}
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 md:gap-6 opacity-75">
                     {config.socialX && (
@@ -351,8 +362,8 @@ export const PublicWebsiteViewer = ({ config }) => {
                                 <div className="p-6 sm:p-8">
                                     <div className="flex justify-between items-start mb-5">
                                         <div>
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-white/50 block">Checkout</span>
-                                            <h3 className="text-xl sm:text-2xl font-black tracking-tight">Complete Order</h3>
+                                            <span className="text-[10px] font-black uppercase tracking-widest text-white/50 block">{t('wb_checkout', 'Checkout')}</span>
+                                            <h3 className="text-xl sm:text-2xl font-black tracking-tight">{t('wb_completeOrder', 'Complete Order')}</h3>
                                         </div>
                                         <button onClick={() => { playCyberSFX('cyber_close'); setSelectedProduct(null); }} className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity">
                                             <Icons.X className="w-4 h-4" />
@@ -373,8 +384,8 @@ export const PublicWebsiteViewer = ({ config }) => {
                                     {(selectedProduct.sizes || selectedProduct.clothingSizes || selectedProduct.shoeSizes)?.length > 0 && (
                                         <div className="mb-6">
                                             <label className="text-xs font-black uppercase tracking-wider text-white/70 mb-2.5 block flex items-center justify-between">
-                                                <span>Select Size:</span>
-                                                <span className="text-[var(--builder-primary)] font-bold">{selectedSize || 'Required'}</span>
+                                                <span>{t('wb_selectSize', 'Select Size')}:</span>
+                                                <span className="text-[var(--builder-primary)] font-bold">{selectedSize || t('wb_required', 'Required')}</span>
                                             </label>
                                             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
                                                 {(selectedProduct.sizes || selectedProduct.clothingSizes || selectedProduct.shoeSizes).map((sz, idx) => (
@@ -412,16 +423,16 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                 }}
                                             >
                                                 <Icons.CreditCard className="w-4 h-4" />
-                                                <span>Pay With Stripe (€{selectedProduct.price})</span>
+                                                <span>{t('wb_payWithStripe', 'Pay With Stripe')} (€{selectedProduct.price})</span>
                                             </button>
                                             <div className="text-center text-[10px] text-white/40 uppercase tracking-widest font-mono">
-                                                Secured by Stripe Official Payment Protocol
+                                                {t('wb_securedByStripe', 'Secured by Stripe Official Payment Protocol')}
                                             </div>
                                         </div>
                                     ) : (
                                         <div className="space-y-4 mb-6">
                                             <div>
-                                                <label className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5 block">Your Email</label>
+                                                <label className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5 block">{t('wb_yourEmail', 'Your Email')}</label>
                                                 <input 
                                                     type="email" 
                                                     value={buyerEmail}
@@ -431,7 +442,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                 />
                                             </div>
                                             <div>
-                                                <label className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5 block">Phone Number (Optional)</label>
+                                                <label className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5 block">{t('wb_phoneOptional', 'Phone Number (Optional)')}</label>
                                                 <input 
                                                     type="text" 
                                                     value={buyerPhone}
@@ -458,7 +469,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                                                     color: buttonInk 
                                                 }}
                                             >
-                                                Confirm Order (€{selectedProduct.price})
+                                                {t('wb_confirmOrder', 'Confirm Order')} (€{selectedProduct.price})
                                             </button>
                                         </div>
                                         );
@@ -469,9 +480,9 @@ export const PublicWebsiteViewer = ({ config }) => {
                                     <div className="w-20 h-20 rounded-full flex items-center justify-center mb-6" style={{ backgroundColor: `${activeTheme.primary}20`, color: activeTheme.primary }}>
                                         <Icons.Check className="w-10 h-10" />
                                     </div>
-                                    <h3 className="break-words hyphens-auto text-2xl font-black mb-2">Order Confirmed!</h3>
+                                    <h3 className="break-words hyphens-auto text-2xl font-black mb-2">{t('wb_orderConfirmed', 'Order Confirmed!')}</h3>
                                     <p className="opacity-70 text-sm leading-relaxed max-w-xs">
-                                        Receipt sent to {buyerEmail}. {selectedSize && `Size: ${selectedSize}.`} The store manager will fulfill your order shortly.
+                                        {t('wb_receiptSentTo', 'Receipt sent to')} {buyerEmail}. {selectedSize && `${t('wb_size', 'Size')}: ${selectedSize}.`} {t('wb_orderFulfillNote', 'The store manager will fulfill your order shortly.')}
                                     </p>
                                 </div>
                             )}
