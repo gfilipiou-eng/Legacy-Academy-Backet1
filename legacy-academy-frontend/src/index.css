@@ -4373,6 +4373,67 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   border-width: 0 !important;
 }
 
+/* ==========================================================================
+   WEBSITE BUILDER — extra-dark, premium chrome.
+   Scoped to the builder UI ONLY: the builder root is [data-website-builder]
+   WITHOUT .wb-typography-root, whereas the published public site root HAS it.
+   So the shared attribute still leaves the live site's own theme untouched.
+   ========================================================================== */
+[data-website-builder="true"]:not(.wb-typography-root) {
+  background:
+    radial-gradient(1200px 680px at 50% -12%, rgba(212, 175, 55, 0.07), transparent 62%),
+    radial-gradient(900px 560px at 100% 116%, rgba(212, 175, 55, 0.04), transparent 60%),
+    #050506 !important;
+}
+
+/* Form panel: deeper OLED-black glass instead of the lighter grey wash */
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.008) 100%),
+    #07070a !important;
+}
+
+/* Panel header: gold hairline + soft inner glow so the form top reads premium */
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel > div:first-child {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)) !important;
+  border-bottom-color: rgba(212, 175, 55, 0.18) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 rgba(212, 175, 55, 0.06) !important;
+}
+
+/* Floating Save/Publish dock: deeper glass + gold top hairline */
+[data-website-builder="true"]:not(.wb-typography-root) > .fixed.bottom-0 {
+  background: linear-gradient(180deg, rgba(8, 8, 11, 0.72) 0%, rgba(5, 5, 7, 0.98) 100%) !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.18) !important;
+  box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.82) !important;
+}
+
+/* Thin, subtle premium scrollbars inside every builder scroll region */
+[data-website-builder="true"]:not(.wb-typography-root)::-webkit-scrollbar,
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel::-webkit-scrollbar,
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+[data-website-builder="true"]:not(.wb-typography-root)::-webkit-scrollbar-thumb,
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel::-webkit-scrollbar-thumb,
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel *::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.32);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 9999px;
+}
+[data-website-builder="true"]:not(.wb-typography-root)::-webkit-scrollbar-thumb:hover,
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel::-webkit-scrollbar-thumb:hover,
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel *::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.68);
+  background-clip: padding-box;
+}
+[data-website-builder="true"]:not(.wb-typography-root)::-webkit-scrollbar-track,
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel::-webkit-scrollbar-track,
+[data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 /* Slightly larger post avatars on PC only (mobile keeps its 40/44px sizing).
    The repost label padding is bumped to match so the columns stay aligned. */
 .pm-root .pm-post-avatar {

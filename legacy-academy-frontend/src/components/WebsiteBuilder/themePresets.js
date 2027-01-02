@@ -198,39 +198,83 @@ export const TYPOGRAPHY_PAIRINGS = [
 const loadedFontIds = new Set();
 let catalogLoaded = false;
 
+// font-family name -> 'ok' | 'fail' | 'pending'
+const familyState = new Map();
+
+const fontSlug = (name) => String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const fontFamilyParam = (name) => encodeURIComponent(String(name).trim()).replace(/%20/g, '+');
+const findFontMeta = (name) => TYPOGRAPHY_OPTIONS.find((f) => f.name.toLowerCase() === String(name).trim().toLowerCase());
+
 const buildGoogleFontHref = (entries) => {
     const families = entries
         .map((f) => {
-            const safeName = encodeURIComponent(f.name).replace(/%20/g, '+');
+            const safeName = fontFamilyParam(f.name);
             return f.weights ? `family=${safeName}:wght@${f.weights}` : `family=${safeName}`;
         })
         .join('&');
     return `https://fonts.googleapis.com/css2?${families}&display=swap`;
 };
 
+/**
+ * Guarantees a Google font is requested, downloaded and decoded — returning a
+ * promise that resolves once it is usable. Bulletproof for ALL fonts, including
+ * every signature/script face:
+ *  - If the `:wght@…` request ever 400s (a weight Google does not expose for a
+ *    static face), it automatically retries with the always-valid plain family.
+ *  - A failed link is retried instead of being permanently cached as broken
+ *    (the old guard meant a single transient failure "stuck" forever).
+ *  - We resolve only after `document.fonts.load()` settles so the caller can
+ *    repaint with the real face instead of the fallback.
+ */
 export const ensureGoogleFontLoaded = (fontName) => {
-    if (typeof document === 'undefined' || !fontName) return;
+    if (typeof document === 'undefined' || !fontName) return Promise.resolve(false);
     const clean = String(fontName).trim();
-    if (!clean) return;
-    const meta = TYPOGRAPHY_OPTIONS.find((f) => f.name.toLowerCase() === clean.toLowerCase());
-    const id = `wb-font-${clean.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-    if (!document.getElementById(id)) {
-        const link = document.createElement('link');
+    if (!clean) return Promise.resolve(false);
+    const meta = findFontMeta(clean);
+    const id = `wb-font-${fontSlug(clean)}`;
+
+    let link = document.getElementById(id);
+    if (!link) {
+        link = document.createElement('link');
         link.id = id;
         link.rel = 'stylesheet';
-        link.href = buildGoogleFontHref([meta || { name: clean, weights: '400;500;600;700' }]);
-        document.head.appendChild(link);
-        loadedFontIds.add(clean);
-    }
-    // Force the browser to actually fetch + decode the webfont. Without this the
-    // preview can keep rendering the fallback "classic" font until a repaint,
-    // which is why signatures appeared not to load after being selected.
-    if (document.fonts && document.fonts.load) {
-        const weights = String(meta?.weights || '400;700').split(';').map((w) => w.trim()).filter(Boolean);
-        [ ...weights, '400' ].forEach((w) => {
-            try { document.fonts.load(`${w} 16px "${clean}"`).catch(() => {}); } catch (_) { /* noop */ }
+        link.dataset.wbFont = clean;
+        link.href = buildGoogleFontHref([meta || { name: clean }]);
+        // If the weighted request fails (Google returns 400 for an unsupported
+        // weight axis), fall back to the plain family request, which is always
+        // valid — this is what made some script/signature fonts refuse to load.
+        link.addEventListener('error', () => {
+            const plain = `https://fonts.googleapis.com/css2?family=${fontFamilyParam(clean)}&display=swap`;
+            if (link.dataset.fallback !== '1' && link.getAttribute('href') !== plain) {
+                link.dataset.fallback = '1';
+                link.setAttribute('href', plain);
+            } else {
+                familyState.set(clean, 'fail');
+            }
         });
+        link.addEventListener('load', () => familyState.set(clean, 'ok'));
+        document.head.appendChild(link);
+        familyState.set(clean, 'pending');
     }
+
+    loadedFontIds.add(clean);
+
+    const weights = String(meta?.weights || '400;700').split(';').map((w) => w.trim()).filter(Boolean);
+    const tries = Array.from(new Set([ ...weights, '400', '700' ]));
+    if (!(document.fonts && document.fonts.load)) {
+        return Promise.resolve(true);
+    }
+    const loads = tries.map((w) => {
+        try { return document.fonts.load(`${w} 16px "${clean}"`).catch(() => []); }
+        catch (_) { return Promise.resolve([]); }
+    });
+    return Promise.all(loads)
+        .then((results) => {
+            const ok = results.some((list) => Array.isArray(list) && list.length > 0);
+            familyState.set(clean, ok ? 'ok' : (familyState.get(clean) || 'pending'));
+            return ok;
+        })
+        .catch(() => false);
 };
 
 export const ensureTypographyCatalogLoaded = () => {

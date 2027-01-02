@@ -25,6 +25,9 @@ export const PublicWebsiteViewer = ({ config }) => {
     const [buyerEmail, setBuyerEmail] = useState('');
     const [buyerPhone, setBuyerPhone] = useState('');
     const [orderComplete, setOrderComplete] = useState(false);
+    // Bumped once the configured webfonts are actually downloaded + decoded, so
+    // the published page repaints with the real faces instead of the fallback.
+    const [fontsTick, setFontsTick] = useState(0);
     const { viewportBounds } = useVisualViewportBounds(!!selectedProduct || !!zoomImage);
 
     if (!config) return <div className="min-h-screen bg-black flex items-center justify-center text-white">Website not found</div>;
@@ -93,9 +96,13 @@ export const PublicWebsiteViewer = ({ config }) => {
     // <link rel="preconnect"> hints in index.html this removes most of the
     // "text breaks then snaps to normal" font-swap flash).
     useLayoutEffect(() => {
-        if (config?.font) ensureGoogleFontLoaded(config.font);
-        else ensureGoogleFontLoaded('Playfair Display');
-        if (config?.bodyFont) ensureGoogleFontLoaded(config.bodyFont);
+        let cancelled = false;
+        const jobs = [ensureGoogleFontLoaded(config?.font || 'Playfair Display')];
+        if (config?.bodyFont) jobs.push(ensureGoogleFontLoaded(config.bodyFont));
+        Promise.all(jobs).then(() => {
+            if (!cancelled) setFontsTick((t) => t + 1);
+        });
+        return () => { cancelled = true; };
     }, [config?.font, config?.bodyFont]);
 
     const handleOpenProduct = (product) => {
@@ -121,6 +128,7 @@ export const PublicWebsiteViewer = ({ config }) => {
     return (
         <div 
             data-website-builder="true"
+            data-fonts-tick={fontsTick}
             className="wb-typography-root h-[100dvh] w-full flex flex-col font-sans overflow-y-auto overflow-x-hidden relative"
             style={{ 
                 fontFamily: (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : 'Inter, sans-serif',

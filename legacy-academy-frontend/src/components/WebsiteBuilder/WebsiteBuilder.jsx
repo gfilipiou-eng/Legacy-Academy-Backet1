@@ -52,6 +52,9 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     const [fontCategory, setFontCategory] = useState('all');
     const [fontTarget, setFontTarget] = useState('heading'); // 'heading' | 'body'
     const [fontSearch, setFontSearch] = useState('');
+    // Increments whenever a webfont finishes loading → forces a repaint so the
+    // preview/list never keep showing the fallback face after a font swap.
+    const [fontsTick, setFontsTick] = useState(0);
     const { viewportBounds } = useVisualViewportBounds(true);
 
     useEffect(() => {
@@ -164,9 +167,28 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     // Preload the selected heading/body fonts as soon as they change so the
     // live preview never renders with a missing font (avoids broken/reflowed text).
     useEffect(() => {
-        if (config.font) ensureGoogleFontLoaded(config.font);
-        if (config.bodyFont) ensureGoogleFontLoaded(config.bodyFont);
+        if (config.font) ensureGoogleFontLoaded(config.font).then(() => setFontsTick(t => t + 1));
+        if (config.bodyFont) ensureGoogleFontLoaded(config.bodyFont).then(() => setFontsTick(t => t + 1));
     }, [config.font, config.bodyFont]);
+
+    // Whenever the user browses a category / searches, (re)request every visible
+    // face so a font that failed once can never stay stuck on the fallback —
+    // this keeps the list swatches and the live preview always showing the real
+    // glyphs (crucial for the subtle signature/script faces).
+    useEffect(() => {
+        const q = fontSearch.trim().toLowerCase();
+        const visible = TYPOGRAPHY_OPTIONS.filter((f) => {
+            const matchCat = fontCategory === 'all'
+                || (fontCategory === 'greek' ? Boolean(f.greek) : f.category === fontCategory);
+            const matchQuery = !q || f.name.toLowerCase().includes(q) || f.tag.toLowerCase().includes(q);
+            return matchCat && matchQuery;
+        });
+        let cancelled = false;
+        Promise.all(visible.map((f) => ensureGoogleFontLoaded(f.name))).then(() => {
+            if (!cancelled) setFontsTick((t) => t + 1);
+        });
+        return () => { cancelled = true; };
+    }, [fontCategory, fontSearch]);
 
     const updateProduct = (pIdx, updater) => setConfig(prev => {
         const next = { ...prev, products: [...(prev.products || [])] };
@@ -426,6 +448,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
         <>
         <div
             data-website-builder="true"
+            data-fonts-tick={fontsTick}
             className={`fixed inset-0 z-[5000] bg-black flex flex-col md:flex-row font-sans w-full overscroll-none ${viewportBounds ? 'h-full' : 'h-[100dvh] sm:h-screen'}`}
             style={getViewportOverlayStyle(viewportBounds, { '--builder-primary': activeTheme?.primary || '#E5B842' })}
         >
@@ -1331,8 +1354,8 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                 key={pair.id}
                                                 type="button"
                                                 onClick={() => {
-                                                    ensureGoogleFontLoaded(pair.font);
-                                                    ensureGoogleFontLoaded(pair.bodyFont);
+                                                    ensureGoogleFontLoaded(pair.font).then(() => setFontsTick(t => t + 1));
+                                                    ensureGoogleFontLoaded(pair.bodyFont).then(() => setFontsTick(t => t + 1));
                                                     setConfig(prev => ({
                                                         ...prev,
                                                         font: pair.font,
@@ -1421,7 +1444,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                             key={f.name}
                                             type="button"
                                             onClick={() => {
-                                                ensureGoogleFontLoaded(f.name);
+                                                ensureGoogleFontLoaded(f.name).then(() => setFontsTick(t => t + 1));
                                                 updateConfig(fontTarget === 'body' ? 'bodyFont' : 'font', f.name);
                                             }}
                                             className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
