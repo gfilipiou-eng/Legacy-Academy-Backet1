@@ -8954,10 +8954,10 @@ const ProfileModal = ({
                                 </div>
 
                                 {/* Overlapping Avatar Picker */}
-                                <div className="px-4 sm:px-6 -mt-14 sm:-mt-16 relative z-10 flex items-end justify-between gap-3">
+                                <div className="px-4 sm:px-6 -mt-12 relative z-10 flex items-end justify-between gap-3">
                                     <div className="relative group shrink-0">
-                                        <div className="w-[116px] h-[116px] sm:w-[136px] sm:h-[136px] rounded-full p-[2px] bg-white/20 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
-                                            <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 ring-[4px] ring-black relative">
+                                        <div className="w-[96px] h-[96px] sm:w-[110px] sm:h-[110px] rounded-full p-[2px] bg-white/20 shadow-[0_12px_30px_rgba(0,0,0,0.65)]">
+                                            <div className="w-full h-full rounded-full overflow-hidden bg-neutral-900 ring-[3px] ring-black relative">
                                                 {profileUploading ? (
                                                     <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
                                                         <Icons.Loader className="w-6 h-6 text-white animate-spin" />
