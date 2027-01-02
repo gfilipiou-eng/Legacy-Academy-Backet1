@@ -11316,7 +11316,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     } catch {}
                                 }}
                                 style={{ WebkitTapHighlightColor: 'transparent' }}
-                                className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-[#0a0805] bg-gradient-to-r from-[#d4af37] via-[#e5c76b] to-[#c9a227] hover:brightness-105 active:scale-[0.99] shadow-[0_6px_22px_rgba(212,175,55,0.28)] transition-all cursor-pointer"
+                                className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-[#0a0805] bg-gradient-to-r from-[#d4af37] via-[#e5c76b] to-[#c9a227] hover:brightness-105 active:scale-[0.99] shadow-none transition-all cursor-pointer"
                             >
                                 <Icons.Share className="w-4 h-4" />
                                 {t('SHARE_PROFILE', 'Share Profile')}
@@ -17060,7 +17060,7 @@ const App = () => {
                                         } catch {}
                                     }}
                                     style={{ WebkitTapHighlightColor: 'transparent' }}
-                                    className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-[#0a0805] bg-gradient-to-r from-[#d4af37] via-[#e5c76b] to-[#c9a227] hover:brightness-105 active:scale-[0.99] shadow-[0_6px_22px_rgba(212,175,55,0.28)] transition-all cursor-pointer"
+                                    className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-[#0a0805] bg-gradient-to-r from-[#d4af37] via-[#e5c76b] to-[#c9a227] hover:brightness-105 active:scale-[0.99] shadow-none transition-all cursor-pointer"
                                 >
                                     <Icons.Share className="w-4 h-4" />
                                     {t('SHARE_PROFILE', 'Share Profile')}
