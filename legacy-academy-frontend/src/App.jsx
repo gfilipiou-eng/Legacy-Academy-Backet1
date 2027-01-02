@@ -8890,10 +8890,10 @@ const ProfileModal = ({
                                     <div className="absolute inset-0 hype-cover-scrim pointer-events-none" />
 
                                     {/* Floating Cover Controls */}
-                                    <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-2 z-10">
+                                    <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-1.5 z-10">
                                         <label
                                             htmlFor="cover-pic-input"
-                                            className={`h-9 px-3.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
+                                            className={`h-8 px-3 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 select-none ${coverUploading ? 'opacity-50 pointer-events-none' : ''}`}
                                         >
                                             {coverUploading ? (
                                                 <Icons.Loader className="w-3.5 h-3.5 animate-spin" />
@@ -8944,10 +8944,10 @@ const ProfileModal = ({
                                                 disabled={coverUploading}
                                                 type="button"
                                                 aria-label={t('REMOVE_COVER', 'Remove cover')}
-                                                className="w-9 h-9 rounded-full bg-black/65 hover:bg-black/90 backdrop-blur-md border border-white/15 text-white transition-colors flex items-center justify-center cursor-pointer disabled:opacity-40"
+                                                className="w-8 h-8 rounded-full bg-black/65 hover:bg-black/90 backdrop-blur-md border border-white/15 text-white transition-colors flex items-center justify-center cursor-pointer disabled:opacity-40"
                                                 title={t('REMOVE_COVER', 'Remove cover')}
                                             >
-                                                <Icons.X className="w-4 h-4" />
+                                                <Icons.X className="w-3.5 h-3.5" />
                                             </button>
                                         )}
                                     </div>
@@ -8969,10 +8969,10 @@ const ProfileModal = ({
                                         </div>
                                         <label
                                             htmlFor="profile-pic-input"
-                                            className="absolute bottom-0.5 right-0.5 w-9 h-9 rounded-full bg-white hover:bg-neutral-200 text-black border-[3px] border-black cursor-pointer flex items-center justify-center transition-transform active:scale-95 shadow-lg"
+                                            className="absolute bottom-0.5 right-0.5 w-8 h-8 rounded-full bg-white hover:bg-neutral-200 text-black border-[2.5px] border-black cursor-pointer flex items-center justify-center transition-transform active:scale-95 shadow-none"
                                             title={t('CHANGE_PROFILE_PIC') || 'Change profile picture'}
                                         >
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
                                                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
                                                 <circle cx="12" cy="13" r="3" />
                                             </svg>
@@ -9020,10 +9020,10 @@ const ProfileModal = ({
                                             disabled={profileUploading}
                                             type="button"
                                             aria-label={t('REMOVE_AVATAR', 'Remove avatar')}
-                                            className="mb-0.5 -ml-0.5 w-9 h-9 rounded-full bg-black/80 hover:bg-neutral-900 text-white/85 hover:text-white border border-white/20 transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 shadow-none"
+                                            className="mb-0.5 -ml-1 w-8 h-8 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white/90 hover:text-white border-[2.5px] border-black ring-1 ring-white/15 transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 shadow-none"
                                             title={t('REMOVE_AVATAR', 'Remove avatar')}
                                         >
-                                            <Icons.X className="w-4 h-4 shrink-0" />
+                                            <Icons.X className="w-3.5 h-3.5 shrink-0" />
                                         </button>
                                     )}
                                 </div>
