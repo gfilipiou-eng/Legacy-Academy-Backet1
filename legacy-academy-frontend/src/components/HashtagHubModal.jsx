@@ -459,7 +459,7 @@ const HashtagHubModal = ({
                                                 </div>
                                             )}
                                             <div className="absolute bottom-1.5 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-bold">
-                                                <Icons.Heart className="w-3 h-3 fill-current text-[#FF3040]" />
+                                                <Icons.Heart className="w-3 h-3 fill-current text-[#c1121f]" />
                                                 <span className="tabular-nums">{p.likes?.length || 0}</span>
                                             </div>
                                         </button>

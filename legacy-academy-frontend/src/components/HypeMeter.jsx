@@ -12,11 +12,11 @@ const TIERS = [
     { key: 'SPARK', min: 0, label: 'Spark', color: '#60a5fa' },
     { key: 'WARMING', min: 25, label: 'Warming', color: '#f59e0b' },
     { key: 'ON_FIRE', min: 50, label: 'On Fire', color: '#f97316' },
-    { key: 'LEGENDARY', min: 75, label: 'Legendary', color: '#d4af37' },
+    { key: 'LEGENDARY', min: 75, label: 'Legendary', color: '#c1121f' },
 ];
 
 // Founder posts sit on their own exclusive top tier with the diamond icon.
-const FOUNDER_TIER = { key: 'FOUNDER', min: 100, label: 'Founder', color: '#d4af37' };
+const FOUNDER_TIER = { key: 'FOUNDER', min: 100, label: 'Founder', color: '#c1121f' };
 
 const tierForLevel = (level) => {
     let tier = TIERS[0];
@@ -108,7 +108,7 @@ const HypeMeter = memo(({ post, t, className = '', isFounder = false }) => {
                     style={{
                         width: `${Math.max(level, 3)}%`,
                         background: founder
-                            ? 'linear-gradient(90deg, #b8891f, #d4af37)'
+                            ? 'linear-gradient(90deg, #b8891f, #c1121f)'
                             : `linear-gradient(90deg, ${tier.color}aa, ${tier.color})`,
                         transition: 'width 520ms cubic-bezier(0.22, 1, 0.36, 1)',
                     }}

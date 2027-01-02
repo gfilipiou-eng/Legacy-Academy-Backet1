@@ -138,7 +138,7 @@ export const PublicWebsiteViewer = ({ config }) => {
                 '--wb-heading-weight': config.headingWeight || '',
                 backgroundColor: activeTheme.bg,
                 color: isLightPalette(resolvedPalette) ? '#000' : '#fff',
-                '--builder-primary': activeTheme?.primary || '#D4AF37'
+                '--builder-primary': activeTheme?.primary || '#C1121F'
             }}
         >
             <div className="w-full md:max-w-7xl md:mx-auto flex-1 flex flex-col relative">

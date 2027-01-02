@@ -350,7 +350,7 @@ export const AgencyTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 // ==========================================
 export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
     const isLight = isLightPalette(resolvedPalette);
-    const ACCENT = activeTheme.primary || '#D4AF37';
+    const ACCENT = activeTheme.primary || '#C1121F';
     const ACCENT_SOFT = `${ACCENT}38`;
     const ACCENT_EDGE = `${ACCENT}78`;
     const ACCENT_GLOW = `${ACCENT}28`;

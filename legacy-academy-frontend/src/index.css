@@ -24,7 +24,7 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid rgba(212, 175, 55, 0.72);
+  outline: 2px solid rgba(193, 18, 31, 0.72);
   outline-offset: 2px;
 }
 
@@ -44,7 +44,7 @@ input[type="checkbox"],
 input[type="radio"],
 input[type="range"],
 progress {
-  accent-color: var(--gold-primary, #d4af37);
+  accent-color: var(--gold-primary, #c1121f);
 }
 
 /* Placeholders stay legible but quiet — consistent on every field */
@@ -71,12 +71,12 @@ textarea::placeholder {
 /* Selection tinted to the brand accent (was Twitter blue) — reads as premium
    and intentional on the OLED-black theme. */
 ::selection {
-  background-color: rgba(212, 175, 55, 0.30);
+  background-color: rgba(193, 18, 31, 0.30);
   color: #ffffff;
 }
 
 ::-moz-selection {
-  background-color: rgba(212, 175, 55, 0.30);
+  background-color: rgba(193, 18, 31, 0.30);
   color: #ffffff;
 }
 
@@ -88,11 +88,11 @@ textarea::placeholder {
   --c-white: 255 255 255;
   --c-dark-bg: 5 5 5;
   background-color: rgb(var(--c-black));
-  --gold-primary: #d4af37;
-  --gold-secondary: #b8962e;
-  --gold-glow: rgba(212, 175, 55, 0.32);
-  --gold-glow-soft: rgba(212, 175, 55, 0.12);
-  --gold-primary-rgb: 212, 175, 55;
+  --gold-primary: #c1121f;
+  --gold-secondary: #9e0f1a;
+  --gold-glow: rgba(193, 18, 31, 0.32);
+  --gold-glow-soft: rgba(193, 18, 31, 0.12);
+  --gold-primary-rgb: 193, 18, 31;
   --ai-cyan: #00f2ff;
   --ai-glow: rgba(0, 242, 255, 0);
   --carbon-black: #050505;
@@ -290,7 +290,7 @@ body.bg-royal-gold, body.bg-blood-red {
 
 .text-link-chip {
   display: inline;
-  color: #1d9bf0;
+  color: #c1121f;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -311,7 +311,7 @@ body.bg-royal-gold, body.bg-blood-red {
 .text-link-chip--tag,
 .text-link-chip--mention {
   display: inline;
-  color: #1d9bf0;
+  color: #c1121f;
   background: transparent;
   border: none;
   backdrop-filter: none;
@@ -633,7 +633,7 @@ button:active {
 }
 
 .bottom-nav-create {
-  background: #1D9BF0;
+  background: #c1121f;
   border: none;
   box-shadow: 0 4px 12px rgba(29, 155, 240, 0.4);
   color: white;
@@ -645,8 +645,8 @@ button:active {
 }
 
 .profile-nav-avatar-active {
-  border: 2px solid #1D9BF0;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 1), 0 0 0 4px #1D9BF0;
+  border: 2px solid #c1121f;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 1), 0 0 0 4px #c1121f;
 }
 
 .profile-link-glass {
@@ -843,7 +843,7 @@ textarea.profile-edit-field:focus {
   position: relative;
   border-radius: 1.5rem;
   padding: 1px;
-  background: linear-gradient(to bottom right, color-mix(in srgb, var(--gold-primary, #1D9BF0) 22%, transparent), transparent, color-mix(in srgb, var(--gold-primary, #1D9BF0) 10%, transparent));
+  background: linear-gradient(to bottom right, color-mix(in srgb, var(--gold-primary, #c1121f) 22%, transparent), transparent, color-mix(in srgb, var(--gold-primary, #c1121f) 10%, transparent));
 }
 
 .edit-gradient-card-inner {
@@ -1380,7 +1380,7 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
 }
 
 .glass-input {
-  @apply bg-black border border-[#2f3336] rounded-2xl px-4 py-3 text-white placeholder-[#71767b] focus:outline-none focus:border-[#1d9bf0] transition-all;
+  @apply bg-black border border-[#2f3336] rounded-2xl px-4 py-3 text-white placeholder-[#71767b] focus:outline-none focus:border-[#c1121f] transition-all;
 }
 
 /* Twitter-Style Pill Buttons with F1 Flare */
@@ -1461,7 +1461,7 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
 ::-webkit-scrollbar-thumb,
 ::-webkit-scrollbar-thumb:vertical,
 ::-webkit-scrollbar-thumb:horizontal {
-  background: rgba(212, 175, 55, 0.42);
+  background: rgba(193, 18, 31, 0.42);
   border-radius: 9999px;
   border: 1.5px solid transparent;
   background-clip: padding-box;
@@ -1469,12 +1469,12 @@ body.theme-orange-black .theme-swatch-dot[style*="255, 85, 0"] {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.85);
+  background: rgba(193, 18, 31, 0.85);
   background-clip: padding-box;
 }
 * {
   scrollbar-width: thin; /* Firefox */
-  scrollbar-color: rgba(212, 175, 55, 0.42) transparent;
+  scrollbar-color: rgba(193, 18, 31, 0.42) transparent;
   -ms-overflow-style: auto; /* IE/Edge */
 }
 
@@ -1561,7 +1561,7 @@ body.bg-light .oled-scrollbar::-webkit-scrollbar-thumb:hover {
 .neural-dot {
   @apply absolute w-1.5 h-1.5 rounded-full;
   background: var(--f1-red);
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+  box-shadow: 0 0 10px rgba(193, 18, 31, 0.3);
 }
 
 /* Mobile Safari safe bottom for detail modal UI */
@@ -2344,12 +2344,12 @@ input, textarea {
   transition: all 0.2s ease;
 }
 .action-btn-comment:hover {
-  color: #1d9bf0 !important;
+  color: #c1121f !important;
   background-color: rgba(29, 155, 240, 0.1) !important;
   border-color: rgba(29, 155, 240, 0.15) !important;
 }
 .action-btn-comment:active, .action-btn-comment:focus {
-  color: #1d9bf0 !important;
+  color: #c1121f !important;
   background-color: rgba(29, 155, 240, 0.18) !important;
   border-color: rgba(29, 155, 240, 0.25) !important;
 }
@@ -2358,12 +2358,12 @@ input, textarea {
   transition: all 0.2s ease;
 }
 .action-btn-repost:hover {
-  color: #00ba7c !important;
+  color: #c1121f !important;
   background-color: rgba(0, 186, 124, 0.1) !important;
   border-color: rgba(0, 186, 124, 0.15) !important;
 }
 .action-btn-repost:active, .action-btn-repost:focus {
-  color: #00ba7c !important;
+  color: #c1121f !important;
   background-color: rgba(0, 186, 124, 0.18) !important;
   border-color: rgba(0, 186, 124, 0.25) !important;
 }
@@ -2372,14 +2372,14 @@ input, textarea {
   transition: all 0.2s ease;
 }
 .action-btn-like:hover {
-  color: #d4af37 !important;
-  background-color: rgba(212, 175, 55, 0.1) !important;
-  border-color: rgba(212, 175, 55, 0.15) !important;
+  color: #c1121f !important;
+  background-color: rgba(193, 18, 31, 0.1) !important;
+  border-color: rgba(193, 18, 31, 0.15) !important;
 }
 .action-btn-like:active, .action-btn-like:focus {
-  color: #d4af37 !important;
-  background-color: rgba(212, 175, 55, 0.18) !important;
-  border-color: rgba(212, 175, 55, 0.25) !important;
+  color: #c1121f !important;
+  background-color: rgba(193, 18, 31, 0.18) !important;
+  border-color: rgba(193, 18, 31, 0.25) !important;
 }
 
 .action-btn-dislike {
@@ -2887,9 +2887,9 @@ button:active,
   display: none;
 }
 .descriptor-entrepreneur {
-  color: #d4af37 !important;
-  background-color: rgba(212, 175, 55, 0.1) !important;
-  border: 1px solid #d4af37 !important;
+  color: #c1121f !important;
+  background-color: rgba(193, 18, 31, 0.1) !important;
+  border: 1px solid #c1121f !important;
   box-shadow: none !important;
   text-shadow: none !important;
   font-weight: 700 !important;
@@ -2902,9 +2902,9 @@ button:active,
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 .descriptor-popular {
-  color: #d4af37 !important;
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0.06) 100%) !important;
-  border-color: rgba(212, 175, 55, 0.35) !important;
+  color: #c1121f !important;
+  background: linear-gradient(135deg, rgba(193, 18, 31, 0.16) 0%, rgba(193, 18, 31, 0.06) 100%) !important;
+  border-color: rgba(193, 18, 31, 0.35) !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 .descriptor-pet-lover {
@@ -2941,8 +2941,8 @@ button:active,
 /* Micro-animations and Highlight on Hover */
 @media (hover: hover) {
   .descriptor-entrepreneur:hover {
-  background-color: rgba(212, 175, 55, 0.2) !important;
-  border-color: #d4af37 !important;
+  background-color: rgba(193, 18, 31, 0.2) !important;
+  border-color: #c1121f !important;
   box-shadow: none !important;
   transform: translateY(-2px) scale(1.02);
 }
@@ -2989,12 +2989,12 @@ body.glow-enabled.bg-f1-aston .glass-panel {
 }
 
 body.glow-enabled .action-btn-like.text-\[\#F91880\],
-body.glow-enabled .action-btn-repost.text-\[\#00BA7C\],
+body.glow-enabled .action-btn-repost.text-\[\#c1121f\],
 body.glow-enabled .action-btn-dislike.text-purple-500 {
     text-shadow: none !important;
 }
 body.glow-enabled .action-btn-like.text-\[\#F91880\] svg,
-body.glow-enabled .action-btn-repost.text-\[\#00BA7C\] svg,
+body.glow-enabled .action-btn-repost.text-\[\#c1121f\] svg,
 body.glow-enabled .action-btn-dislike.text-purple-500 svg {
     filter: none !important;
 }
@@ -3196,7 +3196,7 @@ body.bg-light .comment-view--standalone {
   box-shadow: 0 0 15px rgba(29, 155, 240, 0.3), inset 0 0 8px rgba(29, 155, 240, 0.2);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: #1D9BF0;
+  color: #c1121f;
   text-shadow: 0 0 8px rgba(29, 155, 240, 0.5);
 }
 
@@ -3668,7 +3668,7 @@ body.bg-light .orb-glass-btn {
 
 .hype-link-row--featured {
   background: #080706;
-  border-color: rgba(212, 175, 55, 0.34);
+  border-color: rgba(193, 18, 31, 0.34);
 }
 
 .hype-link-row--featured::before {
@@ -3679,7 +3679,7 @@ body.bg-light .orb-glass-btn {
   left: 16px;
   right: 16px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.6), transparent);
+  background: linear-gradient(90deg, transparent, rgba(193, 18, 31, 0.6), transparent);
   pointer-events: none;
 }
 
@@ -3704,13 +3704,13 @@ a.hype-link-row:focus:not(:focus-visible) {
     transform: translateY(-1px);
   }
   .hype-link-row--featured:hover {
-    border-color: rgba(212, 175, 55, 0.55);
+    border-color: rgba(193, 18, 31, 0.55);
   }
   .hype-link-row:hover .hype-link-icon {
     transform: scale(1.05);
   }
   .hype-link-row:hover .hype-link-title {
-    color: #d4af37;
+    color: #c1121f;
   }
   .hype-link-row:hover .hype-link-arrow {
     background-color: #ffffff;
@@ -3736,7 +3736,7 @@ a.hype-link-row:focus:not(:focus-visible) {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent 8%, rgba(212, 175, 55, 0.72) 50%, transparent 92%);
+  background: linear-gradient(90deg, transparent 8%, rgba(193, 18, 31, 0.72) 50%, transparent 92%);
   pointer-events: none;
 }
 
@@ -3765,7 +3765,7 @@ a.hype-link-row:focus:not(:focus-visible) {
   right: 20%;
   height: 2.5px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #d4af37, #b8962e);
+  background: linear-gradient(90deg, #c1121f, #9e0f1a);
 }
 
 .hype-pill-btn-primary {
@@ -3856,7 +3856,7 @@ body.bg-light .profile-stats-card {
   ) !important;
   background-size: 200% auto !important;
   color: #0a0a0a !important;
-  border: 1px solid rgba(212, 175, 55, 0.5) !important;
+  border: 1px solid rgba(193, 18, 31, 0.5) !important;
   box-shadow: none !important;
   animation: shineLiveGold 3s linear infinite !important;
   transition: transform 0.2s ease !important;
@@ -4100,7 +4100,7 @@ body.bg-dark .settings-group {
   border-radius: 999px;
   background: var(--app-border, rgba(255, 255, 255, 0.15));
   overflow: hidden;
-  background-image: linear-gradient(var(--gold-primary, #1D9BF0), var(--gold-primary, #1D9BF0));
+  background-image: linear-gradient(var(--gold-primary, #c1121f), var(--gold-primary, #c1121f));
   background-repeat: no-repeat;
   background-size: var(--progress-width, 50%) 100%;
 }
@@ -4112,7 +4112,7 @@ body.bg-dark .settings-group {
 .settings-range::-moz-range-progress {
   height: 6px;
   border-radius: 999px;
-  background: var(--gold-primary, #1D9BF0);
+  background: var(--gold-primary, #c1121f);
 }
 .settings-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -4121,7 +4121,7 @@ body.bg-dark .settings-group {
   height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid var(--gold-primary, #1D9BF0);
+  border: 2px solid var(--gold-primary, #c1121f);
   margin-top: -7px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   cursor: pointer;
@@ -4135,7 +4135,7 @@ body.bg-dark .settings-group {
   height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid var(--gold-primary, #1D9BF0);
+  border: 2px solid var(--gold-primary, #c1121f);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   cursor: pointer;
 }
@@ -4239,7 +4239,7 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 .pm-root {
   --pm-w: 560px;
   background:
-    radial-gradient(1100px 620px at 50% -8%, rgba(212, 175, 55, 0.10), transparent 62%),
+    radial-gradient(1100px 620px at 50% -8%, rgba(193, 18, 31, 0.10), transparent 62%),
     radial-gradient(900px 560px at 50% 118%, rgba(29, 155, 240, 0.06), transparent 62%),
     #000 !important;
 }
@@ -4260,7 +4260,7 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
     0 0 0 1px rgba(255, 255, 255, 0.045),
     0 40px 90px -20px rgba(0, 0, 0, 0.9),
-    0 0 160px rgba(212, 175, 55, 0.06);
+    0 0 160px rgba(193, 18, 31, 0.06);
   overflow: hidden;
 }
 
@@ -4381,8 +4381,8 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
    ========================================================================== */
 [data-website-builder="true"]:not(.wb-typography-root) {
   background:
-    radial-gradient(1200px 680px at 50% -12%, rgba(212, 175, 55, 0.07), transparent 62%),
-    radial-gradient(900px 560px at 100% 116%, rgba(212, 175, 55, 0.04), transparent 60%),
+    radial-gradient(1200px 680px at 50% -12%, rgba(193, 18, 31, 0.07), transparent 62%),
+    radial-gradient(900px 560px at 100% 116%, rgba(193, 18, 31, 0.04), transparent 60%),
     #050506 !important;
 }
 
@@ -4396,14 +4396,14 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 /* Panel header: gold hairline + soft inner glow so the form top reads premium */
 [data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel > div:first-child {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)) !important;
-  border-bottom-color: rgba(212, 175, 55, 0.18) !important;
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 rgba(212, 175, 55, 0.06) !important;
+  border-bottom-color: rgba(193, 18, 31, 0.18) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 rgba(193, 18, 31, 0.06) !important;
 }
 
 /* Floating Save/Publish dock: deeper glass + gold top hairline */
 [data-website-builder="true"]:not(.wb-typography-root) > .fixed.bottom-0 {
   background: linear-gradient(180deg, rgba(8, 8, 11, 0.72) 0%, rgba(5, 5, 7, 0.98) 100%) !important;
-  border-top: 1px solid rgba(212, 175, 55, 0.18) !important;
+  border-top: 1px solid rgba(193, 18, 31, 0.18) !important;
   box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.82) !important;
 }
 
@@ -4417,7 +4417,7 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 [data-website-builder="true"]:not(.wb-typography-root)::-webkit-scrollbar-thumb,
 [data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel::-webkit-scrollbar-thumb,
 [data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel *::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.32);
+  background: rgba(193, 18, 31, 0.32);
   border: 2px solid transparent;
   background-clip: padding-box;
   border-radius: 9999px;
@@ -4425,7 +4425,7 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
 [data-website-builder="true"]:not(.wb-typography-root)::-webkit-scrollbar-thumb:hover,
 [data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel::-webkit-scrollbar-thumb:hover,
 [data-website-builder="true"]:not(.wb-typography-root) .website-builder-panel *::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 55, 0.68);
+  background: rgba(193, 18, 31, 0.68);
   background-clip: padding-box;
 }
 [data-website-builder="true"]:not(.wb-typography-root)::-webkit-scrollbar-track,
@@ -4562,7 +4562,7 @@ body.bg-light .hype-link-row {
 @media (hover: hover) and (pointer: fine) {
   body.bg-light .hype-link-row:hover {
     background: rgba(15, 20, 25, 0.06);
-    border-color: rgba(212, 175, 55, 0.5);
+    border-color: rgba(193, 18, 31, 0.5);
   }
   body.bg-light .hype-link-row:hover .hype-link-arrow {
     background-color: #0f1419;
@@ -4570,7 +4570,7 @@ body.bg-light .hype-link-row {
   }
 }
 body.bg-light .hype-membership-banner {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(15, 20, 25, 0.03) 100%);
+  background: linear-gradient(135deg, rgba(193, 18, 31, 0.08) 0%, rgba(15, 20, 25, 0.03) 100%);
   border-color: rgba(15, 20, 25, 0.12);
 }
 body.bg-light .hype-cover-scrim {
@@ -4804,7 +4804,7 @@ body.bg-light .cyber-link-card {
 @media (hover: hover) and (pointer: fine) {
   body.bg-light .cyber-link-card:hover {
     background: rgba(15, 20, 25, 0.05) !important;
-    border-color: rgba(212, 175, 55, 0.5) !important;
+    border-color: rgba(193, 18, 31, 0.5) !important;
     box-shadow: none !important;
   }
 }

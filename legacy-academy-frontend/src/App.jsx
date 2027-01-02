@@ -119,7 +119,7 @@ class DeepLinkViewBoundary extends React.Component {
                 <button
                     type="button"
                     onClick={this.handleRetry}
-                    className="mt-2 px-5 py-2.5 rounded-full bg-[#d4af37] text-black font-bold text-[13px]"
+                    className="mt-2 px-5 py-2.5 rounded-full bg-[#c1121f] text-black font-bold text-[13px]"
                 >
                     Go back
                 </button>
@@ -599,7 +599,7 @@ const parseText = (text, onHashtagClick, onMentionClick) => {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#1D9BF0] hover:underline cursor-pointer font-normal break-all inline"
+                    className="text-[#c1121f] hover:underline cursor-pointer font-normal break-all inline"
                     onClick={(e) => e.stopPropagation()}
                     title={href}
                 >
@@ -621,7 +621,7 @@ const parseText = (text, onHashtagClick, onMentionClick) => {
                             e.stopPropagation(); 
                             if (onHashtagClick) onHashtagClick(subPart);
                         }} 
-                        className="text-[#1D9BF0] sm:hover:underline cursor-pointer font-normal"
+                        className="text-[#c1121f] sm:hover:underline cursor-pointer font-normal"
                     >
                         {subPart}
                     </span>
@@ -634,7 +634,7 @@ const parseText = (text, onHashtagClick, onMentionClick) => {
                             e.stopPropagation(); 
                             if (onMentionClick) onMentionClick(subPart.slice(1));
                         }} 
-                        className="text-[#1D9BF0] hover:underline cursor-pointer font-normal"
+                        className="text-[#c1121f] hover:underline cursor-pointer font-normal"
                     >
                         {subPart}
                     </span>
@@ -650,7 +650,7 @@ const formatUserHandle = (username) =>
 
 const THEME_PALETTE = [
     { value: '#1D9BF0', labelKey: 'COLOR_BLUE',    label: 'Blue' },
-    { value: '#D4AF37', labelKey: 'COLOR_GOLD',    label: 'Gold' },
+    { value: '#C1121F', labelKey: 'COLOR_GOLD',    label: 'Gold' },
     { value: '#E3C77A', labelKey: 'COLOR_GOLD_LIGHT', label: 'Champagne' },
     { value: '#7856FF', labelKey: 'COLOR_PURPLE',  label: 'Purple' },
     { value: '#FF7A00', labelKey: 'COLOR_ORANGE',  label: 'Orange' },
@@ -742,8 +742,8 @@ const founderAffiliationHref = (username) => {
     const params = new URLSearchParams(window.location.search);
     params.set('profile', sanitizeAffiliation(username));
     const savedLang = params.get('lang') || localStorage.getItem('language') || 'en';
-    const rawTheme = params.get('theme') || localStorage.getItem('themeColor') || '#D4AF37';
-    const savedTheme = ['#F91880', '#FF4466', '#f472b6', '#fb7185'].includes(rawTheme) ? '#D4AF37' : rawTheme;
+    const rawTheme = params.get('theme') || localStorage.getItem('themeColor') || '#C1121F';
+    const savedTheme = ['#F91880', '#FF4466', '#f472b6', '#fb7185'].includes(rawTheme) ? '#C1121F' : rawTheme;
     params.set('lang', savedLang);
     params.set('theme', savedTheme);
     return `/?${params.toString()}`;
@@ -751,8 +751,8 @@ const founderAffiliationHref = (username) => {
 const buildPublicUrl = (type, value, extraParams = {}) => {
     const params = new URLSearchParams(window.location.search);
     const savedLang = params.get('lang') || localStorage.getItem('language') || 'en';
-    const rawTheme = params.get('theme') || localStorage.getItem('themeColor') || '#D4AF37';
-    const savedTheme = ['#F91880', '#FF4466', '#f472b6', '#fb7185'].includes(rawTheme) ? '#D4AF37' : rawTheme;
+    const rawTheme = params.get('theme') || localStorage.getItem('themeColor') || '#C1121F';
+    const savedTheme = ['#F91880', '#FF4466', '#f472b6', '#fb7185'].includes(rawTheme) ? '#C1121F' : rawTheme;
     params.set(type, value);
     params.set('lang', savedLang);
     params.set('theme', savedTheme);
@@ -1750,7 +1750,7 @@ const CommentItem = memo(({
                     <>
                         {comment.replyToUsername && isReply && (
                             <div className="text-[12.5px] text-[var(--app-secondary)] mb-0.5">
-                                {t('REPLYING_TO', 'Replying to')} <span className="text-[#1D9BF0] font-medium">@{comment.replyToUsername}</span>
+                                {t('REPLYING_TO', 'Replying to')} <span className="text-[#c1121f] font-medium">@{comment.replyToUsername}</span>
                             </div>
                         )}
 
@@ -1762,7 +1762,7 @@ const CommentItem = memo(({
                                     if (u && onViewProfile) onViewProfile(u);
                                 })}
                                 {(translatedText || comment.text) && (translatedText || comment.text).length > 250 && (
-                                    <button onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }} className="text-[#1D9BF0] text-[13px] font-bold ml-2 hover:underline">
+                                    <button onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }} className="text-[#c1121f] text-[13px] font-bold ml-2 hover:underline">
                                         {isExpanded ? t('READ_LESS', 'Show less') : t('READ_MORE', 'Show more')}
                                     </button>
                                 )}
@@ -1813,7 +1813,7 @@ const CommentItem = memo(({
                                         onLikeComment(post._id, comment._id);
                                     }}
                                     className={`inline-flex items-center gap-1.5 px-2 py-1 -ml-1.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                                        likedByMe ? 'text-[#FF3040] bg-[#FF3040]/10' : 'sm:hover:text-[#FF3040] sm:hover:bg-[#FF3040]/10'
+                                        likedByMe ? 'text-[#c1121f] bg-[#c1121f]/10' : 'sm:hover:text-[#c1121f] sm:hover:bg-[#c1121f]/10'
                                     }`}
                                 >
                                     <Icons.Heart className={`w-4 h-4 ${likedByMe ? 'fill-current' : ''}`} />
@@ -2245,7 +2245,7 @@ const PostDetailModal = ({
                                 if (u && onViewProfile) onViewProfile(u);
                             })}
                             {(translatedText || post.desc) && (translatedText || post.desc).length > 800 && (
-                                <button onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }} className="text-[#1D9BF0] text-[15px] font-bold ml-2 hover:underline">
+                                <button onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }} className="text-[#c1121f] text-[15px] font-bold ml-2 hover:underline">
                                     {isExpanded ? t('READ_LESS', 'Show less') : t('READ_MORE', 'Show more')}
                                 </button>
                             )}
@@ -2254,7 +2254,7 @@ const PostDetailModal = ({
                             <button
                                 onClick={handleTranslate}
                                 disabled={isTranslating}
-                                className="text-[13px] font-bold text-[#1D9BF0] hover:bg-[#1D9BF0]/10 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                                className="text-[13px] font-bold text-[#c1121f] hover:bg-[#c1121f]/10 px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                                 <Icons.Globe className={`w-4 h-4 ${isTranslating ? 'animate-spin' : ''}`} />
                                 {isTranslating ? t('DECRYPTING', 'Translating...') : (translatedText ? t('SHOW_ORIGINAL', 'Show Original') : t('SEE_TRANSLATION', 'Translate'))}
@@ -2345,11 +2345,11 @@ const PostDetailModal = ({
                                             {/* COMMENTS */}
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setDetailCommentPop(v => v + 1); document.getElementById(`comment-input-${post._id}`)?.focus(); }}
-                                                className="group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none text-[var(--app-secondary)] hover:text-[#1D9BF0]"
+                                                className="group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none text-[var(--app-secondary)] hover:text-[#c1121f]"
                                                 title={t('REPLY', 'Reply')}
                                                 aria-label={t('REPLY', 'Reply')}
                                             >
-                                                <div className="p-2 rounded-full group-hover:bg-[#1D9BF0]/10 transition-colors">
+                                                <div className="p-2 rounded-full group-hover:bg-[#c1121f]/10 transition-colors">
                                                     <Icons.MessageSquare key={`dcmt-${detailCommentPop}`} className="w-[18px] h-[18px]" />
                                                 </div>
                                                 <span className="tabular-nums pr-1">{post.comments?.length || 0}</span>
@@ -2358,11 +2358,11 @@ const PostDetailModal = ({
                                             {/* REPOSTS */}
                                             <button
                                                 onClick={(e) => { e.stopPropagation(); setDetailRepostPop(v => v + 1); onRepost?.(post._id); }}
-                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none ${post.reposts?.some(id => isSameId(id, user?._id)) ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'}`}
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none ${post.reposts?.some(id => isSameId(id, user?._id)) ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] hover:text-[#c1121f]'}`}
                                                 title={t('REPOST', 'Repost')}
                                                 aria-label={t('REPOST', 'Repost')}
                                             >
-                                                <div className="p-2 rounded-full group-hover:bg-[#00BA7C]/10 transition-colors">
+                                                <div className="p-2 rounded-full group-hover:bg-[#c1121f]/10 transition-colors">
                                                     <Icons.Repost key={`drp-${detailRepostPop}`} className="w-[18px] h-[18px] transition-transform duration-200 active:scale-125" />
                                                 </div>
                                                 <span className="tabular-nums pr-1">{post.reposts?.length || 0}</span>
@@ -2377,11 +2377,11 @@ const PostDetailModal = ({
                                                     playSound(isLiked ? 'cyber_unlike' : 'cyber_like');
                                                     onLike?.(post._id);
                                                 }}
-                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none ${post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#FF3040]' : 'text-[var(--app-secondary)] hover:text-[#FF3040]'}`}
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none ${post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] hover:text-[#c1121f]'}`}
                                                 title={t('LIKE', 'Like')}
                                                 aria-label={t('LIKE', 'Like')}
                                             >
-                                                <div className={`p-2 rounded-full transition-colors ${post.likes?.some(id => isSameId(id, user?._id)) ? 'bg-[#FF3040]/12' : 'group-hover:bg-[#FF3040]/10'}`}>
+                                                <div className={`p-2 rounded-full transition-colors ${post.likes?.some(id => isSameId(id, user?._id)) ? 'bg-[#c1121f]/12' : 'group-hover:bg-[#c1121f]/10'}`}>
                                                     <Icons.Heart key={`dlk-${detailLikePop}`} className={`w-[18px] h-[18px] ${post.likes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                                 </div>
                                                 <span className="tabular-nums pr-1">{post.likes?.length || 0}</span>
@@ -2421,11 +2421,11 @@ const PostDetailModal = ({
                                                     setDetailDislikePop(v => v + 1);
                                                     onDislike?.(post._id);
                                                 }}
-                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#1877F2]' : 'text-[var(--app-secondary)] sm:hover:text-[#1877F2]'}`}
+                                                className={`group flex items-center gap-1 text-[13px] font-medium transition-colors cursor-pointer select-none ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] sm:hover:text-[#c1121f]'}`}
                                                 title={t('DISLIKE', 'Dislike')}
                                                 aria-label={t('DISLIKE', 'Dislike')}
                                             >
-                                                <div className={`p-2 rounded-full transition-colors ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'bg-[#1877F2]/12' : 'sm:group-hover:bg-[#1877F2]/10'}`}>
+                                                <div className={`p-2 rounded-full transition-colors ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'bg-[#c1121f]/12' : 'sm:group-hover:bg-[#c1121f]/10'}`}>
                                                     <Icons.ThumbsDown key={`ddk-${detailDislikePop}`} className={`w-[18px] h-[18px] transition-transform duration-200 ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                                 </div>
                                                 <span className="tabular-nums pr-1">{post.dislikes?.length || 0}</span>
@@ -2610,7 +2610,7 @@ const PostDetailModal = ({
                         {replyTarget?.username && (
                             <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] text-[12px]">
                                 <span className="text-[var(--app-text)] font-medium">
-                                    {t('REPLYING_TO', 'Replying to')} <span className="text-[#1D9BF0] font-semibold">@{replyTarget.username}</span>
+                                    {t('REPLYING_TO', 'Replying to')} <span className="text-[#c1121f] font-semibold">@{replyTarget.username}</span>
                                 </span>
                                 <button type="button" onClick={() => setReplyTarget(null)} className="text-[var(--app-secondary)] hover:text-[var(--app-text)] cursor-pointer">
                                     <Icons.X className="w-3.5 h-3.5" />
@@ -3119,21 +3119,21 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
 
     const getTypeConfig = () => {
         switch(note.type) {
-            case 'like': return { color: 'bg-[#FF3040]', accentBar: 'bg-[#FF3040]', icon: Icons.Heart, textClass: 'text-[#FF3040]' };
-            case 'dislike': return { color: 'bg-[#1877F2]', accentBar: 'bg-[#1877F2]', icon: Icons.ThumbsDown, textClass: 'text-[#1877F2]' };
-            case 'repost': return { color: 'bg-emerald-600', accentBar: 'bg-emerald-500', icon: Icons.Repost, textClass: 'text-emerald-400' };
+            case 'like': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.Heart, textClass: 'text-[#c1121f]' };
+            case 'dislike': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.ThumbsDown, textClass: 'text-[#c1121f]' };
+            case 'repost': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.Repost, textClass: 'text-[#c1121f]' };
             case 'reaction':
-            case 'comment_reaction': return { color: 'bg-[#FF3040]', accentBar: 'bg-[#FF3040]', icon: Icons.Sparkles, textClass: 'text-[#FF3040]' };
+            case 'comment_reaction': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.Sparkles, textClass: 'text-[#c1121f]' };
             case 'comment':
-            case 'reply': return { color: 'bg-blue-500', accentBar: 'bg-blue-500', icon: Icons.MessageSquare, textClass: 'text-blue-400' };
-            case 'comment_like': return { color: 'bg-[#FF3040]', accentBar: 'bg-[#FF3040]', icon: Icons.Heart, textClass: 'text-[#FF3040]' };
-            case 'comment_pin': return { color: 'bg-[#d4af37]', accentBar: 'bg-[#d4af37]', icon: Icons.Sparkles, textClass: 'text-[#d4af37]' };
-            case 'message': return { color: 'bg-emerald-600', accentBar: 'bg-emerald-500', icon: Icons.Mail, textClass: 'text-emerald-400' };
+            case 'reply': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.MessageSquare, textClass: 'text-[#c1121f]' };
+            case 'comment_like': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.Heart, textClass: 'text-[#c1121f]' };
+            case 'comment_pin': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.Sparkles, textClass: 'text-[#c1121f]' };
+            case 'message': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.Mail, textClass: 'text-[#c1121f]' };
             case 'follow':
             case 'follow_accepted': return { color: 'bg-white text-black', accentBar: 'bg-white', icon: Icons.UserPlus, textClass: 'text-white/90' };
-            case 'follow_request': return { color: 'bg-purple-500', accentBar: 'bg-purple-500', icon: Icons.Shield, textClass: 'text-purple-400' };
-            case 'security_alert': return { color: 'bg-orange-500', accentBar: 'bg-orange-500', icon: Icons.ShieldCheck, textClass: 'text-orange-400' };
-            case 'mention': return { color: 'bg-cyan-500', accentBar: 'bg-cyan-500', icon: Icons.AtSign, textClass: 'text-cyan-400' };
+            case 'follow_request': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.Shield, textClass: 'text-[#c1121f]' };
+            case 'security_alert': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.ShieldCheck, textClass: 'text-[#c1121f]' };
+            case 'mention': return { color: 'bg-[#c1121f]', accentBar: 'bg-[#c1121f]', icon: Icons.AtSign, textClass: 'text-[#c1121f]' };
             default: return { color: 'bg-neutral-600', accentBar: 'bg-neutral-500', icon: Icons.Bell, textClass: 'text-white/70' };
         }
     };
@@ -3145,7 +3145,7 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
         <div
             className={`relative flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl cursor-pointer border transition-colors duration-150 mb-2.5 group overflow-hidden ${
                 isSelected
-                    ? 'bg-[#d4af37]/[0.08] border-[#d4af37]/55'
+                    ? 'bg-[#c1121f]/[0.08] border-[#c1121f]/55'
                     : note.read 
                         ? 'bg-[#09090b] border-white/[0.06] sm:hover:bg-white/[0.03] sm:hover:border-white/[0.14]' 
                         : 'bg-white/[0.03] border-white/[0.14] sm:hover:border-white/[0.24]'
@@ -3241,7 +3241,7 @@ const NotificationItem = memo(({ note, onViewProfile, onOpenPost, onOpenChat, on
                 <span
                     className={`w-[22px] h-[22px] rounded-full border-2 flex items-center justify-center transition-colors duration-150 ${
                         isSelected
-                            ? 'bg-[#d4af37] border-[#d4af37] text-black'
+                            ? 'bg-[#c1121f] border-[#c1121f] text-black'
                             : 'border-white/25 bg-black/30 sm:hover:border-white/55'
                     }`}
                 >
@@ -3756,7 +3756,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
             {/* UPLOADING OVERLAY */}
             {post.isUploading && (
                 <div className="absolute inset-0 z-50 bg-[var(--app-bg,#000000)]/85 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in pointer-events-none border border-[var(--app-border)] rounded-2xl">
-                    <div className="w-12 h-12 text-[#1D9BF0] mb-3">
+                    <div className="w-12 h-12 text-[#c1121f] mb-3">
                         <Icons.Loader />
                     </div>
                     <div className="text-[var(--app-text,#ffffff)] font-bold text-sm">
@@ -3769,7 +3769,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
             <div className="relative z-10 flex flex-col w-full max-w-full">
                 {resolvedReposter && (
                     <div className="pm-repost-indent flex items-center gap-2 mb-1.5 pl-11 sm:pl-12 text-[var(--app-secondary)] text-[12px] font-bold">
-                        <Icons.Repost className="w-3.5 h-3.5 text-[#00BA7C]" />
+                        <Icons.Repost className="w-3.5 h-3.5 text-[#c1121f]" />
                         <span>
                             {(resolvedReposter?.username || 'Agent') === user?.username ? t('YOU_REPOSTED', 'You Reposted') : `${resolvedReposter?.username || 'Agent'} ${t('REPOSTED', 'reposted')}`}
                         </span>
@@ -3778,11 +3778,11 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                 <div className={`flex ${headerGapClass} w-full max-w-full`}>
                     {/* LEFT COL: AVATAR + THREAD CONNECTOR */}
                     <div className="shrink-0 flex flex-col items-center pt-0.5">
-                        <div className="pm-post-avatar w-10 h-10 sm:w-11 sm:h-11 relative cursor-pointer rounded-full overflow-hidden bg-black shrink-0 ring-1 ring-white/[0.08] hover:ring-[#d4af37]/45 transition-shadow" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
+                        <div className="pm-post-avatar w-10 h-10 sm:w-11 sm:h-11 relative cursor-pointer rounded-full overflow-hidden bg-black shrink-0 ring-1 ring-white/[0.08] hover:ring-[#c1121f]/45 transition-shadow" onClick={(e) => { e.stopPropagation(); onViewProfile(author); }}>
                             <ProfileAvatar user={author} size="medium" className="object-cover w-full h-full" cacheKey={cacheKey} />
                         </div>
                         {!isReadOnly && (post.comments?.length || 0) > 0 && (
-                            <div className="w-[1.5px] flex-1 min-h-[14px] bg-gradient-to-b from-[#d4af37]/45 via-[var(--app-border)] to-transparent rounded-full mt-2" />
+                            <div className="w-[1.5px] flex-1 min-h-[14px] bg-gradient-to-b from-[#c1121f]/45 via-[var(--app-border)] to-transparent rounded-full mt-2" />
                         )}
                     </div>
 
@@ -3835,7 +3835,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     <button
                                                         onClick={(e) => { e.stopPropagation(); handleTranslate(e); }}
                                                         disabled={isTranslating}
-                                                        className="text-[11px] font-bold text-[var(--app-secondary)] hover:text-[#1D9BF0] hover:underline flex items-center gap-1.5 transition-colors"
+                                                        className="text-[11px] font-bold text-[var(--app-secondary)] hover:text-[#c1121f] hover:underline flex items-center gap-1.5 transition-colors"
                                                     >
                                                         <Icons.Translate className={`w-3.5 h-3.5 ${isTranslating ? 'animate-spin' : ''}`} />
                                                         {isTranslating ? t('DECRYPTING', 'Translating...') : (translatedText ? t('SHOW_ORIGINAL', 'Show original') : t('SEE_TRANSLATION', 'Translate'))}
@@ -3868,8 +3868,8 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                 >
                                                     {imgRetryCount < 8 ? (
                                                         <>
-                                                            <div className="w-8 h-8 border-2 border-[#1D9BF0]/50 border-t-[#1D9BF0] rounded-full animate-spin"></div>
-                                                            <span className="text-[11px] font-bold text-[#1D9BF0]">Loading media... ({imgRetryCount}/8)</span>
+                                                            <div className="w-8 h-8 border-2 border-[#c1121f]/50 border-t-[#c1121f] rounded-full animate-spin"></div>
+                                                            <span className="text-[11px] font-bold text-[#c1121f]">Loading media... ({imgRetryCount}/8)</span>
                                                         </>
                                                     ) : (
                                                         <>
@@ -3959,12 +3959,12 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     }
                                                 }}
                                                 className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
-                                                    showComments ? 'text-[#1D9BF0]' : 'text-[var(--app-secondary)] hover:text-[#1D9BF0]'
+                                                    showComments ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] hover:text-[#c1121f]'
                                                 }`}
                                                 title={t('REPLY', 'Reply')}
                                                 aria-label={t('REPLY', 'Reply')}
                                             >
-                                                <div className="p-1.5 rounded-full sm:group-hover:bg-[#1D9BF0]/10 transition-colors">
+                                                <div className="p-1.5 rounded-full sm:group-hover:bg-[#c1121f]/10 transition-colors">
                                                     <Icons.MessageSquare key={`cmt-${tweetCommentPop}`} className="w-[18px] h-[18px]" />
                                                 </div>
                                                 <span className="tabular-nums">{post.comments?.length || 0}</span>
@@ -3978,12 +3978,12 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     onRepost && onRepost(post._id);
                                                 }}
                                                 className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
-                                                    post.reposts?.some(id => isSameId(id, user?._id)) ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'
+                                                    post.reposts?.some(id => isSameId(id, user?._id)) ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] hover:text-[#c1121f]'
                                                 }`}
                                                 title={t('REPOST', 'Repost')}
                                                 aria-label={t('REPOST', 'Repost')}
                                             >
-                                                <div className="p-1.5 rounded-full sm:group-hover:bg-[#00BA7C]/10 transition-colors">
+                                                <div className="p-1.5 rounded-full sm:group-hover:bg-[#c1121f]/10 transition-colors">
                                                     <Icons.Repost key={`rp-${tweetRepostPop}`} className="w-[18px] h-[18px] transition-transform duration-200" />
                                                 </div>
                                                 <span className="tabular-nums">{post.reposts?.length || 0}</span>
@@ -3999,12 +3999,12 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     onLike(post._id);
                                                 }}
                                                 className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
-                                                    post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#FF3040]' : 'text-[var(--app-secondary)] hover:text-[#FF3040]'
+                                                    post.likes?.some(id => isSameId(id, user?._id)) ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] hover:text-[#c1121f]'
                                                 }`}
                                                 title={t('LIKE', 'Like')}
                                                 aria-label={t('LIKE', 'Like')}
                                             >
-                                                <div className={`p-1.5 rounded-full transition-colors ${post.likes?.some(id => isSameId(id, user?._id)) ? 'bg-[#FF3040]/12' : 'sm:group-hover:bg-[#FF3040]/10'}`}>
+                                                <div className={`p-1.5 rounded-full transition-colors ${post.likes?.some(id => isSameId(id, user?._id)) ? 'bg-[#c1121f]/12' : 'sm:group-hover:bg-[#c1121f]/10'}`}>
                                                     <Icons.Heart key={`lk-${tweetLikePop}`} className={`w-[18px] h-[18px] ${post.likes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                                 </div>
                                                 <span className="tabular-nums">{post.likes?.length || 0}</span>
@@ -4047,12 +4047,12 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                     onDislike && onDislike(post._id);
                                                 }}
                                                 className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
-                                                    post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#1877F2]' : 'text-[var(--app-secondary)] sm:hover:text-[#1877F2]'
+                                                    post.dislikes?.some(id => isSameId(id, user?._id)) ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] sm:hover:text-[#c1121f]'
                                                 }`}
                                                 title={t('DISLIKE', 'Dislike')}
                                                 aria-label={t('DISLIKE', 'Dislike')}
                                             >
-                                                <div className={`p-1.5 rounded-full transition-colors ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'bg-[#1877F2]/12' : 'sm:group-hover:bg-[#1877F2]/10'}`}>
+                                                <div className={`p-1.5 rounded-full transition-colors ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'bg-[#c1121f]/12' : 'sm:group-hover:bg-[#c1121f]/10'}`}>
                                                     <Icons.ThumbsDown key={`dk-${tweetDislikePop}`} className={`w-[18px] h-[18px] ${post.dislikes?.some(id => isSameId(id, user?._id)) ? 'fill-current' : ''}`} />
                                                 </div>
                                                 <span className="tabular-nums">{post.dislikes?.length || 0}</span>
@@ -4067,15 +4067,15 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                     <Icons.MessageSquare className="w-[15px] h-[15px]" />
                                     <span className="text-[12.5px] font-semibold tabular-nums">{post.comments?.length || 0}</span>
                                 </div>
-                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${(post.reposts?.length || 0) > 0 ? 'bg-[#00BA7C]/12 text-[#00BA7C]' : 'bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
+                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${(post.reposts?.length || 0) > 0 ? 'bg-[#c1121f]/12 text-[#c1121f]' : 'bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
                                     <Icons.Repost className="w-[15px] h-[15px]" />
                                     <span className="text-[12.5px] font-semibold tabular-nums">{post.reposts?.length || 0}</span>
                                 </div>
-                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${(post.likes?.length || 0) > 0 ? 'bg-[#FF3040]/12 text-[#FF3040]' : 'bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
+                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${(post.likes?.length || 0) > 0 ? 'bg-[#c1121f]/12 text-[#c1121f]' : 'bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
                                     <Icons.Heart className={`w-[15px] h-[15px] ${(post.likes?.length || 0) > 0 ? 'fill-current' : ''}`} />
                                     <span className="text-[12.5px] font-semibold tabular-nums">{post.likes?.length || 0}</span>
                                 </div>
-                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${(post.dislikes?.length || 0) > 0 ? 'bg-[#1877F2]/12 text-[#1877F2]' : 'bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
+                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${(post.dislikes?.length || 0) > 0 ? 'bg-[#c1121f]/12 text-[#c1121f]' : 'bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
                                     <Icons.ThumbsDown className={`w-[15px] h-[15px] ${(post.dislikes?.length || 0) > 0 ? 'fill-current' : ''}`} />
                                     <span className="text-[12.5px] font-semibold tabular-nums">{post.dislikes?.length || 0}</span>
                                 </div>
@@ -4138,7 +4138,7 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                             e.stopPropagation();
                                                             onLikeComment(post._id, c._id);
                                                         }}
-                                                        className={`p-1 shrink-0 transition-colors cursor-pointer ${cLiked ? 'text-[#FF3040]' : 'text-[var(--app-secondary)] hover:text-[#FF3040]'}`}
+                                                        className={`p-1 shrink-0 transition-colors cursor-pointer ${cLiked ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] hover:text-[#c1121f]'}`}
                                                     >
                                                         <Icons.Heart className={`w-3.5 h-3.5 ${cLiked ? 'fill-current' : ''}`} />
                                                     </button>
@@ -5274,7 +5274,7 @@ const Toggle = ({ active, onToggle, color = 'blue' }) => {
                 active ? 'border-transparent' : 'bg-[var(--app-hover,rgba(255,255,255,0.14))] border-[var(--app-border)]'
             }`}
             style={{
-                backgroundColor: active ? (color === 'gold' ? '#d4af37' : color === 'red' ? '#d4af37' : 'var(--gold-primary, #1D9BF0)') : undefined
+                backgroundColor: active ? (color === 'gold' ? '#c1121f' : color === 'red' ? '#c1121f' : 'var(--gold-primary, #c1121f)') : undefined
             }}
         >
             <span
@@ -5643,7 +5643,7 @@ const SettingsModal = ({ isOpen, onClose, logout, user, onUpdateUser }) => {
 
     if (!isOpen) return null;
 
-    const activeThemeColor = user?.settings?.theme || localStorage.getItem('themeColor') || '#1D9BF0';
+    const activeThemeColor = user?.settings?.theme || localStorage.getItem('themeColor') || '#c1121f';
     const currentBgMode = getBackgroundMode(user);
 
     const languageOptions = [
@@ -7624,7 +7624,7 @@ const NavigationDrawer = ({ isOpen, onClose, user, allUsers, alerts, activeTab, 
                                     </span>
 
                                     {item.badge > 0 && (
-                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-[#d4af37] text-black rounded-full flex items-center justify-center shrink-0">
+                                        <div className="min-w-[20px] h-[20px] px-1.5 bg-[#c1121f] text-black rounded-full flex items-center justify-center shrink-0">
                                             <span className="text-[10px] font-bold leading-none tabular-nums">
                                                 {item.badge > 9 ? '9+' : item.badge}
                                             </span>
@@ -7874,7 +7874,7 @@ const MissionsLeaderboardModal = ({ isOpen, onClose, t, currentUser }) => {
                                         <div className="flex-1 min-w-0">
                                             <div className="font-black text-white text-sm sm:text-base flex items-center gap-2 min-w-0">
                                                 <span className="truncate">{u.username}</span>
-                                                {u._id === currentUser?._id && <span className="shrink-0 text-[10.5px] font-semibold bg-[#bf953f]/20 text-[#d1b987] px-2 py-0.5 rounded-full border border-[#bf953f]/30">{t('YOU', 'You')}</span>}
+                                                {u._id === currentUser?._id && <span className="shrink-0 text-[10.5px] font-semibold bg-[#bf953f]/20 text-[#c1121f] px-2 py-0.5 rounded-full border border-[#bf953f]/30">{t('YOU', 'You')}</span>}
                                             </div>
                                             <div className="flex items-center gap-3 mt-1">
                                                 <div className={`font-black text-xs sm:text-sm flex items-center gap-1.5 ${currentStreak > 0 ? 'text-orange-400' : 'text-gray-500'}`}>
@@ -7899,7 +7899,7 @@ const MissionsLeaderboardModal = ({ isOpen, onClose, t, currentUser }) => {
                             className="orb-glass-btn fixed bottom-[calc(158px+env(safe-area-inset-bottom))] right-20 sm:right-32 z-[950] w-14 h-14 sm:w-11 sm:h-11 rounded-full shrink-0 flex-none flex items-center justify-center text-[var(--app-text,#ffffff)]"
                             aria-label="Scroll to top"
                         >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="relative z-[1] w-7 h-7 sm:w-5 sm:h-5 text-[var(--gold-primary,#1D9BF0)]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="relative z-[1] w-7 h-7 sm:w-5 sm:h-5 text-[var(--gold-primary,#c1121f)]">
                                 <path d="M12 19V5"></path>
                                 <path d="m5 12 7-7 7 7"></path>
                             </svg>
@@ -8760,7 +8760,7 @@ const ProfileModal = ({
                     '--app-border': isEditing ? 'rgba(255,255,255,0.11)' : profileBackground.borderColor,
                     '--app-hover': isEditing ? 'rgba(255,255,255,0.05)' : (profileBackground.value === 'light' ? 'rgba(15, 20, 25, 0.05)' : 'rgba(255, 255, 255, 0.05)'),
                     color: isEditing ? '#ffffff' : profileBackground.textColor,
-                    '--gold-primary': '#d4af37'
+                    '--gold-primary': '#c1121f'
                 }}>
 
                 <div className={`${isEditing || activeList ? 'flex-none relative bg-black border-b border-white/[0.08]' : 'absolute top-0 inset-x-0'} px-4 sm:px-5 py-3 pt-[max(12px,calc(10px+env(safe-area-inset-top,0px)))] flex items-center justify-between gap-2 z-30 pointer-events-none`}>
@@ -8793,7 +8793,7 @@ const ProfileModal = ({
                                 if (onShareProfile) onShareProfile(displayUser);
                             }}
                             aria-label="Share profile"
-                            className="pointer-events-auto w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-[#d4af37] shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
+                            className="pointer-events-auto w-10 h-10 shrink-0 rounded-full bg-black/75 hover:bg-black/90 border border-white/20 text-[#c1121f] shadow-[0_2px_12px_rgba(0,0,0,0.5)] active:scale-90 transition-all duration-150 flex items-center justify-center cursor-pointer"
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></svg>
                         </button>
@@ -9131,7 +9131,7 @@ const ProfileModal = ({
                                             <label className="min-w-0 truncate text-[12px] font-semibold text-white/65 tracking-[0.01em]">{t('DESCRIPTION', 'Bio')}</label>
                                             <span className={`shrink-0 text-[11px] font-mono tabular-nums ${(bio?.length || 0) > 450 ? 'text-amber-400' : 'text-white/35'}`}>{bio?.length || 0}/500</span>
                                         </div>
-                                        <div className="relative w-full max-w-full box-border p-[1px] rounded-[16px] bg-gradient-to-br from-[var(--gold-primary,#d4af37)]/25 via-transparent to-[var(--gold-primary,#d4af37)]/10">
+                                        <div className="relative w-full max-w-full box-border p-[1px] rounded-[16px] bg-gradient-to-br from-[var(--gold-primary,#c1121f)]/25 via-transparent to-[var(--gold-primary,#c1121f)]/10">
                                             <div className="relative w-full box-border rounded-[15px] bg-black/50 backdrop-blur-xl border border-white/[0.08] min-h-[76px] overflow-hidden px-2.5 py-3 transition-colors duration-150 focus-within:border-white/30">
                                                 {/* Height is driven by this in-flow block element which
                                                     wraps the text with the exact same width, typography
@@ -9302,7 +9302,7 @@ const ProfileModal = ({
                                     isOnline={isMe || isUserOnline(displayUser, currentUser)}
                                     showOnlineStatus={true}
                                     streak={getActiveStreak(displayUser)}
-                                    accentColor="#d4af37"
+                                    accentColor="#c1121f"
                                     t={t}
                                     bioNode={displayUser?.bio && displayUser.bio.trim() !== '' ? (
                                         parseText(
@@ -9482,7 +9482,7 @@ const ProfileModal = ({
                                                                 onClose();
                                                                 onOpenWebsiteBuilder();
                                                             }}
-                                                            className="text-[10px] font-bold text-[#d4af37] hover:underline flex items-center gap-1 cursor-pointer select-none"
+                                                            className="text-[10px] font-bold text-[#c1121f] hover:underline flex items-center gap-1 cursor-pointer select-none"
                                                         >
                                                             <Icons.Plus className="w-3 h-3" />
                                                             {t('MANAGE', 'Manage')}
@@ -9506,7 +9506,7 @@ const ProfileModal = ({
                                                         className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer`}
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                            <div className={`hype-link-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-[#d4af37]/[0.18] border-[#d4af37]/40 text-[#d4af37]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
+                                                            <div className={`hype-link-icon w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-[#c1121f]/[0.18] border-[#c1121f]/40 text-[#c1121f]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
                                                                 <Icons.Globe className="w-[18px] h-[18px]" />
                                                             </div>
                                                             <div className="min-w-0 flex-1">
@@ -9546,7 +9546,7 @@ const ProfileModal = ({
                                                     className="cyber-link-card hype-link-row flex items-center justify-between gap-3 p-3.5 sm:p-4 select-none cursor-pointer"
                                                 >
                                                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                        <div className="hype-link-icon w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.12] flex items-center justify-center text-[#d4af37] shrink-0 transition-transform duration-200">
+                                                        <div className="hype-link-icon w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.12] flex items-center justify-center text-[#c1121f] shrink-0 transition-transform duration-200">
                                                             <Icons.Link className="w-[18px] h-[18px]" />
                                                         </div>
                                                         <div className="min-w-0 flex-1">
@@ -10068,7 +10068,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
                                             key={item.key}
                                             type="button"
                                             onClick={() => handlePickHashtag(item.label)}
-                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1D9BF0]/12 border border-[#1D9BF0]/35 text-[#1D9BF0] text-[12px] font-medium shrink-0 cursor-pointer sm:hover:bg-[#1D9BF0]/20"
+                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#c1121f]/12 border border-[#c1121f]/35 text-[#c1121f] text-[12px] font-medium shrink-0 cursor-pointer sm:hover:bg-[#c1121f]/20"
                                         >
                                             <span>{item.label}</span>
                                             <span className="text-[10px] text-white/50 tabular-nums">{item.count}</span>
@@ -10092,7 +10092,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
                                     <button
                                         type="button"
                                         onClick={() => setShowTagPicker(v => !v)}
-                                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 ${showTagPicker ? 'bg-[#1D9BF0]/15 border-[#1D9BF0]/45 text-[#1D9BF0]' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/80'}`}
+                                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 ${showTagPicker ? 'bg-[#c1121f]/15 border-[#c1121f]/45 text-[#c1121f]' : 'bg-white/[0.06] sm:hover:bg-white/[0.11] border-white/[0.08] text-white/80'}`}
                                     >
                                         <Icons.Hash className="w-3.5 h-3.5" />
                                         <span>{t('HASHTAGS', 'Hashtags')}</span>
@@ -10137,7 +10137,7 @@ const CreateModal = ({ isOpen, onClose, onCreatePost, user, forceStory = false, 
                                 <button
                                     type="button"
                                     onClick={() => setShowTagPicker(v => !v)}
-                                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${showTagPicker ? 'bg-[#1D9BF0]/20 border-[#1D9BF0]/50 text-[#1D9BF0]' : 'bg-white/[0.08] border-white/[0.1] text-white/85'}`}
+                                    className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full border text-[13px] font-semibold transition-colors cursor-pointer shrink-0 touch-manipulation ${showTagPicker ? 'bg-[#c1121f]/20 border-[#c1121f]/50 text-[#c1121f]' : 'bg-white/[0.08] border-white/[0.1] text-white/85'}`}
                                 >
                                     <Icons.Hash className="w-3.5 h-3.5" />
                                     <span>{t('HASHTAGS', 'Tags')}</span>
@@ -10464,19 +10464,19 @@ const hexToRgb = (hex) => {
 
 const applyTheme = (rawColor) => {
     const pinkHexes = ['#F91880', '#FF4466', '#f472b6', '#fb7185', '#ee2a7b', '#FF416C'];
-    // Legacy red accents are migrated to gold so the app is fully red-free.
+    // Legacy red/pink accents collapse into the blood-red brand color.
     const legacyRedHexes = ['#ff2a00', '#e80000', '#dc2626', '#e02020', '#f4212e', '#ff3b14', '#cc2200'];
     const normalized = String(rawColor || '').trim().toLowerCase();
-    const color = (pinkHexes.some(p => p.toLowerCase() === normalized) || legacyRedHexes.includes(normalized)) ? '#D4AF37' : (rawColor || '#D4AF37');
+    const color = (pinkHexes.some(p => p.toLowerCase() === normalized) || legacyRedHexes.includes(normalized)) ? '#C1121F' : (rawColor || '#C1121F');
     const getSecondary = (hex) => {
         if (hex === '#ff5500') return '#cc4400';
-        if (hex.toLowerCase() === '#d4af37') return '#b8962e';
+        if (hex.toLowerCase() === '#c1121f') return '#9c101c';
         if (hex === '#ffd700') return '#b8860b';
         return hex + 'aa';
     };
     const getHover = (hex) => {
         if (hex === '#ff5500') return '#ff661a';
-        if (hex.toLowerCase() === '#d4af37') return '#e0c158';
+        if (hex.toLowerCase() === '#c1121f') return '#d41a2a';
         return hex + 'cc';
     };
     const secondary = getSecondary(color);
@@ -10596,7 +10596,7 @@ const applyZoom = (zoom) => {
 };
 
 const PublicProfileSkeleton = () => (
-    <div className="min-h-screen bg-black w-full flex flex-col relative overflow-hidden" style={{ '--gold-primary': '#d4af37' }}>
+    <div className="min-h-screen bg-black w-full flex flex-col relative overflow-hidden" style={{ '--gold-primary': '#c1121f' }}>
         <div className="w-full h-[25vh] sm:h-[30vh] bg-[#111] relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-[#111] via-[#222] to-[#111] animate-[shimmer_2s_infinite]" style={{ backgroundSize: '200% 100%' }} />
             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black" />
@@ -10630,10 +10630,10 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
     const urlThemeParam = searchParams.get('theme');
     const isOwner = user && publicUser && (user._id === publicUser._id || user.username === publicUser.username);
     const effectiveSettings = isOwner ? { ...publicUser?.settings, ...user?.settings } : publicUser?.settings;
-    const rawThemeColor = effectiveSettings?.theme || urlThemeParam || localStorage.getItem('themeColor') || '#D4AF37';
+    const rawThemeColor = effectiveSettings?.theme || urlThemeParam || localStorage.getItem('themeColor') || '#C1121F';
     const isPinkOrRoseTheme = ['#F91880', '#FF4466', '#f472b6', '#fb7185', '#ee2a7b', '#FF416C'].includes(String(rawThemeColor).trim());
     const isLegacyRedTheme = ['#ff2a00', '#e80000', '#dc2626', '#e02020', '#f4212e', '#ff3b14', '#cc2200'].includes(String(rawThemeColor).trim().toLowerCase());
-    const themeColor = (isPinkOrRoseTheme || isLegacyRedTheme) ? '#D4AF37' : rawThemeColor;
+    const themeColor = (isPinkOrRoseTheme || isLegacyRedTheme) ? '#C1121F' : rawThemeColor;
     const [zoomImage, setZoomImage] = useState(null);
     const [confirmed18Plus, setConfirmed18Plus] = useState(false);
     const [activeTab, setActiveTab] = useState('ALL');
@@ -10763,7 +10763,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
         }
         if (userError === 'server_waking') {
             return (
-                <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center gap-6" style={{ '--gold-primary': themeColor || '#d4af37' }}>
+                <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center gap-6" style={{ '--gold-primary': themeColor || '#c1121f' }}>
                     <div className="w-16 h-16 rounded-2xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-white">
                         <Icons.Loader className="w-7 h-7" />
                     </div>
@@ -10795,7 +10795,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
             );
         }
         return (
-            <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center gap-6" style={{ '--gold-primary': themeColor || '#d4af37' }}>
+            <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center gap-6" style={{ '--gold-primary': themeColor || '#c1121f' }}>
                 <div className="w-20 h-20 rounded-[2rem] bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-10 h-10"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
                 </div>
@@ -10812,7 +10812,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
 
     if (publicUser?.settings?.is18PlusProfile && !confirmed18Plus) {
         return (
-            <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center gap-6" style={{ '--gold-primary': themeColor || '#d4af37' }}>
+            <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center gap-6" style={{ '--gold-primary': themeColor || '#c1121f' }}>
                 <div className="w-20 h-20 rounded-[2rem] bg-red-950/20 border border-red-500/20 flex items-center justify-center text-red-500">
                     <Icons.AlertCircle className="w-10 h-10" />
                 </div>
@@ -10858,7 +10858,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
             tabIndex={-1}
             className={`profile-page-scroll app-main-scroll custom-scrollbar fixed inset-0 text-[var(--app-text)] flex flex-col items-center select-text profile-page-bg ${publicBackground.className}`}
             style={{
-                '--gold-primary': '#d4af37',
+                '--gold-primary': '#c1121f',
                 backgroundColor: publicBackground.color,
                 '--app-bg': publicBackground.color,
                 '--app-card-bg': publicBackground.value === 'light' ? '#ffffff' : (publicBackground.value === 'dim' ? '#192734' : '#000000'),
@@ -10920,7 +10920,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
                     className="profile-float-btn profile-float-btn-share fixed top-[max(14px,calc(10px+env(safe-area-inset-top,0px)))] right-4 z-[60] w-[42px] h-[42px] p-0 bg-black/70 hover:bg-black/90 border border-white/20 rounded-full text-white transition-colors flex items-center justify-center cursor-pointer touch-manipulation select-none box-border aspect-square shrink-0"
                 >
-                    <Icons.Share className="w-[18px] h-[18px] text-[#d4af37]" />
+                    <Icons.Share className="w-[18px] h-[18px] text-[#c1121f]" />
                 </button>
 
                 {/* CLEAN EDITORIAL HERO FOR LINKPROFILE */}
@@ -10958,7 +10958,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             ) : null
                         }
                         streak={getActiveStreak(effectivePublicUser)}
-                        accentColor="#d4af37"
+                        accentColor="#c1121f"
                         t={t}
                         onAvatarClick={resolvedPublicProfilePic ? () => setZoomImage(resolvedPublicProfilePic) : null}
                         bioNode={
@@ -11017,7 +11017,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     return (
                         <div className="w-full mt-6 space-y-3">
                             <div className="flex items-center gap-2 px-1">
-                                <Icons.Globe className="w-4 h-4 text-[#d4af37]" />
+                                <Icons.Globe className="w-4 h-4 text-[#c1121f]" />
                                 <span className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[var(--app-secondary,#71767b)]">
                                     {t('OFFICIAL_SPACES', 'Official Websites & Links')}
                                 </span>
@@ -11039,7 +11039,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                             className={`cyber-link-card hype-link-row ${isFeatured ? 'hype-link-row--featured' : ''} flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer`}
                                         >
                                             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                                <div className={`hype-link-icon w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-[#d4af37]/[0.18] border-[#d4af37]/40 text-[#d4af37]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
+                                                <div className={`hype-link-icon w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border transition-transform duration-200 ${isFeatured ? 'bg-[#c1121f]/[0.18] border-[#c1121f]/40 text-[#c1121f]' : 'bg-white/[0.06] border-white/[0.12] text-[var(--app-text)]/85'}`}>
                                                     <Icons.Globe className="w-5 h-5" />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
@@ -11073,7 +11073,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                         className="cyber-link-card hype-link-row flex items-center justify-between gap-3.5 px-4 py-3.5 sm:py-4 select-none cursor-pointer"
                                     >
                                         <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                            <div className="hype-link-icon w-11 h-11 rounded-2xl border border-white/[0.12] bg-white/[0.06] flex items-center justify-center text-[#d4af37] shrink-0 transition-transform duration-200">
+                                            <div className="hype-link-icon w-11 h-11 rounded-2xl border border-white/[0.12] bg-white/[0.06] flex items-center justify-center text-[#c1121f] shrink-0 transition-transform duration-200">
                                                 <Icons.Link className="w-5 h-5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -11098,12 +11098,12 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                 {/* MEMBERSHIP INVITATION BANNER */}
                 <div className="hype-membership-banner w-full mt-5 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5">
                     <div className="flex items-center gap-3.5 min-w-0 flex-1 w-full">
-                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#d4af37]/25 to-[#b8962e]/20 border border-[#d4af37]/35 flex items-center justify-center text-[#d4af37] shrink-0">
+                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#c1121f]/25 to-[#b8962e]/20 border border-[#c1121f]/35 flex items-center justify-center text-[#c1121f] shrink-0">
                             <Icons.Crown className="w-5 h-5" />
                         </div>
                         <div className="space-y-0.5 min-w-0 flex-1 text-left">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#d4af37]">
+                                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#c1121f]">
                                     {t('MEMBERSHIP', 'Membership')}
                                 </span>
                                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.08] text-[var(--app-text)]/90 tabular-nums">
@@ -11229,7 +11229,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     onClick={(e) => { if (e.target === e.currentTarget) setShareSheetOpen(false); }}
                 >
                     <div className="relative w-full sm:max-w-[400px] bg-black border border-white/[0.12] rounded-t-[28px] sm:rounded-[28px] overflow-hidden shadow-2xl">
-                        <div className="h-[3px] w-full bg-gradient-to-r from-[#d4af37] via-[#e0c158] to-transparent" />
+                        <div className="h-[3px] w-full bg-gradient-to-r from-[#c1121f] via-[#e0c158] to-transparent" />
                         <div className="p-5 sm:p-6">
                             {/* Header */}
                             <div className="flex items-start justify-between gap-3">
@@ -11290,7 +11290,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                 className="mt-5 w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-2xl px-4 py-3 transition-colors cursor-pointer"
                             >
                                 <span className="truncate text-[12.5px] text-white/70 text-left">{publicProfileUrl.replace(/^https?:\/\//, '')}</span>
-                                <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${copiedLink ? 'text-emerald-400' : 'text-[#d4af37]'}`}>
+                                <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${copiedLink ? 'text-emerald-400' : 'text-[#c1121f]'}`}>
                                     {copiedLink ? <Icons.Check className="w-3.5 h-3.5" /> : <Icons.Copy className="w-3.5 h-3.5" />}
                                     {copiedLink ? t('COPIED', 'Copied') : t('COPY', 'Copy')}
                                 </span>
@@ -11316,7 +11316,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     } catch {}
                                 }}
                                 style={{ WebkitTapHighlightColor: 'transparent' }}
-                                className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-black bg-[#d4af37] hover:bg-[#e0c158] transition-colors cursor-pointer"
+                                className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-black bg-[#c1121f] hover:bg-[#e0c158] transition-colors cursor-pointer"
                             >
                                 <Icons.Share className="w-4 h-4" />
                                 {t('SHARE_PROFILE', 'Share Profile')}
@@ -11513,7 +11513,7 @@ const App = () => {
         params.delete('site');
         params.delete('index');
         const savedLang = params.get('lang') || localStorage.getItem('language') || 'en';
-        const savedTheme = params.get('theme') || localStorage.getItem('themeColor') || '#d4af37';
+        const savedTheme = params.get('theme') || localStorage.getItem('themeColor') || '#c1121f';
         params.set('lang', savedLang);
         params.set('theme', savedTheme);
         const searchString = params.toString();
@@ -11525,7 +11525,7 @@ const App = () => {
     const openPublicPost = useCallback((postId) => {
         const params = new URLSearchParams(window.location.search);
         const savedLang = params.get('lang') || localStorage.getItem('language') || 'en';
-        const savedTheme = params.get('theme') || localStorage.getItem('themeColor') || '#d4af37';
+        const savedTheme = params.get('theme') || localStorage.getItem('themeColor') || '#c1121f';
         params.set('postId', postId);
         params.set('lang', savedLang);
         params.set('theme', savedTheme);
@@ -14823,7 +14823,7 @@ const App = () => {
                     {/* MAIN AUTH CARD (clean liquid glass over the live view) */}
                     <div className="auth-card-wrap relative w-full max-w-[432px] mx-auto z-10 my-auto">
                         <div
-                            className="login-glass-card relative rounded-[26px] overflow-hidden border border-[#a8894c]/25 backdrop-blur-2xl shadow-none"
+                            className="login-glass-card relative rounded-[26px] overflow-hidden border border-[#9c101c]/25 backdrop-blur-2xl shadow-none"
                             style={{ background: 'linear-gradient(165deg, rgba(18,16,12,0.62) 0%, rgba(9,8,7,0.74) 50%, rgba(4,4,4,0.88) 100%)', boxShadow: 'none' }}
                         >
 
@@ -14841,11 +14841,11 @@ const App = () => {
                                         />
                                     </div>
                                     <div className="auth-subtitle-row mt-3 flex items-center justify-center gap-2.5 w-full">
-                                        <span className="h-[1px] w-6 bg-[#a8894c]/40" />
-                                        <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#bfa46e]/90">
+                                        <span className="h-[1px] w-6 bg-[#9c101c]/40" />
+                                        <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-[#a8121f]/90">
                                             {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Reset access' : 'New password'}
                                         </span>
-                                        <span className="h-[1px] w-6 bg-[#a8894c]/40" />
+                                        <span className="h-[1px] w-6 bg-[#9c101c]/40" />
                                     </div>
                                 </div>
 
@@ -14900,25 +14900,25 @@ const App = () => {
                                         return (
                                         <form onSubmit={handleLoginSubmit}>
                                             <div className="relative group mb-3">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} onKeyDown={(e) => { if (e.key === 'Enter' && !formData.password) { e.preventDefault(); document.getElementById('l-password')?.focus(); } }} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10 shadow-none" />
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9c101c]/85 group-focus-within:text-[#a8121f] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" placeholder="Email address" id="l-email" name="l-email" aria-label="Email address" value={formData.email} onChange={handleAuthInputChange} onKeyDown={(e) => { if (e.key === 'Enter' && !formData.password) { e.preventDefault(); document.getElementById('l-password')?.focus(); } }} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#9c101c]/65 rounded-[12px] py-3.5 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10 shadow-none" />
                                             </div>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} autoComplete="current-password" enterKeyHint="go" placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-3.5 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10 shadow-none" />
-                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/50 hover:text-[#bfa46e] transition-colors z-20 cursor-pointer">
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9c101c]/85 group-focus-within:text-[#a8121f] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type={showPassword ? "text" : "password"} autoComplete="current-password" enterKeyHint="go" placeholder="Password" id="l-password" name="l-password" aria-label="Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#9c101c]/65 rounded-[12px] py-3.5 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/40 transition-colors duration-150 z-10 shadow-none" />
+                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/50 hover:text-[#a8121f] transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
                                             
                                             {authError && (
-                                                <div className="mb-3 p-3 rounded-[10px] bg-[#a8894c]/[0.08] border border-[#a8894c]/30 flex items-center gap-3">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-[#bfa46e] shrink-0" />
+                                                <div className="mb-3 p-3 rounded-[10px] bg-[#9c101c]/[0.08] border border-[#9c101c]/30 flex items-center gap-3">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-[#a8121f] shrink-0" />
                                                     <span className="text-white/80 text-[10.5px] font-bold uppercase tracking-wider leading-tight">{authError}</span>
                                                 </div>
                                             )}
 
-                                            <button type="submit" disabled={authLoading} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] active:scale-[0.99] text-[#0a0805] border border-[#c2a66e]/65 shadow-none transition-colors duration-150 cursor-pointer">
+                                            <button type="submit" disabled={authLoading} className="mt-2 w-full relative overflow-hidden rounded-[12px] py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.2em] disabled:opacity-40 bg-[#9c101c] hover:bg-[#9e1522] active:scale-[0.99] text-[#0a0805] border border-[#8f0f1a]/65 shadow-none transition-colors duration-150 cursor-pointer">
 
                                                 {authLoading ? (
                                                     <div className="w-5 h-5 text-[#0a0805]">
@@ -14927,8 +14927,8 @@ const App = () => {
                                                 ) : <span className="relative">SIGN IN</span>}
                                             </button>
                                             <div className="flex justify-between items-center gap-3 flex-wrap text-xs px-1 pt-3 font-bold tracking-wide">
-                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="auth-text-link cursor-pointer text-[#bfa46e] hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Create Account</button>
-                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="auth-text-link cursor-pointer text-[#bfa46e] hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Forgot Password?</button>
+                                                 <button type="button" onClick={() => { playCyberSFX('cyber_open'); setShowPaywall(true); }} className="auth-text-link cursor-pointer text-[#a8121f] hover:text-[#c1121f] transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Create Account</button>
+                                                 <button type="button" onClick={() => { handleAuthModeChange('forgot'); setFormData({ email: '', password: '', username: '' }); }} className="auth-text-link cursor-pointer text-[#a8121f] hover:text-[#c1121f] transition-colors bg-transparent border-none outline-none p-1 -m-1 font-bold uppercase tracking-[0.14em] text-[10px] whitespace-nowrap">Forgot Password?</button>
                                             </div>
                                         </form>
                                         );
@@ -14991,7 +14991,7 @@ const App = () => {
                                                         className="w-[62px] h-[62px] rounded-full p-[2px]"
                                                         style={{
                                                             background: registerPreview
-                                                                ? 'linear-gradient(135deg, #bfa46e 0%, #6e572c 60%, rgba(255,255,255,0.18) 100%)'
+                                                                ? 'linear-gradient(135deg, #a8121f 0%, #6e572c 60%, rgba(255,255,255,0.18) 100%)'
                                                                 : 'linear-gradient(135deg, rgba(168,137,76,0.5), rgba(255,255,255,0.10))',
                                                         }}
                                                     >
@@ -15003,7 +15003,7 @@ const App = () => {
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#a8894c] text-[#0a0805] border-2 border-[#090807] flex items-center justify-center shadow-none">
+                                                    <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#9c101c] text-[#0a0805] border-2 border-[#090807] flex items-center justify-center shadow-none">
                                                         <Icons.Camera className="w-3 h-3" />
                                                     </span>
                                                 </button>
@@ -15034,7 +15034,7 @@ const App = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => registerFileRef.current?.click()}
-                                                        className="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] text-[#d1b987] text-[11px] font-semibold cursor-pointer transition-colors"
+                                                        className="shrink-0 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.12] text-[#c1121f] text-[11px] font-semibold cursor-pointer transition-colors"
                                                     >
                                                         Upload
                                                     </button>
@@ -15068,7 +15068,7 @@ const App = () => {
                                                         <span className="text-[10.5px] font-mono text-white/35 tabular-nums">{(formData.username || '').length}/19</span>
                                                     </div>
                                                     <div className="relative group">
-                                                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] font-mono text-[14px] pointer-events-none transition-colors">@</span>
+                                                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9c101c]/85 group-focus-within:text-[#a8121f] font-mono text-[14px] pointer-events-none transition-colors">@</span>
                                                         <input
                                                             type="text"
                                                             placeholder="yourhandle"
@@ -15084,7 +15084,7 @@ const App = () => {
                                                             enterKeyHint="next"
                                                             onChange={(e) => { if (e.target.value.length <= 19) handleAuthInputChange(e); }}
                                                             onKeyDown={(e) => { if (e.key === 'Enter' && !formData.email) { e.preventDefault(); document.getElementById('r-email')?.focus(); } }}
-                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#a8894c]/70 rounded-[12px] py-3 pl-8 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
+                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#9c101c]/70 rounded-[12px] py-3 pl-8 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
                                                         />
                                                     </div>
                                                 </div>
@@ -15092,7 +15092,7 @@ const App = () => {
                                                 <div>
                                                     <label htmlFor="r-email" className="text-[11px] font-semibold text-white/55 px-1 mb-1 block">Email</label>
                                                     <div className="relative group">
-                                                        <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
+                                                        <Icons.Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9c101c]/85 group-focus-within:text-[#a8121f] transition-colors duration-150 pointer-events-none" />
                                                         <input
                                                             type="email"
                                                             inputMode="email"
@@ -15108,7 +15108,7 @@ const App = () => {
                                                             value={formData.email}
                                                             onChange={handleAuthInputChange}
                                                             onKeyDown={(e) => { if (e.key === 'Enter' && !formData.password) { e.preventDefault(); document.getElementById('r-password')?.focus(); } }}
-                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#a8894c]/70 rounded-[12px] py-3 pl-10 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
+                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#9c101c]/70 rounded-[12px] py-3 pl-10 pr-4 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
                                                         />
                                                     </div>
                                                 </div>
@@ -15116,7 +15116,7 @@ const App = () => {
                                                 <div>
                                                     <label htmlFor="r-password" className="text-[11px] font-semibold text-white/55 px-1 mb-1 block">Password</label>
                                                     <div className="relative group">
-                                                        <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 pointer-events-none" />
+                                                        <Icons.Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9c101c]/85 group-focus-within:text-[#a8121f] transition-colors duration-150 pointer-events-none" />
                                                         <input
                                                             type={showPassword ? "text" : "password"}
                                                             autoComplete="new-password"
@@ -15127,9 +15127,9 @@ const App = () => {
                                                             aria-label="Password"
                                                             value={formData.password}
                                                             onChange={handleAuthInputChange}
-                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#a8894c]/70 rounded-[12px] py-3 pl-10 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
+                                                            className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#9c101c]/70 rounded-[12px] py-3 pl-10 pr-12 text-white text-[16px] sm:text-[14px] font-medium outline-none placeholder:text-white/30 transition-colors duration-150 shadow-none"
                                                         />
-                                                        <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:text-[#bfa46e] transition-colors cursor-pointer">
+                                                        <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:text-[#a8121f] transition-colors cursor-pointer">
                                                             {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                         </button>
                                                     </div>
@@ -15151,7 +15151,7 @@ const App = () => {
                                                         onChange={handleAuthInputChange}
                                                         maxLength={500}
                                                         rows={2}
-                                                        className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#a8894c]/70 rounded-[12px] py-2.5 px-3.5 text-white text-[16px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/30 resize-none h-[64px] transition-colors duration-150 leading-[1.45] shadow-none"
+                                                        className="w-full bg-black/50 hover:bg-black/65 focus:bg-black/75 border border-white/[0.11] focus:border-[#9c101c]/70 rounded-[12px] py-2.5 px-3.5 text-white text-[16px] sm:text-[13.5px] font-normal outline-none placeholder:text-white/30 resize-none h-[64px] transition-colors duration-150 leading-[1.45] shadow-none"
                                                     />
                                                 </div>
                                             </div>
@@ -15182,7 +15182,7 @@ const App = () => {
                                                                 }}
                                                                 className={`flex flex-col items-center justify-center py-2 px-1 rounded-[10px] border transition-colors duration-150 cursor-pointer active:scale-[0.97] ${
                                                                     active
-                                                                        ? 'border-[#c2a66e]/70 bg-[#a8894c] text-[#0a0805]'
+                                                                        ? 'border-[#8f0f1a]/70 bg-[#9c101c] text-[#0a0805]'
                                                                         : 'border-white/[0.1] bg-black/45 text-white/75 hover:bg-white/[0.08] hover:text-white'
                                                                 }`}
                                                             >
@@ -15195,8 +15195,8 @@ const App = () => {
                                             </div>
 
                                             {authError && (
-                                                <div className="p-3 rounded-[10px] bg-[#a8894c]/[0.08] border border-[#a8894c]/35 flex items-center gap-2.5">
-                                                    <Icons.AlertCircle className="w-4 h-4 text-[#bfa46e] shrink-0" />
+                                                <div className="p-3 rounded-[10px] bg-[#9c101c]/[0.08] border border-[#9c101c]/35 flex items-center gap-2.5">
+                                                    <Icons.AlertCircle className="w-4 h-4 text-[#a8121f] shrink-0" />
                                                     <span className="text-white/85 text-[11.5px] font-medium leading-snug">{authError}</span>
                                                 </div>
                                             )}
@@ -15204,7 +15204,7 @@ const App = () => {
                                             <button
                                                 type="submit"
                                                 disabled={authLoading}
-                                                className="w-full rounded-[12px] py-3.5 flex items-center justify-center gap-2.5 font-bold text-[13px] uppercase tracking-[0.18em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] border border-[#c2a66e]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer"
+                                                className="w-full rounded-[12px] py-3.5 flex items-center justify-center gap-2.5 font-bold text-[13px] uppercase tracking-[0.18em] disabled:opacity-40 bg-[#9c101c] hover:bg-[#9e1522] border border-[#8f0f1a]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer"
                                             >
                                                 {authLoading ? (
                                                     <Icons.Loader className="w-5 h-5 text-[#0a0805] animate-spin" />
@@ -15220,7 +15220,7 @@ const App = () => {
                                                 <span className="text-[12px] text-white/45">Already have an account? </span>
                                                 <button
                                                     type="button"
-                                                    className="auth-text-link text-[12px] text-[#bfa46e] hover:text-[#d1b987] cursor-pointer font-semibold transition-colors bg-transparent border-none outline-none"
+                                                    className="auth-text-link text-[12px] text-[#a8121f] hover:text-[#c1121f] cursor-pointer font-semibold transition-colors bg-transparent border-none outline-none"
                                                     onClick={() => handleAuthModeChange('login')}
                                                 >
                                                     Sign in
@@ -15233,8 +15233,8 @@ const App = () => {
                                         <form onSubmit={(e) => { e.preventDefault(); /* submit handled by button */ }}>
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your email address to receive a secure password reset link.</p>
                                             <div className="relative group mb-3">
-                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-4 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-colors duration-150 z-10 shadow-none" />
+                                                <Icons.Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9c101c]/85 group-focus-within:text-[#a8121f] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" placeholder="Email Address" id="f-email" name="f-email" aria-label="Email Address" value={formData.email} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#9c101c]/65 rounded-[12px] py-4 pl-11 pr-4 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-colors duration-150 z-10 shadow-none" />
                                             </div>
 
                                             {authError && (
@@ -15262,23 +15262,23 @@ const App = () => {
                                                 } catch (e) {
                                                     setAuthError(e.response?.data?.message || 'Failed to send reset link.');
                                                 } finally { setAuthLoading(false); }
-                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] border border-[#c2a66e]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer">
+                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-[#9c101c] hover:bg-[#9e1522] border border-[#8f0f1a]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer">
                                                 {authLoading ? (
                                                     <div className="w-5 h-5 text-[#0a0805]">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span>SEND RESET LINK</span>}
                                             </button>
-                                             <button type="button" className="auth-text-link mt-2.5 w-full text-xs text-[#bfa46e] cursor-pointer text-center pt-1 font-bold hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
+                                             <button type="button" className="auth-text-link mt-2.5 w-full text-xs text-[#a8121f] cursor-pointer text-center pt-1 font-bold hover:text-[#c1121f] transition-colors bg-transparent border-none outline-none" onClick={() => handleAuthModeChange('login')}>BACK TO LOGIN</button>
                                         </form>
                                     )}
                                     {authMode === 'reset' && (
                                         <form onSubmit={(e) => { e.preventDefault(); }}>
                                             <p className="text-xs text-white/85 mb-2 text-center leading-relaxed">Enter your new clearance codes.</p>
                                             <div className="relative group mb-3">
-                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a8894c]/85 group-focus-within:text-[#bfa46e] transition-colors duration-150 z-20 pointer-events-none" />
-                                                <input type={showPassword ? "text" : "password"} autoComplete="new-password" enterKeyHint="done" placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#a8894c]/65 rounded-[12px] py-4 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-colors duration-150 z-10 shadow-none" />
-                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/40 hover:text-[#bfa46e] transition-colors z-20 cursor-pointer">
+                                                <Icons.Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9c101c]/85 group-focus-within:text-[#a8121f] transition-colors duration-150 z-20 pointer-events-none" />
+                                                <input type={showPassword ? "text" : "password"} autoComplete="new-password" enterKeyHint="done" placeholder="New Password" id="r-password" name="r-password" aria-label="New Password" value={formData.password} onChange={handleAuthInputChange} className="relative w-full bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.09] border border-white/12 focus:border-[#9c101c]/65 rounded-[12px] py-4 pl-11 pr-12 text-white text-[16px] sm:text-sm font-medium outline-none placeholder:text-white/30 transition-colors duration-150 z-10 shadow-none" />
+                                                <button type="button" tabIndex={-1} aria-label={showPassword ? 'Hide password' : 'Show password'} onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPassword(!showPassword)} className="auth-eye-btn absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-white/40 hover:text-[#a8121f] transition-colors z-20 cursor-pointer">
                                                     {showPassword ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
@@ -15305,14 +15305,14 @@ const App = () => {
                                                 } catch (e) {
                                                     setAuthError(e.response?.data?.message || 'Failed to reset password. Link may be expired.');
                                                 } finally { setAuthLoading(false); }
-                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-[#a8894c] hover:bg-[#b59658] border border-[#c2a66e]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer">
+                                            }} className="mt-2 w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] disabled:opacity-40 bg-[#9c101c] hover:bg-[#9e1522] border border-[#8f0f1a]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer">
                                                 {authLoading ? (
                                                     <div className="w-5 h-5 text-[#0a0805]">
                                                         <Icons.Loader />
                                                     </div>
                                                 ) : <span>UPDATE PASSWORD</span>}
                                             </button>
-                                            <button type="button" className="auth-text-link mt-3.5 w-full text-xs text-[#bfa46e] cursor-pointer text-center pt-1 font-bold hover:text-[#d1b987] transition-colors bg-transparent border-none outline-none" onClick={() => { window.location.href = '/'; }}>BACK TO LOGIN</button>
+                                            <button type="button" className="auth-text-link mt-3.5 w-full text-xs text-[#a8121f] cursor-pointer text-center pt-1 font-bold hover:text-[#c1121f] transition-colors bg-transparent border-none outline-none" onClick={() => { window.location.href = '/'; }}>BACK TO LOGIN</button>
                                         </form>
                                     )}
                                 </div>
@@ -15322,10 +15322,10 @@ const App = () => {
                                     <button
                                         type="button"
                                         onClick={() => { playCyberSFX('cyber_open'); setShowIosInstallModal(true); }}
-                                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[12px] bg-white/[0.05] hover:bg-white/[0.09] border border-[#a8894c]/20 hover:border-[#a8894c]/45 transition-colors duration-150 group cursor-pointer shadow-none"
+                                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-[12px] bg-white/[0.05] hover:bg-white/[0.09] border border-[#9c101c]/20 hover:border-[#9c101c]/45 transition-colors duration-150 group cursor-pointer shadow-none"
                                     >
                                         <div className="flex items-center gap-2.5">
-                                            <div className="w-8 h-8 rounded-[9px] bg-[#a8894c]/12 border border-[#a8894c]/35 text-[#bfa46e] flex items-center justify-center shrink-0">
+                                            <div className="w-8 h-8 rounded-[9px] bg-[#9c101c]/12 border border-[#9c101c]/35 text-[#a8121f] flex items-center justify-center shrink-0">
                                                 {/* Plus Icon */}
                                                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                                                     <line x1="12" y1="5" x2="12" y2="19" />
@@ -15393,7 +15393,7 @@ const App = () => {
                         }}
                     >
                         <div
-                            className="relative my-auto bg-[#080705] border border-[#a8894c]/35 rounded-[22px] max-w-[400px] w-full overflow-y-auto no-scrollbar shadow-none"
+                            className="relative my-auto bg-[#080705] border border-[#9c101c]/35 rounded-[22px] max-w-[400px] w-full overflow-y-auto no-scrollbar shadow-none"
                             style={{
                                 maxHeight: 'calc(100dvh - max(32px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 24px)))',
                                 boxShadow: 'none',
@@ -15401,12 +15401,12 @@ const App = () => {
                         >
                             <div className="relative p-5 sm:p-7 text-center flex flex-col items-center">
                                 {/* Icon */}
-                                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-[#a8894c]/12 rounded-xl flex items-center justify-center mb-3 sm:mb-4 border border-[#a8894c]/45 shrink-0">
-                                    <Icons.Lock className="w-5 h-5 sm:w-6 sm:h-6 text-[#bfa46e]" />
+                                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-[#9c101c]/12 rounded-xl flex items-center justify-center mb-3 sm:mb-4 border border-[#9c101c]/45 shrink-0">
+                                    <Icons.Lock className="w-5 h-5 sm:w-6 sm:h-6 text-[#a8121f]" />
                                 </div>
                                 
                                 <h2 className="text-base sm:text-[22px] font-bold text-white uppercase tracking-[0.18em] mb-1 shrink-0">Exclusive Network</h2>
-                                <div className="text-[9px] sm:text-[11px] text-[#bfa46e] uppercase tracking-[0.25em] font-semibold mb-4 sm:mb-5 shrink-0">Legacy Membership</div>
+                                <div className="text-[9px] sm:text-[11px] text-[#a8121f] uppercase tracking-[0.25em] font-semibold mb-4 sm:mb-5 shrink-0">Legacy Membership</div>
                                 
                                 {/* Features List */}
                                 <div className="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-5 mb-4 sm:mb-5 text-left space-y-3 relative overflow-hidden shrink-0">
@@ -15418,7 +15418,7 @@ const App = () => {
                                         { title: "Encrypted P2P Comms", desc: "Secure chat, verified badge, and elite inner circle access." }
                                     ].map((feature, i) => (
                                         <div key={i} className="flex items-start gap-3 relative z-10">
-                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-4 h-4 text-[#a8894c]" strokeWidth={2.5} /></div>
+                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-4 h-4 text-[#9c101c]" strokeWidth={2.5} /></div>
                                             <div>
                                                 <div className="text-[11px] sm:text-[12px] text-white font-bold tracking-wider uppercase">{feature.title}</div>
                                                 <div className="text-[10px] sm:text-[11px] text-white/50 leading-relaxed mt-0.5 font-medium">{feature.desc}</div>
@@ -15428,19 +15428,19 @@ const App = () => {
                                 </div>
                                 
                                 {/* Price Card */}
-                                <div className="w-full border border-[#a8894c]/25 bg-white/[0.03] rounded-2xl p-3.5 sm:p-4 mb-4 sm:mb-5 shrink-0">
-                                    <div className="text-xl sm:text-3xl font-bold text-[#bfa46e] flex items-center justify-center gap-2">
+                                <div className="w-full border border-[#9c101c]/25 bg-white/[0.03] rounded-2xl p-3.5 sm:p-4 mb-4 sm:mb-5 shrink-0">
+                                    <div className="text-xl sm:text-3xl font-bold text-[#a8121f] flex items-center justify-center gap-2">
                                         49€ 
                                         <span className="text-[10px] sm:text-[11px] text-white/50 uppercase tracking-widest mt-1">/ MONTH</span>
                                     </div>
                                 </div>
                                 
                                 {/* CTA Button */}
-                                <button onClick={() => window.location.href = "https://buy.stripe.com/aFaaEX81B2Fs1gI36Y6Na07"} className="w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] bg-[#a8894c] hover:bg-[#b59658] border border-[#c2a66e]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer mb-4">
+                                <button onClick={() => window.location.href = "https://buy.stripe.com/aFaaEX81B2Fs1gI36Y6Na07"} className="w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] bg-[#9c101c] hover:bg-[#9e1522] border border-[#8f0f1a]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer mb-4">
                                     <span>Unlock Access</span>
                                 </button>
                                 
-                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#bfa46e]/80 uppercase tracking-[0.2em] font-semibold hover:text-[#d1b987] transition-colors pb-1 shrink-0 cursor-pointer">
+                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#a8121f]/80 uppercase tracking-[0.2em] font-semibold hover:text-[#c1121f] transition-colors pb-1 shrink-0 cursor-pointer">
                                     Return to Login
                                 </button>
                             </div>
@@ -15499,7 +15499,7 @@ const App = () => {
                                                     {item.label}
                                                 </span>
                                                 {item.badge > 0 && (
-                                                    <span className="min-w-[20px] h-[20px] px-1.5 bg-[#d4af37] text-black rounded-full flex items-center justify-center text-[10px] font-bold tabular-nums shrink-0">
+                                                    <span className="min-w-[20px] h-[20px] px-1.5 bg-[#c1121f] text-black rounded-full flex items-center justify-center text-[10px] font-bold tabular-nums shrink-0">
                                                         {item.badge > 9 ? '9+' : item.badge}
                                                     </span>
                                                 )}
@@ -15512,7 +15512,7 @@ const App = () => {
                                 <button
                                     type="button"
                                     onClick={() => { playCyberSFX('cyber_open'); setCreateInitialDesc(''); setCreateModeStory(false); setIsCreateOpen(true); }}
-                                    className="w-full py-2.5 px-4 rounded-xl bg-[#d4af37] hover:bg-[#e0c158] text-black font-semibold text-[14.5px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                                    className="w-full py-2.5 px-4 rounded-xl bg-[#c1121f] hover:bg-[#e0c158] text-black font-semibold text-[14.5px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                                 >
                                     <Icons.Plus className="w-4 h-4 stroke-[2.5]" />
                                     <span>{t('NEW_POST_CTA', t('POST', 'New Post'))}</span>
@@ -15542,7 +15542,7 @@ const App = () => {
                                     onClick={logout}
                                     title={t('LOGOUT', 'Log out')}
                                     aria-label={t('LOGOUT', 'Log out')}
-                                    className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--app-secondary)] hover:text-[#d4af37] hover:bg-[var(--app-hover)] transition-colors cursor-pointer shrink-0"
+                                    className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--app-secondary)] hover:text-[#c1121f] hover:bg-[var(--app-hover)] transition-colors cursor-pointer shrink-0"
                                 >
                                     <Icons.Logout className="w-[18px] h-[18px]" />
                                 </button>
@@ -15568,7 +15568,7 @@ const App = () => {
                                     </EnhancedButton>
                                 </div>
                                 <div className={`${mirrorOn ? 'hidden' : 'hidden lg:flex'} items-center gap-2.5 min-w-0`}>
-                                    <span className="w-1 h-4 rounded-[2px] bg-[#d4af37] shrink-0" />
+                                    <span className="w-1 h-4 rounded-[2px] bg-[#c1121f] shrink-0" />
                                     <h1 className="text-[16px] font-bold text-[var(--app-text)] tracking-tight truncate">
                                         {activeTab === 'home' ? (t('HOME') || 'Home') : activeTab === 'search' ? t('SEARCH', 'Search') : activeTab === 'alerts' ? (t('NOTIFICATIONS_TITLE') || 'Notifications') : activeTab === 'cartels' ? t('CARTELS', 'Sessions') : activeTab === 'exchange' ? 'Empire Capital' : 'Legacy'}
                                     </h1>
@@ -15597,9 +15597,9 @@ const App = () => {
                                     <button
                                         type="button"
                                         onClick={() => { setCreateInitialDesc(''); setCreateModeStory(true); setIsCreateOpen(true); }}
-                                        className={`${mirrorOn ? 'hidden' : 'hidden lg:inline-flex'} items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--app-hover)] hover:border-[#d4af37]/50 border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-text)] transition-colors cursor-pointer`}
+                                        className={`${mirrorOn ? 'hidden' : 'hidden lg:inline-flex'} items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--app-hover)] hover:border-[#c1121f]/50 border border-[var(--app-border)] text-[12px] font-semibold text-[var(--app-text)] transition-colors cursor-pointer`}
                                     >
-                                        <Icons.Plus className="w-3.5 h-3.5 text-[#d4af37]" />
+                                        <Icons.Plus className="w-3.5 h-3.5 text-[#c1121f]" />
                                         <span>{t('ADD_STORYLINE', 'Storyline')}</span>
                                     </button>
                                 </div>
@@ -15652,7 +15652,7 @@ const App = () => {
                                                     <button
                                                         key={coin}
                                                         onClick={() => setSelectedCrypto(coin)}
-                                                        className={`flex-1 py-2 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${selectedCrypto === coin ? 'bg-gradient-to-r from-[#1D9BF0] to-[#60A5FA] text-black' : 'bg-white/5 text-white/50 hover:bg-white/10'}`}
+                                                        className={`flex-1 py-2 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${selectedCrypto === coin ? 'bg-gradient-to-r from-[#c1121f] to-[#8f0f1a] text-black' : 'bg-white/5 text-white/50 hover:bg-white/10'}`}
                                                     >
                                                         {coin}
                                                     </button>
@@ -15667,7 +15667,7 @@ const App = () => {
                                                 value={tradeAmount}
                                                 onChange={(e) => setTradeAmount(e.target.value)}
                                                 placeholder="0.0000"
-                                                className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white font-bold outline-none focus:border-[#1D9BF0] transition-all"
+                                                className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white font-bold outline-none focus:border-[#c1121f] transition-all"
                                             />
                                         </div>
 
@@ -15712,7 +15712,7 @@ const App = () => {
                                                 }
                                                 setTradeAmount('');
                                             }}
-                                            className="w-full py-3 rounded-[16px] bg-gradient-to-r from-[#1D9BF0] to-[#60A5FA] text-black font-black uppercase tracking-widest text-sm hover:scale-105 transition-all active:scale-95 shadow-lg"
+                                            className="w-full py-3 rounded-[16px] bg-gradient-to-r from-[#c1121f] to-[#8f0f1a] text-black font-black uppercase tracking-widest text-sm hover:scale-105 transition-all active:scale-95 shadow-lg"
                                         >
                                             {tradeType === 'buy' ? 'Buy' : 'Sell'} {selectedCrypto}
                                         </button>
@@ -16189,7 +16189,7 @@ const App = () => {
                                                                         )}
                                                                         <div className="flex items-center gap-2 pt-0.5">
                                                                             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/15 text-[11.5px] font-semibold text-white !text-white keep-white tabular-nums">
-                                                                                <Icons.Heart className="w-3.5 h-3.5 text-[#FF3040] fill-current" />
+                                                                                <Icons.Heart className="w-3.5 h-3.5 text-[#c1121f] fill-current" />
                                                                                 <span>{post.likes?.length || 0}</span>
                                                                             </div>
                                                                             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/15 text-[11.5px] font-semibold text-white !text-white keep-white tabular-nums">
@@ -16415,7 +16415,7 @@ const App = () => {
                                 <div className="shrink-0 rounded-[18px] border border-[var(--app-border)] bg-[var(--app-card-bg,#000000)] overflow-hidden">
                                     <div className="px-4 py-3 border-b border-[var(--app-border)] flex items-center justify-between gap-2 bg-gradient-to-r from-[var(--gold-glow-soft,rgba(212,175,55,0.12))] to-transparent">
                                         <span className="inline-flex items-center gap-2 text-[13.5px] font-bold text-[var(--app-text)] tracking-[-0.01em]">
-                                            <Icons.TrendingUp className="w-4 h-4 text-[var(--gold-primary,#d4af37)]" />
+                                            <Icons.TrendingUp className="w-4 h-4 text-[var(--gold-primary,#c1121f)]" />
                                             {t('TRENDING_TAGS', 'Trending')}
                                         </span>
                                         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--app-hover)] border border-[var(--app-border)] text-[10.5px] font-semibold text-[var(--app-secondary)] tabular-nums">
@@ -16435,14 +16435,14 @@ const App = () => {
                                                     onClick={() => handleHashtagClick(item.label)}
                                                     className="group relative w-full px-2.5 py-2 rounded-[13px] hover:bg-[var(--app-hover)] active:bg-[var(--app-hover)] flex items-center gap-3 transition-colors cursor-pointer text-left"
                                                 >
-                                                    <span className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[11.5px] font-black tabular-nums border ${isTop ? 'border-transparent text-[#1a1400] bg-gradient-to-br from-[#f7e08a] via-[#d4af37] to-[#a97f18] shadow-[0_2px_10px_rgba(212,175,55,0.35)]' : 'border-[var(--app-border)] bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
+                                                    <span className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[11.5px] font-black tabular-nums border ${isTop ? 'border-transparent text-[#1a1400] bg-gradient-to-br from-[#f7e08a] via-[#c1121f] to-[#a97f18] shadow-[0_2px_10px_rgba(212,175,55,0.35)]' : 'border-[var(--app-border)] bg-[var(--app-hover)] text-[var(--app-secondary)]'}`}>
                                                         {item.rank}
                                                     </span>
                                                     <div className="min-w-0 flex-1">
                                                         <div className="flex items-center gap-1.5 min-w-0">
                                                             <span className="text-[13.5px] font-bold text-[var(--app-text)] leading-tight truncate">{item.label}</span>
                                                             {isHot && (
-                                                                <Icons.TrendingUp className="w-3.5 h-3.5 shrink-0 text-[var(--gold-primary,#d4af37)]" />
+                                                                <Icons.TrendingUp className="w-3.5 h-3.5 shrink-0 text-[var(--gold-primary,#c1121f)]" />
                                                             )}
                                                         </div>
                                                         <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--app-secondary)] tabular-nums truncate">
@@ -16847,7 +16847,7 @@ const App = () => {
             {shareModalPost && (
                 <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl">
                     <button onClick={() => setShareModalPost(null)} className="absolute top-4 right-4 p-3 bg-transparent hover:bg-white/10 hover:scale-105 active:scale-95 rounded-full transition-all duration-300 group">
-                        <Icons.X className="w-6 h-6 text-[#d4af37] group-hover:text-[#e0c158] group-hover:rotate-90 transition-all duration-300" />
+                        <Icons.X className="w-6 h-6 text-[#c1121f] group-hover:text-[#e0c158] group-hover:rotate-90 transition-all duration-300" />
                     </button>
                     
                     <div className="bg-black  rounded-[20px] max-w-[400px] w-full overflow-hidden shadow-2xl">
@@ -16935,7 +16935,7 @@ const App = () => {
                                     }
                                     setShareModalPost(null);
                                 }}
-                                className="flex-1 bg-[#d4af37] text-black font-black py-3 rounded-[14px] flex items-center justify-center gap-2 hover:bg-[#e0c158]"
+                                className="flex-1 bg-[#c1121f] text-black font-black py-3 rounded-[14px] flex items-center justify-center gap-2 hover:bg-[#e0c158]"
                             >
                                 <Icons.Share className="w-5 h-5" />
                                 SHARE LINK
@@ -16973,7 +16973,7 @@ const App = () => {
                         onClick={(e) => { if (e.target === e.currentTarget) setShareModalProfile(null); }}
                     >
                         <div className="relative w-full sm:max-w-[400px] bg-black border border-white/[0.12] rounded-t-[28px] sm:rounded-[28px] overflow-hidden shadow-2xl">
-                            <div className="h-[3px] w-full bg-gradient-to-r from-[#d4af37] via-[#e0c158] to-transparent" />
+                            <div className="h-[3px] w-full bg-gradient-to-r from-[#c1121f] via-[#e0c158] to-transparent" />
                             <div className="p-5 sm:p-6">
                                 {/* Header */}
                                 <div className="flex items-start justify-between gap-3">
@@ -17034,7 +17034,7 @@ const App = () => {
                                     className="mt-5 w-full flex items-center justify-between gap-3 bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-2xl px-4 py-3 transition-colors cursor-pointer"
                                 >
                                     <span className="truncate text-[12.5px] text-white/70 text-left">{profileShareUrl.replace(/^https?:\/\//, '')}</span>
-                                    <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${shareModalCopied ? 'text-emerald-400' : 'text-[#d4af37]'}`}>
+                                    <span className={`shrink-0 flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider ${shareModalCopied ? 'text-emerald-400' : 'text-[#c1121f]'}`}>
                                         {shareModalCopied ? <Icons.Check className="w-3.5 h-3.5" /> : <Icons.Copy className="w-3.5 h-3.5" />}
                                         {shareModalCopied ? t('COPIED', 'Copied') : t('COPY', 'Copy')}
                                     </span>
@@ -17060,7 +17060,7 @@ const App = () => {
                                         } catch {}
                                     }}
                                     style={{ WebkitTapHighlightColor: 'transparent' }}
-                                    className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-black bg-[#d4af37] hover:bg-[#e0c158] transition-colors cursor-pointer"
+                                    className="mt-3 w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 font-bold text-[13.5px] tracking-[-0.01em] text-black bg-[#c1121f] hover:bg-[#e0c158] transition-colors cursor-pointer"
                                 >
                                     <Icons.Share className="w-4 h-4" />
                                     {t('SHARE_PROFILE', 'Share Profile')}
@@ -17090,7 +17090,7 @@ const App = () => {
                                         setIs18PlusVerified(true);
                                         setShowAgeModal(false);
                                     }}
-                                    className="flex-1 py-3 rounded-[14px] bg-gradient-to-r from-[#1D9BF0] to-[#60A5FA] text-black font-black text-sm uppercase tracking-wide hover:scale-105 transition-all active:scale-95 shadow-lg"
+                                    className="flex-1 py-3 rounded-[14px] bg-gradient-to-r from-[#c1121f] to-[#8f0f1a] text-black font-black text-sm uppercase tracking-wide hover:scale-105 transition-all active:scale-95 shadow-lg"
                                 >
                                     I'm 18+
                                 </button>

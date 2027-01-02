@@ -1,5 +1,5 @@
 export const THEME_COLORS = {
-    gotham: { label: 'Gotham Noir', primary: '#D4AF37', bg: '#06070A', card: '#0E1118', border: 'rgba(212,175,55,0.28)' },
+    gotham: { label: 'Gotham Noir', primary: '#C1121F', bg: '#06070A', card: '#0E1118', border: 'rgba(193,18,31,0.28)' },
     batcave: { label: 'Batcave Stealth', primary: '#94A3B8', bg: '#050608', card: '#0D1016', border: 'rgba(148,163,184,0.25)' },
     arkham: { label: 'Arkham Crimson', primary: '#EF4444', bg: '#080507', card: '#140B0F', border: 'rgba(239,68,68,0.28)' },
     wayne: { label: 'Wayne Platinum', primary: '#E2E8F0', bg: '#07090E', card: '#111622', border: 'rgba(226,232,240,0.24)' },
@@ -19,7 +19,7 @@ export const THEME_COLORS = {
     midnight: { label: 'Midnight', primary: '#818cf8', bg: '#131b38', card: '#1e2954', border: 'rgba(129,140,248,0.22)' },
     rose: { label: 'Velvet Rose', primary: '#fb7185', bg: '#2b121c', card: '#3f1c29', border: 'rgba(251,113,133,0.22)' },
     amber: { label: 'Warm Amber', primary: '#fbbf24', bg: '#251b10', card: '#382918', border: 'rgba(251,191,36,0.22)' },
-    mafia: { label: 'Mafia Brass', primary: '#d4af37', bg: '#1c1815', card: '#2b2520', border: 'rgba(212,175,55,0.22)' },
+    mafia: { label: 'Mafia Brass', primary: '#c1121f', bg: '#1c1815', card: '#2b2520', border: 'rgba(193,18,31,0.22)' },
     light: { label: 'Clean Light', primary: '#0284c7', bg: '#f8fafc', card: '#ffffff', border: 'rgba(15,23,42,0.1)' },
     charcoal: { label: 'Slate Charcoal', primary: '#94a3b8', bg: '#1e2330', card: '#2c3345', border: 'rgba(148,163,184,0.2)' },
 

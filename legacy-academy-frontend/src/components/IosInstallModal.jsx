@@ -123,7 +123,7 @@ export default function IosInstallModal({ isOpen, onClose }) {
         >
             {/* Modal Container */}
             <div
-                className="relative my-auto bg-[#0f0f11] border border-[#a8894c]/30 rounded-[32px] md:rounded-[36px] max-w-[460px] w-full overflow-y-auto no-scrollbar shadow-none flex flex-col"
+                className="relative my-auto bg-[#0f0f11] border border-[#9c101c]/30 rounded-[32px] md:rounded-[36px] max-w-[460px] w-full overflow-y-auto no-scrollbar shadow-none flex flex-col"
                 style={{
                     maxHeight: 'calc(100dvh - max(32px, calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 24px)))',
                 }}
@@ -162,7 +162,7 @@ export default function IosInstallModal({ isOpen, onClose }) {
                             <button
                                 type="button"
                                 onClick={() => setPlatform('ios')}
-                                className={`px-4 py-1.5 rounded-full text-[10.5px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${platform === 'ios' ? 'bg-[#a8894c] text-[#0a0805]' : 'text-white/70 hover:text-white'}`}
+                                className={`px-4 py-1.5 rounded-full text-[10.5px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${platform === 'ios' ? 'bg-[#9c101c] text-[#0a0805]' : 'text-white/70 hover:text-white'}`}
                             >
                                 <svg viewBox="0 0 384 512" className="w-3 h-3 fill-current">
                                     <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
@@ -172,7 +172,7 @@ export default function IosInstallModal({ isOpen, onClose }) {
                             <button
                                 type="button"
                                 onClick={() => setPlatform('android')}
-                                className={`px-4 py-1.5 rounded-full text-[10.5px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${platform === 'android' ? 'bg-[#a8894c] text-[#0a0805]' : 'text-white/70 hover:text-white'}`}
+                                className={`px-4 py-1.5 rounded-full text-[10.5px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${platform === 'android' ? 'bg-[#9c101c] text-[#0a0805]' : 'text-white/70 hover:text-white'}`}
                             >
                                 <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current">
                                     <path d="M17.6 9.48l1.84-3.18a.4.4 0 1 0-.69-.4L16.87 9.2A11.43 11.43 0 0 0 12 8.5c-1.73 0-3.37.26-4.87.7L5.25 5.9a.4.4 0 1 0-.69.4l1.84 3.18A11.1 11.1 0 0 0 2.4 17.5h19.2a11.1 11.1 0 0 0-4-8.02ZM7.33 17.3A1 1 0 1 1 7 15.6a1 1 0 0 1 .33 1.7Zm9.34 0A1 1 0 1 1 17 15.6a1 1 0 0 1 .33 1.7Zm-8.22-3.17L8 10.8a8.13 8.13 0 0 1 8 0l-.45 3.34a.25.25 0 0 1-.25.21H8.72a.25.25 0 0 1-.25-.21Z" />
@@ -209,7 +209,7 @@ export default function IosInstallModal({ isOpen, onClose }) {
                     <div className="w-full space-y-3 text-left mb-6">
                         {t.steps.map((step, i) => (
                             <div key={i} className="p-3.5 rounded-xl bg-[#2c2c2e] flex items-start gap-3.5">
-                                <div className="w-7 h-7 rounded-full bg-[#a8894c] text-[#0a0805] flex items-center justify-center shrink-0 font-bold text-xs mt-0.5">
+                                <div className="w-7 h-7 rounded-full bg-[#9c101c] text-[#0a0805] flex items-center justify-center shrink-0 font-bold text-xs mt-0.5">
                                     {i + 1}
                                 </div>
                                 <div className="flex-1">
@@ -244,7 +244,7 @@ export default function IosInstallModal({ isOpen, onClose }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-full rounded-xl py-3.5 flex items-center justify-center gap-2 font-bold text-[13px] bg-[#a8894c] text-[#0a0805] hover:bg-[#b59658] shadow-none transition-colors cursor-pointer"
+                        className="w-full rounded-xl py-3.5 flex items-center justify-center gap-2 font-bold text-[13px] bg-[#9c101c] text-[#0a0805] hover:bg-[#9e1522] shadow-none transition-colors cursor-pointer"
                     >
                         <span>{t.cta}</span>
                     </button>

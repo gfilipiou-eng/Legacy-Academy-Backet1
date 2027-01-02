@@ -143,7 +143,7 @@ export const WebsiteManager = ({ onBack, user, onUpdateUser }) => {
                             key={idx} 
                             onClick={() => setActiveWebsiteIndex(idx)}
                             type="button"
-                            className="rounded-3xl p-6 flex flex-col justify-between group cursor-pointer hover:border-[var(--builder-primary,#1D9BF0)] transition-all hover:-translate-y-1 text-left touch-manipulation appearance-none border border-[var(--app-border)]"
+                            className="rounded-3xl p-6 flex flex-col justify-between group cursor-pointer hover:border-[var(--builder-primary,#c1121f)] transition-all hover:-translate-y-1 text-left touch-manipulation appearance-none border border-[var(--app-border)]"
                             style={{
                                 background: 'var(--app-card-bg, var(--app-hover, rgba(10,10,12,0.95)))',
                                 backdropFilter: 'blur(28px) saturate(180%)',

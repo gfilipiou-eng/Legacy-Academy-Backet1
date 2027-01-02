@@ -401,7 +401,7 @@ const BottomNavbar = memo(({
                                     </svg>
                                 )}
                                 {unreadCount > 0 && (
-                                    <span className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 bg-[#FF3040] rounded-full flex items-center justify-center border-[1.5px] border-black/80 z-20">
+                                    <span className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 bg-[#c1121f] rounded-full flex items-center justify-center border-[1.5px] border-black/80 z-20">
                                         <span className="text-[10px] font-bold text-white leading-none tabular-nums">
                                             {unreadCount > 9 ? '9+' : unreadCount}
                                         </span>

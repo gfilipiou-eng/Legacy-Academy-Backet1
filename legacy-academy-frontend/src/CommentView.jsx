@@ -99,7 +99,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="text-[#1D9BF0] hover:underline break-all"
+          className="text-[#c1121f] hover:underline break-all"
         >
           {cleanDisplay}
         </a>
@@ -117,7 +117,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
               e.stopPropagation();
               onMentionClick?.(uname);
             }}
-            className="text-[#1D9BF0] font-normal hover:underline cursor-pointer inline"
+            className="text-[#c1121f] font-normal hover:underline cursor-pointer inline"
           >
             {sub}
           </button>
@@ -132,7 +132,7 @@ const renderRichText = (text, onMentionClick, onHashtagClick) => {
               e.stopPropagation();
               onHashtagClick?.(sub);
             }}
-            className="text-[#1D9BF0] font-normal sm:hover:underline cursor-pointer inline"
+            className="text-[#c1121f] font-normal sm:hover:underline cursor-pointer inline"
           >
             {sub}
           </button>
@@ -1064,7 +1064,7 @@ const CommentView = ({
               {c.replyToUsername && isReply && (
                 <div className="text-[12.5px] text-[var(--app-secondary)] mb-0.5">
                   {t('REPLYING_TO', 'Replying to')}{' '}
-                  <span className="text-[#1D9BF0] font-medium">@{c.replyToUsername}</span>
+                  <span className="text-[#c1121f] font-medium">@{c.replyToUsername}</span>
                 </div>
               )}
 
@@ -1120,7 +1120,7 @@ const CommentView = ({
                   disabled={readOnly}
                   onClick={() => handleToggleCommentLike(c._id)}
                   className={`inline-flex items-center gap-1.5 px-2 py-1 -ml-1.5 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                    likedByMe ? 'text-[#FF3040] bg-[#FF3040]/10' : 'sm:hover:text-[#FF3040] sm:hover:bg-[#FF3040]/10'
+                    likedByMe ? 'text-[#c1121f] bg-[#c1121f]/10' : 'sm:hover:text-[#c1121f] sm:hover:bg-[#c1121f]/10'
                   }`}
                 >
                   <Icons.Heart className={`w-4 h-4 ${likedByMe ? 'fill-current' : ''}`} />
@@ -1411,10 +1411,10 @@ const CommentView = ({
                         title={t('REPOST', 'Repost')}
                         aria-label={t('REPOST', 'Repost')}
                         className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
-                          hasRepostedPost ? 'text-[#00BA7C]' : 'text-[var(--app-secondary)] hover:text-[#00BA7C]'
+                          hasRepostedPost ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] hover:text-[#c1121f]'
                         }`}
                       >
-                        <div className="p-1.5 rounded-full sm:group-hover:bg-[#00BA7C]/10 transition-colors">
+                        <div className="p-1.5 rounded-full sm:group-hover:bg-[#c1121f]/10 transition-colors">
                           <Icons.Repost className="w-[18px] h-[18px]" />
                         </div>
                         <span className="tabular-nums">{post.reposts?.length || 0}</span>
@@ -1427,10 +1427,10 @@ const CommentView = ({
                         title={t('LIKE', 'Like')}
                         aria-label={t('LIKE', 'Like')}
                         className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
-                          hasLikedPost ? 'text-[#FF3040]' : 'text-[var(--app-secondary)] hover:text-[#FF3040]'
+                          hasLikedPost ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] hover:text-[#c1121f]'
                         }`}
                       >
-                        <div className={`p-1.5 rounded-full transition-colors ${hasLikedPost ? 'bg-[#FF3040]/12' : 'sm:group-hover:bg-[#FF3040]/10'}`}>
+                        <div className={`p-1.5 rounded-full transition-colors ${hasLikedPost ? 'bg-[#c1121f]/12' : 'sm:group-hover:bg-[#c1121f]/10'}`}>
                           <Icons.Heart className={`w-[18px] h-[18px] ${hasLikedPost ? 'fill-current' : ''}`} />
                         </div>
                         <span className="tabular-nums">{post.likes?.length || 0}</span>
@@ -1471,10 +1471,10 @@ const CommentView = ({
                         title={t('DISLIKE', 'Dislike')}
                         aria-label={t('DISLIKE', 'Dislike')}
                         className={`group flex items-center gap-1 text-[13px] font-medium transition-colors select-none pointer-events-auto cursor-pointer ${
-                          hasDislikedPost ? 'text-[#1877F2]' : 'text-[var(--app-secondary)] sm:hover:text-[#1877F2]'
+                          hasDislikedPost ? 'text-[#c1121f]' : 'text-[var(--app-secondary)] sm:hover:text-[#c1121f]'
                         }`}
                       >
-                        <div className={`p-1.5 rounded-full transition-colors ${hasDislikedPost ? 'bg-[#1877F2]/12' : 'sm:group-hover:bg-[#1877F2]/10'}`}>
+                        <div className={`p-1.5 rounded-full transition-colors ${hasDislikedPost ? 'bg-[#c1121f]/12' : 'sm:group-hover:bg-[#c1121f]/10'}`}>
                           <Icons.ThumbsDown className={`w-[18px] h-[18px] ${hasDislikedPost ? 'fill-current' : ''}`} />
                         </div>
                         <span className="tabular-nums">{post.dislikes?.length || 0}</span>
@@ -1598,7 +1598,7 @@ const CommentView = ({
             {replyTarget && (
               <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[var(--app-hover)] border border-[var(--app-border)] text-[12px]">
                 <span className="text-[var(--app-text)] font-medium">
-                  {t('REPLYING_TO', 'Replying to')} <span className="text-[#1D9BF0] font-semibold">@{replyTarget.username}</span>
+                  {t('REPLYING_TO', 'Replying to')} <span className="text-[#c1121f] font-semibold">@{replyTarget.username}</span>
                 </span>
                 <button
                   type="button"

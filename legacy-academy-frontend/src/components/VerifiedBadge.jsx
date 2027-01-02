@@ -31,7 +31,7 @@ const MasonicSymbol = ({ className }) => {
         <defs>
             <linearGradient id={gid} x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#FFF2A8" />
-                <stop offset="40%" stopColor="#D4AF37" />
+                <stop offset="40%" stopColor="#C1121F" />
                 <stop offset="100%" stopColor="#8A6517" />
             </linearGradient>
         </defs>
@@ -89,7 +89,7 @@ const VerifiedBadge = ({ isFounder, className = "w-4 h-4", forceGold = false, is
 
     // ── USER BADGES ──
     if (!isGold) {
-        let fillColor = '#1D9BF0';
+        let fillColor = '#C1121F';
         if (effectiveBadgeColor === 'blue') fillColor = '#2F80ED';
         return (
             <svg viewBox="0 0 22 22" className={`${className} shrink-0 flex-shrink-0`} style={{ overflow: 'hidden', display: 'inline-flex', flexShrink: 0 }}>

@@ -77,21 +77,21 @@ const BUNDLABLE_TYPES = new Set(['like', 'reaction', 'comment_like', 'comment_re
 
 const getTypeMeta = (type) => {
     switch (type) {
-        case 'like': return { badgeBg: 'bg-[#FF3040]', accent: 'bg-[#FF3040]', icon: Icons.Heart, text: 'text-[#FF3040]', labelKey: 'NOTIF_LIKE', labelDef: 'Liked your post', groupKey: 'NOTIF_GROUP_LIKED', groupDef: 'liked your post' };
-        case 'dislike': return { badgeBg: 'bg-[#1877F2]', accent: 'bg-[#1877F2]', icon: Icons.ThumbsDown, text: 'text-[#1877F2]', labelKey: 'NOTIF_DISLIKE', labelDef: 'Disliked your post', groupKey: 'NOTIF_GROUP_DISLIKED', groupDef: 'disliked your post' };
-        case 'repost': return { badgeBg: 'bg-emerald-600', accent: 'bg-emerald-500', icon: Icons.Repost, text: 'text-emerald-400', labelKey: 'NOTIF_REPOST', labelDef: 'Reposted your post', groupKey: 'NOTIF_GROUP_REPOSTED', groupDef: 'reposted your post' };
+        case 'like': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.Heart, text: 'text-[#c1121f]', labelKey: 'NOTIF_LIKE', labelDef: 'Liked your post', groupKey: 'NOTIF_GROUP_LIKED', groupDef: 'liked your post' };
+        case 'dislike': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.ThumbsDown, text: 'text-[#c1121f]', labelKey: 'NOTIF_DISLIKE', labelDef: 'Disliked your post', groupKey: 'NOTIF_GROUP_DISLIKED', groupDef: 'disliked your post' };
+        case 'repost': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.Repost, text: 'text-[#c1121f]', labelKey: 'NOTIF_REPOST', labelDef: 'Reposted your post', groupKey: 'NOTIF_GROUP_REPOSTED', groupDef: 'reposted your post' };
         case 'reaction': return { badgeBg: 'bg-red-600', accent: 'bg-red-500', icon: Icons.Sparkles, text: 'text-red-400', labelKey: 'NOTIF_REACTION', labelDef: 'Reacted to your post', groupKey: 'NOTIF_GROUP_REACTED', groupDef: 'reacted to your post' };
         case 'comment_reaction': return { badgeBg: 'bg-red-600', accent: 'bg-red-500', icon: Icons.Sparkles, text: 'text-red-400', labelKey: 'NOTIF_COMMENT_REACTION', labelDef: 'Reacted to your comment', groupKey: 'NOTIF_GROUP_COMMENT_REACTED', groupDef: 'reacted to your comment' };
-        case 'comment': return { badgeBg: 'bg-blue-500', accent: 'bg-blue-500', icon: Icons.MessageSquare, text: 'text-blue-400', labelKey: 'NOTIF_COMMENT', labelDef: 'Commented' };
-        case 'reply': return { badgeBg: 'bg-blue-500', accent: 'bg-blue-500', icon: Icons.MessageSquare, text: 'text-blue-400', labelKey: 'NOTIF_REPLY', labelDef: 'Replied' };
-        case 'comment_like': return { badgeBg: 'bg-[#FF3040]', accent: 'bg-[#FF3040]', icon: Icons.Heart, text: 'text-[#FF3040]', labelKey: 'NOTIF_COMMENT_LIKE', labelDef: 'Liked your comment', groupKey: 'NOTIF_GROUP_COMMENT_LIKED', groupDef: 'liked your comment' };
-        case 'comment_pin': return { badgeBg: 'bg-amber-500', accent: 'bg-amber-500', icon: Icons.Sparkles, text: 'text-amber-300', labelKey: 'NOTIF_COMMENT_PIN', labelDef: 'Pinned your comment' };
-        case 'message': return { badgeBg: 'bg-emerald-600', accent: 'bg-emerald-500', icon: Icons.Mail, text: 'text-emerald-400', labelKey: 'NOTIF_MESSAGE', labelDef: 'Sent a message' };
+        case 'comment': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.MessageSquare, text: 'text-[#c1121f]', labelKey: 'NOTIF_COMMENT', labelDef: 'Commented' };
+        case 'reply': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.MessageSquare, text: 'text-[#c1121f]', labelKey: 'NOTIF_REPLY', labelDef: 'Replied' };
+        case 'comment_like': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.Heart, text: 'text-[#c1121f]', labelKey: 'NOTIF_COMMENT_LIKE', labelDef: 'Liked your comment', groupKey: 'NOTIF_GROUP_COMMENT_LIKED', groupDef: 'liked your comment' };
+        case 'comment_pin': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.Sparkles, text: 'text-[#c1121f]', labelKey: 'NOTIF_COMMENT_PIN', labelDef: 'Pinned your comment' };
+        case 'message': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.Mail, text: 'text-[#c1121f]', labelKey: 'NOTIF_MESSAGE', labelDef: 'Sent a message' };
         case 'follow': return { badgeBg: 'bg-white', accent: 'bg-white', icon: Icons.UserPlus, text: 'text-white/90', light: true, labelKey: 'NOTIF_FOLLOW', labelDef: 'New follower' };
         case 'follow_accepted': return { badgeBg: 'bg-white', accent: 'bg-white', icon: Icons.UserPlus, text: 'text-white/90', light: true, labelKey: 'NOTIF_FOLLOW_ACCEPTED', labelDef: 'Follow accepted' };
-        case 'follow_request': return { badgeBg: 'bg-purple-500', accent: 'bg-purple-500', icon: Icons.Shield, text: 'text-purple-300', labelKey: 'NOTIF_REQUEST', labelDef: 'Follow request' };
-        case 'security_alert': return { badgeBg: 'bg-orange-500', accent: 'bg-orange-500', icon: Icons.ShieldCheck, text: 'text-orange-400', labelKey: 'NOTIF_SECURITY', labelDef: 'Security alert' };
-        case 'mention': return { badgeBg: 'bg-[#1D9BF0]', accent: 'bg-[#1D9BF0]', icon: Icons.AtSign, text: 'text-[#1D9BF0]', labelKey: 'NOTIF_MENTION', labelDef: 'Mentioned you' };
+        case 'follow_request': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.Shield, text: 'text-[#c1121f]', labelKey: 'NOTIF_REQUEST', labelDef: 'Follow request' };
+        case 'security_alert': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.ShieldCheck, text: 'text-[#c1121f]', labelKey: 'NOTIF_SECURITY', labelDef: 'Security alert' };
+        case 'mention': return { badgeBg: 'bg-[#c1121f]', accent: 'bg-[#c1121f]', icon: Icons.AtSign, text: 'text-[#c1121f]', labelKey: 'NOTIF_MENTION', labelDef: 'Mentioned you' };
         default: return { badgeBg: 'bg-neutral-600', accent: 'bg-neutral-500', icon: Icons.Bell, text: 'text-white/75', labelKey: 'NOTIF_DEFAULT', labelDef: 'New activity' };
     }
 };
