@@ -14843,7 +14843,7 @@ const App = () => {
                                     <div className="auth-subtitle-row mt-3 flex items-center justify-center gap-2.5 w-full text-center">
                                         <span className="h-[1px] w-5 bg-[#a8894c]/40 shrink-0" />
                                         <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d4ba84] truncate">
-                                            {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account · Not a network' : authMode === 'forgot' ? 'Reset access' : 'New password'}
+                                            {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Reset access' : 'New password'}
                                         </span>
                                         <span className="h-[1px] w-5 bg-[#a8894c]/40 shrink-0" />
                                     </div>
@@ -15376,10 +15376,10 @@ const App = () => {
                             {/* Taglines */}
                             <div className="mt-4 flex flex-col items-center gap-1.5 max-w-[360px]">
                                 <div className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#e8dcc4]">
-                                    We Are Not a Network · Private Platform
+                                    The Private Members Platform
                                 </div>
                                 <div className="text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.24em] text-white/55">
-                                    Independent Members Circle
+                                    Legacy Digital Ecosystem
                                 </div>
                                 <div className="mt-1 text-[10px] font-mono tracking-[0.26em] uppercase text-white/40">
                                     LEGACY © 2026 • ALL RIGHTS RESERVED
@@ -15420,19 +15420,19 @@ const App = () => {
                                     <Icons.Lock className="w-4 h-4 sm:w-5 sm:h-5 text-[#a8121f]" />
                                 </div>
                                 
-                                <h2 className="text-[16px] sm:text-[21px] font-bold text-[#f7f2e7] uppercase tracking-[0.16em] mb-0.5 shrink-0">Private Circle</h2>
+                                <h2 className="text-[16px] sm:text-[21px] font-bold text-[#f7f2e7] uppercase tracking-[0.16em] mb-0.5 shrink-0">Private Platform</h2>
                                 <div className="text-[9.5px] sm:text-[11px] text-[#d4ba84] uppercase tracking-[0.2em] font-semibold mb-3 sm:mb-4 shrink-0">
-                                    We Are Not a Network · Legacy Membership
+                                    Legacy Membership · What&apos;s Included
                                 </div>
                                 
                                 {/* Features List */}
                                 <div className="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-3 sm:p-4 mb-3 sm:mb-4 text-left space-y-2 sm:space-y-2.5 relative overflow-hidden shrink-0">
                                     {[
-                                        { title: "Not a Social Network", desc: "Private independent space strictly for verified members — no noise." },
-                                        { title: "Strategic Insights", desc: "Curated knowledge and frameworks shared inside the circle." },
-                                        { title: "Daily Missions & Ranks", desc: "Daily disciplines that sharpen focus and build your rank." },
-                                        { title: "Website Studio", desc: "Design and launch sleek custom brand websites in minutes." },
-                                        { title: "Encrypted Direct Comms", desc: "Private messaging, verified identity, and direct access." }
+                                        { title: "Private Social Platform", desc: "Share posts, stories, and discussions inside an exclusive member feed." },
+                                        { title: "Website Studio & Storefront", desc: "Build and publish custom brand websites with integrated checkout." },
+                                        { title: "LinkProfile & Verified Badge", desc: "Public shareable profile page, custom themes, and verified status." },
+                                        { title: "Daily Missions & Sessions", desc: "Complete missions to rank up and collaborate in private group sessions." },
+                                        { title: "Encrypted Direct Chat", desc: "Fast private messaging with voice notes and media sharing." }
                                     ].map((feature, i) => (
                                         <div key={i} className="flex items-start gap-2.5 relative z-10">
                                             <div className="mt-0.5 shrink-0"><Icons.Check className="w-3.5 h-3.5 text-[#a8121f]" strokeWidth={2.5} /></div>
