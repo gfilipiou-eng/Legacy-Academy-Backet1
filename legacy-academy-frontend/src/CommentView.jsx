@@ -7,7 +7,7 @@ import { VoiceNotePlayer } from './components/VoiceNotePlayer';
 import { useTranslation } from './translations';
 import ImageLightbox from './components/ImageLightbox';
 import VerifiedBadge from './components/VerifiedBadge';
-import EmojiReactionTray from './components/EmojiReactionTray';
+import EmojiReactionTray, { ReactionSummaryPills, ReactionTriggerButton } from './components/EmojiReactionTray';
 import { playCyberSFX } from './utils/sounds';
 import {
   requestMicStream,
@@ -1088,29 +1088,16 @@ const CommentView = ({
               )}
 
               {/* Reaction Summary Pills */}
-              {commentReactionEntries.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 mt-1.5" onClick={(e) => e.stopPropagation()}>
-                  {commentReactionEntries.map(([emoji, usersArr]) => {
-                    const isMine = myReaction === emoji;
-                    return (
-                      <button
-                        key={emoji}
-                        type="button"
-                        disabled={readOnly}
-                        onClick={() => handleToggleCommentReaction(c._id, emoji)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
-                          isMine
-                            ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
-                            : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
-                        }`}
-                      >
-                        <span>{emoji}</span>
-                        <span className="tabular-nums">{usersArr.length}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              <div onClick={(e) => e.stopPropagation()}>
+                <ReactionSummaryPills
+                  entries={commentReactionEntries}
+                  myReaction={myReaction}
+                  disabled={readOnly}
+                  onToggle={(emoji) => handleToggleCommentReaction(c._id, emoji)}
+                  compact
+                  className="mt-1.5"
+                />
+              </div>
 
               {/* Action Row */}
               <div className="flex items-center gap-3 mt-2 text-[var(--app-secondary)] relative" onClick={(e) => e.stopPropagation()}>
@@ -1149,21 +1136,18 @@ const CommentView = ({
 
                 {/* Reaction Picker Trigger */}
                 {!readOnly && (
-                  <div className="relative">
-                    <button
-                      type="button"
+                  <div className="relative flex items-center">
+                    <ReactionTriggerButton
+                      activeEmoji={myReaction}
+                      isOpen={reactPicker.id === c._id}
                       onClick={(e) => {
                         e.stopPropagation();
                         const targetEl = e.currentTarget;
                         setReactPicker(prev => (prev.id === c._id ? { id: null, anchorEl: null } : { id: c._id, anchorEl: targetEl }));
                       }}
-                      className={`text-[12.5px] font-semibold px-2 py-1 rounded-full transition-colors cursor-pointer ${
-                        myReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
-                      }`}
                       title={t('REACT', 'React')}
-                    >
-                      {myReaction || '🔥+'}
-                    </button>
+                      ariaLabel={t('REACT', 'React')}
+                    />
 
                     <EmojiReactionTray
                       isOpen={reactPicker.id === c._id}
@@ -1374,29 +1358,14 @@ const CommentView = ({
                 )}
 
                 {/* Post Reactions Summary */}
-                {(totalPostReactions > 0 || (post.likes?.length || 0) > 0) && (
+                {postReactionEntries.length > 0 && (
                   <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-[var(--app-border)]/50 text-[12px] text-[var(--app-secondary)]">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {postReactionEntries.slice(0, 4).map(([emoji, arr]) => (
-                        <button
-                          key={emoji}
-                          type="button"
-                          disabled={readOnly}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleTogglePostReaction(emoji);
-                          }}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11.5px] font-semibold cursor-pointer ${
-                            userPostReaction === emoji
-                              ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
-                              : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)]'
-                          }`}
-                        >
-                          <span>{emoji}</span>
-                          <span className="tabular-nums">{arr.length}</span>
-                        </button>
-                      ))}
-                    </div>
+                    <ReactionSummaryPills
+                      entries={postReactionEntries.slice(0, 4)}
+                      myReaction={userPostReaction}
+                      disabled={readOnly}
+                      onToggle={(emoji) => handleTogglePostReaction(emoji)}
+                    />
                   </div>
                 )}
 
@@ -1437,22 +1406,18 @@ const CommentView = ({
                       </button>
 
                       {/* REACT */}
-                      <div className="relative" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
+                      <div className="relative flex items-center" onClick={(e) => e.stopPropagation()}>
+                        <ReactionTriggerButton
+                          activeEmoji={userPostReaction}
+                          isOpen={reactPicker.id === 'post'}
                           onClick={(e) => {
                             e.stopPropagation();
                             const targetEl = e.currentTarget;
                             setReactPicker(prev => (prev.id === 'post' ? { id: null, anchorEl: null } : { id: 'post', anchorEl: targetEl }));
                           }}
                           title={t('REACT', 'React')}
-                          aria-label={t('REACT', 'React')}
-                          className={`px-2 py-1 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                            userPostReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
-                          }`}
-                        >
-                          {userPostReaction || '🔥+'}
-                        </button>
+                          ariaLabel={t('REACT', 'React')}
+                        />
 
                         <EmojiReactionTray
                           isOpen={reactPicker.id === 'post'}

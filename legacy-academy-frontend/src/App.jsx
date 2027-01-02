@@ -50,7 +50,7 @@ import { CartelView } from './components/CartelView';
 import IosInstallModal from './components/IosInstallModal';
 import NfcShareQr from './components/NfcShareQr';
 import LaunchSplash from './components/LaunchSplash';
-import EmojiReactionTray from './components/EmojiReactionTray';
+import EmojiReactionTray, { ReactionSummaryPills, ReactionTriggerButton } from './components/EmojiReactionTray';
 import HashtagHubModal from './components/HashtagHubModal';
 import PlayerCardHeader from './components/PlayerCardHeader';
 import SmartNotificationsCenter from './components/SmartNotificationsCenter';
@@ -1777,31 +1777,13 @@ const CommentItem = memo(({
                         )}
 
                         {/* Reaction Summary Pills */}
-                        {reactionEntries.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                {reactionEntries.map(([emoji, usersArr]) => {
-                                    const isMine = myReaction === emoji;
-                                    return (
-                                        <button
-                                            key={emoji}
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onReactComment?.(post._id, comment._id, emoji);
-                                            }}
-                                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
-                                                isMine
-                                                    ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
-                                                    : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
-                                            }`}
-                                        >
-                                            <span>{emoji}</span>
-                                            <span className="tabular-nums">{usersArr.length}</span>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        )}
+                        <ReactionSummaryPills
+                            entries={reactionEntries}
+                            myReaction={myReaction}
+                            onToggle={(emoji) => onReactComment?.(post._id, comment._id, emoji)}
+                            compact
+                            className="mt-1.5"
+                        />
 
                         {/* Action Bar */}
                         <div className="flex items-center gap-3 mt-2 text-[var(--app-secondary,#71767b)] relative">
@@ -1838,22 +1820,18 @@ const CommentItem = memo(({
                             </button>
 
                             {onReactComment && (
-                                <div className="relative">
-                                    <button
-                                        type="button"
+                                <div className="relative flex items-center">
+                                    <ReactionTriggerButton
+                                        activeEmoji={myReaction}
+                                        isOpen={Boolean(reactAnchorEl)}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             const el = e.currentTarget;
                                             setReactAnchorEl(prev => (prev ? null : el));
                                         }}
                                         title={t('REACT', 'React')}
-                                        aria-label={t('REACT', 'React')}
-                                        className={`text-[12.5px] font-semibold px-2 py-1 rounded-full transition-colors cursor-pointer ${
-                                            myReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
-                                        }`}
-                                    >
-                                        {myReaction || '🔥+'}
-                                    </button>
+                                        ariaLabel={t('REACT', 'React')}
+                                    />
                                     <EmojiReactionTray
                                         isOpen={Boolean(reactAnchorEl)}
                                         anchorEl={reactAnchorEl}
@@ -2321,25 +2299,12 @@ const PostDetailModal = ({
                             const isSaved = (post.saves || []).some(id => isSameId(id, user?._id));
                             return (
                                 <>
-                                    {detailReactions.length > 0 && (
-                                        <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1.5 pt-1">
-                                            {detailReactions.map(([emoji, arr]) => (
-                                                <button
-                                                    key={emoji}
-                                                    type="button"
-                                                    onClick={(e) => { e.stopPropagation(); onReact?.(post._id, emoji); }}
-                                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11.5px] font-semibold cursor-pointer ${
-                                                        myPostReaction === emoji
-                                                            ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
-                                                            : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)]'
-                                                    }`}
-                                                >
-                                                    <span>{emoji}</span>
-                                                    <span className="tabular-nums">{arr.length}</span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
+                                    <ReactionSummaryPills
+                                        entries={detailReactions}
+                                        myReaction={myPostReaction}
+                                        onToggle={(emoji) => onReact?.(post._id, emoji)}
+                                        className="px-1 pb-1.5 pt-1"
+                                    />
                                     <div className="flex items-center justify-between w-full text-[var(--app-secondary)]">
                                         <div className="flex items-center gap-2 sm:gap-4">
                                             {/* COMMENTS */}
@@ -2389,20 +2354,18 @@ const PostDetailModal = ({
 
                                             {/* REACTION PICKER */}
                                             {onReact && (
-                                                <div className="relative">
-                                                    <button
-                                                        type="button"
+                                                <div className="relative flex items-center">
+                                                    <ReactionTriggerButton
+                                                        activeEmoji={myPostReaction}
+                                                        isOpen={Boolean(postReactAnchorEl)}
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             const el = e.currentTarget;
                                                             setPostReactAnchorEl(prev => (prev ? null : el));
                                                         }}
-                                                        className={`px-2.5 py-1 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${myPostReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'}`}
                                                         title={t('REACT', 'React')}
-                                                        aria-label={t('REACT', 'React')}
-                                                    >
-                                                        {myPostReaction || '🔥+'}
-                                                    </button>
+                                                        ariaLabel={t('REACT', 'React')}
+                                                    />
                                                     <EmojiReactionTray
                                                         isOpen={Boolean(postReactAnchorEl)}
                                                         anchorEl={postReactAnchorEl}
@@ -3924,25 +3887,13 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                             const isSaved = (post.saves || []).some(id => isSameId(id, user?._id));
                             return (
                                 <div className="mt-2 space-y-1.5 relative">
-                                    {cardReactions.length > 0 && (
-                                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5" onClick={(e) => e.stopPropagation()}>
-                                            {cardReactions.map(([emoji, arr]) => (
-                                                <button
-                                                    key={emoji}
-                                                    type="button"
-                                                    onClick={() => onReact?.(post._id, emoji)}
-                                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold transition-colors cursor-pointer ${
-                                                        myReaction === emoji
-                                                            ? 'bg-[var(--app-text)]/12 border-[var(--app-text)]/30 text-[var(--app-text)]'
-                                                            : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] hover:text-[var(--app-text)]'
-                                                    }`}
-                                                >
-                                                    <span>{emoji}</span>
-                                                    <span className="tabular-nums">{arr.length}</span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
+                                    <ReactionSummaryPills
+                                        entries={cardReactions}
+                                        myReaction={myReaction}
+                                        onToggle={(emoji) => onReact?.(post._id, emoji)}
+                                        compact
+                                        className="pt-0.5"
+                                    />
                                     <div className="flex items-center justify-between -ml-1.5 text-[var(--app-secondary)]">
                                         <div className="flex items-center gap-2 sm:gap-3.5">
                                             {/* COMMENTS */}
@@ -4010,24 +3961,20 @@ const PostCard = memo(({ post, user, allUsers, onLike, onDislike, onRepost = nul
                                                 <span className="tabular-nums">{post.likes?.length || 0}</span>
                                             </button>
 
-                                            {/* QUICK REACTION PICKER (FB style) */}
+                                            {/* QUICK REACTION PICKER */}
                                             {onReact && (
-                                                <div className="relative" onClick={(e) => e.stopPropagation()}>
-                                                    <button
-                                                        type="button"
+                                                <div className="relative flex items-center" onClick={(e) => e.stopPropagation()}>
+                                                    <ReactionTriggerButton
+                                                        activeEmoji={myReaction}
+                                                        isOpen={Boolean(cardReactAnchorEl)}
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             const el = e.currentTarget;
                                                             setCardReactAnchorEl(prev => (prev ? null : el));
                                                         }}
-                                                        className={`px-2 py-1 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer ${
-                                                            myReaction ? 'text-[var(--app-text)] bg-[var(--app-hover)]' : 'text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:bg-[var(--app-hover)]'
-                                                        }`}
                                                         title={t('REACT', 'React')}
-                                                        aria-label={t('REACT', 'React')}
-                                                    >
-                                                        {myReaction || '🔥+'}
-                                                    </button>
+                                                        ariaLabel={t('REACT', 'React')}
+                                                    />
                                                     <EmojiReactionTray
                                                         isOpen={Boolean(cardReactAnchorEl)}
                                                         anchorEl={cardReactAnchorEl}

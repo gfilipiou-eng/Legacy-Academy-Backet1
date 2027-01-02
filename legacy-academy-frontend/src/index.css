@@ -5051,4 +5051,60 @@ html[data-keyboard-open="true"] .auth-footer {
   transform: scale(0.98) !important;
 }
 
+/* Premium Reaction Tray & Pills (No Glow) */
+@keyframes reactionTrayPop {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.93);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.reaction-tray-glass {
+  background: rgba(14, 13, 11, 0.9);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid rgba(191, 164, 110, 0.24);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(232, 220, 196, 0.08);
+  animation: reactionTrayPop 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reaction-emoji-btn {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease;
+}
+
+@media (hover: hover) {
+  .reaction-emoji-btn:hover {
+    transform: scale(1.22) translateY(-2px);
+    background-color: rgba(232, 220, 196, 0.1);
+  }
+}
+
+.reaction-emoji-btn:active {
+  transform: scale(0.92);
+}
+
+.reaction-emoji-btn--active {
+  background-color: rgba(191, 164, 110, 0.18);
+  border: 1px solid rgba(191, 164, 110, 0.48);
+}
+
+.reaction-pill {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.reaction-pill:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.reaction-pill--active {
+  background-color: rgba(191, 164, 110, 0.16);
+  border-color: rgba(168, 137, 76, 0.5);
+  color: var(--app-text);
+}
+
+
 

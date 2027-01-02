@@ -90,7 +90,7 @@ const EmojiReactionTray = ({
                     zIndex: 99991,
                     opacity: pos.ready ? 1 : 0,
                 }}
-                className="flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-full bg-neutral-900 border border-[var(--app-border,rgba(255,255,255,0.16))] shadow-2xl select-none"
+                className="reaction-tray-glass flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-full select-none"
             >
                 {emojis.map((emoji) => {
                     const isSelected = activeEmoji === emoji;
@@ -107,19 +107,135 @@ const EmojiReactionTray = ({
                                 WebkitTapHighlightColor: 'transparent',
                                 touchAction: 'manipulation',
                             }}
-                            className={`w-9 h-9 rounded-full flex items-center justify-center text-[20px] leading-none transition-colors cursor-pointer shrink-0 ${
+                            className={`reaction-emoji-btn relative w-9 h-9 rounded-full flex items-center justify-center text-[19px] leading-none cursor-pointer shrink-0 border ${
                                 isSelected
-                                    ? 'bg-red-600/30 ring-1 ring-red-500/60'
-                                    : 'sm:hover:bg-white/10'
+                                    ? 'reaction-emoji-btn--active'
+                                    : 'border-transparent'
                             }`}
                         >
-                            {emoji}
+                            <span>{emoji}</span>
+                            {isSelected && (
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute bottom-[3px] left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#e8dcc4]"
+                                />
+                            )}
                         </button>
                     );
                 })}
             </div>
         </>,
         document.body
+    );
+};
+
+/**
+ * Crisp vector reaction trigger button matching the obsidian champagne-bronze UI.
+ */
+export const ReactionTriggerButton = ({
+    activeEmoji = null,
+    isOpen = false,
+    onClick,
+    disabled = false,
+    title = 'React',
+    ariaLabel = 'React',
+    className = '',
+}) => (
+    <button
+        type="button"
+        disabled={disabled}
+        onClick={onClick}
+        title={title}
+        aria-label={ariaLabel}
+        style={{
+            WebkitTapHighlightColor: 'transparent',
+            touchAction: 'manipulation',
+        }}
+        className={`reaction-pill inline-flex items-center justify-center gap-1 rounded-full border transition-colors ${
+            disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'
+        } ${
+            activeEmoji
+                ? 'h-7 px-2.5 text-[13px] leading-none bg-[#bfa46e]/16 border-[#bfa46e]/45 text-[var(--app-text)]'
+                : isOpen
+                    ? 'h-7 w-7 bg-[#bfa46e]/14 border-[#bfa46e]/40 text-[#bfa46e]'
+                    : 'h-7 w-7 border-transparent text-[var(--app-secondary)] sm:hover:text-[#bfa46e] sm:hover:bg-[#bfa46e]/10 sm:hover:border-[#bfa46e]/25'
+        } ${className}`}
+    >
+        {activeEmoji ? (
+            <span className="leading-none">{activeEmoji}</span>
+        ) : (
+            <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.85"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M22 11v1a10 10 0 1 1-9-10" />
+                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                <line x1="9" y1="9" x2="9.01" y2="9" />
+                <line x1="15" y1="9" x2="15.01" y2="9" />
+                <path d="M16 5h6" />
+                <path d="M19 2v6" />
+            </svg>
+        )}
+    </button>
+);
+
+/**
+ * Sorted reaction summary pills with champagne-bronze active state.
+ */
+export const ReactionSummaryPills = ({
+    entries = [],
+    myReaction = null,
+    onToggle,
+    disabled = false,
+    compact = false,
+    className = '',
+}) => {
+    const validEntries = entries
+        .filter(([, usersArr]) => Array.isArray(usersArr) && usersArr.length > 0)
+        .sort((a, b) => b[1].length - a[1].length);
+
+    if (validEntries.length === 0) return null;
+
+    return (
+        <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
+            {validEntries.map(([emoji, usersArr]) => {
+                const isMine = myReaction === emoji;
+                return (
+                    <button
+                        key={emoji}
+                        type="button"
+                        disabled={disabled}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onToggle?.(emoji);
+                        }}
+                        style={{
+                            WebkitTapHighlightColor: 'transparent',
+                            touchAction: 'manipulation',
+                        }}
+                        className={`reaction-pill inline-flex items-center gap-1 rounded-full font-semibold border ${
+                            compact ? 'px-2 py-0.5 text-[11.5px]' : 'px-2.5 py-0.5 text-[12px]'
+                        } ${
+                            disabled ? 'opacity-60 cursor-default' : 'cursor-pointer'
+                        } ${
+                            isMine
+                                ? 'reaction-pill--active'
+                                : 'bg-[var(--app-hover)] border-[var(--app-border)] text-[var(--app-secondary)] sm:hover:text-[var(--app-text)] sm:hover:border-[#bfa46e]/35'
+                        }`}
+                    >
+                        <span className="leading-none text-[13px]">{emoji}</span>
+                        <span className="tabular-nums text-[11px] font-semibold tracking-tight">{usersArr.length}</span>
+                    </button>
+                );
+            })}
+        </div>
     );
 };
 
