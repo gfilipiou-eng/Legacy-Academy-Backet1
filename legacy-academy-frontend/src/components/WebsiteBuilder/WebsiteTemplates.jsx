@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import * as Icons from 'lucide-react';
-import { getContrastInk, getTemplateFont } from './themePresets';
+import { getContrastInk, getTemplateFont, isLightPalette } from './themePresets';
 
 const scrollToWebsiteTarget = (anchorId, originEl) => {
     const cleanId = (anchorId || '').replace(/^#/, '').trim();
@@ -57,7 +57,7 @@ const getCtaProps = (ctaLink, fallbackHash = '#services') => {
 
 const renderFeatures = (features, activeTheme, setZoomImage, resolvedPalette) => {
     if (!features || features.length === 0) return null;
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
@@ -111,8 +111,7 @@ const renderFeatures = (features, activeTheme, setZoomImage, resolvedPalette) =>
                             className="relative z-10 mt-1 group/btn px-5 py-3 rounded-[16px] font-black text-[12px] md:text-[13px] uppercase tracking-[0.14em] text-center transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2.5 self-start w-full sm:w-auto" 
                             style={{ 
                                 backgroundColor: activeTheme.primary, 
-                                color: ctaInk,
-                                boxShadow: '0 4px 16px rgba(0,0,0,0.22)'
+                                color: ctaInk
                             }}
                         >
                             <span>{feat.linkText || 'Learn More'}</span>
@@ -151,8 +150,7 @@ export const ClassicTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                             style={{
                                 backgroundColor: activeTheme.primary,
                                 color: ctaInk,
-                                borderColor: `${activeTheme.primary}aa`,
-                                boxShadow: '0 4px 18px rgba(0,0,0,0.22)'
+                                borderColor: `${activeTheme.primary}aa`
                             }}
                         >
                             <span>{config.ctaText}</span>
@@ -193,7 +191,7 @@ export const ClassicTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
 // 2. E-COMMERCE / STORE TEMPLATE (Apparel, Sneakers, Products with Sizes)
 // ==========================================
 export const EcommerceTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     return (
     <div className="w-full flex flex-col max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-24 pb-8 md:pt-32 md:pb-14 relative overflow-hidden">
@@ -219,12 +217,11 @@ export const EcommerceTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                 {config.ctaText && (
                     <a 
                         href={config.ctaLink || '#shop'} 
-                        className="group px-8 py-4 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 shadow-2xl border"
+                        className="group px-8 py-4 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border"
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: ctaInk,
-                            borderColor: `${activeTheme.primary}aa`,
-                            boxShadow: '0 4px 18px rgba(0,0,0,0.22)'
+                            borderColor: `${activeTheme.primary}aa`
                         }}
                     >
                         <Icons.Zap className="w-4 h-4" />
@@ -263,7 +260,7 @@ export const EcommerceTemplate = ({ config, activeTheme, setZoomImage, resolvedP
 // 3. AGENCY & BUSINESS TEMPLATE
 // ==========================================
 export const AgencyTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
@@ -283,8 +280,7 @@ export const AgencyTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: ctaInk,
-                            borderColor: `${activeTheme.primary}cc`,
-                            boxShadow: '0 4px 18px rgba(0,0,0,0.22)'
+                            borderColor: `${activeTheme.primary}cc`
                         }}
                     >
                         <span>{config.ctaText}</span>
@@ -353,7 +349,7 @@ export const AgencyTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 // 4. LUXURY VIP GOODS TEMPLATE (Gold / Primary Accents, Editorial)
 // ==========================================
 export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ACCENT = activeTheme.primary || '#D4AF37';
     const ACCENT_SOFT = `${ACCENT}38`;
     const ACCENT_EDGE = `${ACCENT}78`;
@@ -378,10 +374,7 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                             ? 'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(248,250,252,0.88) 100%)'
                             : 'linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 100%)',
                         border: `1px solid ${ACCENT_EDGE}`,
-                        color: isLight ? '#0f172a' : '#ffffff',
-                        boxShadow: isLight
-                            ? `0 12px 30px -12px rgba(15,23,42,0.18), 0 0 0 1px rgba(255,255,255,0.6) inset`
-                            : `0 14px 34px -12px rgba(0,0,0,0.65), 0 1px 0 rgba(255,255,255,0.14) inset`
+                        color: isLight ? '#0f172a' : '#ffffff'
                     }}
                 >
                     <span className="relative z-10 tracking-[0.22em]">{config.ctaText}</span>
@@ -438,7 +431,7 @@ export const LuxuryTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 // 5. SAAS & AI TECH TEMPLATE
 // ==========================================
 export const SaasTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
@@ -480,8 +473,7 @@ export const SaasTemplate = ({ config, activeTheme, setZoomImage, resolvedPalett
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: ctaInk,
-                            borderColor: `${activeTheme.primary}c8`,
-                            boxShadow: '0 4px 18px rgba(0,0,0,0.22)'
+                            borderColor: `${activeTheme.primary}c8`
                         }}
                     >
                         <Icons.Zap className="w-4 h-4" />
@@ -531,7 +523,7 @@ export const SaasTemplate = ({ config, activeTheme, setZoomImage, resolvedPalett
 // 6. NEWSPAPER TEMPLATE
 // ==========================================
 export const NewspaperTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ink = isLight ? '#0a0a0a' : '#f3f3f3';
     const inkSoft = isLight ? '#2a2a2a' : '#dcdcdc';
     const lineColor = isLight ? 'rgba(0,0,0,0.82)' : 'rgba(255,255,255,0.78)';
@@ -611,7 +603,7 @@ export const NewspaperTemplate = ({ config, activeTheme, setZoomImage, resolvedP
 // 7. RESTAURANT & HOSPITALITY TEMPLATE
 // ==========================================
 export const RestaurantTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const warmGold = isLight ? '#b0864f' : '#d9b17a';
     return (
     <div className="w-full relative overflow-hidden">
@@ -699,7 +691,7 @@ export const RestaurantTemplate = ({ config, activeTheme, setZoomImage, resolved
 // 8. TECHNOLOGY TEMPLATE
 // ==========================================
 export const TechnologyTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
         {/* Ambient tech glow */}
@@ -745,7 +737,6 @@ export const TechnologyTemplate = ({ config, activeTheme, setZoomImage, resolved
                         backgroundColor: activeTheme.primary,
                         color: getContrastInk(activeTheme.primary),
                         borderColor: `${activeTheme.primary}cc`,
-                        boxShadow: `0 24px 65px -20px ${activeTheme.primary}a8`,
                         clipPath: 'polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)'
                     }}
                 >
@@ -817,7 +808,7 @@ export const TechnologyTemplate = ({ config, activeTheme, setZoomImage, resolved
 // 9. FOOTBALL & SPORTS TEMPLATE
 // ==========================================
 export const FootballTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     return (
     <div className="w-full max-w-7xl mx-auto relative overflow-hidden">
         {/* Stadium Hero */}
@@ -859,7 +850,7 @@ export const FootballTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
                         <p className="text-base sm:text-xl md:text-2xl font-bold text-white/90 uppercase tracking-wide w-full break-words hyphens-auto mt-3">{config.description}</p>
                         {config.ctaText && (
                             <a href={config.ctaLink || '#services'}
-                                className="inline-flex items-center gap-2.5 mt-6 px-7 py-3.5 rounded-xl font-black uppercase tracking-[0.16em] text-xs sm:text-sm shadow-xl transition-transform hover:-translate-y-0.5"
+                                className="inline-flex items-center gap-2.5 mt-6 px-7 py-3.5 rounded-xl font-black uppercase tracking-[0.16em] text-xs sm:text-sm transition-transform hover:-translate-y-0.5"
                                 style={{ backgroundColor: activeTheme.primary, color: getContrastInk(activeTheme.primary) }}>
                                 <span>{config.ctaText}</span>
                                 <Icons.ArrowRight className="w-4 h-4" />
@@ -915,7 +906,7 @@ export const FootballTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
 // 10. BETTING & SPORTSBOOK TEMPLATE
 // ==========================================
 export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const [selectedOdds, setSelectedOdds] = useState({});
     const cardBg = activeTheme.card;
     const headerBg = isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.04)';
@@ -942,12 +933,11 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                     </h1>
                 </div>
                 {config.ctaText && (
-                    <a href={config.ctaLink || '#'} className="w-full sm:w-auto px-8 py-3.5 text-center rounded-[14px] font-black uppercase text-[12px] tracking-[0.14em] shrink-0 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2.5 shadow-xl border"
+                    <a href={config.ctaLink || '#'} className="w-full sm:w-auto px-8 py-3.5 text-center rounded-[14px] font-black uppercase text-[12px] tracking-[0.14em] shrink-0 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2.5 border"
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: ctaInk,
-                            borderColor: `${activeTheme.primary}c0`,
-                            boxShadow: `0 18px 45px -15px ${activeTheme.primary}90`
+                            borderColor: `${activeTheme.primary}c0`
                         }}
                     >
                         <Icons.Zap className="w-4 h-4" /> {config.ctaText}
@@ -1049,7 +1039,7 @@ export const BettingTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
 // 11. CORPORATE TEMPLATE
 // ==========================================
 export const CorporateTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     return (
     <div className="w-full rounded-[32px] overflow-hidden my-2 md:my-5 relative shadow-2xl" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#0f172a' : '#fff' }}>
         {/* Ambient inside */}
@@ -1073,12 +1063,11 @@ export const CorporateTemplate = ({ config, activeTheme, setZoomImage, resolvedP
             <p className="relative z-10 text-[17px] sm:text-xl opacity-85 max-w-2xl mb-11 text-white/90 leading-relaxed">{config.description}</p>
             {config.ctaText && (
                 <a href={config.ctaLink || '#'}
-                    className="relative z-10 group px-9 py-4 rounded-[16px] text-sm font-black uppercase tracking-[0.14em] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border shadow-2xl"
+                    className="relative z-10 group px-9 py-4 rounded-[16px] text-sm font-black uppercase tracking-[0.14em] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border"
                     style={{
                         backgroundColor: activeTheme.primary,
                         color: getContrastInk(activeTheme.primary),
-                        borderColor: `${activeTheme.primary}cc`,
-                        boxShadow: `0 22px 55px -18px ${activeTheme.primary}90`
+                        borderColor: `${activeTheme.primary}cc`
                     }}
                 >
                     <span>{config.ctaText}</span>
@@ -1136,7 +1125,7 @@ export const CorporateTemplate = ({ config, activeTheme, setZoomImage, resolvedP
 // 12. CREATIVE TEMPLATE
 // ==========================================
 export const CreativeTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const textColor = isLight ? '#000' : '#fff';
     return (
     <div className="w-full min-h-[100dvh] relative overflow-hidden" style={{ backgroundColor: activeTheme.bg, color: textColor }}>
@@ -1233,7 +1222,7 @@ export const CreativeTemplate = ({ config, activeTheme, setZoomImage, resolvedPa
 // 13. FITNESS TEMPLATE
 // ==========================================
 export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     return (
     <div className="w-full uppercase relative overflow-hidden" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#000' : '#fff' }}>
         <div className="relative min-h-[72vh] md:min-h-[100dvh] flex flex-col justify-center items-center text-center px-4 sm:px-6 py-28 overflow-hidden">
@@ -1265,8 +1254,7 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: getContrastInk(activeTheme.primary),
-                            borderColor: `${activeTheme.primary}cc`,
-                            boxShadow: `0 25px 70px -20px ${activeTheme.primary}b0`
+                            borderColor: `${activeTheme.primary}cc`
                         }}
                     >
                         <div className="skew-x-[10deg] flex items-center gap-3">
@@ -1325,7 +1313,7 @@ export const FitnessTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
 // 14. PORTFOLIO TEMPLATE
 // ==========================================
 export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const textColor = isLight ? '#0a0a0a' : '#ffffff';
     return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-28 pb-16 md:pt-36 md:pb-28 relative overflow-hidden" style={{ color: textColor }}>
@@ -1362,12 +1350,11 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                 )}
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'}
-                        className="group px-8 py-4 sm:px-10 sm:py-4 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border backdrop-blur-xl shadow-xl"
+                        className="group px-8 py-4 sm:px-10 sm:py-4 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-2.5 border backdrop-blur-xl"
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: getContrastInk(activeTheme.primary),
-                            borderColor: `${activeTheme.primary}c0`,
-                            boxShadow: `0 18px 45px -15px ${activeTheme.primary}a0`
+                            borderColor: `${activeTheme.primary}c0`
                         }}
                     >
                         <span>{config.ctaText}</span>
@@ -1422,7 +1409,7 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                                     >{feat.title}</h4>
                                     <p className="opacity-75 text-sm sm:text-base leading-relaxed max-w-xl">{feat.desc}</p>
                                 </div>
-                                <span className="shrink-0 mt-1 w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:shadow-xl backdrop-blur-xl"
+                                <span className="shrink-0 mt-1 w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 backdrop-blur-xl"
                                     style={{
                                         backgroundColor: `${activeTheme.primary}14`,
                                         borderColor: `${activeTheme.primary}45`,
@@ -1445,7 +1432,7 @@ export const PortfolioTemplate = ({ config, activeTheme, setZoomImage, resolvedP
 // 15. REAL ESTATE TEMPLATE
 // ==========================================
 export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const soft = isLight ? '#0f172a' : '#ffffff';
     return (
     <div className="w-full rounded-[32px] overflow-hidden my-2 md:my-5 relative shadow-2xl" style={{ backgroundColor: activeTheme.bg, color: isLight ? '#0f172a' : '#fff' }}>
@@ -1483,12 +1470,11 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
                 <p className="text-base sm:text-xl md:text-2xl text-white/92 mb-10 md:mb-12 font-light leading-relaxed max-w-3xl drop-shadow">{config.description}</p>
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'}
-                        className="group inline-flex px-9 sm:px-11 py-4 sm:py-5 font-black uppercase tracking-[0.16em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 shadow-2xl rounded-[18px] items-center gap-3 border backdrop-blur-xl"
+                        className="group inline-flex px-9 sm:px-11 py-4 sm:py-5 font-black uppercase tracking-[0.16em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5 rounded-[18px] items-center gap-3 border backdrop-blur-xl"
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: getContrastInk(activeTheme.primary),
-                            borderColor: `${activeTheme.primary}cc`,
-                            boxShadow: `0 22px 65px -20px ${activeTheme.primary}b0`
+                            borderColor: `${activeTheme.primary}cc`
                         }}
                     >
                         <Icons.MapPin className="w-4 h-4 shrink-0" />
@@ -1561,7 +1547,7 @@ export const RealEstateTemplate = ({ config, activeTheme, setZoomImage, resolved
 // 16. GAMING TEMPLATE
 // ==========================================
 export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const textColor = isLight ? '#0a0a0a' : '#ffffff';
     return (
     <div className="w-full font-sans overflow-hidden relative" style={{ backgroundColor: activeTheme.bg, color: textColor }}>
@@ -1607,12 +1593,11 @@ export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
                 <p className="text-base sm:text-xl md:text-2xl max-w-2xl mb-10 md:mb-12 opacity-80 leading-relaxed">{config.description}</p>
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'}
-                        className="group relative px-11 sm:px-14 py-5 font-black uppercase tracking-[0.18em] overflow-hidden rounded-[16px] transition-all duration-300 hover:-translate-y-0.5 shadow-2xl flex items-center gap-3 border backdrop-blur-xl"
+                        className="group relative px-11 sm:px-14 py-5 font-black uppercase tracking-[0.18em] overflow-hidden rounded-[16px] transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-3 border backdrop-blur-xl"
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: getContrastInk(activeTheme.primary),
                             borderColor: `${activeTheme.primary}d0`,
-                            boxShadow: `0 28px 70px -20px ${activeTheme.primary}b0`,
                             clipPath: 'polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)'
                         }}
                     >
@@ -1672,7 +1657,7 @@ export const GamingTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 // MAFIA / GTA THEME (Gangster Los Santos Style)
 // ==========================================
 export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const textColor = isLight ? '#0a0a0a' : '#ffffff';
     return (
     <div className="w-full font-sans overflow-hidden relative" style={{ backgroundColor: activeTheme.bg, color: textColor }}>
@@ -1725,13 +1710,12 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
                 {config.ctaText && (
                     <div className="flex flex-col sm:flex-row items-center gap-4">
                         <a href={config.ctaLink || '#'}
-                           className="group relative px-10 sm:px-12 py-5 rounded-none border-[1.5px] font-black uppercase text-sm tracking-[0.22em] overflow-hidden transition-all duration-300 hover:-translate-y-0.5 shadow-2xl"
+                           className="group relative px-10 sm:px-12 py-5 rounded-none border-[1.5px] font-black uppercase text-sm tracking-[0.22em] overflow-hidden transition-all duration-300 hover:-translate-y-0.5"
                            style={{
                                borderColor: activeTheme.primary,
                                backgroundColor: activeTheme.primary,
                                color: getContrastInk(activeTheme.primary),
-                               clipPath: 'polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%)',
-                               boxShadow: `0 28px 70px -22px ${activeTheme.primary}a0`
+                               clipPath: 'polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%)'
                            }}
                         >
                             <span className="relative z-10 flex items-center gap-2.5 tracking-[0.24em]">
@@ -1827,7 +1811,7 @@ export const MafiaTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
 // 18. GOTHAM NOIR TEMPLATE (Dark Cathedral & Searchlight)
 // ==========================================
 export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const textColor = isLight ? '#0a0a0a' : '#f8fafc';
     const ctaInk = getContrastInk(activeTheme.primary);
     const displayFont = getTemplateFont(config, "'Syne', 'Oswald', sans-serif");
@@ -1870,12 +1854,11 @@ export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'}
-                        className="group px-10 py-4.5 font-black uppercase tracking-[0.22em] text-xs sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-3 border shadow-2xl"
+                        className="group px-10 py-4.5 font-black uppercase tracking-[0.22em] text-xs sm:text-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center gap-3 border"
                         style={{
                             backgroundColor: activeTheme.primary,
                             color: ctaInk,
-                            borderColor: activeTheme.primary,
-                            boxShadow: `0 20px 55px -18px ${activeTheme.primary}90`
+                            borderColor: activeTheme.primary
                         }}
                     >
                         <span>{config.ctaText}</span>
@@ -1943,7 +1926,7 @@ export const GothamTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 // 19. STREETWEAR / DRIP LOOKBOOK TEMPLATE
 // ==========================================
 export const StreetwearTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     const displayFont = getTemplateFont(config, "'Oswald', 'Syne', sans-serif");
     return (
@@ -1971,7 +1954,7 @@ export const StreetwearTemplate = ({ config, activeTheme, setZoomImage, resolved
                 <p className="text-base sm:text-lg opacity-80 max-w-xl leading-relaxed mb-8">{config.description}</p>
                 {config.ctaText && (
                     <a href={config.ctaLink || '#shop'}
-                        className="px-9 py-4 font-black uppercase tracking-[0.2em] text-xs sm:text-sm inline-flex items-center gap-3 transition-transform hover:-translate-y-0.5 shadow-xl"
+                        className="px-9 py-4 font-black uppercase tracking-[0.2em] text-xs sm:text-sm inline-flex items-center gap-3 transition-transform hover:-translate-y-0.5"
                         style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
                         <span>{config.ctaText}</span>
                         <Icons.ArrowUpRight className="w-4 h-4" />
@@ -2005,7 +1988,7 @@ export const StreetwearTemplate = ({ config, activeTheme, setZoomImage, resolved
 // 20. BARBERSHOP / GENTLEMAN'S CLUB TEMPLATE
 // ==========================================
 export const BarberTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     const serifFont = getTemplateFont(config, "'Playfair Display', Georgia, serif");
     return (
@@ -2070,7 +2053,7 @@ export const BarberTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
 // 21. MUSIC / ARTIST / RECORD LABEL TEMPLATE
 // ==========================================
 export const MusicTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     const displayFont = getTemplateFont(config, "'Syne', 'Montserrat', sans-serif");
     return (
@@ -2095,7 +2078,7 @@ export const MusicTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
                 <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-7 max-w-xl">{config.description}</p>
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'}
-                        className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full font-black uppercase tracking-[0.16em] text-xs shadow-xl transition-transform hover:scale-105"
+                        className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full font-black uppercase tracking-[0.16em] text-xs transition-transform hover:scale-105"
                         style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
                         <Icons.Play className="w-4 h-4 fill-current" />
                         <span>{config.ctaText}</span>
@@ -2141,7 +2124,7 @@ export const MusicTemplate = ({ config, activeTheme, setZoomImage, resolvedPalet
 // 22. CRYPTO / WEB3 PROTOCOL TEMPLATE
 // ==========================================
 export const CryptoTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     const techFont = getTemplateFont(config, "'Space Grotesk', 'Rajdhani', sans-serif");
     return (
@@ -2156,7 +2139,7 @@ export const CryptoTemplate = ({ config, activeTheme, setZoomImage, resolvedPale
             <p className="text-base sm:text-xl opacity-75 max-w-2xl mx-auto leading-relaxed mb-9">{config.description}</p>
             {config.ctaText && (
                 <a href={config.ctaLink || '#'}
-                    className="inline-flex items-center gap-2.5 px-9 py-4 rounded-2xl font-black uppercase tracking-[0.16em] text-xs sm:text-sm shadow-2xl transition-transform hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2.5 px-9 py-4 rounded-2xl font-black uppercase tracking-[0.16em] text-xs sm:text-sm transition-transform hover:-translate-y-0.5"
                     style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
                     <Icons.Cpu className="w-4 h-4" />
                     <span>{config.ctaText}</span>
@@ -2208,7 +2191,7 @@ export const NightlifeTemplate = ({ config, activeTheme, setZoomImage, resolvedP
                 <p className="text-base sm:text-xl opacity-80 max-w-2xl mx-auto mb-9 leading-relaxed">{config.description}</p>
                 {config.ctaText && (
                     <a href={config.ctaLink || '#'}
-                        className="inline-flex items-center gap-2.5 px-10 py-4 rounded-full font-black uppercase tracking-[0.22em] text-xs sm:text-sm shadow-2xl"
+                        className="inline-flex items-center gap-2.5 px-10 py-4 rounded-full font-black uppercase tracking-[0.22em] text-xs sm:text-sm"
                         style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
                         <span>{config.ctaText}</span>
                         <Icons.ArrowRight className="w-4 h-4" />
@@ -2239,7 +2222,7 @@ export const NightlifeTemplate = ({ config, activeTheme, setZoomImage, resolvedP
 // 24. MEDICAL / AESTHETICS CLINIC TEMPLATE
 // ==========================================
 export const MedicalTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
-    const isLight = resolvedPalette === 'light';
+    const isLight = isLightPalette(resolvedPalette);
     const ctaInk = getContrastInk(activeTheme.primary);
     return (
     <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-28 pb-16 relative">
@@ -2255,7 +2238,7 @@ export const MedicalTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
                 <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-8">{config.description}</p>
                 {config.ctaText && (
                     <a href={config.ctaLink || '#contact'}
-                        className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold text-xs sm:text-sm uppercase tracking-wider shadow-lg"
+                        className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold text-xs sm:text-sm uppercase tracking-wider"
                         style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
                         <Icons.Calendar className="w-4 h-4" />
                         <span>{config.ctaText}</span>
@@ -2273,6 +2256,615 @@ export const MedicalTemplate = ({ config, activeTheme, setZoomImage, resolvedPal
         {config.features?.length > 0 && (
             <div id="services">
                 <h3 className="text-2xl sm:text-4xl font-black text-center mb-10">{config.featuresTitle || 'Treatments & Care'}</h3>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 25. PHOTOGRAPHY STUDIO TEMPLATE
+// ==========================================
+export const PhotographyTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const headingFont = getTemplateFont(config);
+    return (
+    <div className="w-full flex flex-col" style={{ fontFamily: headingFont }}>
+        <div className="relative w-full h-[68vh] min-h-[420px] overflow-hidden">
+            {config.coverImage && (
+                <img src={config.coverImage} alt="Cover" className="absolute inset-0 w-full h-full object-cover" />
+            )}
+            <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(to top, ${activeTheme.bg} 0%, ${activeTheme.bg}cc 32%, transparent 85%)` }} />
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-12 h-full flex flex-col justify-end pb-16 md:pb-24">
+                <div className="flex items-center gap-3 mb-5">
+                    <Icons.Camera className="w-5 h-5" style={{ color: activeTheme.primary }} />
+                    <span className="text-[11px] font-black uppercase tracking-[0.24em] opacity-70">{config.businessName || 'Photography Studio'}</span>
+                </div>
+                <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight leading-[1.02] mb-6 max-w-4xl break-words">{config.slogan || ''}</h1>
+                <p className="text-base sm:text-lg opacity-75 max-w-2xl leading-relaxed mb-9 break-words">{config.description}</p>
+                {config.ctaText && (
+                    <a {...getCtaProps(config.ctaLink, '#showcase')}
+                        className="self-start inline-flex items-center gap-3 px-9 py-4 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <span>{config.ctaText}</span>
+                        <Icons.ArrowRight className="w-4 h-4" />
+                    </a>
+                )}
+            </div>
+        </div>
+        {config.features?.length > 0 && (
+            <div id="showcase" className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-20 pb-16 md:pt-28 md:pb-24">
+                <div className="flex items-end justify-between mb-12 md:mb-16">
+                    <h3 className="text-3xl sm:text-5xl font-black tracking-tight break-words">{config.featuresTitle || 'Selected Work'}</h3>
+                    <div className="w-20 h-1 rounded-full mb-3 shrink-0" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 26. TRAVEL & TOURS TEMPLATE
+// ==========================================
+export const TravelTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
+        <div className="rounded-[2.5rem] overflow-hidden relative mb-16 md:mb-24 border" style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+            <div className="relative h-72 sm:h-96 md:h-[460px]">
+                {config.coverImage && <img src={config.coverImage} alt="Destination" className="absolute inset-0 w-full h-full object-cover" />}
+                <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(to top, ${activeTheme.bg}f2 0%, transparent 70%)` }} />
+            </div>
+            <div className="relative z-10 px-6 sm:px-12 pb-12">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.18em] mb-6"
+                    style={{ backgroundColor: `${activeTheme.primary}22`, color: activeTheme.primary }}>
+                    <Icons.Plane className="w-3.5 h-3.5" />
+                    <span>{config.businessName || 'Travel & Tours'}</span>
+                </div>
+                <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.04] mb-6 max-w-3xl break-words">{config.slogan || ''}</h1>
+                <p className="text-base sm:text-lg opacity-75 max-w-2xl leading-relaxed mb-9 break-words">{config.description}</p>
+                {config.ctaText && (
+                    <a {...getCtaProps(config.ctaLink, '#services')}
+                        className="inline-flex items-center gap-3 px-9 py-4 rounded-full font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <Icons.MapPin className="w-4 h-4" />
+                        <span>{config.ctaText}</span>
+                        <Icons.ArrowRight className="w-4 h-4" />
+                    </a>
+                )}
+            </div>
+        </div>
+        {config.features?.length > 0 && (
+            <div id="services" className="py-10 md:py-16">
+                <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Popular Destinations'}</h3>
+                    <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 27. FASHION BOUTIQUE TEMPLATE
+// ==========================================
+export const FashionTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const headingFont = getTemplateFont(config, '"Playfair Display", Georgia, serif');
+    const products = config.products && config.products.length > 0 ? config.products : null;
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24" style={{ fontFamily: headingFont }}>
+        <div className="text-center max-w-4xl mx-auto mb-16 md:mb-24">
+            <span className="text-[11px] font-black uppercase tracking-[0.32em] opacity-60">{config.businessName || 'Fashion Boutique'}</span>
+            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight leading-[1.02] mt-6 mb-7 break-words">{config.slogan || ''}</h1>
+            <p className="text-base sm:text-lg opacity-70 max-w-2xl mx-auto leading-relaxed mb-10 break-words">{config.description}</p>
+            {config.ctaText && (
+                <a {...getCtaProps(config.ctaLink, '#shop')}
+                    className="inline-flex items-center gap-3 px-9 py-4 font-black uppercase tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 hover:-translate-y-0.5"
+                    style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                    <span>{config.ctaText}</span>
+                    <Icons.ArrowRight className="w-4 h-4" />
+                </a>
+            )}
+        </div>
+        {config.coverImage && (
+            <div className="w-full h-80 sm:h-[520px] rounded-[2rem] overflow-hidden mb-16 md:mb-24 cursor-pointer group relative border"
+                onClick={() => setZoomImage && setZoomImage(config.coverImage)}
+                style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+                <img src={config.coverImage} alt="Lookbook" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            </div>
+        )}
+        {(products || config.features?.length > 0) && (
+            <div id="shop" className="pt-4">
+                <div className="flex items-center gap-4 mb-10">
+                    <Icons.Shirt className="w-5 h-5" style={{ color: activeTheme.primary }} />
+                    <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-[0.08em] break-words">{config.featuresTitle || 'New Arrivals'}</h3>
+                    <div className="flex-1 h-px" style={{ backgroundColor: isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.1)' }} />
+                </div>
+                {products ? (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
+                        {products.map((p, i) => (
+                            <div key={p.id || i} className="flex flex-col group">
+                                <div className="relative aspect-[3/4] rounded-[18px] overflow-hidden mb-4 cursor-pointer border"
+                                    onClick={() => setZoomImage && setZoomImage(p.image)}
+                                    style={{ backgroundColor: activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+                                    {p.image && <img src={p.image} alt={p.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+                                    {p.badge && (
+                                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest"
+                                            style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>{p.badge}</span>
+                                    )}
+                                </div>
+                                <h4 className="text-[15px] font-black tracking-tight break-words">{p.name}</h4>
+                                {p.price && <span className="text-[13px] opacity-70 mt-1">{p.price}</span>}
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)
+                )}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 28. ACADEMY & COURSES TEMPLATE
+// ==========================================
+export const EducationTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
+        <div className="flex flex-col md:flex-row items-center gap-10 md:gap-16 mb-16 md:mb-24">
+            <div className="flex-1 text-left">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.18em] mb-6"
+                    style={{ backgroundColor: `${activeTheme.primary}18`, color: activeTheme.primary }}>
+                    <Icons.GraduationCap className="w-3.5 h-3.5" />
+                    <span>{config.businessName || 'Academy & Courses'}</span>
+                </div>
+                <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.04] mb-6 break-words">{config.slogan || ''}</h1>
+                <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-9 max-w-xl break-words">{config.description}</p>
+                {config.ctaText && (
+                    <a {...getCtaProps(config.ctaLink, '#services')}
+                        className="inline-flex items-center gap-3 px-9 py-4 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <Icons.BookOpen className="w-4 h-4" />
+                        <span>{config.ctaText}</span>
+                        <Icons.ArrowRight className="w-4 h-4" />
+                    </a>
+                )}
+            </div>
+            {config.coverImage && (
+                <div className="flex-1 w-full max-w-md aspect-[4/3] rounded-[2rem] overflow-hidden cursor-pointer group border"
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}
+                    style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+                    <img src={config.coverImage} alt="Academy" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+                </div>
+            )}
+        </div>
+        {config.features?.length > 0 && (
+            <div id="services" className="py-10 md:py-16">
+                <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Course Modules'}</h3>
+                    <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 29. COFFEE & BAKERY TEMPLATE
+// ==========================================
+export const CafeTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const headingFont = getTemplateFont(config, '"Playfair Display", Georgia, serif');
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden" style={{ fontFamily: headingFont }}>
+        <div className="rounded-[2.5rem] border p-8 sm:p-14 mb-16 md:mb-24 text-center flex flex-col items-center"
+            style={{ backgroundColor: activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.18em] mb-7"
+                style={{ backgroundColor: `${activeTheme.primary}22`, color: activeTheme.primary }}>
+                <Icons.Coffee className="w-3.5 h-3.5" />
+                <span>{config.businessName || 'Coffee & Bakery'}</span>
+            </div>
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.04] mb-6 break-words">{config.slogan || ''}</h1>
+            <p className="text-base sm:text-lg opacity-75 max-w-2xl leading-relaxed mb-9 break-words">{config.description}</p>
+            {config.ctaText && (
+                <a {...getCtaProps(config.ctaLink, '#services')}
+                    className="inline-flex items-center gap-3 px-9 py-4 rounded-full font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                    style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                    <Icons.Coffee className="w-4 h-4" />
+                    <span>{config.ctaText}</span>
+                    <Icons.ArrowRight className="w-4 h-4" />
+                </a>
+            )}
+        </div>
+        {config.coverImage && (
+            <div className="w-full h-72 sm:h-96 rounded-[2rem] overflow-hidden mb-16 md:mb-24 cursor-pointer group border"
+                onClick={() => setZoomImage && setZoomImage(config.coverImage)}
+                style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+                <img src={config.coverImage} alt="Cafe" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            </div>
+        )}
+        {config.features?.length > 0 && (
+            <div id="services" className="py-10 md:py-16">
+                <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Our Menu'}</h3>
+                    <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 30. PODCAST & MEDIA TEMPLATE
+// ==========================================
+export const PodcastTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const borderColor = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)';
+    return (
+    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
+        <div className="text-center max-w-3xl mx-auto mb-16 md:mb-24">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.2em] mb-7"
+                style={{ backgroundColor: `${activeTheme.primary}18`, color: activeTheme.primary }}>
+                <Icons.Mic className="w-3.5 h-3.5" />
+                <span>{config.businessName || 'Podcast & Media'}</span>
+            </div>
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.04] mb-6 break-words">{config.slogan || ''}</h1>
+            <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-9 break-words">{config.description}</p>
+            {config.ctaText && (
+                <a {...getCtaProps(config.ctaLink, '#services')}
+                    className="inline-flex items-center gap-3 px-9 py-4 rounded-full font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                    style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                    <Icons.Play className="w-4 h-4" />
+                    <span>{config.ctaText}</span>
+                </a>
+            )}
+        </div>
+        {config.features?.length > 0 && (
+            <div id="services" className="py-4 md:py-10">
+                <h3 className="text-2xl sm:text-4xl font-black tracking-tight mb-10 break-words">{config.featuresTitle || 'Latest Episodes'}</h3>
+                <div className="flex flex-col gap-4">
+                    {config.features.map((feat, i) => (
+                        <div key={i} className="flex items-center gap-5 p-5 md:p-6 rounded-[20px] border transition-all duration-500 hover:-translate-y-0.5"
+                            style={{ backgroundColor: activeTheme.card, borderColor }}>
+                            <div className="w-12 h-12 md:w-14 md:h-14 rounded-full shrink-0 flex items-center justify-center"
+                                style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                                <Icons.Play className="w-5 h-5 md:w-6 md:h-6" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <h4 className="text-base md:text-lg font-black tracking-tight break-words">{feat.title}</h4>
+                                <p className="text-[13px] md:text-sm opacity-65 leading-relaxed mt-1 break-words">{feat.desc}</p>
+                            </div>
+                            {feat.badge && (
+                                <span className="hidden sm:inline-block shrink-0 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest"
+                                    style={{ backgroundColor: `${activeTheme.primary}22`, color: activeTheme.primary }}>{feat.badge}</span>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 31. LAW & CONSULTING TEMPLATE
+// ==========================================
+export const LawFirmTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const stats = config.agencyStats && config.agencyStats.length > 0 ? config.agencyStats : [];
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
+        <div className="flex flex-col md:flex-row items-center gap-10 md:gap-16 mb-16 md:mb-24">
+            <div className="flex-1 text-left">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.18em] mb-6"
+                    style={{ backgroundColor: `${activeTheme.primary}18`, color: activeTheme.primary }}>
+                    <Icons.Scale className="w-3.5 h-3.5" />
+                    <span>{config.businessName || 'Law & Consulting'}</span>
+                </div>
+                <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tight leading-[1.05] mb-6 break-words">{config.slogan || ''}</h1>
+                <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-9 max-w-xl break-words">{config.description}</p>
+                {config.ctaText && (
+                    <a {...getCtaProps(config.ctaLink, '#services')}
+                        className="inline-flex items-center gap-3 px-9 py-4 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <Icons.Shield className="w-4 h-4" />
+                        <span>{config.ctaText}</span>
+                        <Icons.ArrowRight className="w-4 h-4" />
+                    </a>
+                )}
+            </div>
+            {config.coverImage && (
+                <div className="flex-1 w-full max-w-md aspect-[4/3] rounded-[2rem] overflow-hidden cursor-pointer group border"
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}
+                    style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+                    <img src={config.coverImage} alt="Firm" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+                </div>
+            )}
+        </div>
+        {stats.length > 0 && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-16 md:mb-24">
+                {stats.map((stat, i) => (
+                    <div key={i} className="p-6 md:p-7 rounded-[22px] text-center border"
+                        style={{ backgroundColor: activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+                        <div className="text-2xl sm:text-4xl font-black tracking-tight leading-none mb-2" style={{ color: activeTheme.primary }}>{stat.value}</div>
+                        <div className="text-[11px] sm:text-xs uppercase tracking-[0.16em] opacity-70 font-bold leading-snug break-words">{stat.label}</div>
+                    </div>
+                ))}
+            </div>
+        )}
+        {config.features?.length > 0 && (
+            <div id="services" className="py-10 md:py-16">
+                <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Practice Areas'}</h3>
+                    <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 32. WEDDING & EVENTS TEMPLATE
+// ==========================================
+export const WeddingTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const headingFont = getTemplateFont(config, '"Playfair Display", Georgia, serif');
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden" style={{ fontFamily: headingFont }}>
+        <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-16 md:mb-24">
+            <Icons.Heart className="w-7 h-7 mb-6" style={{ color: activeTheme.primary }} />
+            <span className="text-[11px] font-black uppercase tracking-[0.32em] opacity-60 mb-6">{config.businessName || 'Wedding & Events'}</span>
+            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight leading-[1.02] mb-7 break-words w-full">{config.slogan || ''}</h1>
+            <div className="w-24 h-[2px] mb-7" style={{ backgroundColor: activeTheme.primary }} />
+            <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-10 break-words">{config.description}</p>
+            {config.ctaText && (
+                <a {...getCtaProps(config.ctaLink, '#services')}
+                    className="inline-flex items-center gap-3 px-10 py-4 rounded-full font-black uppercase tracking-[0.2em] text-[11px] sm:text-xs transition-all duration-300 hover:-translate-y-0.5"
+                    style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                    <Icons.Calendar className="w-4 h-4" />
+                    <span>{config.ctaText}</span>
+                </a>
+            )}
+        </div>
+        {config.coverImage && (
+            <div className="w-full h-80 sm:h-[540px] rounded-[2.5rem] overflow-hidden mb-16 md:mb-24 cursor-pointer group border"
+                onClick={() => setZoomImage && setZoomImage(config.coverImage)}
+                style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+                <img src={config.coverImage} alt="Wedding" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            </div>
+        )}
+        {config.features?.length > 0 && (
+            <div id="services" className="py-10 md:py-16">
+                <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Our Journey'}</h3>
+                    <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 33. BEAUTY & SPA TEMPLATE
+// ==========================================
+export const BeautyTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
+        <div className="rounded-[2.5rem] border p-8 sm:p-14 mb-16 md:mb-24 flex flex-col md:flex-row items-center gap-10"
+            style={{ backgroundColor: activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+            <div className="flex-1 text-left">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.18em] mb-6"
+                    style={{ backgroundColor: `${activeTheme.primary}22`, color: activeTheme.primary }}>
+                    <Icons.Sparkles className="w-3.5 h-3.5" />
+                    <span>{config.businessName || 'Beauty & Spa'}</span>
+                </div>
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.06] mb-6 break-words">{config.slogan || ''}</h1>
+                <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-9 max-w-xl break-words">{config.description}</p>
+                {config.ctaText && (
+                    <a {...getCtaProps(config.ctaLink, '#services')}
+                        className="inline-flex items-center gap-3 px-9 py-4 rounded-full font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <Icons.Calendar className="w-4 h-4" />
+                        <span>{config.ctaText}</span>
+                        <Icons.ArrowRight className="w-4 h-4" />
+                    </a>
+                )}
+            </div>
+            {config.coverImage && (
+                <div className="flex-1 w-full max-w-sm aspect-square rounded-[2rem] overflow-hidden cursor-pointer group border"
+                    onClick={() => setZoomImage && setZoomImage(config.coverImage)}
+                    style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+                    <img src={config.coverImage} alt="Spa" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+                </div>
+            )}
+        </div>
+        {config.features?.length > 0 && (
+            <div id="services" className="py-10 md:py-16">
+                <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Treatments & Rituals'}</h3>
+                    <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 34. NGO & CHARITY TEMPLATE
+// ==========================================
+export const CharityTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const stats = config.agencyStats && config.agencyStats.length > 0 ? config.agencyStats : [];
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
+        <div className="text-center max-w-4xl mx-auto mb-16 md:mb-24 flex flex-col items-center">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.18em] mb-7"
+                style={{ backgroundColor: `${activeTheme.primary}18`, color: activeTheme.primary }}>
+                <Icons.HeartHandshake className="w-3.5 h-3.5" />
+                <span>{config.businessName || 'NGO & Charity'}</span>
+            </div>
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.04] mb-7 break-words w-full">{config.slogan || ''}</h1>
+            <p className="text-base sm:text-lg opacity-75 max-w-2xl leading-relaxed mb-10 break-words">{config.description}</p>
+            {config.ctaText && (
+                <a {...getCtaProps(config.ctaLink, '#services')}
+                    className="inline-flex items-center gap-3 px-10 py-4 rounded-full font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                    style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                    <Icons.Heart className="w-4 h-4" />
+                    <span>{config.ctaText}</span>
+                    <Icons.ArrowRight className="w-4 h-4" />
+                </a>
+            )}
+        </div>
+        {stats.length > 0 && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-16 md:mb-24">
+                {stats.map((stat, i) => (
+                    <div key={i} className="p-6 md:p-7 rounded-[22px] text-center border"
+                        style={{ backgroundColor: activeTheme.card, borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}>
+                        <div className="text-2xl sm:text-4xl font-black tracking-tight leading-none mb-2" style={{ color: activeTheme.primary }}>{stat.value}</div>
+                        <div className="text-[11px] sm:text-xs uppercase tracking-[0.16em] opacity-70 font-bold leading-snug break-words">{stat.label}</div>
+                    </div>
+                ))}
+            </div>
+        )}
+        {config.coverImage && (
+            <div className="w-full h-72 sm:h-96 rounded-[2rem] overflow-hidden mb-16 md:mb-24 cursor-pointer group border"
+                onClick={() => setZoomImage && setZoomImage(config.coverImage)}
+                style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+                <img src={config.coverImage} alt="Impact" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            </div>
+        )}
+        {config.features?.length > 0 && (
+            <div id="services" className="py-10 md:py-16">
+                <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Our Programs'}</h3>
+                    <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 35. STARTUP LAUNCH TEMPLATE
+// ==========================================
+export const StartupTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24 relative overflow-hidden">
+        <div className="text-center max-w-4xl mx-auto mb-16 md:mb-24 flex flex-col items-center relative z-10">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.18em] mb-7"
+                style={{ backgroundColor: `${activeTheme.primary}18`, color: activeTheme.primary }}>
+                <Icons.Rocket className="w-3.5 h-3.5" />
+                <span>{config.businessName || 'Coming Soon'}</span>
+            </div>
+            <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tighter leading-[1.02] mb-7 break-words w-full">{config.slogan || ''}</h1>
+            <p className="text-base sm:text-xl opacity-75 max-w-2xl leading-relaxed mb-10 break-words">{config.description}</p>
+            {config.ctaText && (
+                <a {...getCtaProps(config.ctaLink, '#services')}
+                    className="inline-flex items-center gap-3 px-10 py-5 rounded-[18px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                    style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                    <Icons.Rocket className="w-4 h-4" />
+                    <span>{config.ctaText}</span>
+                    <Icons.ArrowRight className="w-4 h-4" />
+                </a>
+            )}
+        </div>
+        {config.coverImage && (
+            <div className="w-full h-72 sm:h-[480px] rounded-[2rem] overflow-hidden mb-16 md:mb-24 cursor-pointer group border"
+                onClick={() => setZoomImage && setZoomImage(config.coverImage)}
+                style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+                <img src={config.coverImage} alt="Product" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            </div>
+        )}
+        {config.features?.length > 0 && (
+            <div id="services" className="py-10 md:py-16">
+                <div className="text-center max-w-2xl mx-auto mb-14 md:mb-20">
+                    <h3 className="text-3xl sm:text-5xl font-black text-center tracking-tight mb-5">{config.featuresTitle || 'Why Us'}</h3>
+                    <div className="w-16 h-1 rounded-full mx-auto" style={{ backgroundColor: activeTheme.primary }} />
+                </div>
+                {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
+            </div>
+        )}
+    </div>
+    );
+};
+
+// ==========================================
+// 36. ARCHITECTURE STUDIO TEMPLATE
+// ==========================================
+export const ArchitectTemplate = ({ config, activeTheme, setZoomImage, resolvedPalette }) => {
+    const isLight = isLightPalette(resolvedPalette);
+    const ctaInk = getContrastInk(activeTheme.primary);
+    const headingFont = getTemplateFont(config);
+    return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 pt-28 pb-14 md:pt-36 md:pb-24" style={{ fontFamily: headingFont }}>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 md:mb-24">
+            <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.28em] mb-6 opacity-60">
+                    <Icons.Ruler className="w-4 h-4" style={{ color: activeTheme.primary }} />
+                    <span>{config.businessName || 'Architecture Studio'}</span>
+                </div>
+                <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.04] break-words">{config.slogan || ''}</h1>
+            </div>
+            <div className="max-w-md">
+                <p className="text-base sm:text-lg opacity-75 leading-relaxed mb-7 break-words">{config.description}</p>
+                {config.ctaText && (
+                    <a {...getCtaProps(config.ctaLink, '#showcase')}
+                        className="inline-flex items-center gap-3 px-8 py-4 rounded-[16px] font-black uppercase tracking-[0.14em] text-[12px] sm:text-sm transition-all duration-300 hover:-translate-y-0.5"
+                        style={{ backgroundColor: activeTheme.primary, color: ctaInk }}>
+                        <span>{config.ctaText}</span>
+                        <Icons.ArrowRight className="w-4 h-4" />
+                    </a>
+                )}
+            </div>
+        </div>
+        {config.coverImage && (
+            <div className="w-full h-80 sm:h-[560px] rounded-[2rem] overflow-hidden mb-16 md:mb-24 cursor-pointer group border"
+                onClick={() => setZoomImage && setZoomImage(config.coverImage)}
+                style={{ borderColor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)' }}>
+                <img src={config.coverImage} alt="Architecture" className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            </div>
+        )}
+        {config.features?.length > 0 && (
+            <div id="showcase" className="py-10 md:py-16">
+                <div className="flex items-center gap-4 mb-10 md:mb-14">
+                    <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-[0.12em] break-words">{config.featuresTitle || 'Projects'}</h3>
+                    <div className="flex-1 h-px" style={{ backgroundColor: isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)' }} />
+                </div>
                 {renderFeatures(config.features, activeTheme, setZoomImage, resolvedPalette)}
             </div>
         )}
@@ -2308,6 +2900,18 @@ export const WebsiteTemplateRenderer = React.memo((tmplProps) => {
         case 'realestate': return <RealEstateTemplate {...tmplProps} />;
         case 'gaming': return <GamingTemplate {...tmplProps} />;
         case 'mafia': return <MafiaTemplate {...tmplProps} />;
+        case 'photography': return <PhotographyTemplate {...tmplProps} />;
+        case 'travel': return <TravelTemplate {...tmplProps} />;
+        case 'fashion': return <FashionTemplate {...tmplProps} />;
+        case 'education': return <EducationTemplate {...tmplProps} />;
+        case 'cafe': return <CafeTemplate {...tmplProps} />;
+        case 'podcast': return <PodcastTemplate {...tmplProps} />;
+        case 'lawfirm': return <LawFirmTemplate {...tmplProps} />;
+        case 'wedding': return <WeddingTemplate {...tmplProps} />;
+        case 'beauty': return <BeautyTemplate {...tmplProps} />;
+        case 'charity': return <CharityTemplate {...tmplProps} />;
+        case 'startup': return <StartupTemplate {...tmplProps} />;
+        case 'architect': return <ArchitectTemplate {...tmplProps} />;
         case 'classic':
         default:
             return <ClassicTemplate {...tmplProps} />;

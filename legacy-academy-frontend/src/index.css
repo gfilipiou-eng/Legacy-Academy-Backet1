@@ -4267,18 +4267,19 @@ body.liquid-glass-aesthetic .nav-drawer-panel {
   max-width: var(--pm-w) !important;
 }
 
-/* Whispers (chat) fills the phone column instead of the whole PC screen */
+/* Whispers (chat) opens at its normal LARGE desktop size on PC — it is NOT
+   squeezed into the phone column (that cramped the conversation and clipped
+   message bubbles). The centered max-w-5xl window from ChatModal is used. */
 .pm-root [data-chat-modal="true"] {
-  left: calc(50% - (var(--pm-w) / 2)) !important;
-  right: calc(50% - (var(--pm-w) / 2)) !important;
-  padding: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
 }
 .pm-root [data-chat-modal="true"] > div:nth-child(2) {
-  max-width: var(--pm-w) !important;
-  height: 100% !important;
-  max-height: 100% !important;
-  border-radius: 0 !important;
-  border-width: 0 !important;
+  max-width: min(1024px, 96vw) !important;
+  width: 100% !important;
+  height: 86vh !important;
+  max-height: 780px !important;
 }
 
 /* Website Builder runs its MOBILE layout inside the phone column */

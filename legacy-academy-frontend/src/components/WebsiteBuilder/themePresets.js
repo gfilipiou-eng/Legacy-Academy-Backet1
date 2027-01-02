@@ -21,8 +21,29 @@ export const THEME_COLORS = {
     amber: { label: 'Warm Amber', primary: '#fbbf24', bg: '#251b10', card: '#382918', border: 'rgba(251,191,36,0.22)' },
     mafia: { label: 'Mafia Brass', primary: '#d4af37', bg: '#1c1815', card: '#2b2520', border: 'rgba(212,175,55,0.22)' },
     light: { label: 'Clean Light', primary: '#0284c7', bg: '#f8fafc', card: '#ffffff', border: 'rgba(15,23,42,0.1)' },
-    charcoal: { label: 'Slate Charcoal', primary: '#94a3b8', bg: '#1e2330', card: '#2c3345', border: 'rgba(148,163,184,0.2)' }
+    charcoal: { label: 'Slate Charcoal', primary: '#94a3b8', bg: '#1e2330', card: '#2c3345', border: 'rgba(148,163,184,0.2)' },
+
+    // ───────────────────────── LIGHT / WHITE COLLECTION ─────────────────────────
+    snow: { label: 'Alpine Snow', primary: '#2563eb', bg: '#ffffff', card: '#f1f5f9', border: 'rgba(15,23,42,0.10)' },
+    porcelain: { label: 'Porcelain Sky', primary: '#0ea5e9', bg: '#f0f9ff', card: '#ffffff', border: 'rgba(14,165,233,0.18)' },
+    pearl: { label: 'Pearl Cream', primary: '#b45309', bg: '#fffdf7', card: '#ffffff', border: 'rgba(180,83,9,0.16)' },
+    mint_light: { label: 'Fresh Mint', primary: '#059669', bg: '#f0fdf4', card: '#ffffff', border: 'rgba(5,150,105,0.18)' },
+    blush: { label: 'Rose Blush', primary: '#e11d48', bg: '#fff1f2', card: '#ffffff', border: 'rgba(225,29,72,0.16)' },
+    sand: { label: 'Desert Sand', primary: '#c2410c', bg: '#fff7ed', card: '#ffffff', border: 'rgba(194,65,12,0.16)' },
+    lavender: { label: 'Lavender Mist', primary: '#7c3aed', bg: '#faf5ff', card: '#ffffff', border: 'rgba(124,58,237,0.16)' },
+    graphite_light: { label: 'Studio Graphite', primary: '#0f172a', bg: '#f8fafc', card: '#ffffff', border: 'rgba(15,23,42,0.12)' },
+    paper: { label: 'Warm Paper', primary: '#0369a1', bg: '#fffbeb', card: '#ffffff', border: 'rgba(120,53,15,0.14)' },
 };
+
+// Palette ids that render on a bright background. Every template uses this to
+// flip its text / border / shadow colours, so all light palettes work — not
+// just the original 'light' theme.
+export const LIGHT_PALETTE_IDS = new Set([
+    'light', 'snow', 'porcelain', 'pearl', 'mint_light',
+    'blush', 'sand', 'lavender', 'graphite_light', 'paper',
+]);
+
+export const isLightPalette = (paletteId) => LIGHT_PALETTE_IDS.has(paletteId);
 
 export const TYPOGRAPHY_CATEGORIES = [
     { id: 'all', label: 'All' },
@@ -31,7 +52,7 @@ export const TYPOGRAPHY_CATEGORIES = [
     { id: 'serif', label: 'Luxury & Serif' },
     { id: 'sans', label: 'Modern Sans' },
     { id: 'mono', label: 'Cyber & Mono' },
-    { id: 'script', label: 'Signature' },
+    { id: 'script', label: 'Signature & Script' },
 ];
 
 export const TYPOGRAPHY_OPTIONS = [
@@ -51,6 +72,15 @@ export const TYPOGRAPHY_OPTIONS = [
     { name: 'Orbitron', tag: 'Sci-Fi Future', category: 'display', weights: '600;700;900' },
     { name: 'Audiowide', tag: 'Synthwave', category: 'display', weights: '400' },
     { name: 'Russo One', tag: 'Heavy Sport', category: 'display', weights: '400' },
+    { name: 'Archivo', tag: 'Grotesque Poster', category: 'display', weights: '600;700;800;900' },
+    { name: 'Squada One', tag: 'Bold Statement', category: 'display', weights: '400' },
+    { name: 'Passion One', tag: 'Loud Headline', category: 'display', weights: '700;900' },
+    { name: 'Alfa Slab One', tag: 'Retro Slab', category: 'display', weights: '400' },
+    { name: 'Bungee', tag: 'Urban Signage', category: 'display', weights: '400' },
+    { name: 'Righteous', tag: 'Smooth Retro', category: 'display', weights: '400' },
+    { name: 'Black Ops One', tag: 'Military Stencil', category: 'display', weights: '400' },
+    { name: 'Staatliches', tag: 'Clean Poster', category: 'display', weights: '400' },
+    { name: 'Fjalla One', tag: 'Nordic Bold', category: 'display', weights: '400' },
 
     // Luxury & Editorial Serif
     { name: 'Cinzel', tag: 'Gothic Royal', category: 'serif', weights: '600;700;800;900' },
@@ -67,6 +97,12 @@ export const TYPOGRAPHY_OPTIONS = [
     { name: 'Lora', tag: 'Refined Story', category: 'serif', weights: '500;600;700', greek: true },
     { name: 'Noto Serif', tag: 'Greek Editorial', category: 'serif', weights: '500;700;900', greek: true },
     { name: 'Merriweather', tag: 'Broadsheet Press', category: 'serif', weights: '400;700;900', greek: true },
+    { name: 'Libre Baskerville', tag: 'Book Classic', category: 'serif', weights: '400;700' },
+    { name: 'Crimson Pro', tag: 'Literary Warm', category: 'serif', weights: '400;600;700' },
+    { name: 'Spectral', tag: 'Screen Serif', category: 'serif', weights: '400;600;700' },
+    { name: 'Roboto Slab', tag: 'Modern Slab', category: 'serif', weights: '400;600;800', greek: true },
+    { name: 'Bitter', tag: 'Contemporary Slab', category: 'serif', weights: '400;600;700', greek: true },
+    { name: 'Noto Serif Display', tag: 'Display Editorial', category: 'serif', weights: '600;700;900', greek: true },
 
     // Modern Sans & Greek Pro
     { name: 'Inter', tag: 'Clean Swiss', category: 'sans', weights: '400;500;600;700;800;900', greek: true },
@@ -84,6 +120,13 @@ export const TYPOGRAPHY_OPTIONS = [
     { name: 'Roboto', tag: 'Universal Sans', category: 'sans', weights: '400;500;700;900', greek: true },
     { name: 'Roboto Condensed', tag: 'Tight Newsroom', category: 'sans', weights: '400;700', greek: true },
     { name: 'Comfortaa', tag: 'Soft Rounded', category: 'sans', weights: '400;600;700', greek: true },
+    { name: 'Noto Sans', tag: 'Global Greek', category: 'sans', weights: '400;500;700;900', greek: true },
+    { name: 'Open Sans', tag: 'Friendly Neutral', category: 'sans', weights: '400;500;600;700;800', greek: true },
+    { name: 'PT Sans', tag: 'Humanist Greek', category: 'sans', weights: '400;700', greek: true },
+    { name: 'Ubuntu', tag: 'Distinctive Warm', category: 'sans', weights: '400;500;700', greek: true },
+    { name: 'Exo 2', tag: 'Futuristic Flexible', category: 'sans', weights: '400;600;700;800', greek: true },
+    { name: 'Work Sans', tag: 'Productive Clean', category: 'sans', weights: '400;600;700;800' },
+    { name: 'Nunito', tag: 'Soft Friendly', category: 'sans', weights: '400;600;700;900' },
 
     // Cyber & Monospace
     { name: 'JetBrains Mono', tag: 'Batcomputer Code', category: 'mono', weights: '400;500;700', greek: true },
@@ -91,13 +134,46 @@ export const TYPOGRAPHY_OPTIONS = [
     { name: 'IBM Plex Mono', tag: 'Financial Grid', category: 'mono', weights: '400;500;700' },
     { name: 'Space Mono', tag: 'Retro Hacker', category: 'mono', weights: '400;700' },
     { name: 'Roboto Mono', tag: 'Clean Terminal', category: 'mono', weights: '400;500;700', greek: true },
+    { name: 'Source Code Pro', tag: 'Editorial Code', category: 'mono', weights: '400;600;700' },
+    { name: 'Noto Sans Mono', tag: 'Global Mono', category: 'mono', weights: '400;600;700', greek: true },
 
-    // Signature, Street & Script
+    // Signature, Calligraphy & Script
+    { name: 'Great Vibes', tag: 'Royal Calligraphy', category: 'script', weights: '400' },
+    { name: 'Alex Brush', tag: 'Luxury Signature', category: 'script', weights: '400' },
+    { name: 'Allura', tag: 'Elegant Script', category: 'script', weights: '400' },
+    { name: 'Sacramento', tag: 'Thin Monoline', category: 'script', weights: '400' },
+    { name: 'Parisienne', tag: 'Romantic Flourish', category: 'script', weights: '400' },
+    { name: 'Italianno', tag: 'Couture Signature', category: 'script', weights: '400' },
+    { name: 'Tangerine', tag: 'Refined Hand', category: 'script', weights: '400;700' },
+    { name: 'Pinyon Script', tag: 'Formal Engraved', category: 'script', weights: '400' },
+    { name: 'Mrs Saint Delafield', tag: 'Boutique Ink', category: 'script', weights: '400' },
+    { name: 'Herr Von Muellerhoff', tag: 'Vintage Pen', category: 'script', weights: '400' },
+    { name: 'Monsieur La Doulaise', tag: 'Grand Calligraphy', category: 'script', weights: '400' },
+    { name: 'Meie Script', tag: 'Expressive Quill', category: 'script', weights: '400' },
+    { name: 'Qwigley', tag: 'Loose Script', category: 'script', weights: '400' },
+    { name: 'Norican', tag: 'Playful Brush', category: 'script', weights: '400' },
+    { name: 'Grand Hotel', tag: 'Retro Diner', category: 'script', weights: '400' },
+    { name: 'Cookie', tag: 'Soft Brush', category: 'script', weights: '400' },
+    { name: 'Courgette', tag: 'Casual Friendly', category: 'script', weights: '400' },
+    { name: 'Dancing Script', tag: 'Lively Hand', category: 'script', weights: '400;600;700' },
+    { name: 'Pacifico', tag: 'Surf Vibes', category: 'script', weights: '400' },
+    { name: 'Satisfy', tag: 'Smooth Cursive', category: 'script', weights: '400' },
+    { name: 'Yellowtail', tag: 'Flat Brush', category: 'script', weights: '400' },
+    { name: 'Kaushan Script', tag: 'Artisan Marker', category: 'script', weights: '400' },
+    { name: 'Marck Script', tag: 'Handwritten Cyrillic', category: 'script', weights: '400' },
+    { name: 'Lobster', tag: 'Bold Script Logo', category: 'script', weights: '400' },
+    { name: 'Lobster Two', tag: 'Script Logo Alt', category: 'script', weights: '400;700' },
+    { name: 'Yeseva One', tag: 'Decorative Serif', category: 'script', weights: '400' },
+    { name: 'Caveat', tag: 'Personal Note', category: 'script', weights: '500;700' },
+    { name: 'Shadows Into Light', tag: 'Pencil Hand', category: 'script', weights: '400' },
+    { name: 'Indie Flower', tag: 'Marker Doodle', category: 'script', weights: '400' },
+    { name: 'Caveat Brush', tag: 'Brush Note', category: 'script', weights: '400' },
+    { name: 'Amatic SC', tag: 'Tall Handwritten', category: 'script', weights: '400;700' },
+    { name: 'Sriracha', tag: 'Thai Casual', category: 'script', weights: '400' },
     { name: 'Permanent Marker', tag: 'Street Graffiti', category: 'script', weights: '400' },
     { name: 'Sedgwick Ave Display', tag: 'Tag Marker', category: 'script', weights: '400' },
-    { name: 'Great Vibes', tag: 'Royal Calligraphy', category: 'script', weights: '400' },
-    { name: 'Caveat', tag: 'Personal Note', category: 'script', weights: '500;700' },
-    { name: 'Alex Brush', tag: 'Luxury Signature', category: 'script', weights: '400' },
+    { name: 'Rock Salt', tag: 'Rough Hand', category: 'script', weights: '400' },
+    { name: 'Homemade Apple', tag: 'Journal Ink', category: 'script', weights: '400' },
 ];
 
 export const TYPOGRAPHY_PAIRINGS = [
@@ -109,6 +185,14 @@ export const TYPOGRAPHY_PAIRINGS = [
     { id: 'cyber', label: 'Cyber Ops', font: 'Chakra Petch', bodyFont: 'JetBrains Mono', headingTracking: '0.02em' },
     { id: 'street', label: 'Streetwear', font: 'Bricolage Grotesque', bodyFont: 'DM Sans', headingTracking: '-0.03em' },
     { id: 'fintech', label: 'Clean Tech', font: 'Space Grotesk', bodyFont: 'Sora', headingTracking: '-0.02em' },
+    { id: 'signature', label: 'Signature Script', font: 'Great Vibes', bodyFont: 'Lora', headingTracking: '0em' },
+    { id: 'elegance', label: 'Allura Elegance', font: 'Allura', bodyFont: 'Cormorant Garamond', headingTracking: '0.01em' },
+    { id: 'boutique', label: 'Boutique Ink', font: 'Parisienne', bodyFont: 'EB Garamond', headingTracking: '0em' },
+    { id: 'handwritten', label: 'Friendly Hand', font: 'Caveat', bodyFont: 'Nunito', headingTracking: '0em' },
+    { id: 'cleanlight', label: 'Clean Light', font: 'Plus Jakarta Sans', bodyFont: 'Inter', headingTracking: '-0.02em' },
+    { id: 'editorial', label: 'Editorial Slab', font: 'Roboto Slab', bodyFont: 'Open Sans', headingTracking: '0em' },
+    { id: 'vibrant', label: 'Vibrant Pop', font: 'Poppins', bodyFont: 'Nunito', headingTracking: '-0.01em' },
+    { id: 'minimal', label: 'Minimal Neutral', font: 'Noto Sans', bodyFont: 'Work Sans', headingTracking: '-0.01em' },
 ];
 
 const loadedFontIds = new Set();
@@ -127,19 +211,26 @@ const buildGoogleFontHref = (entries) => {
 export const ensureGoogleFontLoaded = (fontName) => {
     if (typeof document === 'undefined' || !fontName) return;
     const clean = String(fontName).trim();
-    if (!clean || loadedFontIds.has(clean)) return;
+    if (!clean) return;
     const meta = TYPOGRAPHY_OPTIONS.find((f) => f.name.toLowerCase() === clean.toLowerCase());
     const id = `wb-font-${clean.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-    if (document.getElementById(id)) {
+    if (!document.getElementById(id)) {
+        const link = document.createElement('link');
+        link.id = id;
+        link.rel = 'stylesheet';
+        link.href = buildGoogleFontHref([meta || { name: clean, weights: '400;500;600;700' }]);
+        document.head.appendChild(link);
         loadedFontIds.add(clean);
-        return;
     }
-    const link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    link.href = buildGoogleFontHref([meta || { name: clean, weights: '400;500;600;700' }]);
-    document.head.appendChild(link);
-    loadedFontIds.add(clean);
+    // Force the browser to actually fetch + decode the webfont. Without this the
+    // preview can keep rendering the fallback "classic" font until a repaint,
+    // which is why signatures appeared not to load after being selected.
+    if (document.fonts && document.fonts.load) {
+        const weights = String(meta?.weights || '400;700').split(';').map((w) => w.trim()).filter(Boolean);
+        [ ...weights, '400' ].forEach((w) => {
+            try { document.fonts.load(`${w} 16px "${clean}"`).catch(() => {}); } catch (_) { /* noop */ }
+        });
+    }
 };
 
 export const ensureTypographyCatalogLoaded = () => {
@@ -163,11 +254,12 @@ export const ensureTypographyCatalogLoaded = () => {
 };
 
 export const TEMPLATE_CATEGORIES = [
-    { id: 'all', label: 'All (24)' },
+    { id: 'all', label: 'All' },
     { id: 'gotham', label: 'Gotham & Noir' },
     { id: 'business', label: 'Business' },
     { id: 'commerce', label: 'Store & Lifestyle' },
-    { id: 'creator', label: 'Tech & Media' }
+    { id: 'creator', label: 'Tech & Media' },
+    { id: 'light', label: 'Light & Minimal' }
 ];
 
 export const TEMPLATE_CATALOG = [
@@ -194,7 +286,21 @@ export const TEMPLATE_CATALOG = [
     { id: 'newspaper', name: 'Editorial Press', category: 'creator', tagline: 'Front-page broadsheet columns', recommendedPalette: 'light', icon: 'Newspaper' },
     { id: 'football', name: 'Sports & Club', category: 'commerce', tagline: 'Match-day hero & squad roster', recommendedPalette: 'ranger', icon: 'Trophy' },
     { id: 'betting', name: 'Sportsbook & Odds', category: 'business', tagline: 'Live matchboard & odds pills', recommendedPalette: 'emerald', icon: 'Flame' },
-    { id: 'gaming', name: 'Esports & Gaming', category: 'gotham', tagline: 'Scanline arena & drop cards', recommendedPalette: 'arkham', icon: 'Gamepad2' }
+    { id: 'gaming', name: 'Esports & Gaming', category: 'gotham', tagline: 'Scanline arena & drop cards', recommendedPalette: 'arkham', icon: 'Gamepad2' },
+
+    // ───────────────────────── EXPANDED COLLECTION ─────────────────────────
+    { id: 'photography', name: 'Photography Studio', category: 'light', tagline: 'Full-bleed gallery & lightbox grid', recommendedPalette: 'graphite_light', icon: 'Camera' },
+    { id: 'travel', name: 'Travel & Tours', category: 'commerce', tagline: 'Destination cards & trip booking', recommendedPalette: 'porcelain', icon: 'Plane' },
+    { id: 'fashion', name: 'Fashion Boutique', category: 'light', tagline: 'Clean lookbook & product rail', recommendedPalette: 'snow', icon: 'Shirt' },
+    { id: 'education', name: 'Academy & Courses', category: 'business', tagline: 'Course modules & enrollment CTA', recommendedPalette: 'lavender', icon: 'GraduationCap' },
+    { id: 'cafe', name: 'Coffee & Bakery', category: 'light', tagline: 'Warm menu board & daily specials', recommendedPalette: 'pearl', icon: 'Coffee' },
+    { id: 'podcast', name: 'Podcast & Media', category: 'creator', tagline: 'Episode list & player spotlight', recommendedPalette: 'midnight', icon: 'Mic' },
+    { id: 'lawfirm', name: 'Law & Consulting', category: 'business', tagline: 'Trusted practice areas & counsel', recommendedPalette: 'graphite_light', icon: 'Scale' },
+    { id: 'wedding', name: 'Wedding & Events', category: 'light', tagline: 'Romantic invitation & schedule', recommendedPalette: 'blush', icon: 'Heart' },
+    { id: 'beauty', name: 'Beauty & Spa', category: 'light', tagline: 'Serene treatments & bookings', recommendedPalette: 'lavender', icon: 'Sparkles' },
+    { id: 'charity', name: 'NGO & Charity', category: 'business', tagline: 'Impact stats & donation drive', recommendedPalette: 'mint_light', icon: 'HeartHandshake' },
+    { id: 'startup', name: 'Startup Launch', category: 'creator', tagline: 'Bold hero, waitlist & pricing', recommendedPalette: 'porcelain', icon: 'Rocket' },
+    { id: 'architect', name: 'Architecture Studio', category: 'light', tagline: 'Minimal grid & project showcase', recommendedPalette: 'graphite_light', icon: 'Ruler' }
 ];
 
 export const getContrastInk = (hex) => {

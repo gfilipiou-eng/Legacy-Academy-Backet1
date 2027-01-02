@@ -14,7 +14,8 @@ import {
     TEMPLATE_CATEGORIES,
     getContrastInk,
     ensureGoogleFontLoaded,
-    ensureTypographyCatalogLoaded
+    ensureTypographyCatalogLoaded,
+    isLightPalette
 } from './themePresets';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
 import { playCyberSFX } from '../../utils/sounds';
@@ -435,7 +436,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
             >
                 <button 
                     onClick={onExit}
-                    aria-label="Exit website builder"
+                    aria-label={t('wb_exitBuilder', 'Exit website builder')}
                     className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center hover:bg-white/10 active:scale-95 transition-all cursor-pointer touch-manipulation shrink-0"
                 >
                     <Icons.ArrowLeft className="w-5 h-5 text-white/90" />
@@ -445,13 +446,13 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         onClick={() => setMobileTab('form')}
                         className={`flex-1 py-3.5 text-[12px] font-bold uppercase tracking-wider transition-colors cursor-pointer touch-manipulation ${mobileTab === 'form' ? 'text-[var(--builder-primary)] border-b-2 border-[var(--builder-primary)] bg-white/5' : 'text-gray-500'}`}
                     >
-                        Edit Details
+                        {t('wb_editDetails', 'Edit Details')}
                     </button>
                     <button 
                         onClick={() => setMobileTab('preview')}
                         className={`flex-1 py-3.5 text-[12px] font-bold uppercase tracking-wider transition-colors cursor-pointer touch-manipulation ${mobileTab === 'preview' ? 'text-[var(--builder-primary)] border-b-2 border-[var(--builder-primary)] bg-white/5' : 'text-gray-500'}`}
                     >
-                        Live Preview
+                        {t('wb_livePreview', 'Live Preview')}
                     </button>
                 </div>
             </div>
@@ -520,7 +521,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             <Icons.ArrowLeft className="w-5 h-5 text-white/70" />
                         </button>
                         <span className="text-[var(--builder-primary)] font-black uppercase tracking-widest text-[11px]">
-                            Website Setup
+                            {t('wb_setupTitle', 'Website Setup')}
                         </span>
                     </div>
                 </div>
@@ -532,7 +533,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[var(--builder-primary)] to-transparent" />
                         <div className="flex items-center gap-2 mb-3">
                             <Icons.Sparkles className="w-4 h-4 text-[var(--builder-primary)]" />
-                            <h3 className="text-[12px] font-black uppercase tracking-wider text-[var(--builder-primary)]">AI Website Generator</h3>
+                            <h3 className="text-[12px] font-black uppercase tracking-wider text-[var(--builder-primary)]">{t('wb_aiGenerator', 'AI Website Generator')}</h3>
                         </div>
                         <p className="text-xs text-white/60 mb-3 leading-relaxed">
                             {t('AI_BUILDER_DESC', 'Describe your business in any language, and our AI will build your website instantly.')}
@@ -540,7 +541,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         <textarea 
                             value={aiPrompt}
                             onChange={(e) => setAiPrompt(e.target.value)}
-                            placeholder="e.g. A premium fitness gym in Athens, Greece"
+                            placeholder={t('wb_aiPromptPlaceholder', 'e.g. A premium fitness gym in Athens, Greece')}
                             rows="2"
                             className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md resize-none mb-3"
                         />
@@ -572,7 +573,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 <span>{t('wb_templates', 'Templates & Styles')}</span>
                             </div>
                             <span className="text-[10px] font-black text-[var(--builder-primary)] bg-[var(--builder-primary)]/10 border border-[var(--builder-primary)]/25 px-2.5 py-0.5 rounded-full">
-                                {TEMPLATE_CATALOG.length} Styles
+                                {TEMPLATE_CATALOG.length} {t('wb_stylesLabel', 'Styles')}
                             </span>
                         </div>
 
@@ -646,31 +647,31 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                     className="w-2.5 h-2.5 rounded-full shrink-0"
                                     style={{ backgroundColor: THEME_COLORS[activeTemplateMeta.recommendedPalette].primary }}
                                 />
-                                <span>Match {activeTemplateMeta.name} Palette ({THEME_COLORS[activeTemplateMeta.recommendedPalette].label})</span>
+                                <span>{t('wb_matchPalette', 'Match {{name}} Palette ({{palette}})').replace('{{name}}', activeTemplateMeta.name).replace('{{palette}}', THEME_COLORS[activeTemplateMeta.recommendedPalette].label)}</span>
                             </button>
                         )}
                     </div>
 
                     {/* Basic Info */}
                     <div className="space-y-4">
-                        <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2"><Icons.Building className="w-3 h-3" /> Basic Info</div>
+                        <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2"><Icons.Building className="w-3 h-3" /> {t('wb_basicInfo', 'Basic Info')}</div>
                         <div>
                             <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 block">{t('wb_businessName', 'Business Name')}</label>
                             <input 
                                 type="text" 
                                 value={config.businessName || ''}
                                 onChange={(e) => updateConfig('businessName', e.target.value)}
-                                placeholder="e.g. Acme Corp"
+                                placeholder={t('wb_businessNamePlaceholder', 'e.g. Acme Corp')}
                                 className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                             />
                         </div>
                         <div>
-                            <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 block">Catchy Slogan</label>
+                            <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 block">{t('wb_slogan', 'Catchy Slogan')}</label>
                             <input 
                                 type="text" 
                                 value={config.slogan || ''}
                                 onChange={(e) => updateConfig('slogan', e.target.value)}
-                                placeholder="e.g. Building the future."
+                                placeholder={t('wb_sloganPlaceholder', 'e.g. Building the future.')}
                                 className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                             />
                         </div>
@@ -679,7 +680,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             <textarea 
                                 value={config.description || ''}
                                 onChange={(e) => updateConfig('description', e.target.value)}
-                                placeholder="e.g. We provide premium services..."
+                                placeholder={t('wb_descriptionPlaceholder', 'e.g. We provide premium services...')}
                                 rows="3"
                                 className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md resize-none"
                             />
@@ -687,19 +688,19 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         <div className="pt-2 border-t border-white/5">
                             <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 block">{t('wb_navLinks', 'Navigation Links')}</label>
                             <div className="flex gap-2">
-                                <input type="text" value={config.navLink1 || ''} onChange={(e) => updateConfig('navLink1', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Link 1" />
-                                <input type="text" value={config.navLink2 || ''} onChange={(e) => updateConfig('navLink2', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Link 2" />
-                                <input type="text" value={config.navLink3 || ''} onChange={(e) => updateConfig('navLink3', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder="Link 3" />
+                                <input type="text" value={config.navLink1 || ''} onChange={(e) => updateConfig('navLink1', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder={t('wb_link1', 'Link 1')} />
+                                <input type="text" value={config.navLink2 || ''} onChange={(e) => updateConfig('navLink2', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder={t('wb_link2', 'Link 2')} />
+                                <input type="text" value={config.navLink3 || ''} onChange={(e) => updateConfig('navLink3', e.target.value)} className="w-1/3 bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-3 py-2.5 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md" placeholder={t('wb_link3', 'Link 3')} />
                             </div>
                         </div>
                         <div>
                             <div className="flex items-center justify-between mb-2">
-                                <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide block">Features / Posts</label>
+                                <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide block">{t('wb_featuresPosts', 'Features / Posts')}</label>
                                 <button 
                                     onClick={() => updateConfig('features', [...(config.features || []), { title: 'New Post', desc: '', image: '' }])}
                                     className="text-[10px] bg-white/10 hover:bg-white/20 text-white px-3 py-1 rounded-full uppercase tracking-widest font-bold transition-colors"
                                 >
-                                    + Add Post
+                                    {t('wb_addPost', '+ Add Post')}
                                 </button>
                             </div>
                             <input 
@@ -707,7 +708,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                 value={config.featuresTitle || ''}
                                 onChange={(e) => updateConfig('featuresTitle', e.target.value)}
                                 className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md mb-3"
-                                placeholder="Section Title (e.g. Why Choose Us)"
+                                placeholder={t('wb_featuresTitlePlaceholder', 'Section Title (e.g. Why Choose Us)')}
                             />
                             <div className="space-y-3">
                                 {config.features?.map((feat, idx) => (
@@ -745,9 +746,9 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                             placeholder={t('wb_ph_description', 'Description')} 
                                         />
                                         <div className="flex items-center justify-between mt-1">
-                                            <span className="text-[10px] text-white/40 uppercase font-bold">Image (Optional)</span>
+                                            <span className="text-[10px] text-white/40 uppercase font-bold">{t('wb_imageOptional', 'Image (Optional)')}</span>
                                             <label className="cursor-pointer text-[10px] text-[var(--builder-primary)] hover:underline flex items-center gap-1 font-bold uppercase tracking-wider">
-                                                <Icons.Upload className="w-3 h-3" /> Upload
+                                                <Icons.Upload className="w-3 h-3" /> {t('wb_upload', 'Upload')}
                                                 <input type="file" accept="image/*" className="hidden" onChange={(e) => {
                                                     const file = e.target.files[0];
                                                     if (!file) return;
@@ -770,7 +771,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                     updateConfig('features', updated);
                                                 }}
                                                 className="w-1/3 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-colors" 
-                                                placeholder="Btn Text" 
+                                                placeholder={t('wb_btnTextPlaceholder', 'Btn Text')} 
                                             />
                                             <input 
                                                 type="text" 
@@ -781,12 +782,12 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                     updateConfig('features', updated);
                                                 }}
                                                 className="w-2/3 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-base sm:text-xs outline-none focus:border-[var(--builder-primary)] transition-colors"  
-                                                placeholder="Btn URL (https://...)" 
+                                                placeholder={t('wb_btnUrlPlaceholder', 'Btn URL (https://...)')} 
                                             />
                                         </div>
                                         {feat.image && (
                                             <div className="w-full h-16 rounded overflow-hidden mt-1 relative group/img">
-                                                <img src={feat.image} alt="Feature" className="w-full h-full object-contain opacity-80" />
+                                                <img src={feat.image} alt={t('wb_featureImageAlt', 'Feature')} className="w-full h-full object-contain opacity-80" />
                                             </div>
                                         )}
                                     </div>
@@ -794,7 +795,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             </div>
                         </div>
                         <div className="pt-2 border-t border-white/5">
-                            <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 block">About Section Text</label>
+                            <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 block">{t('wb_aboutSectionText', 'About Section Text')}</label>
                             <textarea 
                                 value={config.aboutText || ''}
                                 onChange={(e) => updateConfig('aboutText', e.target.value)}
@@ -806,59 +807,59 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
 
                     {/* Media */}
                     <div className="space-y-4">
-                        <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2 pt-4 border-t border-white/10"><Icons.Image className="w-3 h-3" /> Media & Images</div>
+                        <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2 pt-4 border-t border-white/10"><Icons.Image className="w-3 h-3" /> {t('wb_mediaImages', 'Media & Images')}</div>
                         <div>
                             <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 flex items-center justify-between">
-                                Logo
+                                {t('wb_logo', 'Logo')}
                                 <div className="flex items-center gap-3">
                                     {config.logo && (
-                                        <button onClick={() => updateConfig('logo', '')} className="text-red-400 hover:underline text-[10px] font-bold uppercase">Remove</button>
+                                        <button onClick={() => updateConfig('logo', '')} className="text-red-400 hover:underline text-[10px] font-bold uppercase">{t('wb_remove', 'Remove')}</button>
                                     )}
                                     <label className="cursor-pointer text-[var(--builder-primary)] hover:underline flex items-center gap-1">
-                                        <Icons.Upload className="w-3 h-3" /> Upload
+                                        <Icons.Upload className="w-3 h-3" /> {t('wb_upload', 'Upload')}
                                         <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, 'logo', 800)} />
                                     </label>
                                 </div>
                             </label>
                             {config.logo && (config.logo.startsWith('data:image') || config.logo.startsWith('blob:')) ? (
                                 <div className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl px-4 py-3 text-white/50 text-sm italic flex items-center justify-between">
-                                    <span>Uploaded Image</span>
-                                    <img src={config.logo} alt="Preview" className="h-12 w-auto object-contain rounded" />
+                                    <span>{t('wb_uploadedImage', 'Uploaded Image')}</span>
+                                    <img src={config.logo} alt={t('wb_previewAlt', 'Preview')} className="h-12 w-auto object-contain rounded" />
                                 </div>
                             ) : (
                                 <input 
                                     type="text" 
                                     value={config.logo || ''}
                                     onChange={(e) => updateConfig('logo', e.target.value)}
-                                    placeholder="https:// or Base64"
+                                    placeholder={t('wb_urlPlaceholder', 'https:// or Base64')}
                                     className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                                 />
                             )}
                         </div>
                         <div>
                             <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 flex items-center justify-between">
-                                Cover / Hero Image
+                                {t('wb_coverHeroImage', 'Cover / Hero Image')}
                                 <div className="flex items-center gap-3">
                                     {config.coverImage && (
-                                        <button onClick={() => updateConfig('coverImage', '')} className="text-red-400 hover:underline text-[10px] font-bold uppercase">Remove</button>
+                                        <button onClick={() => updateConfig('coverImage', '')} className="text-red-400 hover:underline text-[10px] font-bold uppercase">{t('wb_remove', 'Remove')}</button>
                                     )}
                                     <label className="cursor-pointer text-[var(--builder-primary)] hover:underline flex items-center gap-1">
-                                        <Icons.Upload className="w-3 h-3" /> Upload
+                                        <Icons.Upload className="w-3 h-3" /> {t('wb_upload', 'Upload')}
                                         <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, 'coverImage', 1400)} />
                                     </label>
                                 </div>
                             </label>
                             {config.coverImage && (config.coverImage.startsWith('data:image') || config.coverImage.startsWith('blob:')) ? (
                                 <div className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl px-4 py-3 text-white/50 text-sm italic flex items-center justify-between">
-                                    <span>Uploaded Image</span>
-                                    <img src={config.coverImage} alt="Preview" className="h-6 w-auto object-cover rounded" />
+                                    <span>{t('wb_uploadedImage', 'Uploaded Image')}</span>
+                                    <img src={config.coverImage} alt={t('wb_previewAlt', 'Preview')} className="h-6 w-auto object-cover rounded" />
                                 </div>
                             ) : (
                                 <input 
                                     type="text" 
                                     value={config.coverImage || ''}
                                     onChange={(e) => updateConfig('coverImage', e.target.value)}
-                                    placeholder="https:// or Base64"
+                                    placeholder={t('wb_urlPlaceholder', 'https:// or Base64')}
                                     className="w-full bg-white/5 border border-white/10 shadow-sm rounded-xl focus:ring-2 focus:ring-[var(--builder-primary)]/20 hover:bg-white/10 hover:border-white/20 px-4 py-3 text-white text-base sm:text-sm outline-none focus:border-[var(--builder-primary)] transition-all backdrop-blur-md"
                                 />
                             )}
@@ -867,7 +868,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
 
                     {/* Action Button */}
                     <div className="space-y-4">
-                        <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2 pt-4 border-t border-white/10"><Icons.MousePointerClick className="w-3 h-3" /> Action Button</div>
+                        <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2 pt-4 border-t border-white/10"><Icons.MousePointerClick className="w-3 h-3" /> {t('wb_actionButton', 'Action Button')}</div>
                         <div className="flex gap-3">
                             <div className="flex-1">
                                 <label className="text-[11px] text-white/60 font-bold uppercase tracking-wide mb-1.5 block">{t('wb_buttonText', 'Button Text')}</label>
@@ -896,7 +897,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             <div className="flex items-center justify-between">
                                 <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2">
                                     <Icons.TrendingUp className="w-3.5 h-3.5 text-[var(--builder-primary)]" />
-                                    <span>Agency Stats (Revenue / Reach / Satisfaction / ROI)</span>
+                                    <span>{t('wb_agencyStats', 'Agency Stats (Revenue / Reach / Satisfaction / ROI)')}</span>
                                 </div>
                                 <button
                                     type="button"
@@ -907,7 +908,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                             : 'bg-white/5 border-white/10 text-white/50'
                                     }`}
                                 >
-                                    {config.showAgencyStats !== false ? 'Stats Visible' : 'Stats Hidden'}
+                                    {config.showAgencyStats !== false ? t('wb_statsVisible', 'Stats Visible') : t('wb_statsHidden', 'Stats Hidden')}
                                 </button>
                             </div>
 
@@ -969,7 +970,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         <div className="flex items-center justify-between">
                             <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest flex items-center gap-2">
                                 <Icons.ShoppingBag className="w-3.5 h-3.5 text-[var(--builder-primary)]" />
-                                <span>Store & Products (Shopify / Stripe)</span>
+                                <span>{t('wb_storeProducts', 'Store & Products (Shopify / Stripe)')}</span>
                             </div>
                             <button
                                 type="button"
@@ -980,21 +981,21 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                         : 'bg-white/5 border-white/10 text-white/50'
                                 }`}
                             >
-                                {config.hasStore ? 'Store Active' : 'Store Disabled'}
+                                {config.hasStore ? t('wb_storeActive', 'Store Active') : t('wb_storeDisabled', 'Store Disabled')}
                             </button>
                         </div>
 
                         {config.hasStore && (
                             <div className="space-y-4 pt-1">
                                 <p className="text-[11px] text-white/50 leading-relaxed">
-                                    Add products, clothing/shoe sizes, and Stripe payment links (e.g. <span className="text-[var(--builder-primary)] font-mono">https://buy.stripe.com/...</span>) for direct checkout.
+                                    {t('wb_storeDesc', 'Add products, clothing/shoe sizes, and Stripe payment links (e.g.')}{' '}<span className="text-[var(--builder-primary)] font-mono">https://buy.stripe.com/...</span>{t('wb_storeDescEnd', ') for direct checkout.')}
                                 </p>
 
                                 <div className="space-y-3">
                                     {(config.products || []).map((prod, pIdx) => (
                                         <div key={prod.id || pIdx} className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3 relative group">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[11px] font-black uppercase text-[var(--builder-primary)]">Product #{pIdx + 1}</span>
+                                                <span className="text-[11px] font-black uppercase text-[var(--builder-primary)]">{t('wb_productNumber', 'Product #{{n}}').replace('{{n}}', pIdx + 1)}</span>
                                                 <button
                                                     type="button"
                                                     onClick={() => {
@@ -1058,7 +1059,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                 <label className="text-[10px] uppercase font-bold text-white/50 flex items-center justify-between">
                                                     <span>Product Image</span>
                                                     <label className="cursor-pointer text-[var(--builder-primary)] text-[10px] font-bold uppercase flex items-center gap-1">
-                                                        <Icons.Upload className="w-3 h-3" /> Upload
+                                                        <Icons.Upload className="w-3 h-3" /> {t('wb_upload', 'Upload')}
                                                         <input 
                                                             type="file" 
                                                             accept="image/*" 
@@ -1535,7 +1536,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 <div className="flex-1 overflow-y-auto overscroll-contain custom-scrollbar relative pb-32 w-full touch-pan-y bg-[#0c0c0e] select-none" style={{ WebkitOverflowScrolling: 'touch' }}>
                     {/* The Website Preview Container - Full width always on desktop, natural full width on mobile */}
                     <div 
-                        className={`wb-typography-root w-full md:max-w-7xl md:mx-auto md:my-6 md:rounded-2xl md:border md:border-white/10 relative z-10 flex flex-col shadow-2xl overflow-x-hidden select-none touch-manipulation ${resolvedPalette === 'light' ? 'shadow-white/5' : ''}`}
+                        className={`wb-typography-root w-full md:max-w-7xl md:mx-auto md:my-6 md:rounded-2xl md:border md:border-white/10 relative z-10 flex flex-col shadow-2xl overflow-x-hidden select-none touch-manipulation ${isLightPalette(resolvedPalette) ? 'shadow-white/5' : ''}`}
                         style={{ 
                             fontFamily: (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : 'Inter, sans-serif',
                             '--wb-heading-font': config.font ? `"${config.font}", sans-serif` : '"Inter", sans-serif',
@@ -1543,14 +1544,14 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                             '--wb-heading-tracking': config.headingTracking || 'normal',
                             '--wb-heading-weight': config.headingWeight || '',
                             backgroundColor: activeTheme.bg,
-                            color: resolvedPalette === 'light' ? '#000' : '#fff',
+                            color: isLightPalette(resolvedPalette) ? '#000' : '#fff',
                             minHeight: 'calc(100vh - 140px)'
                         }}
                     >
                         <div className="flex-1 flex flex-col w-full overflow-x-hidden relative">
                             {/* Global Navbar — hidden entirely when no logo is set */}
                             {config.logo && (
-                            <nav className={`absolute top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 md:px-12 py-4 sm:py-5 md:py-6 flex items-center justify-between ${resolvedPalette === 'light' ? 'border-b border-black/5' : 'border-b border-white/5'}`}>
+                            <nav className={`absolute top-0 left-0 right-0 z-50 w-full px-4 sm:px-6 md:px-12 py-4 sm:py-5 md:py-6 flex items-center justify-between ${isLightPalette(resolvedPalette) ? 'border-b border-black/5' : 'border-b border-white/5'}`}>
                             <div className="flex items-center gap-3 min-w-0">
                                 <img src={config.logo} alt="Logo" className="h-20 sm:h-28 w-auto object-contain shrink-0" />
                             </div>
@@ -1580,7 +1581,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
 
                         {/* Shop Section is globally available below any template if products exist */}
                         {config.hasStore && config.products && config.products.length > 0 && (
-                            <div id="shop" className={`w-full px-4 sm:px-6 md:px-12 py-12 sm:py-16 md:py-24 border-t ${resolvedPalette === 'light' ? 'border-black/5' : 'border-white/5'}`}>
+                            <div id="shop" className={`w-full px-4 sm:px-6 md:px-12 py-12 sm:py-16 md:py-24 border-t ${isLightPalette(resolvedPalette) ? 'border-black/5' : 'border-white/5'}`}>
                                 <h3 className="break-words hyphens-auto text-2xl sm:text-3xl md:text-4xl font-black mb-2 sm:mb-3 text-center tracking-tight">Our Products</h3>
                                 <p className="break-words hyphens-auto text-center opacity-60 max-w-2xl mx-auto mb-8 sm:mb-12 text-xs sm:text-sm">Premium selection of our best items.</p>
                                 
@@ -1590,16 +1591,16 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                         const hasStripe = !!(product.stripeLink || product.buyLink);
 
                                         return (
-                                            <div key={product.id} className={`group rounded-3xl overflow-hidden shadow-2xl transition-all hover:-translate-y-2 flex flex-col ${resolvedPalette === 'light' ? 'border border-black/10' : 'border border-white/10'}`} style={{ backgroundColor: activeTheme.card }}>
-                                                <div className={`w-full aspect-square overflow-hidden relative ${resolvedPalette === 'light' ? 'bg-black/5' : 'bg-black/20'}`}>
+                                            <div key={product.id} className={`group rounded-3xl overflow-hidden shadow-2xl transition-all hover:-translate-y-2 flex flex-col ${isLightPalette(resolvedPalette) ? 'border border-black/10' : 'border border-white/10'}`} style={{ backgroundColor: activeTheme.card }}>
+                                                <div className={`w-full aspect-square overflow-hidden relative ${isLightPalette(resolvedPalette) ? 'bg-black/5' : 'bg-black/20'}`}>
                                                     {product.image ? (
                                                         <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                                                     ) : (
                                                         <div className="w-full h-full flex items-center justify-center">
-                                                            <Icons.ShoppingBag className={`w-12 h-12 ${resolvedPalette === 'light' ? 'opacity-10' : 'opacity-20'}`} />
+                                                            <Icons.ShoppingBag className={`w-12 h-12 ${isLightPalette(resolvedPalette) ? 'opacity-10' : 'opacity-20'}`} />
                                                         </div>
                                                     )}
-                                                    <div className={`absolute top-3 sm:top-4 right-3 sm:right-4 ${resolvedPalette === 'light' ? 'bg-black/80' : 'bg-black/60'} backdrop-blur-md px-2.5 sm:px-3 py-1 rounded-full ${resolvedPalette === 'light' ? 'border border-black/10' : 'border border-white/10'}`}>
+                                                    <div className={`absolute top-3 sm:top-4 right-3 sm:right-4 ${isLightPalette(resolvedPalette) ? 'bg-black/80' : 'bg-black/60'} backdrop-blur-md px-2.5 sm:px-3 py-1 rounded-full ${isLightPalette(resolvedPalette) ? 'border border-black/10' : 'border border-white/10'}`}>
                                                         <span className="break-words hyphens-auto text-white font-black text-[11px] sm:text-sm">€{product.price}</span>
                                                     </div>
                                                     {product.badge && (
@@ -1613,11 +1614,11 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                     {sizes.length > 0 && (
                                                         <div className="flex flex-wrap gap-1 mb-2 sm:mb-3">
                                                             {sizes.slice(0, 4).map((s, idx) => (
-                                                                <span key={idx} className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${resolvedPalette === 'light' ? 'bg-black/5 border border-black/10 text-black/60' : 'bg-white/5 border border-white/10 text-white/60'}`}>
+                                                                <span key={idx} className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${isLightPalette(resolvedPalette) ? 'bg-black/5 border border-black/10 text-black/60' : 'bg-white/5 border border-white/10 text-white/60'}`}>
                                                                     {s}
                                                                 </span>
                                                             ))}
-                                                            {sizes.length > 4 && <span className={`text-[9px] font-bold self-center ${resolvedPalette === 'light' ? 'text-black/40' : 'text-white/40'}`}>+{sizes.length - 4}</span>}
+                                                            {sizes.length > 4 && <span className={`text-[9px] font-bold self-center ${isLightPalette(resolvedPalette) ? 'text-black/40' : 'text-white/40'}`}>+{sizes.length - 4}</span>}
                                                         </div>
                                                     )}
                                                     <div className="flex-1"></div>
@@ -1639,7 +1640,7 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
 
                         {/* About and Contact Sections appended globally if defined */}
                         {config.aboutText && (
-                            <div id="about" className={`w-full px-4 sm:px-6 md:px-12 py-12 sm:py-16 ${resolvedPalette === 'light' ? 'bg-white' : 'bg-transparent'}`}>
+                            <div id="about" className={`w-full px-4 sm:px-6 md:px-12 py-12 sm:py-16 ${isLightPalette(resolvedPalette) ? 'bg-white' : 'bg-transparent'}`}>
                                 {config.navLink2 !== '' && <h3 className="text-2xl sm:text-3xl md:text-4xl font-black mb-6 sm:mb-8 text-center tracking-tight">{config.navLink2 ?? 'Σχετικά'}</h3>}
                                 <p className="text-center max-w-2xl mx-auto opacity-70 leading-relaxed text-base sm:text-lg break-words hyphens-auto">
                                     {config.aboutText}
@@ -1648,17 +1649,17 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         )}
 
                         {(config.contactEmail || config.contactPhone) && (
-                            <div id="contact" className={`w-full px-4 sm:px-6 md:px-12 py-12 sm:py-16 ${resolvedPalette === 'light' ? 'bg-black/5' : 'bg-white/[0.02]'}`}>
+                            <div id="contact" className={`w-full px-4 sm:px-6 md:px-12 py-12 sm:py-16 ${isLightPalette(resolvedPalette) ? 'bg-black/5' : 'bg-white/[0.02]'}`}>
                                 {config.navLink3 !== '' && <h3 className="text-2xl sm:text-3xl md:text-4xl font-black mb-8 sm:mb-12 text-center tracking-tight">{config.navLink3 ?? 'Επικοινωνία'}</h3>}
                                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 max-w-2xl mx-auto w-full">
                                     {config.contactEmail && (
-                                        <a href={`mailto:${config.contactEmail}`} className={`w-full sm:w-auto flex items-center gap-3 p-4 rounded-2xl transition-colors ${resolvedPalette === 'light' ? 'hover:bg-black/5' : 'hover:bg-white/5'}`} style={{ backgroundColor: activeTheme.card }}>
+                                        <a href={`mailto:${config.contactEmail}`} className={`w-full sm:w-auto flex items-center gap-3 p-4 rounded-2xl transition-colors ${isLightPalette(resolvedPalette) ? 'hover:bg-black/5' : 'hover:bg-white/5'}`} style={{ backgroundColor: activeTheme.card }}>
                                             <Icons.Mail className="w-5 h-5 opacity-50" />
                                             <span className="font-bold text-sm sm:text-base truncate max-w-[240px]">{config.contactEmail}</span>
                                         </a>
                                     )}
                                     {config.contactPhone && (
-                                        <a href={`tel:${config.contactPhone}`} className={`w-full sm:w-auto flex items-center gap-3 p-4 rounded-2xl transition-colors ${resolvedPalette === 'light' ? 'hover:bg-black/5' : 'hover:bg-white/5'}`} style={{ backgroundColor: activeTheme.card }}>
+                                        <a href={`tel:${config.contactPhone}`} className={`w-full sm:w-auto flex items-center gap-3 p-4 rounded-2xl transition-colors ${isLightPalette(resolvedPalette) ? 'hover:bg-black/5' : 'hover:bg-white/5'}`} style={{ backgroundColor: activeTheme.card }}>
                                             <Icons.Phone className="w-5 h-5 opacity-50" />
                                             <span className="font-bold text-sm sm:text-base">{config.contactPhone}</span>
                                         </a>
@@ -1668,41 +1669,41 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                         )}
 
                         {/* Footer */}
-                        <footer className={`relative z-10 w-full px-4 sm:px-6 md:px-12 py-8 sm:py-12 flex flex-col md:flex-row items-center justify-between gap-4 ${resolvedPalette === 'light' ? 'border-t border-black/5' : 'border-t border-white/5'}`}>
+                        <footer className={`relative z-10 w-full px-4 sm:px-6 md:px-12 py-8 sm:py-12 flex flex-col md:flex-row items-center justify-between gap-4 ${isLightPalette(resolvedPalette) ? 'border-t border-black/5' : 'border-t border-white/5'}`}>
                             <div className={`text-xs sm:text-sm font-bold opacity-50 text-center md:text-left`}>© {new Date().getFullYear()} {config.businessName}. All rights reserved.</div>
                             <div className={`flex flex-wrap items-center justify-center gap-2 sm:gap-4 opacity-75`}>
                                 {config.socialX && (
-                                    <a href={config.socialX} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${resolvedPalette === 'light' ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
+                                    <a href={config.socialX} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${isLightPalette(resolvedPalette) ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
                                         <XIcon className="w-4 h-4" />
                                     </a>
                                 )}
                                 {config.socialInstagram && (
-                                    <a href={config.socialInstagram} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${resolvedPalette === 'light' ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
+                                    <a href={config.socialInstagram} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${isLightPalette(resolvedPalette) ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
                                         <Icons.Instagram className="w-4 h-4" />
                                     </a>
                                 )}
                                 {config.socialTiktok && (
-                                    <a href={config.socialTiktok} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${resolvedPalette === 'light' ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
+                                    <a href={config.socialTiktok} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${isLightPalette(resolvedPalette) ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
                                         <TiktokIcon className="w-4 h-4" />
                                     </a>
                                 )}
                                 {config.socialLinkedin && (
-                                    <a href={config.socialLinkedin} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${resolvedPalette === 'light' ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
+                                    <a href={config.socialLinkedin} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${isLightPalette(resolvedPalette) ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
                                         <Icons.Linkedin className="w-4 h-4" />
                                     </a>
                                 )}
                                 {config.socialYoutube && (
-                                    <a href={config.socialYoutube} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${resolvedPalette === 'light' ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
+                                    <a href={config.socialYoutube} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${isLightPalette(resolvedPalette) ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
                                         <Icons.Youtube className="w-4 h-4" />
                                     </a>
                                 )}
                                 {config.socialFacebook && (
-                                    <a href={config.socialFacebook} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${resolvedPalette === 'light' ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
+                                    <a href={config.socialFacebook} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${isLightPalette(resolvedPalette) ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
                                         <Icons.Facebook className="w-4 h-4" />
                                     </a>
                                 )}
                                 {config.socialWhatsapp && (
-                                    <a href={config.socialWhatsapp} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${resolvedPalette === 'light' ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
+                                    <a href={config.socialWhatsapp} onClick={e=>e.preventDefault()} className={`hover:opacity-100 transition-opacity p-2 rounded-full ${isLightPalette(resolvedPalette) ? 'bg-black/5 hover:bg-black/10' : 'bg-white/5 hover:bg-white/10'}`}>
                                         <Icons.MessageCircle className="w-4 h-4" />
                                     </a>
                                 )}

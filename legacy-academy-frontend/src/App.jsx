@@ -9492,7 +9492,7 @@ const ProfileModal = ({
                                             )}
                                         </div>
 
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <div className="grid grid-cols-1 gap-2.5">
                                             {visibleSites.map((site, siteIdx) => {
                                                 const siteUrl = `${window.location.origin}/?site=${encodeURIComponent(displayUser?.username || '')}&index=${site.originalIndex}`;
                                                 const isFeatured = siteIdx === 0 && !site.isDraft;
