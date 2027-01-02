@@ -4888,7 +4888,7 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                         <div className="w-12 h-12 rounded-full overflow-hidden bg-neutral-900 border border-white/10">
                                             <ProfileAvatar user={u} />
                                         </div>
-                                        <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#0a0a0c] ${online ? 'bg-emerald-500' : 'bg-neutral-600'}`} />
+                                        <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-[#0a0a0c] ${online ? 'bg-emerald-500' : 'bg-red-500'}`} />
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="font-semibold text-[14.5px] text-white flex items-center gap-1.5 truncate">
@@ -4933,7 +4933,7 @@ const ChatModal = ({ isOpen, onClose, user, allUsers, initialChatUser, addToast,
                                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-neutral-900 border border-white/10">
                                         <ProfileAvatar user={chatUser} />
                                     </div>
-                                    <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#0a0a0c] ${isUserOnline(chatUser, user) ? 'bg-emerald-500' : 'bg-neutral-600'}`} />
+                                    <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#0a0a0c] ${isUserOnline(chatUser, user) ? 'bg-emerald-500' : 'bg-red-500'}`} />
                                 </div>
 
                                 <div className="min-w-0 flex-1">
@@ -16398,7 +16398,7 @@ const App = () => {
                                                                 {online ? t('ONLINE', 'Online') : (u.role === 'Founder' ? t('ROLE_FOUNDER', 'Founder') : t('ROLE_MEMBER', 'Member'))}
                                                             </div>
                                                         </div>
-                                                        <span className={`w-2 h-2 rounded-full shrink-0 ${online ? 'bg-emerald-400' : 'bg-white/15'}`} />
+                                                        <span className={`w-2 h-2 rounded-full shrink-0 ${online ? 'bg-emerald-400' : 'bg-red-500'}`} />
                                                     </button>
                                                 );
                                             })}

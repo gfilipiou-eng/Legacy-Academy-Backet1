@@ -83,7 +83,7 @@ const PlayerCardHeader = ({
                         >
                             <span
                                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                    isOnline ? 'bg-emerald-400' : 'bg-[var(--app-secondary)]/65'
+                                    isOnline ? 'bg-emerald-400' : 'bg-red-500'
                                 }`}
                             />
                             <span>{isOnline ? t('ONLINE', 'Online') : t('OFFLINE', 'Offline')}</span>
