@@ -4966,6 +4966,20 @@ html[data-keyboard-open="true"] .auth-footer {
 .wb-typography-root[style*="--wb-heading-weight: 9"] h2 {
   font-weight: var(--wb-heading-weight);
 }
+/* Protect Signature / Calligraphy fonts from forced uppercase, synthetic italic, crushed tracking, or clipped ascenders */
+.wb-typography-root[data-wb-script="true"] h1,
+.wb-typography-root[data-wb-script="true"] h2,
+.wb-typography-root[data-wb-script="true"] h3 {
+  font-style: normal !important;
+  text-transform: none !important;
+  letter-spacing: var(--wb-heading-tracking, 0em) !important;
+  line-height: 1.2 !important;
+}
+.wb-typography-root[data-wb-single-weight="true"] h1,
+.wb-typography-root[data-wb-single-weight="true"] h2,
+.wb-typography-root[data-wb-single-weight="true"] h3 {
+  font-weight: 400 !important;
+}
 
 /* When the in-flow website navbar is rendered (logo set), trim excessive top padding
    that templates previously added for an absolute navbar so there is zero overlap and zero big gap. */

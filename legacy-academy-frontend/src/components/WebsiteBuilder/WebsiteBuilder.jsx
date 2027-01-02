@@ -17,6 +17,8 @@ import {
     ensureTypographyCatalogLoaded,
     ensureTypographyCategoryLoaded,
     isLightPalette,
+    isScriptFont,
+    isSingleWeightFont,
     isScriptOrSingleWeightFont
 } from './themePresets';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
@@ -60,7 +62,11 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     const { viewportBounds } = useVisualViewportBounds(true);
 
     useEffect(() => {
-        ensureTypographyCatalogLoaded();
+        let cancelled = false;
+        ensureTypographyCatalogLoaded().then(() => {
+            if (!cancelled) setFontsTick((t) => t + 1);
+        });
+        return () => { cancelled = true; };
     }, []);
     
     // Publish success state
@@ -169,17 +175,35 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
     // Preload the selected heading/body fonts as soon as they change so the
     // live preview never renders with a missing font (avoids broken/reflowed text).
     useEffect(() => {
-        if (config.font) ensureGoogleFontLoaded(config.font).then(() => setFontsTick(t => t + 1));
-        if (config.bodyFont) ensureGoogleFontLoaded(config.bodyFont).then(() => setFontsTick(t => t + 1));
+        let cancelled = false;
+        if (config.font) {
+            ensureGoogleFontLoaded(config.font).then(() => {
+                if (!cancelled) setFontsTick((t) => t + 1);
+            });
+        }
+        if (config.bodyFont) {
+            ensureGoogleFontLoaded(config.bodyFont).then(() => {
+                if (!cancelled) setFontsTick((t) => t + 1);
+            });
+        }
+        return () => { cancelled = true; };
     }, [config.font, config.bodyFont]);
 
     // Load only the active font category lazily in batched stylesheets so we never
     // saturate the browser with 100+ simultaneous font requests on open/publish.
     useEffect(() => {
+        let cancelled = false;
+        const cat = fontCategory || 'script';
+        const delay = cat === 'script' || cat === 'greek' ? 0 : 80;
         const timer = setTimeout(() => {
-            ensureTypographyCategoryLoaded(fontCategory || 'script');
-        }, 120);
-        return () => clearTimeout(timer);
+            ensureTypographyCategoryLoaded(cat).then(() => {
+                if (!cancelled) setFontsTick((t) => t + 1);
+            });
+        }, delay);
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
     }, [fontCategory]);
 
     const updateProduct = (pIdx, updater) => setConfig(prev => {
@@ -1507,7 +1531,8 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                         ...prev,
                                                         font: pair.font,
                                                         bodyFont: pair.bodyFont,
-                                                        headingTracking: pair.headingTracking
+                                                        headingTracking: pair.headingTracking,
+                                                        headingWeight: isSingleWeightFont(pair.font) ? '400' : (isScriptFont(pair.font) ? '' : prev.headingWeight)
                                                     }));
                                                 }}
                                                 className={`text-left px-2.5 py-2 rounded-xl border transition-all cursor-pointer ${
@@ -1516,7 +1541,10 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                         : 'border-white/10 bg-white/[0.04] text-white/75 hover:border-white/25'
                                                 }`}
                                             >
-                                                <div className="text-[12.5px] font-bold truncate" style={{ fontFamily: `"${pair.font}", sans-serif` }}>
+                                                <div
+                                                    className={`truncate leading-snug ${isScriptFont(pair.font) ? 'text-[15.5px] font-normal py-0.5' : 'text-[12.5px] font-bold'}`}
+                                                    style={{ fontFamily: `"${pair.font}", sans-serif` }}
+                                                >
                                                     {pair.label}
                                                 </div>
                                                 <div className="text-[9.5px] text-white/45 truncate mt-0.5">
@@ -1592,7 +1620,17 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                             type="button"
                                             onClick={() => {
                                                 ensureGoogleFontLoaded(f.name).then(() => setFontsTick(t => t + 1));
-                                                updateConfig(fontTarget === 'body' ? 'bodyFont' : 'font', f.name);
+                                                setConfig(prev => {
+                                                    if (fontTarget === 'body') {
+                                                        return { ...prev, bodyFont: f.name };
+                                                    }
+                                                    return {
+                                                        ...prev,
+                                                        font: f.name,
+                                                        headingWeight: isSingleWeightFont(f.name) ? '400' : (isScriptFont(f.name) ? '' : prev.headingWeight),
+                                                        headingTracking: isScriptFont(f.name) ? '0em' : prev.headingTracking
+                                                    };
+                                                });
                                             }}
                                             className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
                                                 isSelected
@@ -1602,7 +1640,10 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                         >
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-1.5 min-w-0">
-                                                    <span className="text-[14px] font-bold truncate" style={{ fontFamily: `"${f.name}", sans-serif` }}>
+                                                    <span
+                                                        className={`truncate leading-snug ${f.category === 'script' ? 'text-[17px] font-normal py-0.5' : 'text-[14px] font-bold'}`}
+                                                        style={{ fontFamily: `"${f.name}", sans-serif`, fontWeight: f.category === 'script' ? 400 : undefined }}
+                                                    >
                                                         {f.name}
                                                     </span>
                                                     {f.greek && (
@@ -1615,7 +1656,10 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                                                     {f.tag}
                                                 </div>
                                             </div>
-                                            <span className="text-[15px] text-white/85 shrink-0" style={{ fontFamily: `"${f.name}", sans-serif` }}>
+                                            <span
+                                                className={`text-white/85 shrink-0 ${f.category === 'script' ? 'text-[18px] font-normal' : 'text-[15px]'}`}
+                                                style={{ fontFamily: `"${f.name}", sans-serif`, fontWeight: f.category === 'script' ? 400 : undefined }}
+                                            >
                                                 {f.greek ? 'Αα Aa' : 'Aa Bb'}
                                             </span>
                                         </button>
@@ -1706,13 +1750,16 @@ export const WebsiteBuilder = ({ initialConfig, websiteIndex, onExit, user, onUp
                 <div className="flex-1 overflow-y-auto overscroll-contain custom-scrollbar relative pb-32 w-full touch-pan-y bg-[#0c0c0e] select-none" style={{ WebkitOverflowScrolling: 'touch' }}>
                     {/* The Website Preview Container - Full width always on desktop, natural full width on mobile */}
                     <div 
+                        data-fonts-tick={fontsTick}
+                        data-wb-script={isScriptFont(config?.font) ? 'true' : undefined}
+                        data-wb-single-weight={isSingleWeightFont(config?.font) ? 'true' : undefined}
                         className={`wb-typography-root w-full md:max-w-7xl md:mx-auto md:my-6 md:rounded-2xl md:border md:border-white/10 relative z-10 flex flex-col shadow-2xl overflow-x-hidden select-none touch-manipulation ${isLightPalette(resolvedPalette) ? 'shadow-white/5' : ''}`}
                         style={{ 
                             fontFamily: (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : 'Inter, sans-serif',
                             '--wb-heading-font': config.font ? `"${config.font}", sans-serif` : '"Inter", sans-serif',
                             '--wb-body-font': (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : '"Inter", sans-serif',
-                            '--wb-heading-tracking': config.headingTracking || 'normal',
-                            '--wb-heading-weight': config.headingWeight || (isScriptOrSingleWeightFont(config?.font) ? '400' : ''),
+                            '--wb-heading-tracking': config.headingTracking || (isScriptFont(config?.font) ? '0em' : 'normal'),
+                            '--wb-heading-weight': isSingleWeightFont(config?.font) ? '400' : (config.headingWeight || (isScriptOrSingleWeightFont(config?.font) ? '400' : '')),
                             backgroundColor: activeTheme.bg,
                             color: isLightPalette(resolvedPalette) ? '#000' : '#fff',
                             minHeight: 'calc(100vh - 140px)'

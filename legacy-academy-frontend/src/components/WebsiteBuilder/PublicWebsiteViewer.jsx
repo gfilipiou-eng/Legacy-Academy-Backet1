@@ -2,7 +2,7 @@ import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { WebsiteTemplateRenderer } from './WebsiteTemplates';
-import { THEME_COLORS, getContrastInk, ensureGoogleFontLoaded, isLightPalette, isScriptOrSingleWeightFont } from './themePresets';
+import { THEME_COLORS, getContrastInk, ensureGoogleFontLoaded, isLightPalette, isScriptFont, isSingleWeightFont, isScriptOrSingleWeightFont } from './themePresets';
 import { useVisualViewportBounds, getViewportOverlayStyle } from '../../utils/visualViewport';
 import { playCyberSFX } from '../../utils/sounds';
 import { useTranslation } from '../../translations';
@@ -127,19 +127,23 @@ export const PublicWebsiteViewer = ({ config }) => {
         }
     };
 
-    const effectiveHeadingWeight = config.headingWeight || (isScriptOrSingleWeightFont(config?.font) ? '400' : '');
+    const headingIsScript = isScriptFont(config?.font);
+    const headingIsSingleWeight = isSingleWeightFont(config?.font);
+    const effectiveHeadingWeight = headingIsSingleWeight ? '400' : (config.headingWeight || (isScriptOrSingleWeightFont(config?.font) ? '400' : ''));
     const isTransparentImg = (src) => typeof src === 'string' && /^data:image\/(png|webp|svg\+xml|gif)|\.png(\?|$)|\.webp(\?|$)|\.svg(\?|$)/i.test(src);
 
     return (
         <div 
             data-website-builder="true"
             data-fonts-tick={fontsTick}
+            data-wb-script={headingIsScript ? 'true' : undefined}
+            data-wb-single-weight={headingIsSingleWeight ? 'true' : undefined}
             className="wb-typography-root h-[100dvh] w-full flex flex-col font-sans overflow-y-auto overflow-x-hidden relative"
             style={{ 
                 fontFamily: (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : 'Inter, sans-serif',
                 '--wb-heading-font': config.font ? `"${config.font}", sans-serif` : '"Inter", sans-serif',
                 '--wb-body-font': (config.bodyFont || config.font) ? `"${config.bodyFont || config.font}", sans-serif` : '"Inter", sans-serif',
-                '--wb-heading-tracking': config.headingTracking || 'normal',
+                '--wb-heading-tracking': config.headingTracking || (headingIsScript ? '0em' : 'normal'),
                 '--wb-heading-weight': effectiveHeadingWeight,
                 backgroundColor: activeTheme.bg,
                 color: isLightPalette(resolvedPalette) ? '#000' : '#fff',

@@ -205,10 +205,16 @@ const familyState = new Map();
 const fontSlug = (name) => String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const fontFamilyParam = (name) => encodeURIComponent(String(name).trim()).replace(/%20/g, '+');
 export const findFontMeta = (name) => TYPOGRAPHY_OPTIONS.find((f) => f.name.toLowerCase() === String(name || '').trim().toLowerCase());
+export const isScriptFont = (name) => findFontMeta(name)?.category === 'script';
+export const isSingleWeightFont = (name) => {
+    const meta = findFontMeta(name);
+    if (!meta) return false;
+    return !String(meta.weights || '').includes(';');
+};
 export const isScriptOrSingleWeightFont = (name) => {
     const meta = findFontMeta(name);
     if (!meta) return false;
-    return meta.category === 'script' || String(meta.weights || '') === '400';
+    return meta.category === 'script' || !String(meta.weights || '').includes(';');
 };
 
 const buildGoogleFontHref = (entries) => {
@@ -221,17 +227,38 @@ const buildGoogleFontHref = (entries) => {
     return `https://fonts.googleapis.com/css2?${families}&display=swap`;
 };
 
+const waitForStylesheet = (link, timeoutMs = 4000) => {
+    if (!link) return Promise.resolve();
+    try {
+        if (link.sheet) return Promise.resolve();
+    } catch {
+        // Cross-origin CSSOM check may throw; continue to listeners
+    }
+    if (link.dataset.wbLoaded === '1') return Promise.resolve();
+    return new Promise((resolve) => {
+        let settled = false;
+        const done = () => {
+            if (settled) return;
+            settled = true;
+            link.dataset.wbLoaded = '1';
+            resolve();
+        };
+        link.addEventListener('load', done, { once: true });
+        link.addEventListener('error', done, { once: true });
+        setTimeout(done, timeoutMs);
+    });
+};
+
 /**
- * Guarantees a Google font is requested, downloaded and decoded — returning a
- * promise that resolves once it is usable. Deduplicates concurrent calls and
- * only requests the weights that the font actually exposes (crucial for
- * signature/script fonts which are 400-only and stall if asked for 700).
+ * Guarantees a Google font stylesheet is downloaded AND its @font-face glyphs are
+ * decoded before resolving — crucial on initial load so Signature/Script fonts
+ * never get stuck on fallback sans-serif.
  */
-export const ensureGoogleFontLoaded = (fontName) => {
-    if (typeof document === 'undefined' || !fontName) return Promise.resolve(false);
+export const ensureGoogleFontLoaded = async (fontName) => {
+    if (typeof document === 'undefined' || !fontName) return false;
     const clean = String(fontName).trim();
-    if (!clean) return Promise.resolve(false);
-    if (familyState.get(clean) === 'ok') return Promise.resolve(true);
+    if (!clean) return false;
+    if (familyState.get(clean) === 'ok') return true;
     if (pendingFontLoads.has(clean)) return pendingFontLoads.get(clean);
 
     const meta = findFontMeta(clean);
@@ -242,6 +269,7 @@ export const ensureGoogleFontLoaded = (fontName) => {
         link = document.createElement('link');
         link.id = id;
         link.rel = 'stylesheet';
+        link.crossOrigin = 'anonymous';
         link.dataset.wbFont = clean;
         link.href = buildGoogleFontHref([meta || { name: clean }]);
         link.addEventListener('error', () => {
@@ -253,73 +281,110 @@ export const ensureGoogleFontLoaded = (fontName) => {
                 familyState.set(clean, 'fail');
             }
         });
-        link.addEventListener('load', () => familyState.set(clean, 'ok'));
+        link.addEventListener('load', () => {
+            link.dataset.wbLoaded = '1';
+        }, { once: true });
         document.head.appendChild(link);
         familyState.set(clean, 'pending');
     }
 
     loadedFontIds.add(clean);
 
-    if (!(document.fonts && document.fonts.load)) {
-        return Promise.resolve(true);
-    }
+    const job = (async () => {
+        // Wait for the CSS <link> first so @font-face rules exist before calling document.fonts.load()
+        await waitForStylesheet(link, 4000);
 
-    const rawWeights = String(meta?.weights || '400').split(';').map((w) => w.trim()).filter(Boolean);
-    const primaryWeight = rawWeights[0] || '400';
+        if (!(document.fonts && document.fonts.load)) {
+            familyState.set(clean, 'ok');
+            return true;
+        }
 
-    const job = Promise.race([
-        document.fonts.load(`${primaryWeight} 16px "${clean}"`).catch(() => []),
-        new Promise((resolve) => setTimeout(() => resolve([]), 2500))
-    ])
-        .then((results) => {
-            const ok = Array.isArray(results) && results.length > 0;
-            familyState.set(clean, ok ? 'ok' : (familyState.get(clean) || 'pending'));
-            pendingFontLoads.delete(clean);
-            return ok;
-        })
-        .catch(() => {
-            pendingFontLoads.delete(clean);
+        const rawWeights = String(meta?.weights || '400')
+            .split(';')
+            .map((w) => w.trim())
+            .filter(Boolean);
+        const weightsToLoad = rawWeights.length > 0 ? rawWeights : ['400'];
+
+        try {
+            const loadAll = Promise.all(
+                weightsToLoad.map((w) => document.fonts.load(`${w} 20px "${clean}"`).catch(() => []))
+            );
+            const results = await Promise.race([
+                loadAll,
+                new Promise((resolve) => setTimeout(() => resolve([]), 3500))
+            ]);
+            const flat = Array.isArray(results) ? results.flat() : [];
+            const isLoaded = flat.length > 0 || document.fonts.check(`${weightsToLoad[0]} 20px "${clean}"`);
+            familyState.set(clean, isLoaded ? 'ok' : (familyState.get(clean) || 'pending'));
+            return isLoaded;
+        } catch {
             return false;
-        });
+        } finally {
+            pendingFontLoads.delete(clean);
+        }
+    })();
 
     pendingFontLoads.set(clean, job);
     return job;
 };
 
-export const ensureTypographyCategoryLoaded = (category = 'all') => {
-    if (typeof document === 'undefined') return Promise.resolve();
+export const ensureTypographyCategoryLoaded = async (category = 'all') => {
+    if (typeof document === 'undefined') return;
     const catKey = category || 'all';
-    if (loadedCategoryBatches.has(catKey)) return Promise.resolve();
-    loadedCategoryBatches.add(catKey);
 
     const subset = catKey === 'all'
         ? TYPOGRAPHY_OPTIONS
         : TYPOGRAPHY_OPTIONS.filter((f) => (catKey === 'greek' ? Boolean(f.greek) : f.category === catKey));
 
     const chunkSize = 18;
-    const chunks = [];
+    const linkPromises = [];
     for (let i = 0; i < subset.length; i += chunkSize) {
-        chunks.push(subset.slice(i, i + chunkSize));
+        const group = subset.slice(i, i + chunkSize);
+        const id = `wb-font-cat-${catKey}-${i / chunkSize}`;
+        let link = document.getElementById(id);
+        if (!link) {
+            link = document.createElement('link');
+            link.id = id;
+            link.rel = 'stylesheet';
+            link.crossOrigin = 'anonymous';
+            link.href = buildGoogleFontHref(group);
+            link.addEventListener('load', () => {
+                link.dataset.wbLoaded = '1';
+            }, { once: true });
+            document.head.appendChild(link);
+        }
+        linkPromises.push(waitForStylesheet(link, 4500));
     }
 
-    chunks.forEach((group, idx) => {
-        const id = `wb-font-cat-${catKey}-${idx}`;
-        if (document.getElementById(id)) return;
-        const link = document.createElement('link');
-        link.id = id;
-        link.rel = 'stylesheet';
-        link.href = buildGoogleFontHref(group);
-        document.head.appendChild(link);
-    });
+    loadedCategoryBatches.add(catKey);
     subset.forEach((f) => loadedFontIds.add(f.name));
-    return Promise.resolve();
+
+    await Promise.all(linkPromises);
+
+    // Explicitly trigger glyph decode for script fonts (or first visible batch) after CSS parses
+    if (document.fonts && document.fonts.load && (catKey === 'script' || catKey === 'greek')) {
+        await Promise.race([
+            Promise.all(
+                subset.slice(0, 24).map((f) => {
+                    const w = String(f.weights || '400').split(';')[0] || '400';
+                    return document.fonts.load(`${w} 18px "${f.name}"`).catch(() => []);
+                })
+            ),
+            new Promise((resolve) => setTimeout(resolve, 3000))
+        ]);
+    }
 };
 
-export const ensureTypographyCatalogLoaded = () => {
-    // Load signature/script + greek + pairings first in small non-blocking batches
-    // instead of firing 100 individual font requests on mount.
-    ensureTypographyCategoryLoaded('script');
-    ensureTypographyCategoryLoaded('greek');
+export const ensureTypographyCatalogLoaded = async () => {
+    // Load pairing signature fonts + script & greek categories cleanly on open
+    await Promise.all([
+        ensureTypographyCategoryLoaded('script'),
+        ensureTypographyCategoryLoaded('greek'),
+        ensureGoogleFontLoaded('Great Vibes'),
+        ensureGoogleFontLoaded('Allura'),
+        ensureGoogleFontLoaded('Parisienne'),
+        ensureGoogleFontLoaded('Caveat'),
+    ]);
 };
 
 export const TEMPLATE_CATEGORIES = [
