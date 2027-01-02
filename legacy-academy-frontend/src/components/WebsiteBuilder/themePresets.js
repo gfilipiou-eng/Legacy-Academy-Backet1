@@ -1,5 +1,5 @@
 export const THEME_COLORS = {
-    legacy_bronze: { label: 'Legacy Black & Gold', primary: '#bfa46e', bg: '#000000', card: '#090807', border: 'rgba(168,137,76,0.32)', text: '#e8dcc4' },
+    legacy_bronze: { label: 'Legacy Black & Gold', primary: '#bfa46e', bg: '#000000', card: '#090807', border: 'rgba(168,137,76,0.32)' },
     gotham: { label: 'Gotham Noir', primary: '#C1121F', bg: '#06070A', card: '#0E1118', border: 'rgba(193,18,31,0.28)' },
     batcave: { label: 'Batcave Stealth', primary: '#94A3B8', bg: '#050608', card: '#0D1016', border: 'rgba(148,163,184,0.25)' },
     arkham: { label: 'Arkham Crimson', primary: '#EF4444', bg: '#080507', card: '#140B0F', border: 'rgba(239,68,68,0.28)' },
