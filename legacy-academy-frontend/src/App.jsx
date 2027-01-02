@@ -11095,13 +11095,22 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                     );
                 })()}
 
-                {/* MEMBERSHIP INVITATION BANNER — Champagne Bronze Matching Login */}
-                <div className="hype-membership-banner w-full mt-5 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5">
-                    <div className="flex items-center gap-3.5 min-w-0 flex-1 w-full">
+                {/* MEMBERSHIP INVITATION ROW — Side Arrow Matching Personal Website Card */}
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        playCyberSFX('cyber_open');
+                        window.location.href = '/?paywall=true';
+                    }}
+                    style={{ WebkitTapHighlightColor: 'transparent', WebkitTouchCallout: 'none' }}
+                    className="cyber-link-card hype-membership-banner hype-link-row w-full mt-5 px-4 py-3.5 sm:py-4 flex items-center justify-between gap-3.5 select-none cursor-pointer text-left"
+                >
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
                         <div className="w-11 h-11 rounded-2xl bg-[#a8894c]/12 border border-[#a8894c]/35 flex items-center justify-center text-[#bfa46e] shrink-0">
                             <Icons.Crown className="w-5 h-5" />
                         </div>
-                        <div className="space-y-0.5 min-w-0 flex-1 text-left">
+                        <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
                                 <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#bfa46e]">
                                     {t('MEMBERSHIP', 'Membership')}
@@ -11110,7 +11119,7 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                                     49€ / {t('MONTH', 'month')}
                                 </span>
                             </div>
-                            <h3 className="text-[16px] sm:text-[17.5px] font-bold tracking-[-0.02em] text-[var(--app-text)] leading-snug">
+                            <h3 className="text-[15px] font-bold tracking-[-0.01em] text-[var(--app-text)] truncate leading-tight mt-0.5">
                                 {(() => {
                                     const raw = t('JOIN_ELITE', 'Unlock Platform Access');
                                     return raw === raw.toUpperCase() ? raw.charAt(0) + raw.slice(1).toLowerCase() : raw;
@@ -11118,23 +11127,13 @@ const PublicProfileLinktree = ({ username, publicUser, publicPosts, loadingUser,
                             </h3>
                         </div>
                     </div>
-                    <button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            playCyberSFX('cyber_open');
-                            window.location.href = '/?paywall=true';
-                        }}
-                        style={{
-                            WebkitTapHighlightColor: 'transparent',
-                            background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)',
-                        }}
-                        className="w-full sm:w-auto px-5 py-2.5 rounded-full font-bold text-[13px] tracking-[-0.01em] text-[#090807] border border-[#e6d5b2]/45 hover:brightness-105 active:scale-[0.98] shadow-none flex items-center justify-center gap-2 cursor-pointer shrink-0 touch-manipulation select-none transition-all"
+                    <div
+                        style={{ background: 'linear-gradient(180deg, #d6bf90 0%, #bfa46e 52%, #9a7d44 100%)' }}
+                        className="w-9 h-9 rounded-full border border-[#e6d5b2]/45 flex items-center justify-center text-[#090807] transition-transform duration-150 shrink-0 shadow-none"
                     >
-                        {t('UNLOCK_ACCESS', 'Unlock access')}
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-                    </button>
-                </div>
+                        <Icons.ArrowRight className="hype-link-arrow-svg w-4 h-4 transition-transform duration-150" />
+                    </div>
+                </button>
 
                 {/* EDITORIAL UNDERLINE TABS FOR PUBLIC LINKPROFILE */}
                 <div className="hype-tabs-bar grid grid-cols-5 w-full mt-7 mb-5 relative overflow-hidden">
