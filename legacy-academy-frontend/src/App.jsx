@@ -14840,19 +14840,12 @@ const App = () => {
                                             loading="eager"
                                         />
                                     </div>
-                                    <div className="auth-subtitle-row mt-3 flex flex-col items-center justify-center gap-1.5 w-full text-center">
-                                        <div className="flex items-center justify-center gap-2.5 w-full">
-                                            <span className="h-[1px] w-6 bg-[#a8894c]/40" />
-                                            <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[#d4ba84]">
-                                                {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Reset access' : 'New password'}
-                                            </span>
-                                            <span className="h-[1px] w-6 bg-[#a8894c]/40" />
-                                        </div>
-                                        {authMode === 'register' && (
-                                            <span className="text-[11px] font-medium tracking-[0.04em] text-white/65">
-                                                We are not a network — a private space built for creators &amp; members.
-                                            </span>
-                                        )}
+                                    <div className="auth-subtitle-row mt-3 flex items-center justify-center gap-2.5 w-full text-center">
+                                        <span className="h-[1px] w-5 bg-[#a8894c]/40 shrink-0" />
+                                        <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d4ba84] truncate">
+                                            {authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create account · Not a network' : authMode === 'forgot' ? 'Reset access' : 'New password'}
+                                        </span>
+                                        <span className="h-[1px] w-5 bg-[#a8894c]/40 shrink-0" />
                                     </div>
                                 </div>
 
@@ -15421,54 +15414,50 @@ const App = () => {
                                 boxShadow: 'none',
                             }}
                         >
-                            <div className="relative p-5 sm:p-7 text-center flex flex-col items-center">
+                            <div className="relative p-4 sm:p-6 text-center flex flex-col items-center">
                                 {/* Icon */}
-                                <div className="w-11 h-11 sm:w-14 sm:h-14 bg-[#9c101c]/12 rounded-xl flex items-center justify-center mb-3 sm:mb-4 border border-[#9c101c]/45 shrink-0">
-                                    <Icons.Lock className="w-5 h-5 sm:w-6 sm:h-6 text-[#a8121f]" />
+                                <div className="w-9 h-9 sm:w-12 sm:h-12 bg-[#9c101c]/12 rounded-xl flex items-center justify-center mb-2 sm:mb-3 border border-[#9c101c]/45 shrink-0">
+                                    <Icons.Lock className="w-4 h-4 sm:w-5 sm:h-5 text-[#a8121f]" />
                                 </div>
                                 
-                                <h2 className="text-[18px] sm:text-[22px] font-bold text-[#f7f2e7] uppercase tracking-[0.16em] mb-1.5 shrink-0">Private Circle</h2>
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-[#a8894c]/30 text-[10px] sm:text-[11px] text-[#d4ba84] uppercase tracking-[0.2em] font-semibold mb-3 shrink-0">
-                                    We Are Not a Network
+                                <h2 className="text-[16px] sm:text-[21px] font-bold text-[#f7f2e7] uppercase tracking-[0.16em] mb-0.5 shrink-0">Private Circle</h2>
+                                <div className="text-[9.5px] sm:text-[11px] text-[#d4ba84] uppercase tracking-[0.2em] font-semibold mb-3 sm:mb-4 shrink-0">
+                                    We Are Not a Network · Legacy Membership
                                 </div>
-                                <p className="text-[11.5px] sm:text-[12.5px] text-white/65 leading-relaxed max-w-[310px] mb-4 shrink-0">
-                                    An independent members platform built for real privacy, builders, and high-signal exchange — not a public social network.
-                                </p>
                                 
                                 {/* Features List */}
-                                <div className="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-5 mb-4 sm:mb-5 text-left space-y-3 relative overflow-hidden shrink-0">
+                                <div className="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-3 sm:p-4 mb-3 sm:mb-4 text-left space-y-2 sm:space-y-2.5 relative overflow-hidden shrink-0">
                                     {[
-                                        { title: "Not a Social Network", desc: "Zero algorithms or noise — an independent private space curated strictly for verified members." },
-                                        { title: "Strategic Intelligence", desc: "Curated knowledge, sharp perspectives, and practical frameworks shared privately inside." },
-                                        { title: "Daily Missions & Ranks", desc: "Structured daily disciplines that sharpen consistency and track your standing." },
-                                        { title: "Custom Website Studio", desc: "Design and publish refined brand websites and storefronts directly from your account." },
-                                        { title: "Encrypted Direct Comms", desc: "Private messaging, verified member identity, and direct connection with peers." }
+                                        { title: "Not a Social Network", desc: "Private independent space strictly for verified members — no noise." },
+                                        { title: "Strategic Insights", desc: "Curated knowledge and frameworks shared inside the circle." },
+                                        { title: "Daily Missions & Ranks", desc: "Daily disciplines that sharpen focus and build your rank." },
+                                        { title: "Website Studio", desc: "Design and launch sleek custom brand websites in minutes." },
+                                        { title: "Encrypted Direct Comms", desc: "Private messaging, verified identity, and direct access." }
                                     ].map((feature, i) => (
-                                        <div key={i} className="flex items-start gap-3 relative z-10">
-                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-4 h-4 text-[#a8121f]" strokeWidth={2.5} /></div>
+                                        <div key={i} className="flex items-start gap-2.5 relative z-10">
+                                            <div className="mt-0.5 shrink-0"><Icons.Check className="w-3.5 h-3.5 text-[#a8121f]" strokeWidth={2.5} /></div>
                                             <div>
-                                                <div className="text-[11.5px] sm:text-[12px] text-[#f5eedc] font-bold tracking-[0.08em] uppercase">{feature.title}</div>
-                                                <div className="text-[11px] sm:text-[11.5px] text-white/60 leading-relaxed mt-0.5 font-normal">{feature.desc}</div>
+                                                <div className="text-[11px] sm:text-[11.5px] text-[#f5eedc] font-bold tracking-[0.06em] uppercase leading-tight">{feature.title}</div>
+                                                <div className="text-[10.5px] sm:text-[11px] text-white/60 leading-snug mt-0.5 font-normal">{feature.desc}</div>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
                                 
                                 {/* Price Card */}
-                                <div className="w-full border border-[#9c101c]/25 bg-white/[0.03] rounded-2xl p-3.5 sm:p-4 mb-4 sm:mb-5 shrink-0">
+                                <div className="w-full border border-[#9c101c]/25 bg-white/[0.03] rounded-2xl py-2.5 px-3 sm:p-3.5 mb-3 sm:mb-4 shrink-0">
                                     <div className="text-xl sm:text-3xl font-bold text-[#d4ba84] flex items-baseline justify-center gap-1.5">
                                         49€ 
                                         <span className="text-[10px] sm:text-[11px] text-white/55 uppercase tracking-[0.2em] font-semibold">/ month</span>
                                     </div>
-                                    <div className="text-[10.5px] text-white/45 mt-1">Legacy Membership · Full Access</div>
                                 </div>
                                 
                                 {/* CTA Button */}
-                                <button onClick={() => window.location.href = "https://buy.stripe.com/aFaaEX81B2Fs1gI36Y6Na07"} className="w-full rounded-2xl py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] bg-[#9c101c] hover:bg-[#9e1522] border border-[#8f0f1a]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer mb-4">
+                                <button onClick={() => window.location.href = "https://buy.stripe.com/aFaaEX81B2Fs1gI36Y6Na07"} className="w-full rounded-2xl py-3 sm:py-3.5 flex items-center justify-center gap-3 font-bold text-sm uppercase tracking-[0.18em] bg-[#9c101c] hover:bg-[#9e1522] border border-[#8f0f1a]/65 text-[#0a0805] shadow-none active:scale-[0.99] transition-colors duration-150 cursor-pointer mb-2.5 sm:mb-3">
                                     <span>Unlock Access</span>
                                 </button>
                                 
-                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#d4ba84]/85 uppercase tracking-[0.2em] font-semibold hover:text-[#e6cf9e] transition-colors pb-1 shrink-0 cursor-pointer">
+                                <button onClick={() => { playCyberSFX('cyber_close'); setShowPaywall(false); }} className="text-[11px] text-[#d4ba84]/85 uppercase tracking-[0.2em] font-semibold hover:text-[#e6cf9e] transition-colors shrink-0 cursor-pointer">
                                     Back to Sign In
                                 </button>
                             </div>
